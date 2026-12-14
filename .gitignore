@@ -1,0 +1,21 @@
+# Bible database (downloaded automatically by installer)
+kjv.sqlite
+
+# Personal study data
+study.sqlite
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+
+# Temporary files and backups
+*.tmp
+*.backup
+*.previous
+*.before-button-change
+
+# Local configuration
+.env
