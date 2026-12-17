@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ u.name }}{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>{{ u.name }}</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if u.pw_hash %}<label>Password <input type="password" name="password" autocomplete="current-password" required autofocus></label>{% endif %}
+    {% if error %}<p class="warn">{{ error }}</p>{% endif %}
+    <button type="submit" class="primary">Continue</button>
+  </form>
+  <p><a href="{{ url_for('main.profiles') }}">← Other profiles</a></p>
+</section>
+{% endblock %}

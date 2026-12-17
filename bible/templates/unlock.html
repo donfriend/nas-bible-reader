@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Password{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>This Bible reader is private</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label>Site password <input type="password" name="password" autocomplete="current-password" required autofocus></label>
+    {% if error %}<p class="warn">{{ error }}</p>{% endif %}
+    <button type="submit" class="primary">Open</button>
+  </form>
+</section>
+{% endblock %}

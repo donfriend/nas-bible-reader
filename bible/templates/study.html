@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}My Study{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>My Study</h1>
+  <nav class="tabs" aria-label="Study items">
+    <a href="{{ url_for('main.my_study', tab='notes') }}" {% if tab=='notes' %}aria-current="page"{% endif %}>Notes</a>
+    <a href="{{ url_for('main.my_study', tab='highlights') }}" {% if tab=='highlights' %}aria-current="page"{% endif %}>Highlights</a>
+    <a href="{{ url_for('main.my_study', tab='bookmarks') }}" {% if tab=='bookmarks' %}aria-current="page"{% endif %}>Bookmarks</a>
+  </nav>
+
+  {% if tab == 'notes' %}
+  <form class="filters" method="get">
+    <input type="hidden" name="tab" value="notes">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search your notes" aria-label="Search notes">
+    {% if tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
+    <button type="submit">Filter</button>
+  </form>
+  {% if tags %}
+  <p class="tagcloud">{% for t, n in tags %}<a href="{{ url_for('main.my_study', tab='notes', tag=t) }}" {% if t == tag %}aria-current="true"{% endif %}>#{{ t }} <span class="count">{{ n }}</span></a> {% endfor %}
+  {% if tag or q %}<a href="{{ url_for('main.my_study', tab='notes') }}">Clear filters</a>{% endif %}</p>
+  {% endif %}
+  {% elif tab == 'highlights' %}
+  <p class="tagcloud">{% for c in colors %}<a class="chip hl-{{ c }}" href="{{ url_for('main.my_study', tab='highlights', color=c) }}" {% if c == color %}aria-current="true"{% endif %}>{{ c|capitalize }}</a> {% endfor %}
+  {% if color %}<a href="{{ url_for('main.my_study', tab='highlights') }}">All colours</a>{% endif %}</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  {% for it in items %}
+  <div class="item{% if tab == 'highlights' %} hl-{{ it.color }}{% endif %}">
+    <a class="rref" href="{{ url_for('main.read', book=it.book_id, chapter=it.chapter) }}#v{{ it.verse }}">{{ fmt_ref(it.book_id, it.chapter, it.verse) }}</a>
+    <p class="itext">{{ it.text }}</p>
+    {% if tab == 'notes' %}
+      <div class="note-body">{{ it.html }}</div>
+      {% if it.tags %}<p class="note-tags">{% for t in it.tags.split(',') %}<a href="{{ url_for('main.my_study', tab='notes', tag=t) }}">#{{ t }}</a> {% endfor %}</p>{% endif %}
+    {% endif %}
+  </div>
+  {% else %}
+  <p class="empty">{% if tab == 'notes' %}No notes{% if tag or q %} match{% endif %} yet.{% elif tab == 'highlights' %}No highlights yet.{% else %}No bookmarks yet.{% endif %}
+  In the reader, tap a verse to bookmark, highlight or add a note.</p>
+  {% endfor %}
+</section>
+{% endblock %}

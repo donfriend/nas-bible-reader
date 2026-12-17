@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Who's reading?{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Who's reading?</h1>
+  <ul class="profiles">
+  {% for u in users %}
+    <li><form method="post" action="{{ url_for('main.login', user_id=u.id, next=next) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if u.locked %}<a class="btn profile" href="{{ url_for('main.login', user_id=u.id, next=next) }}">{{ u.name }} 🔒</a>
+      {% else %}<button type="submit" class="profile">{{ u.name }}</button>{% endif %}
+    </form></li>
+  {% endfor %}
+  </ul>
+  <details><summary>Add a profile</summary>
+    <form method="post" action="{{ url_for('main.create_profile') }}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Name <input name="name" maxlength="40" required></label>
+      <label>Password (optional) <input type="password" name="password" autocomplete="new-password"></label>
+      <button type="submit" class="primary">Create profile</button>
+    </form>
+  </details>
+</section>
+{% endblock %}

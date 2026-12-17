@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Strong's {{ e.id }}{% endblock %}
+{% block content %}
+<section class="panel lex">
+  <h1>{{ e.id }} <span class="lemma" lang="{{ 'he' if e.id.startswith('H') else 'el' }}">{{ e.lemma }}</span></h1>
+  <p class="translit">{{ e.translit }}{% if e.pron %} · <em>{{ e.pron }}</em>{% endif %}</p>
+  {% if e.strongs_def %}<h2>Definition</h2><p>{{ e.strongs_def }}</p>{% endif %}
+  {% if e.kjv_def %}<h2>Translated in the KJV as</h2><p>{{ e.kjv_def }}</p>{% endif %}
+  {% if e.derivation %}<h2>Derivation</h2><p>{{ derivation }}</p>{% endif %}
+  <p class="hint">From Strong's {{ 'Hebrew' if e.id.startswith('H') else 'Greek' }} dictionary (Open Scriptures, CC BY-SA).</p>
+</section>
+<section class="panel">
+  <h2>{{ "{:,}".format(total) }} verse{{ '' if total == 1 else 's' }} use {{ e.id }}</h2>
+  {% for b, c, v, words in occ %}
+  <div class="result"><a class="rref" href="{{ url_for('main.read', book=b, chapter=c) }}#v{{ v }}">{{ fmt_ref(b, c, v) }}</a> <span class="hint">“{{ words }}”</span></div>
+  {% endfor %}
+  {% if pages > 1 %}
+  <nav class="pager">
+    {% if page > 1 %}<a class="btn" href="?page={{ page-1 }}">← Previous</a>{% else %}<span></span>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a class="btn" href="?page={{ page+1 }}">Next →</a>{% endif %}
+  </nav>
+  {% endif %}
+  <p class="hint">Word tags come from a community-tagged KJV and may be incomplete.</p>
+</section>
+{% endblock %}

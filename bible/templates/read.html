@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ book_name }} {{ chapter }}{% endblock %}
+{% block body_class %}page-read{% endblock %}
+{% block content %}
+<div class="readbar">
+  <form class="chapnav" action="{{ url_for('main.index') }}" method="get" data-autonav>
+    <select name="book" aria-label="Book" data-book>
+      {% for b in books %}<option value="{{ loop.index }}" {% if loop.index == book %}selected{% endif %}>{{ b }}</option>{% endfor %}
+    </select>
+    <select name="chapter" aria-label="Chapter" data-chapter data-counts="{{ chapters|tojson|forceescape }}">
+      {% for c in range(1, chapters[book] + 1) %}<option value="{{ c }}" {% if c == chapter %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+    <noscript><button type="submit">Go</button></noscript>
+  </form>
+  <div class="tools" role="toolbar" aria-label="Reading options">
+    <form method="get" class="transform">
+      <label class="sr" for="t">Translation</label>
+      <select id="t" name="t" data-autosubmit aria-label="Translation">
+        {% for k, v in translations.items() %}<option value="{{ k }}" {% if k == code %}selected{% endif %}>{{ v[1] }}</option>{% endfor %}
+      </select>
+      <label class="sr" for="p">Compare with</label>
+      <select id="p" name="p" data-autosubmit aria-label="Compare with">
+        <option value="">No comparison</option>
+        {% for k, v in translations.items() if k != code %}<option value="{{ k }}" {% if k == par %}selected{% endif %}>Compare {{ v[1] }}</option>{% endfor %}
+      </select>
+    </form>
+    <button type="button" data-font="-1" aria-label="Smaller text">A−</button>
+    <button type="button" data-font="1" aria-label="Larger text">A+</button>
+    <button type="button" data-theme-cycle aria-label="Change theme">◐</button>
+    <button type="button" data-layout-toggle aria-label="Switch verse layout">¶</button>
+    <button type="button" data-reading-toggle aria-pressed="false">Reading mode</button>
+  </div>
+</div>
+
+<article class="scripture" data-book="{{ book }}" data-chapter="{{ chapter }}" data-code="{{ code }}" data-strongs="{{ 1 if has_strongs and code == 'kjv' else 0 }}">
+  <h1>{{ book_name }} {{ chapter }}</h1>
+  <p class="trans-label">{{ translations[code][0] }}{% if par %} · compared with {{ translations[par][0] }}{% endif %}</p>
+  <div class="verses">
+  {% for num, text in verses %}
+    <div class="verse{% if num in highlights %} hl-{{ highlights[num] }}{% endif %}{% if num in bookmarked %} is-bm{% endif %}{% if num in notes %} has-note{% endif %}"
+         id="v{{ num }}" data-v="{{ num }}" tabindex="0" role="button" aria-label="Verse {{ num }}, select for study tools">
+      <span class="vtext"><sup class="vn">{{ num }}</sup>{{ text }}</span><span class="marks" aria-hidden="true"><span class="m-bm">★</span><span class="m-note">✎</span></span>
+      {% if par and parallel.get(num) %}<span class="par"><abbr>{{ translations[par][1] }}</abbr> {{ parallel[num] }}</span>{% endif %}
+    </div>
+    <div class="note-view" id="n{{ num }}"{% if num not in notes %} hidden{% endif %}>
+      <div class="note-body">{% if num in notes %}{{ rendered[num] }}{% endif %}</div>
+      <div class="note-tags">{% if num in notes %}{% for t in notes[num].tags.split(',') if t %}<a href="{{ url_for('main.my_study', tag=t) }}">#{{ t }}</a> {% endfor %}{% endif %}</div>
+    </div>
+  {% endfor %}
+  </div>
+  <script type="application/json" id="note-data">{{ notes|tojson }}</script>
+</article>
+
+<nav class="pager" aria-label="Chapters">
+  {% if prev %}<a class="btn" rel="prev" href="{{ url_for('main.read', book=prev[0], chapter=prev[1]) }}" data-key-prev>← {{ short_books[prev[0]-1] }} {{ prev[1] }}</a>{% else %}<span></span>{% endif %}
+  {% if next %}<a class="btn" rel="next" href="{{ url_for('main.read', book=next[0], chapter=next[1]) }}" data-key-next>{{ short_books[next[0]-1] }} {{ next[1] }} →</a>{% endif %}
+</nav>
+
+<div class="actionbar" id="actionbar" hidden role="dialog" aria-label="Study tools">
+  <div class="ab-head"><strong id="ab-ref"></strong><button type="button" class="ab-close" data-ab-close aria-label="Close">✕</button></div>
+  <div class="ab-row">
+    <button type="button" data-act="bookmark" id="ab-bm">☆ Bookmark</button>
+    <span class="swatches" role="group" aria-label="Highlight">
+      {% for c in colors %}<button type="button" class="sw sw-{{ c }}" data-act="hl" data-color="{{ c }}" aria-label="Highlight {{ c }}"></button>{% endfor %}
+      <button type="button" class="sw sw-none" data-act="hl" data-color="" aria-label="Remove highlight">⌀</button>
+    </span>
+    <button type="button" data-act="note">✎ Note</button>
+    {% if has_strongs %}<button type="button" data-act="words" id="ab-words">Strong's</button>{% endif %}
+    <button type="button" data-act="copy">Copy</button>
+    <button type="button" data-act="link">Link</button>
+  </div>
+  <form class="ab-note" id="ab-note" hidden>
+    <label for="note-text">Note <span class="hint">References like “Rom 8:28” become links.</span></label>
+    <textarea id="note-text" rows="4" maxlength="20000"></textarea>
+    <label for="note-tags">Tags <span class="hint">separate with spaces or commas</span></label>
+    <input id="note-tags" type="text" maxlength="400" autocomplete="off" placeholder="faith prayer promises">
+    <div class="ab-row"><button type="submit" class="primary">Save note</button><button type="button" data-act="note-delete">Delete note</button><button type="button" data-act="note-cancel">Cancel</button></div>
+  </form>
+  <div class="ab-words" id="ab-words-panel" hidden></div>
+</div>
+<noscript><p class="flash">Turn on JavaScript to bookmark, highlight and take notes.</p></noscript>
+{% endblock %}
