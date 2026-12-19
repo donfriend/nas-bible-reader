@@ -1,6 +1,10 @@
 # NAS Bible Reader
 
-A self-hosted Bible reader and study notebook for your home network. Run it on a Raspberry Pi, NAS, Linux server or a Mac, and read from any computer, tablet or phone in a web browser. Everything stays on your own device.
+A Bible reader and study notebook that keeps everything on your own device. Use it as a **desktop app on Windows or Mac**, or host it on a Raspberry Pi, NAS or server and read from any computer, tablet or phone on your home network.
+
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows-Setup.exe) [![Download for Mac](https://img.shields.io/badge/Download%20for%20Mac-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Mac.dmg)
+
+Install guides: [Windows](docs/install-windows.md) · [Mac](docs/install-mac.md) · [All releases](https://github.com/donfriend/nas-bible-reader/releases/latest)
 
 ## Features
 
@@ -31,16 +35,20 @@ A self-hosted Bible reader and study notebook for your home network. Run it on a
 
 ## Install
 
-### Desktop app (Mac and Windows)
+### Desktop app (Mac and Windows) — easiest
 
-The desktop app runs the reader in its own window, with nothing else to install. Download it from the project's **Releases** page, or from the **Actions** tab (latest build, under *Artifacts*):
+Runs in its own window with nothing else to install.
 
-- **Mac (Apple Silicon):** open the `.dmg` and drag **NAS Bible Reader** to Applications. The app isn't signed by Apple, so the first time you open it, macOS will refuse; go to **System Settings → Privacy & Security** and click **Open Anyway**.
-- **Windows 10/11:** run `NAS-Bible-Reader-…-Windows-Setup.exe` (no administrator rights needed), or unzip the portable version. Windows SmartScreen may warn about an unrecognised app; choose **More info → Run anyway**.
+| | Download | Instructions |
+|---|---|---|
+| **Windows 10/11** | [Installer](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows-Setup.exe) · [Single .exe](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows.exe) · [Portable .zip](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows-Portable.zip) | [Windows install guide](docs/install-windows.md) |
+| **Mac (Apple Silicon)** | [NAS-Bible-Reader-Mac.dmg](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Mac.dmg) | [Mac install guide](docs/install-mac.md) |
 
-Your notes, highlights and plans are stored in `~/Library/Application Support/NAS Bible Reader` (Mac) or `%APPDATA%\NAS Bible Reader` (Windows), and are kept when you update or uninstall. Strong's word study can be added from **Settings**.
+The apps aren't signed with paid certificates, so the first launch needs one extra click: **More info → Run anyway** on Windows, or **System Settings → Privacy & Security → Open Anyway** on a Mac. The guides walk through it.
 
-To build the Mac app yourself, double-click `build-mac.command`. It installs the build tools in a private folder, builds `NAS Bible Reader.app`, copies it to Applications, and brings across study data from a web install in the same folder. Builds for both systems are made by the **Desktop apps** workflow in `.github/workflows/desktop.yml`; push a tag such as `v2.1.0` to publish them as a release.
+Study data is kept in `%APPDATA%\NAS Bible Reader` (Windows) or `~/Library/Application Support/NAS Bible Reader` (Mac), so updating or uninstalling keeps your notes. Strong's word study can be added from **Settings**.
+
+**Building the apps.** The **Desktop apps** workflow (`.github/workflows/desktop.yml`) builds and tests all of the downloads on every pull request that touches the desktop code. Push a tag such as `v2.1.0` and it publishes them as a release, which the links above point to. To build the Mac app on your own Mac, double-click `build-mac.command`; it installs the build tools in a private folder, builds `NAS Bible Reader.app`, copies it to Applications, and brings across study data from a web install in the same folder.
 
 ### Raspberry Pi / Debian Linux
 

@@ -43,7 +43,7 @@ jobs:
 
       - name: Version
         run: |
-          VERSION=$(python -c "import bible; print(bible.__version__)")
+          VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' bible/__init__.py)
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then VERSION="${GITHUB_REF#refs/tags/v}"; fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
@@ -72,26 +72,38 @@ jobs:
           curl -fs http://127.0.0.1:47321/read/43/3 | grep -q "For God so loved"
           taskkill //IM "NAS Bible Reader.exe" //F
 
+      - name: Build single-file .exe (Windows)
+        if: matrix.target == 'windows'
+        env: { NBR_ONEFILE: "1" }
+        run: |
+          pyinstaller --noconfirm --distpath dist-onefile --workpath build/onefile nas-bible-reader.spec
+          sleep 2
+          dist-onefile/NAS-Bible-Reader.exe --server-only --data "$RUNNER_TEMP/data1" &
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:47321/health && break; sleep 1; done
+          curl -fs http://127.0.0.1:47321/read/43/3 | grep -q "For God so loved"
+          taskkill //IM "NAS-Bible-Reader.exe" //F
+          cp dist-onefile/NAS-Bible-Reader.exe dist/NAS-Bible-Reader-Windows.exe
+
       - name: Package .dmg (macOS)
         if: matrix.target == 'mac'
         run: |
           mkdir -p dmg && cp -R "dist/NAS Bible Reader.app" dmg/ && ln -s /Applications dmg/Applications
           hdiutil create -volname "NAS Bible Reader" -srcfolder dmg -ov -format UDZO \
-            "dist/NAS-Bible-Reader-$VERSION-Mac-AppleSilicon.dmg"
+            "dist/NAS-Bible-Reader-Mac.dmg"
 
       - name: Package installer and zip (Windows)
         if: matrix.target == 'windows'
         run: |
           choco install innosetup --no-progress -y
           "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" //DAppVersion=$VERSION packaging/windows/installer.iss
-          (cd dist && 7z a -tzip "NAS-Bible-Reader-$VERSION-Windows-Portable.zip" "NAS Bible Reader")
+          (cd dist && 7z a -tzip "NAS-Bible-Reader-Windows-Portable.zip" "NAS Bible Reader")
 
       - uses: actions/upload-artifact@v4
         with:
           name: NAS-Bible-Reader-${{ matrix.target }}
           path: |
             dist/*.dmg
-            dist/*Setup.exe
+            dist/*.exe
             dist/*.zip
           if-no-files-found: error
 
@@ -101,5 +113,5 @@ jobs:
         with:
           files: |
             dist/*.dmg
-            dist/*Setup.exe
+            dist/*.exe
             dist/*.zip

@@ -36,7 +36,16 @@ a = Analysis(
 pyz = PYZ(a.pure)
 
 icon = {"darwin": "packaging/macos/icon.icns", "win32": "packaging/windows/icon.ico"}.get(sys.platform)
-exe = EXE(
+if os.environ.get("NBR_ONEFILE") and sys.platform == "win32":
+    # Single self-contained .exe (unpacks to a temp folder on each start).
+    exe = EXE(
+        pyz, a.scripts, a.binaries, a.datas, [],
+        name="NAS-Bible-Reader",
+        console=False,
+        icon=icon,
+        upx=False,
+    )
+exe = None if os.environ.get("NBR_ONEFILE") else EXE(
     pyz, a.scripts, [],
     exclude_binaries=True,
     name=APP if sys.platform != "linux" else "nas-bible-reader",
@@ -44,9 +53,9 @@ exe = EXE(
     icon=icon,
     version=None,
 )
-coll = COLLECT(exe, a.binaries, a.datas, name=APP)
+coll = COLLECT(exe, a.binaries, a.datas, name=APP) if exe else None
 
-if sys.platform == "darwin":
+if coll and sys.platform == "darwin":
     app = BUNDLE(
         coll,
         name=APP + ".app",
