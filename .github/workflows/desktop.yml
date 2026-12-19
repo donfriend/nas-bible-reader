@@ -1,0 +1,105 @@
+name: Desktop apps
+
+# Builds the macOS (.dmg) and Windows (installer + portable zip) apps.
+# Run it from the Actions tab, or push a tag like v2.1.0 to publish a release.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: ["desktop.py", "nas-bible-reader.spec", "packaging/**", "requirements*.txt", ".github/workflows/desktop.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q tests
+
+  build:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest      # Apple Silicon
+            target: mac
+          - os: windows-latest
+            target: windows
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: Version
+        run: |
+          VERSION=$(python -c "import bible; print(bible.__version__)")
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then VERSION="${GITHUB_REF#refs/tags/v}"; fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Install build tools
+        run: pip install -r requirements-desktop.txt
+
+      - name: Download Bible texts (pinned + checksummed)
+        run: python scripts/fetch_data.py --dest build/texts
+
+      - name: Build app
+        run: pyinstaller --noconfirm nas-bible-reader.spec
+
+      - name: Smoke test (macOS)
+        if: matrix.target == 'mac'
+        run: |
+          "dist/NAS Bible Reader.app/Contents/MacOS/NAS Bible Reader" --server-only --data "$RUNNER_TEMP/data" &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:47321/health && break; sleep 1; done
+          curl -fs http://127.0.0.1:47321/read/43/3 | grep -q "For God so loved"
+          kill %1
+
+      - name: Smoke test (Windows)
+        if: matrix.target == 'windows'
+        run: |
+          "dist/NAS Bible Reader/NAS Bible Reader.exe" --server-only --data "$RUNNER_TEMP/data" &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:47321/health && break; sleep 1; done
+          curl -fs http://127.0.0.1:47321/read/43/3 | grep -q "For God so loved"
+          taskkill //IM "NAS Bible Reader.exe" //F
+
+      - name: Package .dmg (macOS)
+        if: matrix.target == 'mac'
+        run: |
+          mkdir -p dmg && cp -R "dist/NAS Bible Reader.app" dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -volname "NAS Bible Reader" -srcfolder dmg -ov -format UDZO \
+            "dist/NAS-Bible-Reader-$VERSION-Mac-AppleSilicon.dmg"
+
+      - name: Package installer and zip (Windows)
+        if: matrix.target == 'windows'
+        run: |
+          choco install innosetup --no-progress -y
+          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" //DAppVersion=$VERSION packaging/windows/installer.iss
+          (cd dist && 7z a -tzip "NAS-Bible-Reader-$VERSION-Windows-Portable.zip" "NAS Bible Reader")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NAS-Bible-Reader-${{ matrix.target }}
+          path: |
+            dist/*.dmg
+            dist/*Setup.exe
+            dist/*.zip
+          if-no-files-found: error
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.dmg
+            dist/*Setup.exe
+            dist/*.zip

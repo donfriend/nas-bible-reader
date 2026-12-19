@@ -8,7 +8,7 @@ from flask import Flask, render_template, request
 from . import auth, db
 from .refs import BOOKS, SHORT, format_ref
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -17,6 +17,9 @@ def create_app(test_config=None):
     app = Flask(__name__)
     app.config.update(
         DATA_DIR=os.environ.get("NAS_BIBLE_DATA") or BASE_DIR,
+        TEXT_DIR=os.environ.get("NAS_BIBLE_TEXTS") or None,   # read-only bundled texts
+        ALLOWED_HOSTS=None,      # e.g. {"127.0.0.1:5001"} for the desktop app
+        DESKTOP=False,
         SITE_PASSWORD=os.environ.get("NAS_BIBLE_PASSWORD") or None,
         MAX_CONTENT_LENGTH=5 * 1024 * 1024,
         SESSION_COOKIE_NAME="nasbible",
@@ -29,24 +32,32 @@ def create_app(test_config=None):
         app.config.update(test_config)
     data_dir = app.config["DATA_DIR"]
     os.makedirs(data_dir, exist_ok=True)
-    if not os.path.exists(os.path.join(data_dir, "kjv.sqlite")):
+    if not os.path.exists(db.text_path("kjv.sqlite", app)):
         raise RuntimeError(
             f"kjv.sqlite not found in {data_dir}. Run: python3 scripts/fetch_data.py")
     app.secret_key = app.config.get("SECRET_KEY") or auth.load_secret_key(data_dir)
 
     app.config["TRANSLATIONS"] = {
         code: (name, abbr) for code, name, abbr in db.TRANSLATIONS
-        if os.path.exists(os.path.join(data_dir, code + ".sqlite"))}
+        if os.path.exists(db.text_path(code + ".sqlite", app))}
     db.init_study(os.path.join(data_dir, "study.sqlite"))
     app.config["CHAPTERS"] = db.chapter_map(app)
     app.config["FTS"] = db.fts_available()
     if app.config["FTS"]:
         db.build_index(app, list(app.config["TRANSLATIONS"]))
-    app.config["STRONGS"] = os.path.exists(os.path.join(data_dir, "strongs.sqlite"))
+    app.config["STRONGS"] = os.path.exists(db.text_path("strongs.sqlite", app))
 
     from .routes import bp
     app.register_blueprint(bp)
     app.teardown_appcontext(db.close_all)
+    @app.before_request
+    def check_host():
+        allowed = app.config.get("ALLOWED_HOSTS")
+        if allowed and request.host not in allowed:
+            # Blocks DNS-rebinding pages from reading the local desktop server.
+            return "Forbidden host", 403
+        return None
+
     app.before_request(auth.before_request)
 
     @app.after_request
@@ -67,6 +78,7 @@ def create_app(test_config=None):
             "chapters": app.config["CHAPTERS"], "translations": app.config["TRANSLATIONS"],
             "csrf_token": auth.csrf_token, "user": auth.current_user(),
             "has_strongs": app.config["STRONGS"], "version": __version__,
+            "desktop": app.config["DESKTOP"],
         }
 
     def error(code, title):

@@ -340,3 +340,50 @@ def test_works_without_strongs(data_dir):
     assert 'data-act="words"' not in html and "Open Scriptures" not in html
     assert c.get("/api/words/43/3/16").status_code == 404
     assert c.get("/strongs/G25").status_code == 404
+
+
+# ---------------------------------------------------------------- desktop mode
+
+def test_bundled_texts_with_separate_user_folder(data_dir, tmp_path_factory):
+    user = tmp_path_factory.mktemp("user")
+    app = create_app({"DATA_DIR": str(user), "TEXT_DIR": str(data_dir), "TESTING": True,
+                      "SECRET_KEY": "t", "DESKTOP": True})
+    c = app.test_client()
+    assert "For God so loved" in c.get("/read/43/3").get_data(as_text=True)
+    assert (user / "study.sqlite").exists() and (user / "index.sqlite").exists()
+    assert not (data_dir / "study.sqlite").exists()
+    html = c.get("/settings").get_data(as_text=True)
+    assert str(user) in html and "Network access" not in html
+    assert 'data-desktop="1"' in html
+
+
+def test_host_check(data_dir):
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "t",
+                      "ALLOWED_HOSTS": {"127.0.0.1:5999"}})
+    c = app.test_client()
+    assert c.get("/read/1/1", base_url="http://127.0.0.1:5999").status_code == 200
+    assert c.get("/read/1/1", base_url="http://evil.example:5999").status_code == 403
+
+
+def test_strongs_download_from_settings(data_dir, monkeypatch):
+    import time
+    from bible import datafetch
+    (data_dir / "strongs.sqlite").rename(data_dir / "strongs.bak")
+
+    def fake_build(dest, log=print, progress=None):
+        progress(1, 2)
+        os.replace(data_dir / "strongs.bak", os.path.join(dest, "strongs.sqlite"))
+        progress(2, 2)
+    monkeypatch.setattr(datafetch, "build_strongs", fake_build)
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "t"})
+    c = app.test_client()
+    assert "Download Strong" in c.get("/settings").get_data(as_text=True)
+    tok = csrf(c)
+    assert c.post("/settings/strongs", json={}, headers={"X-CSRF-Token": tok}).status_code == 200
+    for _ in range(50):
+        if c.get("/api/strongs-status").json["installed"]:
+            break
+        time.sleep(0.05)
+    assert c.get("/api/strongs-status").json["installed"]
+    assert c.get("/api/words/43/3/16").status_code == 200
+    assert 'data-act="words"' in c.get("/read/43/3").get_data(as_text=True)

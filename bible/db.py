@@ -19,7 +19,17 @@ SCHEMA_VERSION = 2
 
 
 def data_path(name, app=None):
+    """Writable per-user file: study.sqlite, index.sqlite, secret.key, downloads."""
     return os.path.join((app or current_app).config["DATA_DIR"], name)
+
+
+def text_path(name, app=None):
+    """Bible text: a copy in the data folder wins over the bundled read-only copy."""
+    cfg = (app or current_app).config
+    own = os.path.join(cfg["DATA_DIR"], name)
+    if os.path.exists(own) or not cfg.get("TEXT_DIR"):
+        return own
+    return os.path.join(cfg["TEXT_DIR"], name)
 
 
 def _ro(path):
@@ -40,11 +50,11 @@ def _cached(key, factory):
 def bible(code="kjv"):
     if code not in current_app.config["TRANSLATIONS"]:
         code = "kjv"
-    return _cached("bible_" + code, lambda: _ro(data_path(code + ".sqlite")))
+    return _cached("bible_" + code, lambda: _ro(text_path(code + ".sqlite")))
 
 
 def strongs():
-    path = data_path("strongs.sqlite")
+    path = text_path("strongs.sqlite")
     if not os.path.exists(path):
         return None
     return _cached("strongs_db", lambda: _ro(path))
@@ -204,7 +214,7 @@ def build_index(app, codes):
     try:
         con.execute("CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY, stamp TEXT)")
         for code in codes:
-            src = data_path(code + ".sqlite", app)
+            src = text_path(code + ".sqlite", app)
             st = os.stat(src)
             stamp = f"{st.st_size}-{int(st.st_mtime)}"
             row = con.execute("SELECT stamp FROM meta WHERE name=?", (code,)).fetchone()
@@ -231,7 +241,7 @@ def build_index(app, codes):
 
 
 def chapter_map(app):
-    con = _ro(data_path("kjv.sqlite", app))
+    con = _ro(text_path("kjv.sqlite", app))
     rows = con.execute("SELECT book_id, MAX(chapter) FROM verses GROUP BY book_id").fetchall()
     con.close()
     return {b: c for b, c in rows}

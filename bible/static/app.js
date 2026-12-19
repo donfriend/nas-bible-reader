@@ -246,8 +246,28 @@
     var today = $(".day.today"); if (today) today.scrollIntoView({ block: "center" });
   }
 
+  /* ---------- Strong's download ---------- */
+  var dl = $("[data-strongs-download]");
+  if (dl) {
+    var box = $("[data-strongs-status]"), bar2 = box && $("progress", box), msg = box && $("[data-strongs-message]", box);
+    var poll = function () {
+      api("GET", "/api/strongs-status").then(function (s) {
+        box.hidden = false; msg.textContent = s.message;
+        if (s.total) { bar2.max = s.total; bar2.value = s.done; }
+        if (s.installed) { msg.textContent = "Ready — reloading…"; setTimeout(function () { location.reload(); }, 800); return; }
+        if (s.state === "running") setTimeout(poll, 1500);
+        else $("button", dl).disabled = false;
+      });
+    };
+    dl.addEventListener("submit", function (e) {
+      e.preventDefault(); $("button", dl).disabled = true;
+      api("POST", dl.action, {}).then(poll, function () { $("button", dl).disabled = false; });
+    });
+    if (box && !box.hidden) poll();
+  }
+
   /* ---------- offline support ---------- */
-  if ("serviceWorker" in navigator && window.isSecureContext) {
+  if (root.getAttribute("data-desktop") !== "1" && "serviceWorker" in navigator && window.isSecureContext) {
     navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
   }
 })();

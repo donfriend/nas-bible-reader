@@ -53,6 +53,30 @@
   <p class="hint">Importing merges with what's already here; matching verses are updated.</p>
 </section>
 
+<section class="panel" id="strongs">
+  <h2>Strong's word study</h2>
+  {% if has_strongs %}
+  <p>Installed. In the reader, tap a verse and choose <strong>Strong's</strong> to see the Hebrew or Greek behind each word.</p>
+  {% else %}
+  <p class="hint">Adds Hebrew and Greek word meanings for the King James Version. It downloads about 110 MB once and keeps a 10 MB file on this computer.
+  The word tags come from a community project that publishes no licence; the dictionaries are from Open Scriptures (CC BY-SA).</p>
+  <form method="post" action="{{ url_for('main.strongs_download') }}" class="inline" data-strongs-download>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="primary"{% if job.state == 'running' %} disabled{% endif %}>Download Strong's word study</button>
+  </form>
+  <div data-strongs-status{% if job.state == 'idle' %} hidden{% endif %}>
+    <progress max="{{ job.total or 1 }}" value="{{ job.done }}"></progress>
+    <p class="hint" data-strongs-message>{{ job.message }}</p>
+  </div>
+  {% endif %}
+</section>
+
+{% if desktop %}
+<section class="panel">
+  <h2>Where your study is saved</h2>
+  <p class="hint">Your notes, highlights, bookmarks and plans are kept in <code>{{ data_dir }}</code>. Use “Download backup” above to keep a copy somewhere safe.</p>
+</section>
+{% else %}
 <section class="panel">
   <h2>Network access</h2>
   {% if site_pw_env %}
@@ -67,6 +91,7 @@
   {% endif %}
   {% if not fts %}<p class="warn">Fast search isn't available in this Python's SQLite, so search uses a slower method.</p>{% endif %}
 </section>
+{% endif %}
 
 <section class="panel danger-zone">
   <h2>Delete this profile</h2>

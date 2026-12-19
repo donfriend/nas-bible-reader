@@ -1,7 +1,9 @@
 """All pages and JSON endpoints."""
 import json
+import logging
 import re
 import sqlite3
+import threading
 from datetime import date
 
 from flask import (Blueprint, Response, abort, current_app, flash, jsonify, make_response,
@@ -412,7 +414,8 @@ def settings():
     return render_template("settings.html", counts=counts,
                            site_pw=auth.site_password_required(),
                            site_pw_env=bool(current_app.config["SITE_PASSWORD"]),
-                           fts=current_app.config["FTS"])
+                           fts=current_app.config["FTS"], job=_strongs_job,
+                           data_dir=current_app.config["DATA_DIR"])
 
 
 @bp.route("/export/<fmt>")
@@ -446,6 +449,46 @@ def import_():
     except ValueError as e:
         flash(str(e))
     return redirect(url_for("main.settings"))
+
+
+# ---------------------------------------------------------------- optional Strong's download
+
+_strongs_lock = threading.Lock()
+_strongs_job = {"state": "idle", "message": "", "done": 0, "total": 0}
+
+
+def _run_strongs_download(app):
+    from .datafetch import build_strongs
+
+    def progress(done, total):
+        _strongs_job.update(done=done, total=total)
+
+    try:
+        build_strongs(app.config["DATA_DIR"], log=lambda m: _strongs_job.update(message=m),
+                      progress=progress)
+        app.config["STRONGS"] = True
+        _strongs_job.update(state="done", message="Strong's word study is ready.")
+    except Exception as e:  # network errors, disk full, …
+        logging.getLogger("nas-bible").exception("Strong's download failed")
+        _strongs_job.update(state="error", message=f"Download failed: {e}. Check your connection and try again.")
+
+
+@bp.route("/settings/strongs", methods=["POST"])
+def strongs_download():
+    if not current_app.config["STRONGS"]:
+        with _strongs_lock:
+            if _strongs_job["state"] != "running":
+                _strongs_job.update(state="running", message="Starting download…", done=0, total=0)
+                threading.Thread(target=_run_strongs_download, daemon=True,
+                                 args=(current_app._get_current_object(),)).start()
+    if request.headers.get("X-CSRF-Token"):
+        return dict(_strongs_job, installed=current_app.config["STRONGS"])
+    return redirect(url_for("main.settings") + "#strongs")
+
+
+@bp.route("/api/strongs-status")
+def strongs_status():
+    return dict(_strongs_job, installed=current_app.config["STRONGS"])
 
 
 # ---------------------------------------------------------------- app shell

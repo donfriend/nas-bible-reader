@@ -31,6 +31,17 @@ A self-hosted Bible reader and study notebook for your home network. Run it on a
 
 ## Install
 
+### Desktop app (Mac and Windows)
+
+The desktop app runs the reader in its own window, with nothing else to install. Download it from the project's **Releases** page, or from the **Actions** tab (latest build, under *Artifacts*):
+
+- **Mac (Apple Silicon):** open the `.dmg` and drag **NAS Bible Reader** to Applications. The app isn't signed by Apple, so the first time you open it, macOS will refuse; go to **System Settings → Privacy & Security** and click **Open Anyway**.
+- **Windows 10/11:** run `NAS-Bible-Reader-…-Windows-Setup.exe` (no administrator rights needed), or unzip the portable version. Windows SmartScreen may warn about an unrecognised app; choose **More info → Run anyway**.
+
+Your notes, highlights and plans are stored in `~/Library/Application Support/NAS Bible Reader` (Mac) or `%APPDATA%\NAS Bible Reader` (Windows), and are kept when you update or uninstall. Strong's word study can be added from **Settings**.
+
+To build the Mac app yourself, double-click `build-mac.command`. It installs the build tools in a private folder, builds `NAS Bible Reader.app`, copies it to Applications, and brings across study data from a web install in the same folder. Builds for both systems are made by the **Desktop apps** workflow in `.github/workflows/desktop.yml`; push a tag such as `v2.1.0` to publish them as a release.
+
 ### Raspberry Pi / Debian Linux
 
 ```bash
@@ -84,6 +95,8 @@ venv/bin/python scripts/fetch_data.py --strongs
 venv/bin/python -m pytest tests
 NAS_BIBLE_PORT=5001 venv/bin/python app.py
 ```
+
+Desktop app: `desktop.py` starts the server on `127.0.0.1` and opens a pywebview window; `nas-bible-reader.spec` (PyInstaller) and `packaging/` hold the build configuration. Run `python desktop.py` after `pip install -r requirements-desktop.txt` to try it without building, or `python desktop.py --server-only` without a window.
 
 Code layout: `bible/routes.py` (pages and API), `bible/db.py` (databases, migration, search index), `bible/refs.py` (reference parsing and linking), `bible/study.py` (study data, export/import), `bible/search.py`, `bible/lexicon.py`, `bible/plans.py`, `bible/auth.py`, templates in `bible/templates`, CSS/JS in `bible/static`.
 
