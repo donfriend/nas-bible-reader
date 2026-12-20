@@ -9,7 +9,7 @@ from datetime import date
 from flask import (Blueprint, Response, abort, current_app, flash, jsonify, make_response,
                    redirect, render_template, request, send_from_directory, session, url_for)
 
-from . import auth, db, lexicon, plans, search as searchmod, study, xrefs
+from . import __version__, auth, db, lexicon, plans, search as searchmod, study, updater, xrefs
 from .refs import BOOKS, OT_LAST, format_ref, parse_reference
 
 bp = Blueprint("main", __name__)
@@ -273,6 +273,50 @@ def api_strongs(sid):
     return e
 
 
+# ---------------------------------------------------------------- desktop updates
+
+def _auto_update():
+    row = db.study().execute("SELECT value FROM app_settings WHERE key='auto_update'").fetchone()
+    return not row or row[0] != "0"
+
+
+def _update_view(st):
+    keys = ("available", "latest", "notes_url", "kind", "error", "phase", "progress", "message")
+    out = {k: st.get(k) for k in keys}
+    out["current"] = __version__
+    return out
+
+
+@bp.route("/api/update")
+def api_update():
+    if not current_app.config["DESKTOP"]:
+        abort(404)
+    if not _auto_update() and not request.args.get("force"):
+        return dict(_update_view(updater.state), available=False, disabled=True)
+    return _update_view(updater.check(__version__, force=bool(request.args.get("force"))))
+
+
+@bp.route("/api/update/install", methods=["POST"])
+def api_update_install():
+    if not current_app.config["DESKTOP"]:
+        abort(404)
+    quit_app = current_app.config.get("QUIT_HOOK") or (lambda: None)
+    try:
+        return _update_view(updater.install(quit_app))
+    except RuntimeError as e:
+        abort(400, str(e))
+
+
+@bp.route("/settings/updates", methods=["POST"])
+def update_settings():
+    con = db.study()
+    con.execute("INSERT OR REPLACE INTO app_settings VALUES ('auto_update', ?)",
+                ("1" if request.form.get("auto") else "0",))
+    con.commit()
+    flash("Update setting saved.")
+    return redirect(url_for("main.settings") + "#updates")
+
+
 @bp.route("/api/xrefs/<int:b>/<int:c>/<int:v>")
 def api_xrefs(b, c, v):
     return {"reference": format_ref(b, c, v), "refs": xrefs.for_verse(b, c, v)}
@@ -446,6 +490,7 @@ def settings():
                            site_pw_env=bool(current_app.config["SITE_PASSWORD"]),
                            fts=current_app.config["FTS"], job=_strongs_job,
                            xref_count=xrefs.count(), xref_sources=xrefs.sources(),
+                           auto_update=_auto_update(),
                            data_dir=current_app.config["DATA_DIR"])
 
 

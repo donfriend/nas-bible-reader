@@ -304,6 +304,50 @@
     if (box && !box.hidden) poll();
   }
 
+  /* ---------- desktop updates ---------- */
+  var ub = $("#update-bar");
+  if (ub) {
+    var ut = $("[data-update-text]", ub), up = $("[data-update-progress]", ub);
+    var showUpdate = function (s) {
+      if (!s.available || load("skip", "") === s.latest && s.phase === "idle") { ub.hidden = true; return; }
+      ub.hidden = false;
+      $("[data-update-notes]", ub).href = s.notes_url || "#";
+      var auto = s.kind !== "manual";
+      $("[data-update-install]", ub).hidden = !auto || s.phase === "downloading" || s.phase === "installing";
+      $("[data-update-download]", ub).hidden = auto;
+      $("[data-update-download]", ub).href = s.notes_url || "#";
+      $("[data-update-later]", ub).hidden = s.phase === "downloading" || s.phase === "installing";
+      up.hidden = s.phase !== "downloading";
+      up.value = s.progress || 0;
+      ut.textContent = (s.phase === "idle" || !s.phase) ? "Version " + s.latest + " of NAS Bible Reader is available (you have " + s.current + ")."
+        : s.message;
+    };
+    var pollUpdate = function () {
+      api("GET", "/api/update").then(function (s) {
+        showUpdate(s);
+        if (s.phase === "downloading" || s.phase === "installing") setTimeout(pollUpdate, 1000);
+      }, function () {});
+    };
+    $("[data-update-install]", ub).addEventListener("click", function () {
+      api("POST", "/api/update/install", {}).then(function (s) { showUpdate(s); setTimeout(pollUpdate, 800); });
+    });
+    $("[data-update-later]", ub).addEventListener("click", function () {
+      api("GET", "/api/update").then(function (s) { store("skip", s.latest); ub.hidden = true; });
+    });
+    setTimeout(pollUpdate, 1500);
+  }
+  var uc = $("[data-update-check]");
+  if (uc) {
+    uc.addEventListener("click", function () {
+      var st = $("[data-update-status]"); st.textContent = "Checking…";
+      api("GET", "/api/update?force=1").then(function (s) {
+        if (s.error) st.textContent = s.error;
+        else if (s.available) { st.textContent = "Version " + s.latest + " is available."; store("skip", ""); if (ub) showUpdate(s); }
+        else st.textContent = "You're up to date.";
+      });
+    });
+  }
+
   /* ---------- offline support ---------- */
   if (root.getAttribute("data-desktop") !== "1" && "serviceWorker" in navigator && window.isSecureContext) {
     navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});

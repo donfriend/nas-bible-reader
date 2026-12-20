@@ -47,6 +47,8 @@ Runs in its own window with nothing else to install.
 
 The apps aren't signed with paid certificates, so the first launch needs one extra click: **More info → Run anyway** on Windows, or **System Settings → Privacy & Security → Open Anyway** on a Mac. The guides walk through it.
 
+The apps update themselves: when a new release is published, they show an **Update now** bar, then download, verify and install it.
+
 Study data is kept in `%APPDATA%\NAS Bible Reader` (Windows) or `~/Library/Application Support/NAS Bible Reader` (Mac), so updating or uninstalling keeps your notes. Strong's word study can be added from **Settings**.
 
 **Building the apps.** The **Desktop apps** workflow (`.github/workflows/desktop.yml`) builds and tests all of the downloads on every pull request that touches the desktop code. Push a tag such as `v2.1.0` and it publishes them as a release, which the links above point to. To build the Mac app on your own Mac, double-click `build-mac.command`; it installs the build tools in a private folder, builds `NAS Bible Reader.app`, copies it to Applications, and brings across study data from a web install in the same folder.

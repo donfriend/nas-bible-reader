@@ -93,6 +93,20 @@
 </section>
 
 {% if desktop %}
+<section class="panel" id="updates">
+  <h2>Updates</h2>
+  <p>You're using version {{ version }}. <span data-update-status></span></p>
+  <div class="row">
+    <button type="button" data-update-check>Check for updates now</button>
+  </div>
+  <form method="post" action="{{ url_for('main.update_settings') }}" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label><input type="checkbox" name="auto" value="1"{% if auto_update %} checked{% endif %}> Check for updates automatically</label>
+    <button type="submit">Save</button>
+  </form>
+  <p class="hint">The app asks GitHub for the latest version when it starts. Updates are checked against GitHub's fingerprint before installing, and your notes are never touched.</p>
+</section>
+
 <section class="panel">
   <h2>Where your study is saved</h2>
   <p class="hint">Your notes, highlights, bookmarks and plans are kept in <code>{{ data_dir }}</code>. Use “Download backup” above to keep a copy somewhere safe.</p>

@@ -29,7 +29,9 @@ Your notes, highlights, bookmarks and reading plans are saved in `~/Library/Appl
 
 ## Updating
 
-Download the newest `.dmg` and drag the app into Applications again, choosing **Replace**. Your data stays.
+From version 2.2 on, the app checks for updates when it starts. When a new version is out, a yellow bar appears at the top: click **Update now** and the app downloads the update, checks it against GitHub's fingerprint, replaces itself and reopens. You won't see the security warning again for updates. Your notes stay as they are. Click **Later** to skip that version; you can always use **Settings → Updates → Check for updates now**, or turn automatic checks off there.
+
+Updating from 2.1 to 2.2 has to be done once by hand: download the newest `.dmg` and drag the app into Applications, choosing **Replace**.
 
 ## Uninstalling
 

@@ -78,7 +78,7 @@ def start_server(data_dir, port):
     })
     server = create_server(app, host="127.0.0.1", port=port, threads=6)
     threading.Thread(target=server.run, name="waitress", daemon=True).start()
-    return server
+    return server, app
 
 
 ERROR_PAGE = """<!doctype html><meta charset="utf-8"><title>{title}</title>
@@ -101,13 +101,13 @@ def main(argv=None):
     port = free_port()
 
     try:
-        server = start_server(data_dir, port)
+        server, flask_app = start_server(data_dir, port)
         url = f"http://127.0.0.1:{port}/"
         log.info("Serving %s (data in %s)", url, data_dir)
         error = None
     except Exception as e:  # show the problem instead of silently quitting
         log.exception("Startup failed")
-        server, url, error = None, None, e
+        server, flask_app, url, error = None, None, None, e
 
     if args.server_only:
         if error:
@@ -128,8 +128,10 @@ def main(argv=None):
             title=APP_NAME, error=escape(str(error)),
             log=escape(os.path.join(data_dir, "logs", "app.log"))), width=720, height=480)
     else:
-        webview.create_window(APP_NAME, url, width=1180, height=900, min_size=(420, 520),
-                              text_select=True, background_color="#F4F0E6")
+        window = webview.create_window(APP_NAME, url, width=1180, height=900, min_size=(420, 520),
+                                       text_select=True, background_color="#F4F0E6")
+        # Lets the updater close the app once the new version is ready to install.
+        flask_app.config["QUIT_HOOK"] = window.destroy
     # Not private: keeps the sign-in cookie and display preferences between launches.
     webview.start(private_mode=False, storage_path=os.path.join(data_dir, "webview"))
     if server:
