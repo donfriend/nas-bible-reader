@@ -1,13 +1,14 @@
 # Every app route is served by the single-page app. Data files and assets are real files and are served first.
-/read/*      /index.html  200
-/search      /index.html  200
-/topics      /index.html  200
-/topic/*     /index.html  200
-/doctrine/*  /index.html  200
-/word/*      /index.html  200
-/devotional  /index.html  200
-/plans       /index.html  200
-/plans/*     /index.html  200
-/study       /index.html  200
-/prayer      /index.html  200
-/settings    /index.html  200
+# Rewrite to "/" rather than "/index.html": Pages answers /index.html with a redirect to /, which turned /settings into the home page.
+/read/*      /  200
+/search      /  200
+/topics      /  200
+/topic/*     /  200
+/doctrine/*  /  200
+/word/*      /  200
+/devotional  /  200
+/plans       /  200
+/plans/*     /  200
+/study       /  200
+/prayer      /  200
+/settings    /  200
