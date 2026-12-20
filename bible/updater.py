@@ -30,11 +30,13 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.request
 
 log = logging.getLogger("nas-bible.update")
 
-REPO = os.environ.get("NAS_BIBLE_UPDATE_REPO", "donfriend/nas-bible-reader")
+# Installers and release notes are published to this public repository; the code repository is private.
+REPO = os.environ.get("NAS_BIBLE_UPDATE_REPO", "nfrienddeveloper/nas-bible-reader-releases")
 CHECK_EVERY = 6 * 3600
 RETRY_PENDING = 5 * 60  # recheck sooner while a new release's downloads are still uploading
 WIN_SETUP = "NAS-Bible-Reader-Windows-Setup.exe"
@@ -66,11 +68,38 @@ def _ssl_context():
         return ssl.create_default_context()
 
 
+class RateLimited(Exception):
+    """GitHub refused because this network used up its hourly allowance of checks."""
+    def __init__(self, reset_at):
+        super().__init__("GitHub rate limit")
+        self.reset_at = reset_at
+
+
+_blocked_until = [0.0]
+_etags = {}  # url -> (etag, parsed body): a "not changed" answer doesn't count toward GitHub's limit
+
+
 def _fetch_json(url):
-    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json",
-                                               "User-Agent": "NAS-Bible-Reader-Updater"})
-    with urllib.request.urlopen(req, timeout=15, context=_ssl_context()) as r:
-        return json.load(r)
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "NAS-Bible-Reader-Updater"}
+    cached = _etags.get(url)
+    if cached:
+        headers["If-None-Match"] = cached[0]
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=15, context=_ssl_context()) as r:
+            body = json.load(r)
+            if r.headers.get("ETag"):
+                _etags[url] = (r.headers["ETag"], body)
+            return body
+    except urllib.error.HTTPError as e:
+        if e.code == 304 and cached:
+            return cached[1]
+        if e.code in (403, 429) and (e.headers.get("X-RateLimit-Remaining") == "0" or e.headers.get("Retry-After")):
+            reset = e.headers.get("X-RateLimit-Reset")
+            wait = e.headers.get("Retry-After")
+            reset_at = float(reset) if reset else time.time() + float(wait or 3600)
+            raise RateLimited(reset_at)
+        raise
 
 
 def _writable(folder):
@@ -136,10 +165,16 @@ def check(current, force=False):
     with _lock:
         if not force and time.time() - state["checked_at"] < CHECK_EVERY:
             return dict(state)
+        if time.time() < _blocked_until[0]:
+            return dict(state)  # GitHub asked us to wait; asking again only extends the wait
         state["checked_at"] = time.time()
     try:
         rel = _fetch_json(f"https://api.github.com/repos/{REPO}/releases/latest")
         tag = rel.get("tag_name", "")
+        if parse_version(tag):  # the update check already has this release's notes: no second request
+            v = tag.lstrip("v")
+            _notes_cache.setdefault(v, {"version": v, "title": rel.get("name") or f"Version {v}",
+                                        "date": (rel.get("published_at") or "")[:10], "body": rel.get("body") or ""})
         assets = {a["name"]: a for a in rel.get("assets", [])}
         kind = install_kind()
         want = {"windows-installer": WIN_SETUP, "windows-exe": WIN_EXE,
@@ -161,10 +196,19 @@ def check(current, force=False):
                 asset_digest=(asset.get("digest") or "") if asset else "",
                 asset_size=asset.get("size") if asset else None,
             )
-    except Exception as e:  # offline, rate-limited, …: just try again later
+    except RateLimited as e:
+        _blocked_until[0] = e.reset_at
+        log.info("Update check rate-limited until %s", time.ctime(e.reset_at))
+        when = time.strftime("%I:%M %p", time.localtime(e.reset_at)).lstrip("0")
+        with _lock:
+            state.update(error=f"GitHub is pausing update checks from this network for a while. "
+                               f"The app will try again after {when}.",
+                         checked_at=e.reset_at + 60 - CHECK_EVERY)
+    except Exception as e:  # offline, a server hiccup…: just try again later
         log.info("Update check failed: %s", e)
         with _lock:
-            state.update(error="Couldn't check for updates (are you online?)")
+            state.update(error="Couldn't reach GitHub to check for updates. Are you online?",
+                         checked_at=time.time() - CHECK_EVERY + RETRY_PENDING)
     return dict(state)
 
 

@@ -1,12 +1,12 @@
 # Install NAS Bible Reader on a Mac
 
-Works on Macs with Apple Silicon (M1, M2, M3, M4 or later). To check: **Apple menu → About This Mac**; the "Chip" line should say Apple. Intel Macs aren't supported by this download, but they can use the [web version](../README.md#macos).
+Works on Macs with Apple Silicon (M1, M2, M3, M4 or later). To check: **Apple menu → About This Mac**; the "Chip" line should say Apple. Intel Macs aren't supported by this download.
 
 ## Download
 
-[![Download for Mac](https://img.shields.io/badge/Download%20for%20Mac-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Mac.dmg)
+[![Download for Mac](https://img.shields.io/badge/Download%20for%20Mac-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/nfrienddeveloper/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Mac.dmg)
 
-All downloads: [Releases page](https://github.com/donfriend/nas-bible-reader/releases/latest)
+All downloads: [Releases page](https://github.com/nfrienddeveloper/nas-bible-reader-releases/releases/latest)
 
 ## Install
 
