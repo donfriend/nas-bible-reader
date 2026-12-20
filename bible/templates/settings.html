@@ -102,7 +102,7 @@
 {% if desktop %}
 <section class="panel" id="updates">
   <h2>Updates</h2>
-  <p>You're using version {{ version }}. <a href="https://github.com/donfriend/nas-bible-reader/releases/tag/v{{ version }}" target="_blank" rel="noopener">What's new in this version</a> <span data-update-status></span></p>
+  <p>You're using version {{ version }}. <button type="button" class="linkbtn" data-notes-open="{{ version }}">What's new in this version</button> <span data-update-status></span></p>
   <div class="row">
     <button type="button" data-update-check>Check for updates now</button>
   </div>

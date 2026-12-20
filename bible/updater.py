@@ -168,6 +168,21 @@ def check(current, force=False):
     return dict(state)
 
 
+_notes_cache = {}
+
+
+def release_notes(version):
+    """Title, date and Markdown notes for one release, cached for the session."""
+    v = (version or "").lstrip("v")
+    if not parse_version(v):
+        raise ValueError("Not a version number.")
+    if v not in _notes_cache:
+        rel = _fetch_json(f"https://api.github.com/repos/{REPO}/releases/tags/v{v}")
+        _notes_cache[v] = {"version": v, "title": rel.get("name") or f"Version {v}",
+                           "date": (rel.get("published_at") or "")[:10], "body": rel.get("body") or ""}
+    return _notes_cache[v]
+
+
 # ---------------------------------------------------------------- installing
 
 def _download(url, dest, size=None):

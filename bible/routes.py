@@ -321,6 +321,18 @@ def api_update():
     return _update_view(updater.check(__version__, force=bool(request.args.get("force"))))
 
 
+@bp.route("/api/release-notes/<version>")
+def api_release_notes(version):
+    if not current_app.config["DESKTOP"]:
+        abort(404)
+    try:
+        return updater.release_notes(version)
+    except ValueError:
+        abort(404)
+    except Exception:
+        return {"error": "Couldn't load the release notes. Are you online?"}, 502
+
+
 @bp.route("/api/update/install", methods=["POST"])
 def api_update_install():
     if not current_app.config["DESKTOP"]:

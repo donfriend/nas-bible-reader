@@ -385,14 +385,83 @@
     }
   }
 
+  /* ---------- release notes pop-up (desktop) ---------- */
+  var rn = $("#rnmodal"), openNotes = function () {};
+  if (rn) {
+    var rnBody = $("#rn-body"), rnTitle = $("#rn-title");
+    var inline = function (parent, text) {
+      // **bold** (which may contain *italic*) and *italic*; everything else as plain text, never HTML
+      text.split(/(\*\*.+?\*\*)/).forEach(function (chunk) {
+        if (!chunk) return;
+        var target = parent;
+        if (/^\*\*.+\*\*$/.test(chunk)) {
+          target = document.createElement("strong"); parent.appendChild(target); chunk = chunk.slice(2, -2);
+        }
+        chunk.split(/(\*[^*]+\*)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\*[^*]+\*$/.test(part)) { var em = document.createElement("em"); em.textContent = part.slice(1, -1); target.appendChild(em); }
+          else target.appendChild(document.createTextNode(part));
+        });
+      });
+    };
+    var renderNotes = function (md) {
+      var frag = document.createDocumentFragment(), list = null, para = null;
+      md.replace(/\r/g, "").split("\n").forEach(function (line) {
+        var t = line.trim();
+        if (!t) { list = null; para = null; return; }
+        var m = t.match(/^[-*]\s+(.*)$/);
+        var h = t.match(/^#{1,6}\s+(.*)$/);
+        if (m) {
+          if (!list) { list = document.createElement("ul"); frag.appendChild(list); }
+          var li = document.createElement("li"); inline(li, m[1]); list.appendChild(li); para = null;
+        } else if (h) {
+          var hh = document.createElement("h3"); inline(hh, h[1]); frag.appendChild(hh); list = null; para = null;
+        } else if (para) {
+          para.appendChild(document.createTextNode(" ")); inline(para, t);
+        } else {
+          para = document.createElement("p"); inline(para, t); frag.appendChild(para); list = null;
+        }
+      });
+      return frag;
+    };
+    var rnClose = function () { rn.hidden = true; document.documentElement.classList.remove("xm-open"); };
+    openNotes = function (version) {
+      rn.hidden = false; document.documentElement.classList.add("xm-open");
+      rnTitle.textContent = "What's new in " + version; rnBody.textContent = "Loading…";
+      $(".xm-close", rn).focus();
+      fetch("/api/release-notes/" + encodeURIComponent(version), { credentials: "same-origin", headers: { "Accept": "application/json" } })
+        .then(function (r) { return r.json(); })
+        .then(function (n) {
+          rnBody.textContent = "";
+          if (n.error) { rnBody.textContent = n.error; return; }
+          rnTitle.textContent = n.title || ("What's new in " + version);
+          if (n.date) { var d = document.createElement("p"); d.className = "hint"; d.textContent = "Released " + n.date; rnBody.appendChild(d); }
+          rnBody.appendChild(renderNotes(n.body || "No notes for this version."));
+          rnBody.scrollTop = 0;
+        }, function () { rnBody.textContent = "Couldn't load the release notes. Are you online?"; });
+    };
+    $$("[data-rn-close]", rn).forEach(function (b) { b.addEventListener("click", rnClose); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !rn.hidden) rnClose(); });
+    $$("[data-notes-open]").forEach(function (b) {
+      b.addEventListener("click", function () { openNotes(b.dataset.notesOpen); });
+    });
+    // Just updated? Show what's new once.
+    var cur = rn.dataset.current, seen = load("seenVersion", "");
+    if (seen && seen !== cur) setTimeout(function () { openNotes(cur); }, 600);
+    store("seenVersion", cur);
+  }
+
   /* ---------- desktop updates ---------- */
   var ub = $("#update-bar");
   if (ub) {
     var ut = $("[data-update-text]", ub), up = $("[data-update-progress]", ub);
+    $("[data-update-notes]", ub).addEventListener("click", function () {
+      var v = this.dataset.version; if (v) openNotes(v);
+    });
     var showUpdate = function (s) {
       if (!s.available || load("skip", "") === s.latest && s.phase === "idle") { ub.hidden = true; return; }
       ub.hidden = false;
-      $("[data-update-notes]", ub).href = s.notes_url || "#";
+      $("[data-update-notes]", ub).dataset.version = s.latest || "";
       var auto = s.kind !== "manual";
       $("[data-update-install]", ub).hidden = !auto || s.phase === "downloading" || s.phase === "installing";
       $("[data-update-download]", ub).hidden = auto;
