@@ -296,3 +296,8 @@ button.linkbtn, .panel button.linkbtn { background: none; border: 0; box-shadow:
 .rn-body li { margin: 0 0 8px; line-height: 1.5; }
 .rn-body p { margin: 0 0 10px; line-height: 1.55; }
 .rn-body h3 { font-size: 16px; margin: 14px 0 6px; }
+
+/* ---------- search options ---------- */
+.search-more { flex-basis: 100%; font-size: 15px; color: var(--muted); }
+.search-more summary { cursor: pointer; padding: 4px 0; }
+.search-more label { display: inline-flex; gap: 8px; align-items: center; margin-top: 6px; }

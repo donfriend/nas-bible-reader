@@ -207,6 +207,10 @@ def fts_available():
         return False
 
 
+# Bump when the index format changes so existing installs rebuild it.
+INDEX_VERSION = "2-porter"
+
+
 def build_index(app, codes):
     """(Re)build the FTS5 index for each translation whose file changed."""
     path = data_path("index.sqlite", app)
@@ -216,7 +220,7 @@ def build_index(app, codes):
         for code in codes:
             src = text_path(code + ".sqlite", app)
             st = os.stat(src)
-            stamp = f"{st.st_size}-{int(st.st_mtime)}"
+            stamp = f"{INDEX_VERSION}-{st.st_size}-{int(st.st_mtime)}"
             row = con.execute("SELECT stamp FROM meta WHERE name=?", (code,)).fetchone()
             if row and row[0] == stamp:
                 continue
@@ -224,7 +228,7 @@ def build_index(app, codes):
             con.execute(f"DROP TABLE IF EXISTS fts_{code}")
             con.execute(f"""CREATE VIRTUAL TABLE fts_{code} USING fts5(
                 text, book_id UNINDEXED, chapter UNINDEXED, number UNINDEXED,
-                tokenize='unicode61 remove_diacritics 2')""")
+                tokenize='porter unicode61 remove_diacritics 2')""")
             s = _ro(src)
             rows = s.execute("SELECT id, text, book_id, chapter, number FROM verses "
                              "ORDER BY book_id, chapter, number").fetchall()

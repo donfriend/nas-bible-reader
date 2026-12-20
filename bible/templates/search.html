@@ -6,9 +6,6 @@
   <h1>Scripture search</h1>
   <form class="searchform" method="get" action="{{ url_for('main.search') }}">
     <input type="search" name="q" value="{{ q }}" placeholder="Words, a phrase, or a reference" aria-label="Search terms" required autofocus>
-    <select name="mode" aria-label="Match">
-      {% for k, label in modes.items() %}<option value="{{ k }}" {% if k == mode %}selected{% endif %}>{{ label }}</option>{% endfor %}
-    </select>
     <select name="scope" aria-label="Testament">
       <option value="">Whole Bible</option>
       <option value="ot" {% if scope == 'ot' %}selected{% endif %}>Old Testament</option>
@@ -19,8 +16,14 @@
       {% for b in books %}<option value="{{ loop.index }}" {% if loop.index == book_filter %}selected{% endif %}>{{ b }}</option>{% endfor %}
     </select>
     <button type="submit" class="primary">Search</button>
+    <details class="search-more"{% if mode != 'all' %} open{% endif %}>
+      <summary>More options</summary>
+      <label>Match <select name="mode">
+        {% for k, label in modes.items() %}<option value="{{ k }}" {% if k == mode %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+    </details>
   </form>
-  <p class="hint">Searching the {{ translations[code][0] }}. Change the translation from the reader.</p>
+  <p class="hint">Searching the {{ translations[code][0] }}. Every form of a word is found: <em>go</em> also finds <em>went</em>, <em>goeth</em> and <em>gone</em>. Put words in "quotes" for an exact phrase. Change the translation from the reader.</p>
 </section>
 
 {% if ref %}
@@ -30,6 +33,7 @@
 {% if res %}
 <section class="panel results">
   <h2>{{ "{:,}".format(res.total) }} verse{{ '' if res.total == 1 else 's' }} found</h2>
+  {% if res.note %}<p class="hint">{{ res.note }}</p>{% endif %}
   {% if res.by_book|length > 1 %}
   <details class="bybook"><summary>By book</summary>
     <ul>{% for b, n in res.by_book %}<li><a href="{{ url_for('main.search', q=q, mode=mode, book=b) }}">{{ books[b-1] }}</a> <span class="count">{{ n }}</span></li>{% endfor %}</ul>
