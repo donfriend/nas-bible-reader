@@ -986,3 +986,35 @@ def test_no_flowing_column_layouts_with_spanning_cards():
     import os, re
     css = open(os.path.join(os.path.dirname(__file__), "..", "bible", "static", "app.css")).read()
     assert "column-span" not in css
+
+
+def test_update_check_explains_github_rate_limit(data_dir, monkeypatch):
+    import time
+    from bible import updater
+    calls = []
+    def limited(url):
+        calls.append(url)
+        raise updater.RateLimited(time.time() + 1800)
+    monkeypatch.setattr(updater, "_fetch_json", limited)
+    monkeypatch.setattr(updater, "_blocked_until", [0.0])
+    updater.state.update(checked_at=0, phase="idle", error=None)
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "t", "DESKTOP": True})
+    c = app.test_client()
+    s = c.get("/api/update?force=1").json
+    assert "pausing update checks" in s["error"] and "try again after" in s["error"]
+    c.get("/api/update?force=1")
+    assert len(calls) == 1  # doesn't keep asking while GitHub says wait
+    assert c.get("/api/release-notes/9.9.9").status_code == 503
+
+
+def test_update_check_reuses_notes_from_latest(data_dir, monkeypatch):
+    from bible import updater
+    rel = {"tag_name": "v9.1.0", "name": "NAS Bible Reader 9.1.0", "body": "- new", "published_at": "2026-12-20T00:00:00Z",
+           "html_url": "https://x", "assets": []}
+    calls = []
+    monkeypatch.setattr(updater, "_fetch_json", lambda url: calls.append(url) or rel)
+    monkeypatch.setattr(updater, "_blocked_until", [0.0])
+    updater._notes_cache.clear()
+    updater.state.update(checked_at=0, phase="idle")
+    updater.check("1.0.0", force=True)
+    assert updater.release_notes("9.1.0")["body"] == "- new" and len(calls) == 1

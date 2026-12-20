@@ -331,6 +331,8 @@ def api_release_notes(version):
         return updater.release_notes(version)
     except ValueError:
         abort(404)
+    except updater.RateLimited:
+        return {"error": "GitHub is pausing requests from this network for a while. Try again in a little while."}, 503
     except Exception:
         return {"error": "Couldn't load the release notes. Are you online?"}, 502
 
