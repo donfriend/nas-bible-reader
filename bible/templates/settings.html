@@ -37,6 +37,7 @@
     <button type="button" data-theme-set="dark">Dark</button>
     <button type="button" data-theme-set="auto">Match system</button>
     <button type="button" data-layout-toggle>Verse-by-verse / paragraph</button>
+    <button type="button" data-xrefs-toggle aria-pressed="false">Cross-references on/off</button>
   </div>
 </section>
 
@@ -51,6 +52,26 @@
     <button type="submit">Import</button>
   </form>
   <p class="hint">Importing merges with what's already here; matching verses are updated.</p>
+</section>
+
+<section class="panel" id="xrefs">
+  <h2>Cross-references</h2>
+  <p>{% if xref_count %}{{ "{:,}".format(xref_count) }} cross-references loaded.{% else %}No cross-references loaded yet.{% endif %}
+  Turn them on or off with the <strong>Cross-refs</strong> button in the reader. Tap a verse and choose <strong>Related</strong> to see them with the verse text.</p>
+  {% for src, n in xref_sources %}
+  <form method="post" action="{{ url_for('main.xrefs_settings') }}" class="inline" data-confirm="Remove all {{ n }} cross-references from “{{ src }}”?">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="source" value="{{ src }}">
+    <span>“{{ src }}”: {{ "{:,}".format(n) }}</span> <button type="submit">Remove</button>
+  </form>
+  {% endfor %}
+  <form method="post" action="{{ url_for('main.xrefs_settings') }}" enctype="multipart/form-data" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="import">
+    <label>Cross-reference file (CSV or JSON) <input type="file" name="file" accept=".csv,.json,text/csv,application/json" required></label>
+    <label>Name for this set <input name="source" maxlength="60" placeholder="e.g. My AI cross-references"></label>
+    <label><input type="checkbox" name="replace" value="1"> Replace a set with the same name</label>
+    <button type="submit" class="primary">Import cross-references</button>
+  </form>
+  <p class="hint">Columns: <code>from,to,note,weight</code>, e.g. <code>John 3:16,Romans 5:8,God's love shown,5</code>. Only <code>from</code> and <code>to</code> are required; <code>to</code> can be a range like <code>1 John 4:9-10</code>. Higher weights are listed first.</p>
 </section>
 
 <section class="panel" id="strongs">

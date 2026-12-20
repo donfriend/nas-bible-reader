@@ -46,6 +46,19 @@
       toast(v === "para" ? "Paragraph layout" : "Verse-by-verse layout");
     });
   });
+  function syncXrefs() {
+    var on = root.getAttribute("data-xrefs") === "1";
+    $$("[data-xrefs-toggle]").forEach(function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  }
+  $$("[data-xrefs-toggle]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var on = root.getAttribute("data-xrefs") === "1" ? "0" : "1";
+      root.setAttribute("data-xrefs", on); store("xrefs", on); syncXrefs();
+      toast(on === "1" ? "Cross-references shown" : "Cross-references hidden");
+    });
+  });
+  syncXrefs();
+
   function syncReading() {
     var on = root.getAttribute("data-reading") === "1";
     $$("[data-reading-toggle]").forEach(function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "Exit reading mode" : "Reading mode"; });
@@ -156,6 +169,8 @@
         copy(location.origin + location.pathname + "#v" + v, "Link copied");
       } else if (act === "words") {
         showWords(v);
+      } else if (act === "related") {
+        showRelated(v);
       }
     });
 
@@ -209,6 +224,29 @@
       var def = document.createElement("div"); def.className = "lexdef";
       def.textContent = "Tap a number to see its meaning.";
       panel.appendChild(list); panel.appendChild(def);
+    }, function () { panel.hidden = true; });
+  }
+
+  function showRelated(v) {
+    var panel = $("#ab-words-panel");
+    $("#ab-note").hidden = true; panel.hidden = false; panel.textContent = "Loading…";
+    api("GET", "/api/xrefs/" + art.dataset.book + "/" + art.dataset.chapter + "/" + v).then(function (r) {
+      panel.textContent = "";
+      if (!r.refs.length) {
+        panel.textContent = "No cross-references for this verse yet. You can import a set in Settings.";
+        return;
+      }
+      var list = document.createElement("div"); list.className = "relist";
+      r.refs.forEach(function (x) {
+        var row = document.createElement("div"); row.className = "rel";
+        var a = document.createElement("a"); a.className = "rref";
+        a.href = "/read/" + x.book + "/" + x.chapter + "#v" + x.verse; a.textContent = x.label;
+        row.appendChild(a);
+        if (x.note) { var n = document.createElement("span"); n.className = "hint"; n.textContent = " — " + x.note; row.appendChild(n); }
+        var p = document.createElement("p"); p.textContent = x.text; row.appendChild(p);
+        list.appendChild(row);
+      });
+      panel.appendChild(list);
     }, function () { panel.hidden = true; });
   }
 

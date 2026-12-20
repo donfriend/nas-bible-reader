@@ -387,3 +387,44 @@ def test_strongs_download_from_settings(data_dir, monkeypatch):
     assert c.get("/api/strongs-status").json["installed"]
     assert c.get("/api/words/43/3/16").status_code == 200
     assert 'data-act="words"' in c.get("/read/43/3").get_data(as_text=True)
+
+
+# ---------------------------------------------------------------- cross-references
+
+def _import(c, tok, content, name, **extra):
+    import io
+    data = {"csrf_token": tok, "action": "import", "file": (io.BytesIO(content.encode()), name)}
+    data.update(extra)
+    return c.post("/settings/xrefs", data=data, content_type="multipart/form-data",
+                  follow_redirects=True).get_data(as_text=True)
+
+
+def test_crossrefs_csv_json_and_display(client):
+    tok = csrf(client)
+    html = client.get("/read/43/3").get_data(as_text=True)
+    assert "data-xrefs-toggle" in html and 'class="xrefs"' not in html
+    csv_text = ("from,to,note,weight\n"
+                "John 3:16,Romans 5:8,God's love shown,5\n"
+                "Jn 3:16,Psalm 23:1,,1\n"
+                "nonsense,Romans 5:8,,\n")
+    page = _import(client, tok, csv_text, "mine.csv", source="My AI refs")
+    assert "Imported 2 cross-references" in page and "Skipped 1" in page
+    js = '[{"from": "John 3:17", "to": "Revelation 22:21", "note": "grace"}]'
+    assert "Imported 1 cross-references" in _import(client, tok, js, "more.json")
+    html = client.get("/read/43/3").get_data(as_text=True)
+    assert 'class="xrefs"' in html and 'href="/read/45/8#v28"' not in html
+    assert '>Rom 5:8</a>' in html and 'href="/read/45/5#v8"' in html and html.index("Rom 5:8") < html.index("Ps 23:1")  # weight order
+    refs = client.get("/api/xrefs/43/3/16").json["refs"]
+    assert refs[0]["label"] == "Romans 5:8" and refs[0]["note"] == "God's love shown"
+    # replace a set, then remove it
+    page = _import(client, tok, "from,to\nJohn 3:16,Romans 8:28\n", "mine.csv", source="My AI refs", replace="1")
+    assert [r["label"] for r in client.get("/api/xrefs/43/3/16").json["refs"]] == ["Romans 8:28"]
+    assert "“My AI refs”" in client.get("/settings").get_data(as_text=True)
+    client.post("/settings/xrefs", data={"csrf_token": tok, "action": "delete", "source": "My AI refs"})
+    assert client.get("/api/xrefs/43/3/16").json["refs"] == []
+
+
+def test_crossrefs_bad_file(client):
+    tok = csrf(client)
+    assert "needs a header row" in _import(client, tok, "a,b\n1,2\n", "x.csv").replace("&#34;", '"')
+    assert "couldn" in _import(client, tok, "[not json", "x.json")

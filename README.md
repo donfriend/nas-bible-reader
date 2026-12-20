@@ -21,6 +21,7 @@ Install guides: [Windows](docs/install-windows.md) · [Mac](docs/install-mac.md)
 **Study**
 - Tap any verse for bookmarks, five highlight colours, notes, copy and share link. Everything saves instantly without reloading the page.
 - Notes with tags; Bible references you type in a note (e.g. "see Rom 5:8") become links
+- Cross-references you can switch on or off: related verses under each verse, plus a **Related** list with the verse text. Import your own sets (CSV or JSON), including ones made with AI; see [Cross-references](docs/cross-references.md)
 - My Study page listing notes, highlights and bookmarks, filterable by tag, colour or text
 - Optional: Strong's numbers for KJV words with Hebrew and Greek dictionary entries, and every verse that uses each word (see the licensing note below)
 - Reading plans (Bible in a Year, Bible in 90 Days, New Testament in 90 Days, Gospels in 30 Days, Psalms and Proverbs in a Month) with progress tracking

@@ -9,7 +9,7 @@ from datetime import date
 from flask import (Blueprint, Response, abort, current_app, flash, jsonify, make_response,
                    redirect, render_template, request, send_from_directory, session, url_for)
 
-from . import auth, db, lexicon, plans, search as searchmod, study
+from . import auth, db, lexicon, plans, search as searchmod, study, xrefs
 from .refs import BOOKS, OT_LAST, format_ref, parse_reference
 
 bp = Blueprint("main", __name__)
@@ -69,12 +69,13 @@ def read(book, chapter):
             "SELECT number, text FROM verses WHERE book_id=? AND chapter=?", (book, chapter)))
     bm, hl, notes = study.chapter_data(auth.uid(), book, chapter)
     rendered = {v: study.render_note(n["note"], chapters) for v, n in notes.items()}
+    related = xrefs.for_chapter(book, chapter)
     prev = (book, chapter - 1) if chapter > 1 else ((book - 1, chapters[book - 1]) if book > 1 else None)
     nxt = (book, chapter + 1) if chapter < chapters[book] else ((book + 1, 1) if book < 66 else None)
     resp = make_response(render_template(
         "read.html", book=book, chapter=chapter, book_name=BOOKS[book - 1], verses=verses,
         parallel=parallel, code=code, par=par, bookmarked=bm, highlights=hl, notes=notes,
-        rendered=rendered, prev=prev, next=nxt, colors=study.COLORS))
+        rendered=rendered, prev=prev, next=nxt, colors=study.COLORS, related=related))
     resp.set_cookie("last", f"{book}/{chapter}", max_age=YEAR, samesite="Lax")
     if "t" in request.args:
         resp.set_cookie("trans", code, max_age=YEAR, samesite="Lax")
@@ -272,6 +273,35 @@ def api_strongs(sid):
     return e
 
 
+@bp.route("/api/xrefs/<int:b>/<int:c>/<int:v>")
+def api_xrefs(b, c, v):
+    return {"reference": format_ref(b, c, v), "refs": xrefs.for_verse(b, c, v)}
+
+
+@bp.route("/settings/xrefs", methods=["POST"])
+def xrefs_settings():
+    action = request.form.get("action")
+    if action == "delete":
+        n = xrefs.delete_source(request.form.get("source", ""))
+        flash(f"Removed {n:,} cross-references.")
+    else:
+        f = request.files.get("file")
+        if not f or not f.filename:
+            flash("Choose a CSV or JSON file of cross-references first.")
+        else:
+            try:
+                r = xrefs.import_file(f.read(), f.filename, request.form.get("source") or f.filename.rsplit(".", 1)[0],
+                                      replace=bool(request.form.get("replace")))
+                msg = f"Imported {r['added']:,} cross-references into “{r['source']}”."
+                if r["skipped"]:
+                    msg += f" Skipped {r['skipped']:,} rows that couldn't be read"
+                    msg += (": " + "; ".join(r["errors"][:5])) if r["errors"] else "."
+                flash(msg)
+            except ValueError as e:
+                flash(str(e))
+    return redirect(url_for("main.settings") + "#xrefs")
+
+
 @bp.route("/api/plan/<pid>/day/<int:day>", methods=["POST"])
 def api_plan_day(pid, day):
     if pid not in plans.PLANS or not 1 <= day <= plans.PLANS[pid][2]:
@@ -415,6 +445,7 @@ def settings():
                            site_pw=auth.site_password_required(),
                            site_pw_env=bool(current_app.config["SITE_PASSWORD"]),
                            fts=current_app.config["FTS"], job=_strongs_job,
+                           xref_count=xrefs.count(), xref_sources=xrefs.sources(),
                            data_dir=current_app.config["DATA_DIR"])
 
 

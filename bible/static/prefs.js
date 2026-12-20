@@ -6,6 +6,7 @@
   d.setAttribute("data-theme", get("theme", "auto"));
   d.setAttribute("data-layout", get("layout", "verse"));
   d.setAttribute("data-reading", get("reading", "0"));
+  d.setAttribute("data-xrefs", get("xrefs", "0"));
   var step = parseInt(get("font", "0"), 10) || 0;
   d.style.setProperty("--fs-step", String(step));
 })();
