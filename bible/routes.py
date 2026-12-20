@@ -328,6 +328,9 @@ def xrefs_settings():
     if action == "delete":
         n = xrefs.delete_source(request.form.get("source", ""))
         flash(f"Removed {n:,} cross-references.")
+    elif action == "restore":
+        n = xrefs.load_builtin(force=True)
+        flash(f"Added back {n:,} built-in cross-references.")
     else:
         f = request.files.get("file")
         if not f or not f.filename:
@@ -490,6 +493,7 @@ def settings():
                            site_pw_env=bool(current_app.config["SITE_PASSWORD"]),
                            fts=current_app.config["FTS"], job=_strongs_job,
                            xref_count=xrefs.count(), xref_sources=xrefs.sources(),
+                           xref_restore=xrefs.builtin_available() and xrefs.builtin_removed(),
                            auto_update=_auto_update(),
                            data_dir=current_app.config["DATA_DIR"])
 

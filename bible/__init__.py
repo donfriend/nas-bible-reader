@@ -8,7 +8,7 @@ from flask import Flask, render_template, request
 from . import auth, db
 from .refs import BOOKS, SHORT, format_ref
 
-__version__ = "2.2.0"
+__version__ = "2.3.0"
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -46,6 +46,10 @@ def create_app(test_config=None):
     if app.config["FTS"]:
         db.build_index(app, list(app.config["TRANSLATIONS"]))
     app.config["STRONGS"] = os.path.exists(db.text_path("strongs.sqlite", app))
+    if app.config.get("BUILTIN_XREFS", not app.config.get("TESTING")):
+        from . import xrefs
+        with app.app_context():
+            xrefs.load_builtin()
 
     from .routes import bp
     app.register_blueprint(bp)
