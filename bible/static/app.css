@@ -573,3 +573,93 @@ mark { background: var(--hl-yellow); color: inherit; padding: 0 1px; border-radi
 .topic-refs li span { font-family: var(--serif); font-size: 16px; }
 .doctrine-more p { line-height: 2; }
 @media (max-width: 760px) { .doctrine-page > p:not(.hm-label):not(.devo-kicker):not(.hint) { font-size: 17px; } }
+
+/* ======================================================================
+   Everyday features: verse of the day, prayer list, streaks, verse images,
+   read aloud. On the redesign's tokens.
+   ====================================================================== */
+:root { --answered: #3f7a3a; }
+:root[data-theme="dark"] { --answered: #7fbf76; }
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] { --answered: #7fbf76; } }
+
+/* verse of the day */
+.votd { position: relative; margin: 0 0 16px; padding: 16px 20px 14px; border-radius: var(--r-lg); background: var(--panel);
+  border: 1px solid var(--line); box-shadow: var(--shadow-1); overflow: hidden; }
+.votd::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--gold); }
+.votd-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.votd-kicker { font: 600 11px/1.4 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--gold-ink); }
+.votd-close { border: 0; background: none; font-size: 20px; line-height: 1; color: var(--muted); width: 36px; min-height: 36px; padding: 0;
+  border-radius: var(--r-pill); cursor: pointer; }
+.votd-close:hover { background: var(--btnbg); color: var(--ink); }
+.votd-text { margin: 4px 0 6px; font: italic 19px/1.55 var(--serif); color: var(--verse); }
+.votd-ref { margin: 0; font-size: 14px; font-weight: 600; }
+.votd-ref a { text-decoration: none; }
+.votd-ref a:hover { text-decoration: underline; }
+.devotional .votd { max-width: none; margin-bottom: 20px; }
+.devo-done { text-align: center; margin: 18px 0 14px; }
+.devo-done button { min-height: 44px; padding-inline: 20px; border-radius: var(--r-pill); }
+
+/* reading streak */
+.streak { display: grid; gap: 12px; margin: 14px 0 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--panel-2); }
+.streak-nums p { margin: 0 0 4px; }
+.streak-big { font: 600 32px/1 var(--serif); color: var(--brand); margin-right: 4px; }
+.streak-cal { display: flex; gap: 3px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+.streak-week { display: flex; flex-direction: column; gap: 3px; }
+.streak-day { width: 11px; height: 11px; border-radius: 3px; background: var(--line); }
+.streak-day.is-read { background: var(--gold); }
+.streak-day.is-future { background: transparent; }
+:root[data-theme="dark"] .streak-day:not(.is-read):not(.is-future) { background: var(--line-strong); }
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] .streak-day:not(.is-read):not(.is-future) { background: var(--line-strong); } }
+/* four study tabs in the narrow side column */
+.split-aside .tabs { flex-wrap: wrap; }
+.split-aside .tabs a { flex: 1 1 auto; padding: 8px 10px; }
+
+/* prayer list */
+.prayer-form { display: grid; gap: 12px; }
+.prayer-form h2 { margin: 4px 0 0; }
+.prayer-form label { display: grid; gap: 4px; font-size: 14px; font-weight: 500; }
+.prayer-form textarea, .prayer-form input { width: 100%; }
+.prayer-item { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.prayer-item:first-of-type { padding-top: 4px; }
+.prayer-item:last-of-type { border-bottom: 0; }
+.prayer-item h3 { margin: 0 0 6px; font-size: 19px; }
+.prayer-item.is-answered h3::before { content: "\2713  "; color: var(--answered); }
+.prayer-details { margin: 0 0 8px; white-space: pre-line; font: 17px/1.6 var(--serif); }
+.prayer-verses, .prayer-tags { margin: 0 0 6px; font-size: 14px; }
+.prayer-answer { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--answered); background: var(--panel-2); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.prayer-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin-top: 8px; }
+.prayer-actions form { margin: 0; }
+.prayer-actions button, .prayer-actions .btn, .prayer-answer-form summary { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+.prayer-answer-form summary { list-style: none; cursor: pointer; }
+.prayer-answer-form summary::-webkit-details-marker { display: none; }
+.prayer-answer-form[open] { flex-basis: 100%; }
+.prayer-answer-form form { margin-top: 10px; max-width: 480px; display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line);
+  border-radius: var(--r); background: var(--panel-2); }
+.prayer-filter [aria-current] .count { color: inherit; opacity: .85; }
+
+/* verse image sheet (uses the pop-up's .xmodal styles) */
+.ev-canvas { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto 14px; border-radius: var(--r); box-shadow: var(--shadow-2); }
+.ev-controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.ev-styles { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; justify-content: center; }
+.ev-style { min-height: 36px; padding: 6px 12px; font-size: 14px; border-radius: var(--r-pill); }
+.ev-style[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.ev-foot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+/* read aloud */
+.verse.speaking { background: var(--target); border-radius: var(--r-sm); box-shadow: inset 3px 0 0 var(--gold); }
+.tts-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 40;
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 10px 12px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2);
+  max-width: calc(100vw - 24px); }
+.tts-bar button, .tts-bar select { min-height: 38px; font-size: 14px; }
+.tts-voice { max-width: 200px; }
+.tts-cont { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
+[data-listen][aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+@media (min-width: 1100px) { body .tts-bar { left: calc(50% + var(--side-w) / 2); } }
+@media (max-width: 760px) {
+  /* sit above the bottom tab bar */
+  .tts-bar { left: 8px; right: 8px; transform: none; max-width: none; bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .tts-voice { max-width: 44vw; }
+}
+@media print { .votd, .tts-bar, .streak, .devo-done { display: none !important; } }

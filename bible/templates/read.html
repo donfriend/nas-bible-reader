@@ -40,9 +40,11 @@
     <button type="button" data-xrefs-toggle aria-pressed="false" title="Show related verses under each verse">Cross-refs</button>
     <button type="button" data-history-open title="Historical background and archaeology for this chapter">History</button>
     <button type="button" data-reading-toggle aria-pressed="false">Reading mode</button>
+    <button type="button" data-listen hidden title="Read this chapter aloud">▶ Listen</button>
   </div>
 </div>
 
+{% with votd_dismiss=True %}{% include "_votd.html" %}{% endwith %}
 <article class="scripture" data-book="{{ book }}" data-chapter="{{ chapter }}" data-code="{{ code }}" data-strongs="{{ 1 if has_strongs and code == 'kjv' else 0 }}">
   <h1>{{ book_name }} {{ chapter }}</h1>
   <p class="trans-label">{{ translations[code][0] }}{% if par %} · compared with {{ translations[par][0] }}{% endif %}</p>
@@ -91,6 +93,8 @@
     {% if has_strongs %}<button type="button" data-act="words" id="ab-words">KJV Strong's</button>{% endif %}
     <button type="button" data-act="related">Related</button>
     <button type="button" data-act="copy">Copy</button>
+    <button type="button" data-share-image>Share as image</button>
+    <button type="button" data-listen-from hidden>▶ Listen from here</button>
     <button type="button" data-act="link">Link</button>
   </div>
   <form class="ab-note" id="ab-note" hidden>

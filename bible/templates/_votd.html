@@ -1,0 +1,11 @@
+{% set v = votd_today() %}
+{% if v %}
+<aside class="votd" data-votd data-votd-date="{{ v.date }}" aria-label="Verse of the day">
+  <div class="votd-head">
+    <span class="votd-kicker">Verse of the day</span>
+    {% if votd_dismiss %}<button type="button" class="votd-close" data-votd-close aria-label="Hide the verse of the day until tomorrow">×</button>{% endif %}
+  </div>
+  <p class="votd-text" data-votd-text>“{{ v.text }}”</p>
+  <p class="votd-ref"><a href="{{ v.url }}" data-ref="{{ v.book }}/{{ v.chapter }}/{{ v.verse }}" data-to="{{ v.to }}" data-votd-link>{{ v.label }}</a></p>
+</aside>
+{% endif %}

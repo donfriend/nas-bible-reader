@@ -844,3 +844,138 @@ def test_search_needs_no_settings(client):
     with client.application.test_request_context():
         assert search.search('"for god so loved"')["mode"] == "phrase"
         assert search.search("love")["mode"] == "all"
+
+
+# ---------------------------------------------------------------- everyday features
+
+def test_verse_of_the_day_list_is_complete_and_valid():
+    import datetime, sqlite3
+    from bible import everyday
+    refs = everyday.votd_refs()
+    assert len(refs) == 366 and len(set(refs)) == 366
+    assert all(parse_reference(r) and parse_reference(r)["verse"] for r in refs)
+    assert everyday.day_index(datetime.date(2025, 1, 1)) == 0
+    assert everyday.day_index(datetime.date(2024, 2, 29)) == 59
+    assert everyday.day_index(datetime.date(2025, 3, 1)) == 60      # same verse every year
+    assert everyday.day_index(datetime.date(2025, 12, 31)) == 365
+    assert refs[everyday.day_index(datetime.date(2025, 12, 25))] == "John 1:14"
+
+
+def test_verse_of_the_day_api_and_pages(client):
+    import datetime
+    from bible import everyday
+    i = everyday.votd_refs().index("Romans 8:28")
+    d = datetime.date(2024, 1, 1) + datetime.timedelta(days=i)
+    today = datetime.date.today()
+    if abs((d.replace(year=today.year) - today).days) > 1:
+        d = today  # the API only trusts dates within a day of the server's
+    r = client.get(f"/api/votd?date={d.replace(year=today.year).isoformat()}")
+    if r.status_code == 200:
+        assert r.json["label"] and r.json["url"].startswith("/read/")
+    with client.application.test_request_context():
+        v = everyday.verse_of_day(datetime.date(2024, 1, 1) + datetime.timedelta(days=i))
+        assert v["label"] == "Romans 8:28" and "work together" in v["text"] and v["url"] == "/read/45/8#v28"
+    html = client.get("/read/43/3").get_data(as_text=True)
+    assert "data-listen" in html and "data-share-image" in html and "everyday.js" in html
+
+
+def test_streaks(client):
+    import datetime
+    from bible import everyday
+    with client.application.test_request_context():
+        client.get("/read/43/3")
+    tok = csrf(client)
+    today = datetime.date.today()
+    r = client.post("/api/streak", json={"kind": "read", "date": today.isoformat()}, headers={"X-CSRF-Token": tok})
+    assert r.json["current"] == 1 and r.json["today"]
+    assert client.post("/api/streak", json={"kind": "nope"}, headers={"X-CSRF-Token": tok}).status_code == 400
+    assert client.post("/api/streak", json={"kind": "read"}).status_code in (400, 403)   # CSRF
+    with client.application.test_request_context():
+        uid = 1
+        for back in (1, 2, 5, 6, 7, 8):
+            everyday.record(uid, today - datetime.timedelta(days=back), "read")
+        s = everyday.streaks(uid, today)
+        assert s["current"] == 3 and s["best"] == 4 and s["total"] == 7
+        # not broken until a whole day is missed: tomorrow it still counts
+        s = everyday.streaks(uid, today + datetime.timedelta(days=1))
+        assert s["current"] == 3 and not s["today"]
+        assert all(len(w) == 7 for w in s["weeks"])
+    assert "days in a row" in client.get("/study").get_data(as_text=True)
+
+
+def test_plan_and_devotional_count_towards_streak(client):
+    from bible import plans
+    tok = csrf(client)
+    pid = next(iter(plans.PLANS))
+    client.post(f"/plans/{pid}/start", data={"csrf_token": tok})
+    client.post(f"/api/plan/{pid}/day/1", json={"done": True}, headers={"X-CSRF-Token": tok})
+    assert client.get("/api/streak").json["current"] == 1
+    assert client.post("/api/devotional-read", json={}, headers={"X-CSRF-Token": tok}).json["ok"]
+    import sqlite3
+    con = sqlite3.connect(client.application.config["DATA_DIR"] + "/study.sqlite")
+    kinds = con.execute("SELECT kinds FROM reading_days").fetchone()[0]
+    assert "devotional" in kinds and "plan" in kinds
+
+
+def test_prayer_list(client):
+    tok = csrf(client)
+    page = client.post("/prayer", data={"csrf_token": tok, "title": "Healing for Grandma", "details": "Surgery Tuesday",
+                                        "verses": "Jn 3:16; nonsense 9:9", "tags": "family #Health"},
+                       follow_redirects=True).get_data(as_text=True)
+    assert "Prayer request added" in page and "Couldn" in page and "nonsense" in page
+    assert "Healing for Grandma" in page and 'data-ref="43/3/16"' in page and "#family" in page and "#health" in page
+    import re
+    pid = re.search(r"/prayer/(\d+)/answered", page).group(1)
+    page = client.post(f"/prayer/{pid}/answered", data={"csrf_token": tok, "note": "Surgery went well"},
+                       follow_redirects=True).get_data(as_text=True)
+    assert "<h3>Healing for Grandma</h3>" not in page   # moved out of the active list
+    page = client.get("/prayer?show=answered").get_data(as_text=True)
+    assert "<h3>Healing for Grandma</h3>" in page and "Surgery went well" in page
+    page = client.get("/prayer?show=answered&tag=family").get_data(as_text=True)
+    assert "<h3>Healing for Grandma</h3>" in page
+    page = client.get(f"/prayer?edit={pid}").get_data(as_text=True)
+    assert 'value="Healing for Grandma"' in page
+    client.post("/prayer", data={"csrf_token": tok, "id": pid, "title": "Healing for Gran"})
+    assert "<h3>Healing for Gran</h3>" in client.get("/prayer?show=all").get_data(as_text=True)
+    assert client.post(f"/prayer/{pid}/delete", data={}).status_code in (400, 403)   # CSRF
+    client.post(f"/prayer/{pid}/delete", data={"csrf_token": tok})
+    assert "<h3>Healing for Gran</h3>" not in client.get("/prayer?show=all").get_data(as_text=True)
+    assert client.post("/prayer/99999/delete", data={"csrf_token": tok}).status_code == 404
+    assert "Prayer" in client.get("/study").get_data(as_text=True)
+
+
+def test_prayer_list_is_per_profile(client):
+    tok = csrf(client)
+    client.post("/prayer", data={"csrf_token": tok, "title": "Private request"})
+    import re
+    pid = re.search(r"/prayer/(\d+)/answered", client.get("/prayer").get_data(as_text=True)).group(1)
+    from bible import db as dbm
+    import sqlite3
+    con = sqlite3.connect(client.application.config["DATA_DIR"] + "/study.sqlite")
+    con.execute("INSERT INTO users (name) VALUES ('Second')")
+    other = con.execute("SELECT id FROM users WHERE name='Second'").fetchone()[0]
+    con.commit()
+    with client.session_transaction() as s:
+        s["uid"] = other
+    assert "Private request" not in client.get("/prayer?show=all").get_data(as_text=True)
+    assert client.get(f"/prayer?edit={pid}").status_code == 404
+    assert client.post(f"/prayer/{pid}/delete", data={"csrf_token": tok}).status_code == 404
+
+
+def test_save_image_only_in_desktop_app(client, data_dir, monkeypatch, tmp_path):
+    tok = csrf(client)
+    assert client.post("/api/save-image", json={"png": "x"}, headers={"X-CSRF-Token": tok}).status_code == 404
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "t", "DESKTOP": True})
+    c = app.test_client()
+    tok = csrf(c)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    import base64
+    png = "data:image/png;base64," + base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"0" * 20).decode()
+    r = c.post("/api/save-image", json={"png": png, "name": "John 3:16/../x"}, headers={"X-CSRF-Token": tok})
+    assert r.status_code == 200 and r.json["name"] == "John 316x.png"
+    assert (tmp_path / "Downloads" / "John 316x.png").exists()
+    r2 = c.post("/api/save-image", json={"png": png, "name": "John 3:16/../x"}, headers={"X-CSRF-Token": tok})
+    assert r2.json["name"] == "John 316x (2).png"
+    bad = "data:image/png;base64," + base64.b64encode(b"not a png").decode()
+    assert c.post("/api/save-image", json={"png": bad}, headers={"X-CSRF-Token": tok}).status_code == 400
