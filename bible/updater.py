@@ -36,6 +36,7 @@ log = logging.getLogger("nas-bible.update")
 
 REPO = os.environ.get("NAS_BIBLE_UPDATE_REPO", "donfriend/nas-bible-reader")
 CHECK_EVERY = 6 * 3600
+RETRY_PENDING = 5 * 60  # recheck sooner while a new release's downloads are still uploading
 WIN_SETUP = "NAS-Bible-Reader-Windows-Setup.exe"
 WIN_EXE = "NAS-Bible-Reader-Windows.exe"
 WIN_ZIP = "NAS-Bible-Reader-Windows-Portable.zip"
@@ -144,10 +145,18 @@ def check(current, force=False):
         want = {"windows-installer": WIN_SETUP, "windows-exe": WIN_EXE,
                 "windows-portable": WIN_ZIP, "mac-app": MAC_DMG}.get(kind)
         asset = assets.get(want) if want else None
+        newer = is_newer(tag, current)
+        if newer and want and not asset:
+            # Just published: the downloads are still being built and attached (about ten
+            # minutes). Don't fall back to a download link; look again in a few minutes.
+            with _lock:
+                state.update(error=None, available=False, latest=tag.lstrip("v"),
+                             checked_at=time.time() - CHECK_EVERY + RETRY_PENDING)
+            return dict(state)
         with _lock:
             state.update(
                 error=None, latest=tag.lstrip("v"), notes_url=rel.get("html_url"),
-                available=is_newer(tag, current), kind=kind if asset or kind == "manual" else "manual",
+                available=newer, kind=kind if asset or kind == "manual" else "manual",
                 asset_url=asset["browser_download_url"] if asset else None,
                 asset_digest=(asset.get("digest") or "") if asset else "",
                 asset_size=asset.get("size") if asset else None,
@@ -157,6 +166,21 @@ def check(current, force=False):
         with _lock:
             state.update(error="Couldn't check for updates (are you online?)")
     return dict(state)
+
+
+_notes_cache = {}
+
+
+def release_notes(version):
+    """Title, date and Markdown notes for one release, cached for the session."""
+    v = (version or "").lstrip("v")
+    if not parse_version(v):
+        raise ValueError("Not a version number.")
+    if v not in _notes_cache:
+        rel = _fetch_json(f"https://api.github.com/repos/{REPO}/releases/tags/v{v}")
+        _notes_cache[v] = {"version": v, "title": rel.get("name") or f"Version {v}",
+                           "date": (rel.get("published_at") or "")[:10], "body": rel.get("body") or ""}
+    return _notes_cache[v]
 
 
 # ---------------------------------------------------------------- installing

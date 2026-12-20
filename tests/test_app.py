@@ -683,4 +683,63 @@ def test_settings_links_to_this_versions_notes(data_dir):
     from bible import __version__
     app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "t", "DESKTOP": True})
     html = app.test_client().get("/settings").get_data(as_text=True)
-    assert f"releases/tag/v{__version__}" in html and "What's new in this version" in html
+    assert f'data-notes-open="{__version__}"' in html and "What's new in this version" in html
+    assert 'target="_blank"' not in html.split('id="updates"')[1].split("</section>")[0]  # stays in the app
+
+
+def test_update_waits_while_release_files_upload(data_dir, monkeypatch):
+    import time
+    from bible import updater
+    rel = {"tag_name": "v9.0.0", "html_url": "https://github.com/x/y/releases/tag/v9.0.0", "assets": []}
+    monkeypatch.setattr(updater, "_fetch_json", lambda url: rel)
+    monkeypatch.setattr(updater, "install_kind", lambda: "windows-installer")
+    updater.state.update(checked_at=0, phase="idle", available=False, kind=None)
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "t", "DESKTOP": True})
+    c = app.test_client()
+    s = c.get("/api/update?force=1").json
+    assert s["available"] is False  # no "Download" fallback while files are uploading
+    # it looks again in about five minutes rather than six hours
+    assert time.time() - updater.state["checked_at"] > updater.CHECK_EVERY - updater.RETRY_PENDING - 5
+    rel["assets"] = [{"name": updater.WIN_SETUP, "browser_download_url": "https://example.invalid/s.exe",
+                      "digest": "sha256:" + "cd" * 32, "size": 10}]
+    s = c.get("/api/update?force=1").json
+    assert s["available"] and s["kind"] == "windows-installer"
+
+
+def test_release_notes_in_app(data_dir, monkeypatch):
+    from bible import updater
+    calls = []
+    def fake(url):
+        calls.append(url)
+        return {"name": "NAS Bible Reader 9.1.0", "published_at": "2026-12-20T14:17:34Z", "body": "- **New** thing"}
+    monkeypatch.setattr(updater, "_fetch_json", fake)
+    updater._notes_cache.clear()
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "t", "DESKTOP": True})
+    c = app.test_client()
+    r = c.get("/api/release-notes/9.1.0").json
+    assert r == {"version": "9.1.0", "title": "NAS Bible Reader 9.1.0", "date": "2026-12-20", "body": "- **New** thing"}
+    c.get("/api/release-notes/v9.1.0")
+    assert calls == ["https://api.github.com/repos/donfriend/nas-bible-reader/releases/tags/v9.1.0"]  # cached
+    assert c.get("/api/release-notes/../../etc").status_code == 404
+    assert c.get("/api/release-notes/nightly").status_code == 404
+    monkeypatch.setattr(updater, "_fetch_json", lambda url: (_ for _ in ()).throw(OSError("offline")))
+    r = c.get("/api/release-notes/9.2.0")
+    assert r.status_code == 502 and "online" in r.json["error"]
+    html = c.get("/read/43/3").get_data(as_text=True)
+    assert 'id="rnmodal"' in html and "data-update-notes" in html
+
+
+def test_release_notes_only_in_desktop_app(client):
+    assert client.get("/api/release-notes/2.4.0").status_code == 404
+
+
+def test_stylesheet_braces_balance():
+    # An unclosed block silently swallows every rule after it (it happened once in 2.3.1).
+    import os
+    css = open(os.path.join(os.path.dirname(__file__), "..", "bible", "static", "app.css")).read()
+    depth = 0
+    for ch in css:
+        depth += ch == "{"
+        depth -= ch == "}"
+        assert depth >= 0
+    assert depth == 0

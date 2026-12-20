@@ -264,6 +264,8 @@ html.xm-open, html.xm-open body { overflow: hidden; }
   .xmodal-box::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 8px auto 0; }
   .xmodal-foot { text-align: center; }
   .xmodal-foot .btn { display: block; }
+}
+
 /* ---------- devotional (Spurgeon's Morning and Evening) ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .devotional { max-width: 720px; margin: 0 auto; }
@@ -286,3 +288,11 @@ html.xm-open, html.xm-open body { overflow: hidden; }
   .devo-pick { order: 3; flex: 1 1 100%; justify-content: center; }
   .devo-entry > p { font-size: 17px; }
 }
+
+/* ---------- release notes pop-up ---------- */
+button.linkbtn, .panel button.linkbtn { background: none; border: 0; box-shadow: none; padding: 0; min-height: 0; font: inherit; color: var(--link); text-decoration: underline; cursor: pointer; }
+.update-bar .linkbtn { color: inherit; }
+.rn-body ul { padding-left: 1.2em; margin: 0 0 12px; }
+.rn-body li { margin: 0 0 8px; line-height: 1.5; }
+.rn-body p { margin: 0 0 10px; line-height: 1.55; }
+.rn-body h3 { font-size: 16px; margin: 14px 0 6px; }
