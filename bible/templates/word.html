@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ e.lemma or e.id }} · {{ e.gloss }}{% endblock %}
+{% block content %}
+<section class="panel word-study">
+  <p class="devo-kicker">{{ e.lang }} word study · {{ e.id }}</p>
+  <h1 class="word-lemma"><span lang="{{ 'he' if e.lang == 'Hebrew' else 'grc' }}" dir="{{ 'rtl' if e.lang == 'Hebrew' else 'ltr' }}">{{ e.lemma }}</span></h1>
+  <p class="word-sub">{% if e.translit %}<em>{{ e.translit }}</em> · {% endif %}{{ e.gloss }}</p>
+  <p class="hint">Used {{ "{:,}".format(e.occurrences) }} time{{ '' if e.occurrences == 1 else 's' }} in {{ "{:,}".format(e.verses_total) }} verse{{ '' if e.verses_total == 1 else 's' }}.</p>
+  {% if e.renderings %}
+  <h2 class="ws-h">How it's translated</h2>
+  <p class="ws-chips">{% for r in e.renderings %}<span class="ws-chip">{{ r.text }} <small>{{ r.count }}</small></span> {% endfor %}</p>
+  {% endif %}
+  {% if e.definition %}
+  <h2 class="ws-h">Dictionary</h2>
+  <div class="ws-def">{{ e.definition|safe }}</div>
+  {% endif %}
+</section>
+
+<section class="panel word-uses" id="uses">
+  <h2>Where it's used{% if pages > 1 %} <span class="hint">(page {{ page }} of {{ pages }})</span>{% endif %}</h2>
+  <ol class="ws-list" start="{{ (page - 1) * 100 + 1 }}">
+    {% for x in shown %}
+    <li><a href="{{ url_for('main.read', book=x.book, chapter=x.chapter) }}#v{{ x.verse }}" data-ref="{{ x.book }}/{{ x.chapter }}/{{ x.verse }}" data-to="{{ x.verse }}">{{ x.label }}</a>
+      <span class="ws-gloss">“{{ x.glosses }}”</span>
+      <p>{{ x.text }}</p></li>
+    {% endfor %}
+  </ol>
+  {% if pages > 1 %}
+  <nav class="pager" aria-label="More uses">
+    {% if page > 1 %}<a class="btn" href="{{ url_for('main.word_page', sid=e.id, page=page - 1) }}#uses">‹ Previous</a>{% endif %}
+    {% if page < pages %}<a class="btn" href="{{ url_for('main.word_page', sid=e.id, page=page + 1) }}#uses">Next ›</a>{% endif %}
+  </nav>
+  {% endif %}
+  <p class="hint">Verse text: {{ trans }}. <a href="{{ credit_url }}" target="_blank" rel="noopener">{{ credit }}</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ d.name }} · Doctrines{% endblock %}
+{% block content %}
+<article class="panel doctrine-page">
+  <p class="devo-kicker"><a href="{{ url_for('main.topics_page') }}">Topics</a> · Doctrine overview</p>
+  <h1>{{ d.name }}</h1>
+  <p class="hm-label">Prepared by Claude (Anthropic) · a study aid</p>
+  {% for p in d.text %}<p>{{ p }}</p>{% endfor %}
+  <h2>Key verses</h2>
+  <ul class="topic-refs">
+    {% for r in verses %}
+    <li><a href="{{ url_for('main.read', book=r.b, chapter=r.c) }}#v{{ r.v }}" data-ref="{{ r.b }}/{{ r.c }}/{{ r.v }}" data-to="{{ r.to }}">{{ r.label }}</a> <span>{{ r.text }}</span></li>
+    {% endfor %}
+  </ul>
+  {% if related %}
+  <h2>Study further</h2>
+  <ul class="topic-list">
+    {% for t in related %}<li><a href="{{ url_for('main.topic_page', tid=t.id) }}">{{ t.name }}</a> <span class="topic-src">{{ t.source }}</span></li>{% endfor %}
+  </ul>
+  {% endif %}
+  <p class="hint topic-credit">Verse text: {{ trans }}. {{ credit }}</p>
+</article>
+<nav class="panel doctrine-more" aria-label="Other doctrines">
+  <h2>Other doctrines</h2>
+  <p>{% for x in all_doctrines if x.id != d.id %}<a href="{{ url_for('main.doctrine_page', did=x.id) }}">{{ x.name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+</nav>
+{% endblock %}

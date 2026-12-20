@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ t.name }} · Topics{% endblock %}
+{% block content %}
+<section class="panel topic-page">
+  <p class="devo-kicker"><a href="{{ url_for('main.topics_page') }}">Topics</a> · {{ "Torrey's New Topical Textbook" if t.source == 'Torrey' else "Nave's Topical Bible" }}</p>
+  <h1>{{ t.name }}</h1>
+  {% if doctrines %}
+  <p class="topic-doctrines">Overview: {% for d in doctrines %}<a href="{{ url_for('main.doctrine_page', did=d.id) }}">{{ d.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  {% endif %}
+  {% if t.see %}
+  <p class="hint">See also: {% for s in t.see %}{% if s.id %}<a href="{{ url_for('main.topic_page', tid=s.id) }}">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</p>
+  {% endif %}
+  {% for s in subs %}
+  <div class="topic-sub level-{{ s.level }}">
+    {% if s.label %}<h2>{{ s.label }}</h2>{% endif %}
+    {% if s.refs %}
+    <ul class="topic-refs">
+      {% for r in s.refs %}
+      <li><a href="{{ url_for('main.read', book=r.b, chapter=r.c) }}#v{{ r.v }}" data-ref="{{ r.b }}/{{ r.c }}/{{ r.v }}" data-to="{{ r.to }}">{{ r.label }}</a>{% if r.text %} <span>{{ r.text }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <p class="hint topic-credit">Verse text: {{ trans }}. <a href="{{ credit_url }}" target="_blank" rel="noopener">{{ credit }}</a></p>
+</section>
+{% endblock %}

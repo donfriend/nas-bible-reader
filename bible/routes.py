@@ -9,7 +9,8 @@ from datetime import date
 from flask import (Blueprint, Response, abort, current_app, flash, jsonify, make_response,
                    redirect, render_template, request, send_from_directory, session, url_for)
 
-from . import __version__, auth, db, devotional, history, lexicon, plans, search as searchmod, study, updater, xrefs
+from . import (__version__, auth, db, devotional, history, lexicon, plans, search as searchmod, study, topics,
+               updater, words, xrefs)
 from .refs import BOOKS, OT_LAST, autolink, format_ref, parse_reference
 
 bp = Blueprint("main", __name__)
@@ -75,7 +76,8 @@ def read(book, chapter):
     resp = make_response(render_template(
         "read.html", book=book, chapter=chapter, book_name=BOOKS[book - 1], verses=verses,
         parallel=parallel, code=code, par=par, bookmarked=bm, highlights=hl, notes=notes,
-        rendered=rendered, prev=prev, next=nxt, colors=study.COLORS, related=related))
+        rendered=rendered, prev=prev, next=nxt, colors=study.COLORS, related=related,
+        has_words=words.available(), has_topics=topics.available()))
     resp.set_cookie("last", f"{book}/{chapter}", max_age=YEAR, samesite="Lax")
     if "t" in request.args:
         resp.set_cookie("trans", code, max_age=YEAR, samesite="Lax")
@@ -359,6 +361,136 @@ def api_history(b, c):
     if not 1 <= b <= len(BOOKS) or not 1 <= c <= current_app.config["CHAPTERS"].get(b, 0):
         abort(404)
     return dict(history.for_chapter(b, c), reference=f"{BOOKS[b - 1]} {c}")
+
+
+def _verse_ok(b, c, v=1):
+    return 1 <= b <= len(BOOKS) and 1 <= c <= current_app.config["CHAPTERS"].get(b, 0) and v >= 0
+
+
+# ---------------------------------------------------------------- original words
+
+@bp.route("/api/original/<int:b>/<int:c>/<int:v>")
+def api_original(b, c, v):
+    if not words.available():
+        abort(404, "The original-language data isn't included in this copy.")
+    if not _verse_ok(b, c, v):
+        abort(404)
+    ws = words.verse(b, c, v)
+    if not ws:
+        abort(404, "No original-language words for this verse.")
+    return {"reference": format_ref(b, c, v), "words": ws, "credit": words.CREDIT,
+            "credit_url": words.CREDIT_URL}
+
+
+@bp.route("/api/lexicon/<sid>")
+def api_lexicon(sid):
+    e = words.entry(sid.upper()) if words.available() else None
+    if not e:
+        abort(404, "No dictionary entry.")
+    for x in e["verses"]:
+        x["label"] = format_ref(x["book"], x["chapter"], x["verse"])
+    e["url"] = url_for("main.word_page", sid=e["id"])
+    e["credit"] = words.CREDIT
+    return e
+
+
+@bp.route("/word/<sid>")
+def word_page(sid):
+    sid = sid.upper()
+    if not words.available() or not words.valid_id(sid):
+        abort(404)
+    e = words.entry(sid, limit=100000)
+    if not e:
+        abort(404)
+    page = max(1, _int(request.args.get("page"), 1))
+    size = 100
+    pages = max(1, (len(e["verses"]) + size - 1) // size)
+    page = min(page, pages)
+    code, _ = _trans_pref()
+    bible = db.bible(code)
+    shown = []
+    for x in e["verses"][(page - 1) * size: page * size]:
+        row = bible.execute("SELECT text FROM verses WHERE book_id=? AND chapter=? AND number=?",
+                            (x["book"], x["chapter"], x["verse"])).fetchone()
+        shown.append(dict(x, label=format_ref(x["book"], x["chapter"], x["verse"]), text=row[0] if row else ""))
+    return render_template("word.html", e=e, shown=shown, page=page, pages=pages,
+                           credit=words.CREDIT, credit_url=words.CREDIT_URL,
+                           trans=current_app.config["TRANSLATIONS"][code][1])
+
+
+# ---------------------------------------------------------------- topics
+
+def _ref_items(refs, code, limit):
+    """[(label, b, c, v, v2, text)] for topic references, with verse text for the first `limit`."""
+    bible = db.bible(code)
+    out = []
+    for i, (b, c, v, v2) in enumerate(refs):
+        text = ""
+        if i < limit and v:
+            rows = bible.execute("SELECT text FROM verses WHERE book_id=? AND chapter=? AND number BETWEEN ? AND ? "
+                                 "ORDER BY number", (b, c, v, min(v2 or v, v + 3))).fetchall()
+            text = " ".join(r[0] for r in rows) + (" …" if v2 and v2 > v + 3 else "")
+        out.append({"label": topics.ref_label((b, c, v, v2)), "b": b, "c": c, "v": v or 1, "to": v2 or v or 1,
+                    "text": text})
+    return out
+
+
+@bp.route("/topics")
+def topics_page():
+    if not topics.available():
+        abort(404)
+    q = (request.args.get("q") or "").strip()[:80]
+    source = request.args.get("source") if request.args.get("source") in ("Torrey", "Nave") else None
+    letter = (request.args.get("letter") or "").upper()[:1]
+    if not q and not letter:
+        letter = ""
+    items = topics.browse(letter=letter or "A", q=q, source=source) if (q or letter) else []
+    return render_template("topics.html", q=q, source=source, letter=letter, items=items,
+                           doctrines=topics.doctrines(), letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+                           total=topics.count(), credit=topics.CREDIT, credit_url=topics.CREDIT_URL)
+
+
+@bp.route("/topics/<tid>")
+def topic_page(tid):
+    t = topics.get(tid) if topics.available() else None
+    if not t:
+        abort(404)
+    code, _ = _trans_pref()
+    budget = 600
+    subs = []
+    for s in t["subs"]:
+        items = _ref_items(s["refs"], code, budget)
+        budget = max(0, budget - len(s["refs"]))
+        subs.append({"label": s["label"], "level": s.get("level", 1), "refs": items})
+    return render_template("topic.html", t=t, subs=subs, doctrines=topics.doctrines_for(tid),
+                           trans=current_app.config["TRANSLATIONS"][code][1], credit=topics.CREDIT,
+                           credit_url=topics.CREDIT_URL)
+
+
+@bp.route("/doctrine/<did>")
+def doctrine_page(did):
+    d = topics.doctrine(did) if topics.available() else None
+    if not d:
+        abort(404)
+    code, _ = _trans_pref()
+    related = [topics.get(x) for x in d["topics"]]
+    return render_template("doctrine.html", d=d, verses=_ref_items(d["verses"], code, 50),
+                           related=[t for t in related if t], all_doctrines=topics.doctrines(),
+                           trans=current_app.config["TRANSLATIONS"][code][1], credit=topics.CREDIT,
+                           credit_url=topics.CREDIT_URL)
+
+
+@bp.route("/api/topics/<int:b>/<int:c>/<int:v>")
+def api_verse_topics(b, c, v):
+    if not topics.available() or not _verse_ok(b, c, v):
+        abort(404)
+    out = []
+    for t, labels in topics.for_verse(b, c, v)[:60]:
+        out.append({"id": t["id"], "name": t["name"], "source": t["source"], "labels": labels[:4],
+                    "url": url_for("main.topic_page", tid=t["id"]),
+                    "doctrines": [{"name": d["name"], "url": url_for("main.doctrine_page", did=d["id"])}
+                                  for d in topics.doctrines_for(t["id"])]})
+    return {"reference": format_ref(b, c, v), "topics": out, "credit": topics.CREDIT}
 
 
 @bp.route("/api/xrefs/<int:b>/<int:c>/<int:v>")

@@ -171,6 +171,10 @@
         showWords(v);
       } else if (act === "related") {
         showRelated(v);
+      } else if (act === "original" && window.nbrStudy) {
+        window.nbrStudy.original(+art.dataset.book, +art.dataset.chapter, +v, b);
+      } else if (act === "topics" && window.nbrStudy) {
+        window.nbrStudy.topics(+art.dataset.book, +art.dataset.chapter, +v, b);
       }
     });
 
@@ -558,6 +562,161 @@
     $$("[data-history-open]").forEach(function (b) { b.addEventListener("click", function () { hmOpen(b); }); });
     $$("[data-hm-close]", hm).forEach(function (b) { b.addEventListener("click", hmClose); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !hm.hidden) hmClose(); });
+  }
+
+  /* ---------- original words and topics sheet ---------- */
+  var sm = $("#smodal");
+  if (sm) {
+    var smBody = $("#sm-body"), smTitle = $("#sm-title"), smBack = $("[data-sm-back]"), smStack = [], smLast = null;
+    var mk = function (tag, cls, text) {
+      var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n;
+    };
+    var refLink = function (label, b, c, v, to) {
+      var a = mk("a", null, label);
+      a.href = "/read/" + b + "/" + c + "#v" + v; a.dataset.ref = b + "/" + c + "/" + v; a.dataset.to = to || v;
+      return a;
+    };
+    var credit = function (text, url) {
+      var p = mk("p", "hm-credit");
+      if (url) { var a = mk("a", null, text); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; p.appendChild(a); }
+      else p.textContent = text;
+      return p;
+    };
+    var smClose = function () {
+      sm.hidden = true; smStack = []; document.documentElement.classList.remove("hm-open");
+      if (smLast) smLast.focus();
+    };
+    var smRender = function (view) {
+      smBack.hidden = smStack.length < 2;
+      smTitle.textContent = view.title; smBody.textContent = "Loading…";
+      api("GET", view.url).then(function (r) {
+        smBody.textContent = ""; view.draw(r); smBody.scrollTop = 0;
+      }, function () { smBody.textContent = view.fail; });
+    };
+    var smPush = function (view) { smStack.push(view); smRender(view); };
+    var smOpen = function (view, btn) {
+      smLast = btn || null; smStack = []; sm.hidden = false; document.documentElement.classList.add("hm-open");
+      smPush(view); $(".hm-close[data-sm-close]", sm).focus();
+    };
+    smBack.addEventListener("click", function () { smStack.pop(); smRender(smStack[smStack.length - 1]); });
+    $$("[data-sm-close]", sm).forEach(function (b) { b.addEventListener("click", smClose); });
+    // capture phase: runs before the cross-reference pop-up closes itself, so Escape closes only the top layer
+    document.addEventListener("keydown", function (e) {
+      var xm = $("#xmodal");
+      if (e.key === "Escape" && !sm.hidden && (!xm || xm.hidden)) smClose();
+    }, true);
+
+    var entryView = function (sid, lemma) {
+      return {
+        title: lemma ? lemma + " · " + sid : sid, url: "/api/lexicon/" + encodeURIComponent(sid),
+        fail: "No dictionary entry for " + sid + ".",
+        draw: function (e) {
+          smTitle.textContent = (e.lemma || e.id) + " · " + e.id;
+          var head = mk("div", "ow-entry-head");
+          var lem = mk("p", "ow-lemma", e.lemma);
+          lem.lang = e.lang === "Hebrew" ? "he" : "grc"; lem.dir = e.lang === "Hebrew" ? "rtl" : "ltr";
+          head.appendChild(lem);
+          head.appendChild(mk("p", "ow-sub", [e.translit, e.gloss].filter(Boolean).join(" · ")));
+          head.appendChild(mk("p", "hint", e.lang + " · used " + e.occurrences + " time" + (e.occurrences === 1 ? "" : "s") +
+            " in " + e.verses_total + " verse" + (e.verses_total === 1 ? "" : "s")));
+          smBody.appendChild(head);
+          if (e.renderings.length) {
+            smBody.appendChild(mk("h4", "ow-h", "How it's translated"));
+            var chips = mk("p", "ws-chips");
+            e.renderings.forEach(function (x) {
+              var c = mk("span", "ws-chip", x.text + " "); c.appendChild(mk("small", null, String(x.count))); chips.appendChild(c);
+            });
+            smBody.appendChild(chips);
+          }
+          if (e.definition) {
+            smBody.appendChild(mk("h4", "ow-h", "Dictionary"));
+            var def = mk("div", "ws-def ow-def"); def.innerHTML = e.definition;  // server allows only b, i, br and reference links
+            smBody.appendChild(def);
+          }
+          smBody.appendChild(mk("h4", "ow-h", "Where else it's used"));
+          var ul = mk("ul", "ow-uses");
+          e.verses.forEach(function (x) {
+            var li = mk("li"); li.appendChild(refLink(x.label, x.book, x.chapter, x.verse));
+            li.appendChild(mk("span", "ws-gloss", " “" + x.glosses + "”")); ul.appendChild(li);
+          });
+          smBody.appendChild(ul);
+          var more = mk("p");
+          var full = mk("a", "btn", e.verses_total > e.verses.length ? "See all " + e.verses_total + " verses" : "Open the full word study");
+          full.href = e.url; more.appendChild(full); smBody.appendChild(more);
+          smBody.appendChild(credit(e.credit, "https://www.STEPBible.org"));
+        }
+      };
+    };
+
+    var originalView = function (b, c, v) {
+      return {
+        title: "Original words", url: "/api/original/" + b + "/" + c + "/" + v,
+        fail: "Couldn't load the original words for this verse.",
+        draw: function (r) {
+          smTitle.textContent = "Original words · " + r.reference;
+          var lang = r.words.length ? r.words[r.words.length - 1].lang : "";
+          smBody.appendChild(mk("p", "hint", lang + " · tap a word to see its meaning and where else it's used."));
+          var list = mk("ol", "ow-words" + (lang === "Greek" ? "" : " is-hebrew"));
+          var titleShown = false;
+          r.words.forEach(function (w) {
+            if (w.title && !titleShown) { list.appendChild(mk("li", "ow-group", "Psalm title")); titleShown = true; }
+            if (!w.title && titleShown) { list.appendChild(mk("li", "ow-group", "Verse")); titleShown = false; }
+            var li = mk("li", "ow-word");
+            var btn = mk("button", "ow-btn"); btn.type = "button";
+            var orig = mk("span", "ow-orig", w.word);
+            orig.lang = w.lang === "Greek" ? "grc" : "he"; orig.dir = w.lang === "Greek" ? "ltr" : "rtl";
+            btn.appendChild(orig);
+            btn.appendChild(mk("span", "ow-tr", w.translit));
+            btn.appendChild(mk("span", "ow-gloss", w.gloss));
+            var meta = mk("span", "ow-meta", [w.strong, w.meaning && w.meaning !== w.gloss ? w.meaning : ""].filter(Boolean).join(" · "));
+            btn.appendChild(meta);
+            if (w.grammar) btn.appendChild(mk("span", "ow-gram", w.grammar));
+            if (w.note) btn.appendChild(mk("span", "ow-note", w.note));
+            if (w.strong) btn.addEventListener("click", function () { smPush(entryView(w.strong, w.lemma)); });
+            else btn.disabled = true;
+            li.appendChild(btn); list.appendChild(li);
+          });
+          smBody.appendChild(list);
+          smBody.appendChild(credit(r.credit, r.credit_url));
+        }
+      };
+    };
+
+    var topicsView = function (b, c, v) {
+      return {
+        title: "Topics", url: "/api/topics/" + b + "/" + c + "/" + v,
+        fail: "Couldn't load the topics for this verse.",
+        draw: function (r) {
+          smTitle.textContent = "Topics · " + r.reference;
+          if (!r.topics.length) {
+            smBody.appendChild(mk("p", null, "This verse isn't listed under any topic yet."));
+          }
+          var ul = mk("ul", "vt-list");
+          r.topics.forEach(function (t) {
+            var li = mk("li", "vt-item");
+            var a = mk("a", "vt-name", t.name); a.href = t.url; li.appendChild(a);
+            li.appendChild(mk("span", "topic-src", " " + t.source));
+            if (t.labels.length) li.appendChild(mk("p", "vt-labels", t.labels.join(" · ")));
+            if (t.doctrines.length) {
+              var p = mk("p", "vt-doc", "Overview: ");
+              t.doctrines.forEach(function (d, i) {
+                var da = mk("a", null, d.name); da.href = d.url; p.appendChild(da);
+                if (i < t.doctrines.length - 1) p.appendChild(document.createTextNode(", "));
+              });
+              li.appendChild(p);
+            }
+            ul.appendChild(li);
+          });
+          smBody.appendChild(ul);
+          smBody.appendChild(credit(r.credit));
+        }
+      };
+    };
+
+    window.nbrStudy = {
+      original: function (b, c, v, btn) { smOpen(originalView(b, c, v), btn); },
+      topics: function (b, c, v, btn) { smOpen(topicsView(b, c, v), btn); }
+    };
   }
 
   /* ---------- offline support ---------- */
