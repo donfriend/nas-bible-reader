@@ -683,4 +683,4 @@ def test_settings_links_to_this_versions_notes(data_dir):
     from bible import __version__
     app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "t", "DESKTOP": True})
     html = app.test_client().get("/settings").get_data(as_text=True)
-    assert f"releases/tag/v{__version__}" in html and "What&#39;s new in this version" in html
+    assert f"releases/tag/v{__version__}" in html and "What's new in this version" in html
