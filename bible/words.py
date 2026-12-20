@@ -19,9 +19,9 @@ log = logging.getLogger("nas-bible.words")
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 FILES = ("words.tsv.xz", "lexicon.tsv.xz", "morph.tsv.xz")
-CREDIT = ("Hebrew, Aramaic and Greek words, glosses, grammar and lexicons from STEPBible.org "
-          "(Tyndale House Cambridge), CC BY 4.0.")
-CREDIT_URL = "https://github.com/STEPBible/STEPBible-Data"
+CREDIT = ("Hebrew, Aramaic and Greek words, glosses, grammar and lexicons from STEP Bible "
+          "(Tyndale House Cambridge), CC BY 4.0. Changes are listed in scripts/words/build.py.")
+CREDIT_URL = "https://www.STEPBible.org"  # their licence asks for credit to "STEP Bible" linked here
 _ID = re.compile(r"^[GH]\d{1,5}[A-Za-z]?$")
 _lock = threading.Lock()
 _ready = {}

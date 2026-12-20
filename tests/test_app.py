@@ -685,7 +685,7 @@ def test_original_words_hebrew_greek_and_lexicon(client):
     html = client.get("/read/43/3").get_data(as_text=True)
     assert 'data-act="original"' in html and 'data-act="topics"' in html and 'id="smodal"' in html
     r = client.get("/api/original/43/3/16").json
-    assert r["reference"] == "John 3:16" and "STEPBible" in r["credit"]
+    assert r["reference"] == "John 3:16" and "STEP Bible" in r["credit"]
     loved = next(w for w in r["words"] if w["strong"] == "G0025")
     assert loved["word"] == "ἠγάπησεν" and loved["lang"] == "Greek" and loved["gloss"] == "loved"
     assert loved["grammar"].startswith("Verb, Aorist, Active, Indicative, 3rd person")

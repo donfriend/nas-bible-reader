@@ -574,7 +574,7 @@
           var more = mk("p");
           var full = mk("a", "btn", e.verses_total > e.verses.length ? "See all " + e.verses_total + " verses" : "Open the full word study");
           full.href = e.url; more.appendChild(full); smBody.appendChild(more);
-          smBody.appendChild(credit(e.credit, "https://github.com/STEPBible/STEPBible-Data"));
+          smBody.appendChild(credit(e.credit, "https://www.STEPBible.org"));
         }
       };
     };
