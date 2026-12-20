@@ -1018,3 +1018,14 @@ def test_update_check_reuses_notes_from_latest(data_dir, monkeypatch):
     updater.state.update(checked_at=0, phase="idle")
     updater.check("1.0.0", force=True)
     assert updater.release_notes("9.1.0")["body"] == "- new" and len(calls) == 1
+
+
+def test_listen_uses_recorded_voice_for_kjv(client):
+    """Read-aloud plays the recorded KJV voice from the ministry's audio site; the security policy allows exactly that host."""
+    resp = client.get("/read/1/1")
+    csp = resp.headers["Content-Security-Policy"]
+    assert "media-src 'self' https://nas-bible-audio.pages.dev" in csp
+    assert "connect-src 'self' https://nas-bible-audio.pages.dev" in csp
+    js = client.get("/static/everyday.js").get_data(as_text=True)
+    assert "https://nas-bible-audio.pages.dev" in js and "Natural voice (George)" in js
+    assert 'data-code="kjv"' in resp.get_data(as_text=True)
