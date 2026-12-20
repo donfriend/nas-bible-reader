@@ -494,6 +494,16 @@
     store("seenVersion", cur);
   }
 
+  /* ---------- file pickers: show the chosen file's name ---------- */
+  $$(".filepick input[type=file]").forEach(function (inp) {
+    var name = inp.closest(".filepick").querySelector("[data-file-name]");
+    inp.addEventListener("change", function () {
+      var f = inp.files && inp.files[0];
+      name.textContent = f ? f.name : "No file chosen";
+      name.classList.toggle("has-file", !!f);
+    });
+  });
+
   /* ---------- desktop updates ---------- */
   var ub = $("#update-bar");
   if (ub) {
