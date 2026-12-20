@@ -73,3 +73,5 @@ python tests/visual_check.py                # screenshots + console-error check 
 - **Credits** are shown in the footer, in Settings and next to the data they cover. Original-language words and
   lexicons are from [STEP Bible](https://www.STEPBible.org) (Tyndale House Cambridge), CC BY 4.0; our changes
   are listed in `scripts/words/build.py`. No Strong's dictionary data without a licence is exported.
+
+First deployed to Cloudflare Pages on 20 December 2026.
