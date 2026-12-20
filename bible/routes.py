@@ -322,6 +322,30 @@ def api_xrefs(b, c, v):
     return {"reference": format_ref(b, c, v), "refs": xrefs.for_verse(b, c, v)}
 
 
+@bp.route("/api/passage/<int:b>/<int:c>/<int:v>")
+def api_passage(b, c, v):
+    """A cross-referenced passage for the pop-up: the verse(s) plus a little context."""
+    if not 1 <= b <= len(BOOKS) or not 1 <= c <= current_app.config["CHAPTERS"].get(b, 0):
+        abort(404)
+    end = request.args.get("to", type=int) or v
+    end = max(v, min(end, v + 30))
+    code = request.args.get("t") or _trans_pref()[0]
+    if code not in current_app.config["TRANSLATIONS"]:
+        code = "kjv"
+    rows = db.bible(code).execute(
+        "SELECT number, text FROM verses WHERE book_id=? AND chapter=? AND number BETWEEN ? AND ? ORDER BY number",
+        (b, c, max(1, v - 2), end + 2)).fetchall()
+    if not any(v <= n <= end for n, _ in rows):
+        abort(404)
+    related = [{"label": r["label"], "book": r["book"], "chapter": r["chapter"], "verse": r["verse"],
+                "to": r.get("to"), "note": r["note"]} for r in xrefs.for_verse(b, c, v)[:8]]
+    return {"label": format_ref(b, c, v, end if end != v else None),
+            "translation": current_app.config["TRANSLATIONS"][code][1],
+            "verses": [{"n": n, "text": t, "target": v <= n <= end} for n, t in rows],
+            "url": url_for("main.read", book=b, chapter=c) + f"#v{v}",
+            "related": related}
+
+
 @bp.route("/settings/xrefs", methods=["POST"])
 def xrefs_settings():
     action = request.form.get("action")

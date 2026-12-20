@@ -241,6 +241,7 @@
         var row = document.createElement("div"); row.className = "rel";
         var a = document.createElement("a"); a.className = "rref";
         a.href = "/read/" + x.book + "/" + x.chapter + "#v" + x.verse; a.textContent = x.label;
+        a.dataset.ref = x.book + "/" + x.chapter + "/" + x.verse; a.dataset.to = x.to || x.verse; a.dataset.note = x.note || "";
         row.appendChild(a);
         if (x.note) { var n = document.createElement("span"); n.className = "hint"; n.textContent = " — " + x.note; row.appendChild(n); }
         var p = document.createElement("p"); p.textContent = x.text; row.appendChild(p);
@@ -302,6 +303,63 @@
       api("POST", dl.action, {}).then(poll, function () { $("button", dl).disabled = false; });
     });
     if (box && !box.hidden) poll();
+  }
+
+  /* ---------- cross-reference pop-up ---------- */
+  var xm = $("#xmodal");
+  if (xm) {
+    var xmBody = $("#xm-body"), xmTitle = $("#xm-title"), xmOpen = $("#xm-open"), xmBack = $("[data-xm-back]");
+    var xmStack = [], xmLastFocus = null;
+    var xmCode = (document.querySelector("article.scripture") || {}).dataset;
+    xmCode = xmCode ? xmCode.code : "";
+    var xmClose = function () {
+      xm.hidden = true; xmStack = []; document.documentElement.classList.remove("xm-open");
+      if (xmLastFocus) xmLastFocus.focus();
+    };
+    var xmShow = function (ref, push) {
+      if (push !== false) xmStack.push(ref);
+      xmBack.hidden = xmStack.length < 2;
+      xmTitle.textContent = ref.label || "Loading…"; xmBody.textContent = "Loading…";
+      xmOpen.href = "/read/" + ref.ref.split("/").slice(0, 2).join("/") + "#v" + ref.ref.split("/")[2];
+      var q = "?to=" + encodeURIComponent(ref.to || "") + (xmCode ? "&t=" + encodeURIComponent(xmCode) : "");
+      api("GET", "/api/passage/" + ref.ref + q).then(function (r) {
+        xmTitle.textContent = r.label + " (" + r.translation + ")"; xmOpen.href = r.url; xmBody.textContent = "";
+        if (ref.note) { var why = document.createElement("p"); why.className = "xm-note"; why.textContent = ref.note; xmBody.appendChild(why); }
+        var txt = document.createElement("div"); txt.className = "xm-text";
+        r.verses.forEach(function (x) {
+          var p = document.createElement("p"); p.className = x.target ? "xm-v is-target" : "xm-v";
+          var n = document.createElement("sup"); n.textContent = x.n; p.appendChild(n);
+          p.appendChild(document.createTextNode(" " + x.text)); txt.appendChild(p);
+        });
+        xmBody.appendChild(txt);
+        if (r.related.length) {
+          var h = document.createElement("h3"); h.textContent = "Related to " + r.label; xmBody.appendChild(h);
+          var chips = document.createElement("div"); chips.className = "xm-chips";
+          r.related.forEach(function (x) {
+            var a = document.createElement("a"); a.href = "/read/" + x.book + "/" + x.chapter + "#v" + x.verse;
+            a.textContent = x.label; a.title = x.note || "";
+            a.dataset.ref = x.book + "/" + x.chapter + "/" + x.verse; a.dataset.to = x.to || x.verse; a.dataset.note = x.note || "";
+            chips.appendChild(a);
+          });
+          xmBody.appendChild(chips);
+        }
+        xmBody.scrollTop = 0;
+      }, function () { xmBody.textContent = "Couldn't load that passage."; });
+    };
+    var xmFrom = function (a) { return { ref: a.dataset.ref, to: a.dataset.to, note: a.dataset.note, label: a.textContent }; };
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[data-ref]");
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault(); e.stopPropagation();
+      var inside = xm.contains(a);
+      if (!inside) { xmStack = []; xmLastFocus = a; }
+      xm.hidden = false; document.documentElement.classList.add("xm-open");
+      xmShow(xmFrom(a));
+      $(".xm-close", xm).focus();
+    }, true);
+    $$("[data-xm-close]", xm).forEach(function (b) { b.addEventListener("click", xmClose); });
+    xmBack.addEventListener("click", function () { xmStack.pop(); xmShow(xmStack[xmStack.length - 1], false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !xm.hidden) xmClose(); });
   }
 
   /* ---------- desktop updates ---------- */

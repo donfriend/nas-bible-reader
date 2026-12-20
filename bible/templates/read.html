@@ -42,7 +42,7 @@
          id="v{{ num }}" data-v="{{ num }}" tabindex="0" role="button" aria-label="Verse {{ num }}, select for study tools">
       <span class="vtext"><sup class="vn">{{ num }}</sup>{{ text }}</span><span class="marks" aria-hidden="true"><span class="m-bm">★</span><span class="m-note">✎</span></span>
       {% if par and parallel.get(num) %}<span class="par"><abbr>{{ translations[par][1] }}</abbr> {{ parallel[num] }}</span>{% endif %}
-      {% if related.get(num) %}<span class="xrefs" aria-label="Cross-references">{% for label, tb, tc, tv, note in related[num] %}<a href="{{ url_for('main.read', book=tb, chapter=tc) }}#v{{ tv }}"{% if note %} title="{{ note }}"{% endif %}>{{ label }}</a>{% endfor %}</span>{% endif %}
+      {% if related.get(num) %}<span class="xrefs" aria-label="Cross-references">{% for label, tb, tc, tv, note, tv2 in related[num] %}<a href="{{ url_for('main.read', book=tb, chapter=tc) }}#v{{ tv }}" data-ref="{{ tb }}/{{ tc }}/{{ tv }}" data-to="{{ tv2 }}" data-note="{{ note }}"{% if note %} title="{{ note }}"{% endif %}>{{ label }}</a>{% endfor %}</span>{% endif %}
     </div>
     <div class="note-view" id="n{{ num }}"{% if num not in notes %} hidden{% endif %}>
       <div class="note-body">{% if num in notes %}{{ rendered[num] }}{% endif %}</div>
@@ -80,6 +80,18 @@
     <div class="ab-row"><button type="submit" class="primary">Save note</button><button type="button" data-act="note-delete">Delete note</button><button type="button" data-act="note-cancel">Cancel</button></div>
   </form>
   <div class="ab-words" id="ab-words-panel" hidden></div>
+</div>
+<div class="xmodal" id="xmodal" hidden>
+  <div class="xmodal-backdrop" data-xm-close></div>
+  <div class="xmodal-box" role="dialog" aria-modal="true" aria-labelledby="xm-title">
+    <div class="xmodal-head">
+      <button type="button" class="xm-back" data-xm-back hidden aria-label="Back">‹</button>
+      <h2 id="xm-title"></h2>
+      <button type="button" class="xm-close" data-xm-close aria-label="Close">×</button>
+    </div>
+    <div class="xmodal-body" id="xm-body" tabindex="-1"></div>
+    <div class="xmodal-foot"><a class="btn" id="xm-open" href="#">Go to this passage</a></div>
+  </div>
 </div>
 <noscript><p class="flash">Turn on JavaScript to bookmark, highlight and take notes.</p></noscript>
 {% endblock %}

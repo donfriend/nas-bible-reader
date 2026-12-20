@@ -469,6 +469,19 @@ def test_builtin_crossrefs_file_is_valid():
         assert key[:3] != key[3:]
 
 
+def test_crossref_popup(client):
+    tok = csrf(client)
+    _import(client, tok, "from,to,note\nJohn 3:16,Romans 8:28,God's love shown\nRomans 8:28,John 3:16,\n", "m.csv", source="t")
+    html = client.get("/read/43/3").get_data(as_text=True)
+    assert 'data-ref="45/8/28"' in html and 'data-note="God&#39;s love shown"' in html and 'id="xmodal"' in html
+    r = client.get("/api/passage/45/8/28?to=28").json
+    assert r["label"] == "Romans 8:28" and r["url"] == "/read/45/8#v28"
+    assert [v["n"] for v in r["verses"] if v["target"]] == [28] and "work together" in r["verses"][0]["text"]
+    assert r["related"][0]["label"] == "John 3:16"
+    assert client.get("/api/passage/45/99/1").status_code == 404
+    assert client.get("/api/passage/99/1/1").status_code == 404
+
+
 def test_crossrefs_bad_file(client):
     tok = csrf(client)
     assert "needs a header row" in _import(client, tok, "a,b\n1,2\n", "x.csv").replace("&#34;", '"')
