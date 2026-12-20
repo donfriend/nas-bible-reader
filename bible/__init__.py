@@ -1,6 +1,7 @@
 """NAS Bible Reader: a self-hosted Bible reader and study notebook."""
 import logging
 import os
+import threading
 from datetime import timedelta
 
 from flask import Flask, render_template, request
@@ -8,7 +9,7 @@ from flask import Flask, render_template, request
 from . import auth, db
 from .refs import BOOKS, SHORT, format_ref
 
-__version__ = "2.4.2"
+__version__ = "2.6.0"
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -50,6 +51,12 @@ def create_app(test_config=None):
         from . import xrefs
         with app.app_context():
             xrefs.load_builtin()
+    if not app.config.get("TESTING"):
+        from . import topics, words
+        if words.available():
+            words.prepare_in_background(app)
+        if topics.available():   # load the topic index now so the first look-up is instant
+            threading.Thread(target=topics._load, name="topics-load", daemon=True).start()
 
     from .routes import bp
     app.register_blueprint(bp)
