@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ s.title or "Sermon" }}{% endblock %}
+{% block body_class %}wide{% endblock %}
+{% macro point_fields(p, i) %}
+<fieldset class="spoint" data-point>
+  <legend><span data-point-num>{{ i }}</span>. Point</legend>
+  <div class="spoint-tools">
+    <button type="button" data-point-up aria-label="Move point up" title="Move up">↑</button>
+    <button type="button" data-point-down aria-label="Move point down" title="Move down">↓</button>
+    <button type="button" data-point-remove aria-label="Remove point" title="Remove">✕</button>
+  </div>
+  <label>Heading <input name="point_heading" data-f="heading" maxlength="300" value="{{ p.heading }}" placeholder="What this point says"></label>
+  <label>Supporting verses <input name="point_verses" data-f="verses" maxlength="300" value="{{ p.verses }}" placeholder="e.g. Genesis 50:20; Ephesians 1:11"></label>
+  <label>Explanation <textarea name="point_explanation" data-f="explanation" rows="3">{{ p.explanation }}</textarea></label>
+  <label>Illustration <textarea name="point_illustration" data-f="illustration" rows="2">{{ p.illustration }}</textarea></label>
+  <label>Application <textarea name="point_application" data-f="application" rows="2">{{ p.application }}</textarea></label>
+  {% if ai %}<button type="button" class="suggest" data-suggest="point">Suggest</button>{% endif %}
+</fieldset>
+{% endmacro %}
+{% block content %}
+<div class="sermon-wrap">
+<form class="panel sermon-form" id="sermon-form" method="post" action="{{ url_for('main.sermon_edit', sid=s.id) }}"
+      data-sid="{{ s.id }}" data-save="{{ url_for('main.api_sermon_save', sid=s.id) }}" data-code="{{ code }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="sermon-bar">
+    <a href="{{ url_for('main.sermon_list') }}">‹ All sermons</a>
+    <span class="hint" id="save-status" role="status" aria-live="polite"></span>
+    <span class="sermon-bar-actions">
+      <button type="button" class="helpers-open" data-helpers-open>Study helpers</button>
+      <a class="btn" href="{{ url_for('main.sermon_preach', sid=s.id) }}">Preach</a>
+      <button type="submit" class="primary">Save</button>
+    </span>
+  </div>
+
+  <label class="big">Title <input name="title" maxlength="200" value="{{ s.title }}" required></label>
+  <label>Main passage <input name="passage" maxlength="120" value="{{ s.passage }}" placeholder="e.g. Romans 8:28-39" data-passage></label>
+  <div class="spassage" id="passage-text">
+    {% if passage %}
+      {% for v in passage.verses %}<p><sup>{{ v.n }}</sup> {{ v.text }}</p>{% endfor %}
+    {% elif s.passage %}<p class="hint">That passage couldn't be found. Try something like “John 3:16-21”.</p>{% endif %}
+  </div>
+  <label>Big idea <span class="hint">(the whole sermon in one sentence)</span>
+    <input name="big_idea" maxlength="300" value="{{ s.big_idea }}"></label>
+  {% if ai %}<button type="button" class="suggest" data-suggest="big_idea">Suggest</button>{% endif %}
+  <label>Introduction <textarea name="introduction" rows="4">{{ s.introduction }}</textarea></label>
+
+  <h2>Points</h2>
+  <div id="points">
+    {% for p in s.points %}{{ point_fields(p, loop.index) }}{% endfor %}
+  </div>
+  <button type="button" data-point-add>+ Add a point</button>
+
+  <label>Conclusion <textarea name="conclusion" rows="4">{{ s.conclusion }}</textarea></label>
+  <label>Call to response <textarea name="response" rows="3">{{ s.response }}</textarea></label>
+  <label>Notes <span class="hint">(anything else: quotes, questions, things to check)</span>
+    <textarea name="notes" rows="4">{{ s.notes }}</textarea></label>
+
+  <div class="row sermon-foot">
+    <button type="submit" class="primary">Save</button>
+    <a class="btn" href="{{ url_for('main.sermon_preach', sid=s.id) }}">Preach view</a>
+    <a class="btn" href="{{ url_for('main.sermon_preach', sid=s.id, print=1) }}">Print</a>
+    <a class="btn" href="{{ url_for('main.sermon_export', sid=s.id) }}">Download Markdown</a>
+  </div>
+</form>
+<template id="point-tpl">{{ point_fields({"heading": "", "verses": "", "explanation": "", "illustration": "", "application": ""}, 0) }}</template>
+
+<aside class="sermon-helpers" id="helpers" aria-label="Study helpers">
+  <div class="helpers-head">
+    <h2>Study helpers</h2>
+    <button type="button" class="helpers-close" data-helpers-close aria-label="Close study helpers">×</button>
+  </div>
+  <div class="helpers-body">
+    <p class="hint">Tap a cross-reference to add it to the point you're working on.</p>
+    <section><h3>Cross-references</h3><div id="h-xrefs" class="h-list"><p class="hint">Loading…</p></div></section>
+    <section><h3>Your notes and highlights</h3><div id="h-notes" class="h-list"></div></section>
+    <section><h3>Search the Bible</h3>
+      <form class="h-search" id="h-search"><input type="search" name="q" placeholder="e.g. grace sufficient" aria-label="Search the Bible"><button type="submit">Search</button></form>
+      <div id="h-results" class="h-list"></div>
+    </section>
+    {# Hook: chapter background ("History") notes appear here once that library is added. #}
+    <section id="h-history-wrap" hidden><h3>History and background</h3><div id="h-history" class="h-list"></div></section>
+  </div>
+</aside>
+</div>
+<form id="sermon-delete" method="post" action="{{ url_for('main.sermon_delete', sid=s.id) }}" class="sermon-delete" data-confirm="Delete “{{ s.title }}”? This can't be undone.">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="danger">Delete this sermon</button>
+</form>
+<script src="{{ url_for('static', filename='sermon.js', v=version) }}" defer></script>
+{% endblock %}

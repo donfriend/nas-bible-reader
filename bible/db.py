@@ -126,6 +126,16 @@ CREATE TABLE IF NOT EXISTS plan_days (
     PRIMARY KEY (user_id, plan_id, day)
 );
 CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS sermons (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title TEXT NOT NULL DEFAULT '',
+    passage TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_sermons_user ON sermons(user_id, updated_at);
 CREATE INDEX IF NOT EXISTS idx_bm_ch ON bookmarks(user_id, book_id, chapter);
 CREATE INDEX IF NOT EXISTS idx_hl_ch ON highlights(user_id, book_id, chapter);
 CREATE INDEX IF NOT EXISTS idx_nt_ch ON notes(user_id, book_id, chapter);

@@ -9,7 +9,7 @@ from datetime import date
 from flask import (Blueprint, Response, abort, current_app, flash, jsonify, make_response,
                    redirect, render_template, request, send_from_directory, session, url_for)
 
-from . import __version__, auth, db, lexicon, plans, search as searchmod, study, updater, xrefs
+from . import __version__, auth, db, lexicon, plans, search as searchmod, sermons, study, updater, xrefs
 from .refs import BOOKS, OT_LAST, format_ref, parse_reference
 
 bp = Blueprint("main", __name__)
@@ -114,6 +114,115 @@ def search():
     return render_template("search.html", q=q, mode=mode, scope=scope, book_filter=book,
                            page=page, res=res, modes=searchmod.MODES, code=code, ref=ref,
                            ot_last=OT_LAST)
+
+
+# ---------------------------------------------------------------- sermons
+
+def _sermon_or_404(sid):
+    s = sermons.get(auth.uid(), sid)
+    if not s:
+        abort(404)
+    return s
+
+
+@bp.route("/sermons")
+def sermon_list():
+    return render_template("sermons.html", items=sermons.list_for(auth.uid()))
+
+
+@bp.route("/sermons/new", methods=["POST"])
+def sermon_new():
+    sid = sermons.create(auth.uid(), request.form.get("title", ""), request.form.get("passage", ""))
+    return redirect(url_for("main.sermon_edit", sid=sid))
+
+
+@bp.route("/sermons/<int:sid>", methods=["GET", "POST"])
+def sermon_edit(sid):
+    s = _sermon_or_404(sid)
+    if request.method == "POST":           # the no-JavaScript Save button
+        s = sermons.save(auth.uid(), sid, sermons.from_form(request.form))
+        flash("Sermon saved.")
+        return redirect(url_for("main.sermon_edit", sid=sid))
+    code, _ = _trans_pref()
+    if not s["points"]:
+        s["points"] = [sermons.empty_point()]
+    return render_template("sermon_edit.html", s=s, passage=sermons.passage_text(s["passage"], code),
+                           code=code, ai=sermons.ai_available())
+
+
+@bp.route("/sermons/<int:sid>/delete", methods=["POST"])
+def sermon_delete(sid):
+    if sermons.delete(auth.uid(), sid):
+        flash("Sermon deleted.")
+    return redirect(url_for("main.sermon_list"))
+
+
+@bp.route("/sermons/<int:sid>/preach")
+def sermon_preach(sid):
+    s = _sermon_or_404(sid)
+    code, _ = _trans_pref()
+    points = [dict(p, scripture=sermons.verse_texts(p["verses"], code)) for p in s["points"]
+              if any(v.strip() for v in p.values())]
+    return render_template("sermon_preach.html", s=s, points=points, linked=sermons.linked,
+                           passage=sermons.passage_text(s["passage"], code),
+                           printing=request.args.get("print") == "1")
+
+
+@bp.route("/sermons/<int:sid>/export.md")
+def sermon_export(sid):
+    s = _sermon_or_404(sid)
+    code, _ = _trans_pref()
+    name = re.sub(r"[^\w\- ]+", "", s["title"]).strip().replace(" ", "-")[:60] or "sermon"
+    return Response(sermons.to_markdown(s, code), mimetype="text/markdown; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{name}.md"'})
+
+
+@bp.route("/api/sermons/<int:sid>", methods=["POST"])
+def api_sermon_save(sid):
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        abort(400, "Expected a sermon.")
+    s = sermons.save(auth.uid(), sid, data)
+    if not s:
+        abort(404)
+    return {"saved": True, "updated_at": s["updated_at"], "title": s["title"]}
+
+
+@bp.route("/api/sermons/passage")
+def api_sermon_passage():
+    code, _ = _trans_pref()
+    p = sermons.passage_text(request.args.get("ref", ""), code)
+    return p if p else {"verses": [], "label": None}
+
+
+@bp.route("/api/sermons/helpers")
+def api_sermon_helpers():
+    return sermons.helpers(auth.uid(), request.args.get("ref", ""))
+
+
+@bp.route("/api/sermons/search")
+def api_sermon_search():
+    q = request.args.get("q", "").strip()[:200]
+    code, _ = _trans_pref()
+    if not q:
+        return {"total": 0, "rows": []}
+    res = searchmod.search(q, code, "all", "", None, 1)
+    return {"total": res["total"],
+            "rows": [{"label": format_ref(b, c, v), "book": b, "chapter": c, "verse": v, "html": str(t)}
+                     for b, c, v, t in res["rows"][:25]]}
+
+
+@bp.route("/api/sermons/<int:sid>/suggest", methods=["POST"])
+def api_sermon_suggest(sid):
+    """AI hook: one endpoint, one function (sermons.suggest)."""
+    s = _sermon_or_404(sid)
+    if not sermons.ai_available():
+        return {"error": "AI suggestions aren't set up yet."}, 501
+    data = request.get_json(silent=True) or {}
+    try:
+        return {"suggestion": sermons.suggest(s, str(data.get("section", "")), data.get("point"))}
+    except NotImplementedError as e:
+        return {"error": str(e)}, 501
 
 
 # ---------------------------------------------------------------- my study

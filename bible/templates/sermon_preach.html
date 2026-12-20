@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ s.title or "Sermon" }}{% endblock %}
+{% block body_class %}preach{% if printing %} printing{% endif %}{% endblock %}
+{% block content %}
+<div class="preach-bar">
+  <a href="{{ url_for('main.sermon_edit', sid=s.id) }}">‹ Edit</a>
+  <span class="preach-size">
+    <button type="button" data-preach-size="-1" aria-label="Smaller text">A−</button>
+    <button type="button" data-preach-size="1" aria-label="Larger text">A+</button>
+  </span>
+  <button type="button" data-print>Print</button>
+</div>
+<article class="preach-doc" id="preach-doc">
+  <h1>{{ s.title or "Untitled sermon" }}</h1>
+  {% if s.passage %}<p class="preach-ref">{{ passage.label if passage else s.passage }}</p>{% endif %}
+  {% if passage %}
+  <div class="preach-passage">{% for v in passage.verses %}<p><sup>{{ v.n }}</sup> {{ v.text }}</p>{% endfor %}</div>
+  {% endif %}
+  {% if s.big_idea.strip() %}<p class="preach-idea">{{ s.big_idea }}</p>{% endif %}
+  {% if s.introduction.strip() %}<section><h2>Introduction</h2><div class="preach-text">{{ linked(s.introduction) }}</div></section>{% endif %}
+  {% for p in points %}
+  <section class="preach-point">
+    <h2>{{ loop.index }}. {{ p.heading or "Point " ~ loop.index }}</h2>
+    {% for sc in p.scripture %}
+      <div class="preach-verse">
+        <strong>{{ sc.label }}</strong>
+        {% for v in sc.verses %}<span><sup>{{ v.n }}</sup> {{ v.text }}</span> {% endfor %}
+      </div>
+    {% endfor %}
+    {% if p.explanation.strip() %}<div class="preach-text">{{ linked(p.explanation) }}</div>{% endif %}
+    {% if p.illustration.strip() %}<div class="preach-text preach-illus"><em>Illustration.</em> {{ linked(p.illustration) }}</div>{% endif %}
+    {% if p.application.strip() %}<div class="preach-text preach-app"><em>Application.</em> {{ linked(p.application) }}</div>{% endif %}
+  </section>
+  {% endfor %}
+  {% if s.conclusion.strip() %}<section><h2>Conclusion</h2><div class="preach-text">{{ linked(s.conclusion) }}</div></section>{% endif %}
+  {% if s.response.strip() %}<section><h2>Call to response</h2><div class="preach-text">{{ linked(s.response) }}</div></section>{% endif %}
+</article>
+<script src="{{ url_for('static', filename='sermon.js', v=version) }}" defer></script>
+{% endblock %}

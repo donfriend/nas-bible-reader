@@ -541,3 +541,101 @@ def test_manual_copies_get_download_link(data_dir, monkeypatch):
     assert s["available"] and s["kind"] == "manual"
     tok = csrf(c)
     assert c.post("/api/update/install", json={}, headers={"X-CSRF-Token": tok}).status_code == 400
+
+
+# ---------------------------------------------------------------- sermons
+
+def _new_sermon(client, tok, title="All things for good", passage="Romans 8:28"):
+    r = client.post("/sermons/new", data={"csrf_token": tok, "title": title, "passage": passage})
+    assert r.status_code == 302
+    return int(re.search(r"/sermons/(\d+)", r.headers["Location"]).group(1))
+
+
+def test_sermon_create_edit_delete(client):
+    tok = csrf(client)
+    assert 'href="/sermons"' in client.get("/read/43/3").get_data(as_text=True)
+    sid = _new_sermon(client, tok)
+    page = client.get(f"/sermons/{sid}").get_data(as_text=True)
+    assert "All things for good" in page and "work together for good" in page   # passage text shown
+    assert page.count("data-point>") >= 3 and "sermon.js" in page and "<script>" not in page
+    body = {"title": "Good, always", "passage": "Romans 8:28", "big_idea": "God works all things for good.",
+            "introduction": "A hard week.", "conclusion": "Rest.", "response": "Trust him.", "notes": "",
+            "points": [{"heading": "God is at work", "verses": "John 3:16", "explanation": "x",
+                        "illustration": "", "application": "Pray"},
+                       {"heading": "", "verses": "", "explanation": "", "illustration": "", "application": ""}]}
+    r = post_json(client, f"/api/sermons/{sid}", body, tok)
+    assert r.status_code == 200 and r.json["saved"]
+    page = client.get(f"/sermons/{sid}").get_data(as_text=True)
+    assert "Good, always" in page and "God is at work" in page and page.count("data-point>") == 3  # blank points are kept (+template)
+    assert "Good, always" in client.get("/sermons").get_data(as_text=True)
+    # the plain form (no JavaScript) saves too
+    client.post(f"/sermons/{sid}", data={"csrf_token": tok, "title": "Plain", "passage": "Romans 8:28",
+                                         "point_heading": ["One", "Two"], "point_verses": ["", "Psalm 23:1"],
+                                         "point_explanation": ["", ""], "point_illustration": ["", ""],
+                                         "point_application": ["", ""]})
+    page = client.get(f"/sermons/{sid}").get_data(as_text=True)
+    assert "Plain" in page and 'value="Two"' in page and 'value="Psalm 23:1"' in page
+    client.post(f"/sermons/{sid}/delete", data={"csrf_token": tok})
+    assert client.get(f"/sermons/{sid}").status_code == 404
+    assert "No sermons yet" in client.get("/sermons").get_data(as_text=True)
+
+
+def test_sermon_preach_and_export(client):
+    tok = csrf(client)
+    sid = _new_sermon(client, tok, "Loved", "John 3:16-17")
+    post_json(client, f"/api/sermons/{sid}", {
+        "title": "Loved", "passage": "John 3:16-17", "big_idea": "God gave his Son.",
+        "points": [{"heading": "The giver", "verses": "Romans 8:28; Nowhere 9:9", "explanation": "See Psalm 23:1.",
+                    "illustration": "A gift", "application": "Receive"}]}, tok)
+    page = client.get(f"/sermons/{sid}/preach").get_data(as_text=True)
+    assert "God gave his Son." in page and "The giver" in page
+    assert "work together for good" in page          # supporting verse text pulled in
+    assert "God sent not his Son" in page            # passage verse 17
+    assert 'href="/read/19/23#v1"' in page           # references in text are linked
+    assert "Nowhere 9:9" in page                     # unknown references kept as written
+    assert "printing" in client.get(f"/sermons/{sid}/preach?print=1").get_data(as_text=True)
+    md = client.get(f"/sermons/{sid}/export.md")
+    assert md.mimetype == "text/markdown" and 'filename="Loved.md"' in md.headers["Content-Disposition"]
+    text = md.get_data(as_text=True)
+    assert text.startswith("# Loved") and "**Big idea:** God gave his Son." in text
+    assert "## 1. The giver" in text and "*Scripture:* Romans 8:28; Nowhere 9:9" in text and "For God so loved" in text
+
+
+def test_sermon_helpers_and_search(client):
+    tok = csrf(client)
+    _import(client, tok, "from,to,note\nRomans 8:28,John 3:16,God's love\n", "x.csv", source="t")
+    post_json(client, "/api/note", {"book": 45, "chapter": 8, "verse": 28, "note": "My favourite", "tags": ""}, tok)
+    post_json(client, "/api/highlight", {"book": 45, "chapter": 8, "verse": 28, "color": "green"}, tok)
+    h = client.get("/api/sermons/helpers?ref=Romans 8:28").json
+    assert h["ok"] and h["label"] == "Romans 8:28"
+    assert h["crossrefs"][0]["label"] == "John 3:16" and h["crossrefs"][0]["note"] == "God's love"
+    assert h["notes"][0]["note"] == "My favourite" and h["highlights"][0]["color"] == "green"
+    assert h["history"] == [] and h["ai"] is False
+    assert client.get("/api/sermons/helpers?ref=nonsense").json["ok"] is False
+    p = client.get("/api/sermons/passage?ref=John 3:16-17").json
+    assert [v["n"] for v in p["verses"]] == [16, 17]
+    s = client.get("/api/sermons/search?q=shepherd").json
+    assert s["total"] == 1 and s["rows"][0]["label"] == "Psalms 23:1" and "<mark>" in s["rows"][0]["html"]
+    sid = _new_sermon(client, tok)
+    r = post_json(client, f"/api/sermons/{sid}/suggest", {"section": "big_idea"}, tok)
+    assert r.status_code == 501   # AI hook present but not configured
+
+
+def test_sermons_are_per_profile_and_need_csrf(client):
+    tok = csrf(client)
+    sid = _new_sermon(client, tok, "Mine")
+    # CSRF required for every change
+    assert client.post("/sermons/new", data={"title": "x"}).status_code == 400
+    assert client.post(f"/api/sermons/{sid}", json={"title": "Hacked"}).status_code == 400
+    assert client.post(f"/sermons/{sid}/delete").status_code == 400
+    assert "Mine" in client.get(f"/sermons/{sid}").get_data(as_text=True)
+    # another profile can't see, change or delete it
+    client.post("/profiles/new", data={"csrf_token": tok, "name": "Anna"})
+    assert "Mine" not in client.get("/sermons").get_data(as_text=True)
+    assert client.get(f"/sermons/{sid}").status_code == 404
+    assert client.get(f"/sermons/{sid}/preach").status_code == 404
+    assert client.get(f"/sermons/{sid}/export.md").status_code == 404
+    assert post_json(client, f"/api/sermons/{sid}", {"title": "Hacked"}, tok).status_code == 404
+    client.post(f"/sermons/{sid}/delete", data={"csrf_token": tok})
+    client.post("/login/1", data={"csrf_token": tok})
+    assert "Mine" in client.get(f"/sermons/{sid}").get_data(as_text=True)

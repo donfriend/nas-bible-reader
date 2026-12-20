@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Sermons{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Sermons</h1>
+  <p class="hint">Plan a sermon around a passage: a big idea, your points with supporting verses, illustrations and application. Cross-references, your own notes and a Bible search sit beside the editor, and a large-print view is ready for the pulpit.</p>
+  <form class="inline" method="post" action="{{ url_for('main.sermon_new') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Title <input name="title" maxlength="200" placeholder="e.g. All things for good"></label>
+    <label>Main passage <input name="passage" maxlength="120" placeholder="e.g. Romans 8:28-39"></label>
+    <button type="submit" class="primary">New sermon</button>
+  </form>
+</section>
+
+<section class="panel">
+  {% if items %}
+  <ul class="sermon-list">
+  {% for s in items %}
+    <li>
+      <a class="sermon-title" href="{{ url_for('main.sermon_edit', sid=s.id) }}">{{ s.title or "Untitled sermon" }}</a>
+      {% if s.passage %}<span class="hint"> · {{ s.passage }}</span>{% endif %}
+      <span class="hint"> · edited {{ s.updated_at[:10] }}</span>
+      <span class="sermon-actions">
+        <a href="{{ url_for('main.sermon_preach', sid=s.id) }}">Preach</a>
+        <a href="{{ url_for('main.sermon_export', sid=s.id) }}">Markdown</a>
+      </span>
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}
+  <p class="hint">No sermons yet. Give the first one a title and a passage above.</p>
+  {% endif %}
+</section>
+{% endblock %}
