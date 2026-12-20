@@ -47,6 +47,18 @@
   <div class="flash" role="status">{% for m in msgs %}<p>{{ m }}</p>{% endfor %}</div>
 {% endif %}{% endwith %}
 {% block content %}{% endblock %}
+<div class="xmodal" id="xmodal" hidden>
+  <div class="xmodal-backdrop" data-xm-close></div>
+  <div class="xmodal-box" role="dialog" aria-modal="true" aria-labelledby="xm-title">
+    <div class="xmodal-head">
+      <button type="button" class="xm-back" data-xm-back hidden aria-label="Back">‹</button>
+      <h2 id="xm-title"></h2>
+      <button type="button" class="xm-close" data-xm-close aria-label="Close">×</button>
+    </div>
+    <div class="xmodal-body" id="xm-body" tabindex="-1"></div>
+    <div class="xmodal-foot"><a class="btn" id="xm-open" href="#">Go to this passage</a></div>
+  </div>
+</div>
 </main>
 <footer class="foot">
   <p>Scripture: KJV, ASV and WEB are in the public domain (via midvash/bible-data).
