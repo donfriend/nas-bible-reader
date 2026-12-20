@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Settings{% endblock %}
 {% block content %}
+<h1 class="page-title">Settings</h1>
+<div class="settings-grid">
 <section class="panel">
-  <h1>Settings</h1>
   <h2>Profile: {{ user.name }}</h2>
   <p>{{ counts.bookmarks }} bookmarks · {{ counts.highlights }} highlights · {{ counts.notes }} notes</p>
   <div class="row">
@@ -29,16 +30,14 @@
 <section class="panel">
   <h2>Display</h2>
   <p class="hint">Saved on this device.</p>
-  <div class="row">
-    <button type="button" data-font="-1">Smaller text</button>
-    <button type="button" data-font="1">Larger text</button>
-    <button type="button" data-theme-set="light">Light</button>
-    <button type="button" data-theme-set="sepia">Sepia</button>
-    <button type="button" data-theme-set="dark">Dark</button>
-    <button type="button" data-theme-set="auto">Match system</button>
-    <button type="button" data-layout-toggle>Verse-by-verse / paragraph</button>
-    <button type="button" data-xrefs-toggle aria-pressed="false">Cross-references on/off</button>
-  </div>
+  <div class="aa-row"><span class="aa-label">Text size</span>
+    <div class="seg"><button type="button" data-font="-1">Smaller</button><button type="button" data-font="1">Larger</button></div></div>
+  <div class="aa-row"><span class="aa-label">Theme</span>
+    <div class="seg seg-4"><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="sepia">Sepia</button><button type="button" data-theme-set="dark">Dark</button><button type="button" data-theme-set="auto">Auto</button></div></div>
+  <div class="aa-row"><span class="aa-label">Layout</span>
+    <div class="seg"><button type="button" data-layout-set="verse">Verses</button><button type="button" data-layout-set="para">Paragraph</button></div></div>
+  <div class="aa-row"><span class="aa-label">Cross-references</span>
+    <button type="button" data-xrefs-toggle aria-pressed="false">Show under verses</button></div>
 </section>
 
 <section class="panel">
@@ -75,7 +74,7 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="import">
     <label>Cross-reference file (CSV or JSON) <input type="file" name="file" accept=".csv,.json,text/csv,application/json" required></label>
     <label>Name for this set <input name="source" maxlength="60" placeholder="e.g. My AI cross-references"></label>
-    <label><input type="checkbox" name="replace" value="1"> Replace a set with the same name</label>
+    <label class="check"><input type="checkbox" name="replace" value="1"> Replace a set with the same name</label>
     <button type="submit" class="primary">Import cross-references</button>
   </form>
   <p class="hint">Columns: <code>from,to,note,weight</code>, e.g. <code>John 3:16,Romans 5:8,God's love shown,5</code>. Only <code>from</code> and <code>to</code> are required; <code>to</code> can be a range like <code>1 John 4:9-10</code>. Higher weights are listed first.</p>
@@ -108,7 +107,7 @@
   </div>
   <form method="post" action="{{ url_for('main.update_settings') }}" class="inline">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label><input type="checkbox" name="auto" value="1"{% if auto_update %} checked{% endif %}> Check for updates automatically</label>
+    <label class="check"><input type="checkbox" name="auto" value="1"{% if auto_update %} checked{% endif %}> Check for updates automatically</label>
     <button type="submit">Save</button>
   </form>
   <p class="hint">The app asks GitHub for the latest version when it starts. Updates are checked against GitHub's fingerprint before installing, and your notes are never touched.</p>
@@ -140,8 +139,9 @@
   <p class="hint">Removes {{ user.name }}'s bookmarks, highlights, notes and plans. Download a backup first. This can't be undone.</p>
   <form method="post" class="inline">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete">
-    <label>Type <strong>{{ user.name }}</strong> to confirm <input name="confirm" autocomplete="off" required></label>
+    <label><span>Type <strong>{{ user.name }}</strong> to confirm</span> <input name="confirm" autocomplete="off" required></label>
     <button type="submit" class="danger">Delete profile</button>
   </form>
 </section>
+</div>
 {% endblock %}

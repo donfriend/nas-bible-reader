@@ -38,11 +38,30 @@
   $$("[data-theme-cycle]").forEach(function (b) {
     b.addEventListener("click", function () { var i = THEMES.indexOf(load("theme", "auto")); setTheme(THEMES[(i + 1) % THEMES.length]); });
   });
-  $$("[data-theme-set]").forEach(function (b) { b.addEventListener("click", function () { setTheme(b.dataset.themeSet); }); });
+  function syncDisplay() {
+    var t = load("theme", "auto"), l = load("layout", "verse");
+    $$("[data-theme-set]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.themeSet === t ? "true" : "false"); });
+    $$("[data-layout-set]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.layoutSet === l ? "true" : "false"); });
+  }
+  $$("[data-theme-set]").forEach(function (b) { b.addEventListener("click", function () { setTheme(b.dataset.themeSet); syncDisplay(); }); });
+  $$("[data-layout-set]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var v = b.dataset.layoutSet; root.setAttribute("data-layout", v); store("layout", v); syncDisplay();
+    });
+  });
+  /* Aa display menu */
+  $$("[data-aa-toggle]").forEach(function (b) {
+    var menu = document.getElementById(b.getAttribute("aria-controls"));
+    if (!menu) return;
+    var setOpen = function (open) { menu.hidden = !open; b.setAttribute("aria-expanded", open ? "true" : "false"); };
+    b.addEventListener("click", function (e) { e.stopPropagation(); setOpen(menu.hidden); });
+    document.addEventListener("click", function (e) { if (!menu.hidden && !menu.contains(e.target) && e.target !== b) setOpen(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { setOpen(false); b.focus(); } });
+  });
   $$("[data-layout-toggle]").forEach(function (b) {
     b.addEventListener("click", function () {
       var v = load("layout", "verse") === "verse" ? "para" : "verse";
-      root.setAttribute("data-layout", v); store("layout", v);
+      root.setAttribute("data-layout", v); store("layout", v); syncDisplay();
       toast(v === "para" ? "Paragraph layout" : "Verse-by-verse layout");
     });
   });
@@ -57,7 +76,23 @@
       toast(on === "1" ? "Cross-references shown" : "Cross-references hidden");
     });
   });
-  syncXrefs();
+  syncXrefs(); syncDisplay();
+
+  /* reader: on wide screens the verse tools, cross-references and History sit in a panel beside the text */
+  var sp = $("#studypanel");
+  if (sp) {
+    ["actionbar", "xmodal", "hmodal", "smodal"].forEach(function (id) { var el = document.getElementById(id); if (el) sp.appendChild(el); });
+    // When a section opens in the docked panel, bring it into view there.
+    if (window.MutationObserver) {
+      new MutationObserver(function (muts) {
+        if (getComputedStyle(sp).display === "contents") return; // phones/tablets: sheets, not a panel
+        muts.forEach(function (m) {
+          var el = m.target;
+          if (el.parentNode === sp && !el.hidden) setTimeout(function () { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 30);
+        });
+      }).observe(sp, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    }
+  }
 
   function syncReading() {
     var on = root.getAttribute("data-reading") === "1";

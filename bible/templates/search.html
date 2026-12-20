@@ -2,8 +2,9 @@
 {% block title %}{% if q %}Search: {{ q }}{% else %}Search{% endif %}{% endblock %}
 {% block goto_value %}{{ q }}{% endblock %}
 {% block content %}
-<section class="panel">
-  <h1>Scripture search</h1>
+<h1 class="page-title">Scripture search</h1>
+<div class="split">
+<section class="panel split-aside">
   <form class="searchform" method="get" action="{{ url_for('main.search') }}">
     <input type="search" name="q" value="{{ q }}" placeholder="Words, a phrase, or a reference" aria-label="Search terms" required autofocus>
     <select name="scope" aria-label="Testament">
@@ -25,6 +26,7 @@
   </form>
   <p class="hint">Searching the {{ translations[code][0] }}. Every form of a word is found: <em>go</em> also finds <em>went</em>, <em>goeth</em> and <em>gone</em>. Put words in "quotes" for an exact phrase. Change the translation from the reader.</p>
 </section>
+<div class="split-main">
 
 {% if ref %}
 <p class="panel refhint">Looking for a passage? <a href="{{ url_for('main.read', book=ref.book, chapter=ref.chapter) }}{% if ref.verse %}#v{{ ref.verse }}{% endif %}">Open {{ fmt_ref(ref.book, ref.chapter, ref.verse, ref.verse_end) }} →</a></p>
@@ -56,4 +58,7 @@
   {% endif %}
 </section>
 {% endif %}
+{% if not res and not ref %}<section class="panel"><p class="empty">Type words, a phrase or a reference like “Romans 8” to search the Bible.</p></section>{% endif %}
+</div>
+</div>
 {% endblock %}

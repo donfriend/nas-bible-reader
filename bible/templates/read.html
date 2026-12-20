@@ -2,6 +2,8 @@
 {% block title %}{{ book_name }} {{ chapter }}{% endblock %}
 {% block body_class %}page-read{% endblock %}
 {% block content %}
+<div class="reader">
+<div class="reader-main">
 <div class="readbar">
   <form class="chapnav" action="{{ url_for('main.index') }}" method="get" data-autonav>
     <select name="book" aria-label="Book" data-book>
@@ -24,10 +26,17 @@
         {% for k, v in translations.items() if k != code %}<option value="{{ k }}" {% if k == par %}selected{% endif %}>Compare {{ v[1] }}</option>{% endfor %}
       </select>
     </form>
-    <button type="button" data-font="-1" aria-label="Smaller text">A−</button>
-    <button type="button" data-font="1" aria-label="Larger text">A+</button>
-    <button type="button" data-theme-cycle aria-label="Change theme">◐</button>
-    <button type="button" data-layout-toggle aria-label="Switch verse layout">¶</button>
+    <div class="aa">
+      <button type="button" class="aa-btn" data-aa-toggle aria-expanded="false" aria-controls="aa-menu" title="Text size, theme and layout"><span aria-hidden="true">Aa</span><span class="sr">Display options</span></button>
+      <div class="aa-menu" id="aa-menu" role="dialog" aria-label="Display options" hidden>
+        <div class="aa-row"><span class="aa-label">Text size</span>
+          <div class="seg"><button type="button" data-font="-1" aria-label="Smaller text"><span class="aa-small">A</span></button><button type="button" data-font="1" aria-label="Larger text"><span class="aa-big">A</span></button></div></div>
+        <div class="aa-row"><span class="aa-label">Theme</span>
+          <div class="seg seg-4"><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="sepia">Sepia</button><button type="button" data-theme-set="dark">Dark</button><button type="button" data-theme-set="auto">Auto</button></div></div>
+        <div class="aa-row"><span class="aa-label">Layout</span>
+          <div class="seg"><button type="button" data-layout-set="verse">Verses</button><button type="button" data-layout-set="para">Paragraph</button></div></div>
+      </div>
+    </div>
     <button type="button" data-xrefs-toggle aria-pressed="false" title="Show related verses under each verse">Cross-refs</button>
     <button type="button" data-history-open title="Historical background and archaeology for this chapter">History</button>
     <button type="button" data-reading-toggle aria-pressed="false">Reading mode</button>
@@ -58,6 +67,15 @@
   {% if prev %}<a class="btn" rel="prev" href="{{ url_for('main.read', book=prev[0], chapter=prev[1]) }}" data-key-prev>← {{ short_books[prev[0]-1] }} {{ prev[1] }}</a>{% else %}<span></span>{% endif %}
   {% if next %}<a class="btn" rel="next" href="{{ url_for('main.read', book=next[0], chapter=next[1]) }}" data-key-next>{{ short_books[next[0]-1] }} {{ next[1] }} →</a>{% endif %}
 </nav>
+</div>
+<aside class="studypanel" id="studypanel" aria-label="Study panel">
+  <div class="sp-empty">
+    <h2>Study</h2>
+    <p>Tap a verse to bookmark it, highlight it, write a note or see related verses. Cross-references and History open here, beside the text.</p>
+    <p><button type="button" data-history-open>History of {{ book_name }} {{ chapter }}</button></p>
+  </div>
+</aside>
+</div>
 
 <div class="actionbar" id="actionbar" hidden role="dialog" aria-label="Study tools">
   <div class="ab-head"><strong id="ab-ref"></strong><button type="button" class="ab-close" data-ab-close aria-label="Close">✕</button></div>
