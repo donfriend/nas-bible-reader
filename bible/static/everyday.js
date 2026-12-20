@@ -191,20 +191,29 @@
     b.addEventListener("click", function () { shareImage($(".verse.selected")); });
   });
 
-  /* ---------- read aloud (the computer's own voices) ---------- */
-  var synth = window.speechSynthesis;
+  /* ---------- read aloud ----------
+     The KJV has a recorded natural voice ("George", made with the free Kokoro voice) hosted at
+     nas-bible-audio.pages.dev, with each verse's start time so the verse being read lights up.
+     Other translations, chapters that can't be loaded (offline) and anyone who picks one of the
+     computer's own voices use speech synthesis instead. */
+  var AUDIO_BASE = "https://nas-bible-audio.pages.dev", NATURAL = "natural";
+  var synth = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
   var listenBtn = $("[data-listen]"), listenFrom = $("[data-listen-from]");
-  if (article && synth && window.SpeechSynthesisUtterance && listenBtn) {
+  var recorded = article && article.getAttribute("data-code") === "kjv";
+  if (article && listenBtn && (synth || recorded)) {
     listenBtn.hidden = false; if (listenFrom) listenFrom.hidden = false;
     var bar = null, queue = [], idx = 0, playing = false, paused = false, voices = [];
+    var audio = null, times = null, cur = -1, fallback = false;
     var rate = parseFloat(load("ttsRate", "1")) || 1;
+    function natural() { return recorded && !fallback && load("ttsVoice2", NATURAL) === NATURAL; }
     function pickVoices() {
+      if (!synth) return [];
       voices = synth.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
       if (!voices.length) voices = synth.getVoices();
       return voices;
     }
     function chosenVoice() {
-      var name = load("ttsVoice", ""), all = pickVoices();
+      var name = load("ttsVoice2", ""), all = pickVoices();
       return all.filter(function (v) { return v.name === name; })[0] ||
         all.filter(function (v) { return /en[-_]US/i.test(v.lang) && v.localService; })[0] || all[0] || null;
     }
@@ -212,6 +221,7 @@
       $$(".verse.speaking").forEach(function (x) { x.classList.remove("speaking"); });
       if (v) { v.classList.add("speaking"); v.scrollIntoView({ block: "center", behavior: "smooth" }); }
     }
+    function verseNode(n) { return queue.filter(function (x) { return x.getAttribute("data-v") === String(n); })[0] || null; }
     function buildBar() {
       if (bar) return bar;
       bar = el("div", "tts-bar"); bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Read aloud");
@@ -221,32 +231,83 @@
       [0.75, 0.9, 1, 1.15, 1.3, 1.5].forEach(function (r) { var o = el("option", "", r + "×"); o.value = r; if (r === rate) o.selected = true; speed.appendChild(o); });
       var voice = el("select", "tts-voice"); voice.setAttribute("aria-label", "Voice");
       function fillVoices() {
-        voice.textContent = ""; var cur = chosenVoice();
-        pickVoices().forEach(function (v) { var o = el("option", "", v.name); o.value = v.name; if (cur && v.name === cur.name) o.selected = true; voice.appendChild(o); });
+        voice.textContent = "";
+        var nat = recorded && load("ttsVoice2", NATURAL) === NATURAL;
+        if (recorded) { var o = el("option", "", "Natural voice (George)"); o.value = NATURAL; o.selected = nat; voice.appendChild(o); }
+        var c = nat ? null : chosenVoice();
+        pickVoices().forEach(function (v) { var o = el("option", "", v.name); o.value = v.name; if (c && v.name === c.name) o.selected = true; voice.appendChild(o); });
       }
-      fillVoices(); if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = fillVoices;
+      fillVoices(); if (synth && synth.onvoiceschanged !== undefined) synth.onvoiceschanged = fillVoices;
       var cont = el("label", "tts-cont"), cb = el("input"); cb.type = "checkbox"; cb.checked = load("ttsContinue", "0") === "1";
       cont.appendChild(cb); cont.appendChild(document.createTextNode(" Next chapter"));
       pp.addEventListener("click", function () {
-        if (paused) { synth.resume(); paused = false; pp.textContent = "Pause"; }
-        else { synth.pause(); paused = true; pp.textContent = "Resume"; }
+        if (paused) {
+          paused = false; pp.textContent = "Pause";
+          if (audio && natural()) audio.play().catch(function () {}); else if (synth) synth.resume();
+        } else {
+          paused = true; pp.textContent = "Resume";
+          if (audio && natural()) audio.pause(); else if (synth) synth.pause();
+        }
       });
       stop.addEventListener("click", stopAll);
-      speed.addEventListener("change", function () { rate = parseFloat(speed.value); store("ttsRate", rate); restartAt(idx); });
-      voice.addEventListener("change", function () { store("ttsVoice", voice.value); restartAt(idx); });
+      speed.addEventListener("change", function () {
+        rate = parseFloat(speed.value); store("ttsRate", rate);
+        if (audio && natural()) audio.playbackRate = rate; else restartAt(idx);
+      });
+      voice.addEventListener("change", function () { store("ttsVoice2", voice.value); restartAt(currentIndex()); });
       cb.addEventListener("change", function () { store("ttsContinue", cb.checked ? "1" : "0"); });
       bar.appendChild(pp); bar.appendChild(stop); bar.appendChild(speed); bar.appendChild(voice); bar.appendChild(cont);
       document.body.appendChild(bar);
       return bar;
     }
+    function currentIndex() {
+      if (audio && times && cur >= 0) { var n = verseNode(times[cur][0]); if (n) return queue.indexOf(n); }
+      return idx;
+    }
+    function finished() {
+      playing = false; mark(null);
+      var next = $('a[rel="next"]');
+      if (next && load("ttsContinue", "0") === "1") { store("ttsAutostart", "1"); location.href = next.href; return; }
+      stopAll();
+    }
+    function halt() {
+      if (synth) synth.cancel();
+      if (audio) { audio.pause(); audio.ontimeupdate = audio.onended = audio.onerror = null; audio = null; }
+      cur = -1;
+    }
+    function useDeviceVoice(msg) {
+      fallback = true;
+      if (!synth) { toast(msg); stopAll(); return; }
+      toast(msg + " Your computer's voice will read it instead.");
+      speakNext();
+    }
+    function playRecorded() {
+      var base = AUDIO_BASE + "/kjv/" + article.getAttribute("data-book") + "/" + article.getAttribute("data-chapter");
+      var ready = times ? Promise.resolve(times) : fetch(base + ".json", { mode: "cors" }).then(function (r) {
+        if (!r.ok) throw new Error("not recorded");
+        return r.json();
+      }).then(function (d) { times = d.verses; return times; });
+      ready.then(function () {
+        if (!playing) return;
+        audio = new Audio(base + ".mp3"); audio.preload = "auto"; audio.playbackRate = rate;
+        var from = queue[idx], hit = from ? times.filter(function (t) { return String(t[0]) === from.getAttribute("data-v"); })[0] : null;
+        audio.ontimeupdate = function () {
+          var t = audio.currentTime, i = -1;
+          for (var k = 0; k < times.length && times[k][1] <= t + 0.05; k++) i = k;
+          if (i !== cur) { cur = i; mark(i >= 0 ? verseNode(times[i][0]) : null); }
+        };
+        audio.onended = function () { if (playing) finished(); };
+        audio.onerror = function () { if (playing) { halt(); useDeviceVoice("Couldn't load the recording."); } };
+        var go = function () {
+          if (hit && idx > 0) audio.currentTime = hit[1];
+          audio.play().catch(function () { if (playing) { paused = true; $(".tts-pp", bar).textContent = "Resume"; } });
+        };
+        if (hit && idx > 0 && audio.readyState < 1) audio.addEventListener("loadedmetadata", go, { once: true }); else go();
+      }).catch(function () { if (playing) useDeviceVoice("The recording couldn't be loaded (are you offline?)."); });
+    }
     function speakNext() {
       if (!playing) return;
-      if (idx >= queue.length) {
-        playing = false; mark(null);
-        var next = $('a[rel="next"]');
-        if (next && load("ttsContinue", "0") === "1") { store("ttsAutostart", "1"); location.href = next.href; return; }
-        stopAll(); return;
-      }
+      if (idx >= queue.length) { finished(); return; }
       var v = queue[idx], u = new SpeechSynthesisUtterance(verseText(v));
       var voice = chosenVoice(); if (voice) { u.voice = voice; u.lang = voice.lang; }
       u.rate = rate;
@@ -254,29 +315,35 @@
       u.onerror = function (e) { if (e.error !== "interrupted" && e.error !== "canceled") { idx += 1; speakNext(); } };
       mark(v); synth.speak(u);
     }
-    function restartAt(i) { if (!playing) return; synth.cancel(); idx = i; paused = false; $(".tts-pp", bar).textContent = "Pause"; setTimeout(speakNext, 60); }
+    function begin() { if (natural()) playRecorded(); else if (synth) speakNext(); }
+    function restartAt(i) {
+      if (!playing) return;
+      halt(); fallback = false; idx = Math.max(0, i); paused = false; $(".tts-pp", bar).textContent = "Pause";
+      setTimeout(begin, 60);
+    }
     function start(from) {
-      synth.cancel();
+      halt(); fallback = false;
       queue = $$(".verse", article); idx = Math.max(0, queue.indexOf(from)); playing = true; paused = false;
       buildBar().hidden = false; $(".tts-pp", bar).textContent = "Pause";
       listenBtn.setAttribute("aria-pressed", "true");
-      speakNext();
+      begin();
     }
     function stopAll() {
-      playing = false; paused = false; synth.cancel(); mark(null);
+      playing = false; paused = false; halt(); mark(null);
       if (bar) bar.hidden = true; listenBtn.setAttribute("aria-pressed", "false");
     }
+    function sounding() { return audio ? !audio.paused : !!(synth && synth.speaking); }
     listenBtn.addEventListener("click", function () { if (playing) stopAll(); else start(null); });
     if (listenFrom) listenFrom.addEventListener("click", function () { start($(".verse.selected")); });
-    window.addEventListener("pagehide", function () { synth.cancel(); });
+    window.addEventListener("pagehide", halt);
     if (load("ttsAutostart", "0") === "1") {
       store("ttsAutostart", "0");
-      // Some engines only speak after a tap; offer a one-tap continue if it doesn't start.
+      // Some engines only play after a tap; offer a one-tap continue if it doesn't start.
       setTimeout(function () {
         start(null);
         setTimeout(function () {
-          if (playing && !synth.speaking) { stopAll(); toast("Tap ▶ Listen to keep reading aloud."); }
-        }, 1500);
+          if (playing && !sounding()) { stopAll(); toast("Tap ▶ Listen to keep reading aloud."); }
+        }, 2500);
       }, 400);
     }
   }
