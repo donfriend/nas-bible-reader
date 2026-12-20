@@ -1,91 +1,120 @@
 # NAS Bible Reader
 
-A self-hosted King James Version (KJV) Bible reader designed to run on a Raspberry Pi or other Linux system.
+A Bible reader and study notebook that keeps everything on your own device. Use it as a **desktop app on Windows or Mac**, or host it on a Raspberry Pi, NAS or server and read from any computer, tablet or phone on your home network.
 
-Access your personal Bible study library from a computer, tablet, or smartphone using a web browser.
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows-Setup.exe) [![Download for Mac](https://img.shields.io/badge/Download%20for%20Mac-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Mac.dmg)
+
+Install guides: [Windows](docs/install-windows.md) · [Mac](docs/install-mac.md) · [All releases](https://github.com/donfriend/nas-bible-reader/releases/latest)
 
 ## Features
 
-- Complete King James Version Bible
-- Book and chapter navigation
-- Scripture search
-- Verse bookmarks
-- Color-coded verse highlighting
-- Personal notes and cross-references
-- Reading Mode for distraction-free reading
-- Direct links to individual verses
-- Personal study information stored locally in SQLite
+**Reading**
+- King James Version, plus the American Standard Version and World English Bible (all public domain)
+- Side-by-side comparison with a second translation
+- "Go to" box that understands references: `John 3:16`, `1 Cor 13`, `ps23`, `Rom 8:28-30`
+- Links straight to a verse (`/read/43/3#v16`), with the verse highlighted on arrival
+- Adjustable text size, light / sepia / dark themes, verse-by-verse or paragraph layout
+- Reading mode that hides all study marks; it stays on as you move between chapters
+- Left/right arrow keys for previous/next chapter, `/` to jump to the search box
+- Installable as an app, with chapters you've read available offline (on `localhost` or HTTPS)
 
-## Requirements
+**Study**
+- Tap any verse for bookmarks, five highlight colours, notes, copy and share link. Everything saves instantly without reloading the page.
+- Notes with tags; Bible references you type in a note (e.g. "see Rom 5:8") become links
+- Cross-references you can switch on or off: related verses under each verse, plus a **Related** list with the verse text. Import your own sets (CSV or JSON), including ones made with AI; see [Cross-references](docs/cross-references.md)
+- My Study page listing notes, highlights and bookmarks, filterable by tag, colour or text
+- Optional: Strong's numbers for KJV words with Hebrew and Greek dictionary entries, and every verse that uses each word (see the licensing note below)
+- Reading plans (Bible in a Year, Bible in 90 Days, New Testament in 90 Days, Gospels in 30 Days, Psalms and Proverbs in a Month) with progress tracking
+- Export your study as a JSON backup, readable Markdown, or a CSV spreadsheet; import a JSON backup into any profile
 
-- Raspberry Pi or Linux computer
-- Debian-based Linux operating system
-- Python 3
-- Python virtual-environment support
-- Internet connection during installation
-- A user account with sudo privileges
+**Household and security**
+- Separate profiles, each with its own bookmarks, highlights, notes and plans, optionally password-protected
+- Optional site password so only your household can open the reader on the network
+- CSRF protection on every change, strict Content Security Policy, throttled password attempts
+- Production web server (Waitress) instead of Flask's development server
+- Fast full-text search (SQLite FTS5): all words, exact phrase, any word or word prefix, filtered by testament or book, with matches highlighted and results paged
 
-## Installation
+## Install
 
-1. Download or clone this repository onto your Raspberry Pi.
-2. Open a terminal in the downloaded project directory.
-3. Run:
+### Desktop app (Mac and Windows) — easiest
 
-   ```bash
-   chmod +x install.sh
-   sudo ./install.sh
-   ```
+Runs in its own window with nothing else to install.
 
-4. The installer downloads the KJV database, installs the application requirements, initializes the personal study database, and creates a system service.
+| | Download | Instructions |
+|---|---|---|
+| **Windows 10/11** | [Installer](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows-Setup.exe) · [Single .exe](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows.exe) · [Portable .zip](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows-Portable.zip) | [Windows install guide](docs/install-windows.md) |
+| **Mac (Apple Silicon)** | [NAS-Bible-Reader-Mac.dmg](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Mac.dmg) | [Mac install guide](docs/install-mac.md) |
 
-5. Open a browser and visit:
+The apps aren't signed with paid certificates, so the first launch needs one extra click: **More info → Run anyway** on Windows, or **System Settings → Privacy & Security → Open Anyway** on a Mac. The guides walk through it.
 
-   `http://YOUR-PI-IP-ADDRESS:5001`
+Study data is kept in `%APPDATA%\NAS Bible Reader` (Windows) or `~/Library/Application Support/NAS Bible Reader` (Mac), so updating or uninstalling keeps your notes. Strong's word study can be added from **Settings**.
 
-## Service Management
+**Building the apps.** The **Desktop apps** workflow (`.github/workflows/desktop.yml`) builds and tests all of the downloads on every pull request that touches the desktop code. Push a tag such as `v2.1.0` and it publishes them as a release, which the links above point to. To build the Mac app on your own Mac, double-click `build-mac.command`; it installs the build tools in a private folder, builds `NAS Bible Reader.app`, copies it to Applications, and brings across study data from a web install in the same folder.
 
-Check application status:
+### Raspberry Pi / Debian Linux
+
+```bash
+git clone https://github.com/donfriend/nas-bible-reader.git
+cd nas-bible-reader
+sudo ./install.sh                 # options: --dir /opt/nas-bible --port 5001 --with-strongs
+```
+
+The installer downloads the Bible data (checked against pinned SHA-256 hashes) and creates a `nas-bible` service. Add `--with-strongs` to also build the Strong's word-study data. Open `http://YOUR-PI-IP:5001`, then go to **Settings → Network access** and set a site password.
+
+Running `install.sh` again upgrades an existing install. Your `study.sqlite` is backed up first, and data from the original version is migrated automatically into a profile called "Me".
+
+### macOS
+
+Double-click `start.command`. The first run sets up Python and opens the reader at `http://127.0.0.1:5001`. It listens on this Mac only. To share it on your Wi-Fi, run `NAS_BIBLE_HOST=0.0.0.0 ./start.command` from Terminal and set a site password.
+
+### Docker
+
+```bash
+docker compose up -d
+```
+
+Data, including your study notes, is kept in `./data`. To add Strong's word study, uncomment `FETCH_STRONGS` in `compose.yaml`.
+
+### Settings
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `NAS_BIBLE_HOST` | `127.0.0.1` | Address to listen on (`0.0.0.0` for your network) |
+| `NAS_BIBLE_PORT` | `5001` | Port |
+| `NAS_BIBLE_DATA` | app folder | Where the Bible databases and `study.sqlite` live |
+| `NAS_BIBLE_PASSWORD` | none | Site password (overrides the one set in Settings) |
+
+## Service management (Linux)
 
 ```bash
 sudo systemctl status nas-bible
-```
-
-Restart the application:
-
-```bash
 sudo systemctl restart nas-bible
-```
-
-View application logs:
-
-```bash
 sudo journalctl -u nas-bible -f
 ```
 
-## Personal Study Data
+## Your data
 
-Bookmarks, highlights, and notes are stored in `study.sqlite` in the installation directory.
+Bookmarks, highlights, notes, plans and profiles are stored in `study.sqlite`. Back it up, or use **Settings → Download backup**. `secret.key` signs login cookies; keep it private.
 
-This file is created automatically and is not included in the GitHub repository.
+## Development
 
-Back up this file to preserve your personal study information.
+```bash
+python3 -m venv venv && venv/bin/pip install -r requirements-dev.txt
+venv/bin/python scripts/fetch_data.py --strongs
+venv/bin/python -m pytest tests
+NAS_BIBLE_PORT=5001 venv/bin/python app.py
+```
 
-## Bible Text and Database Attribution
+Desktop app: `desktop.py` starts the server on `127.0.0.1` and opens a pywebview window; `nas-bible-reader.spec` (PyInstaller) and `packaging/` hold the build configuration. Run `python desktop.py` after `pip install -r requirements-desktop.txt` to try it without building, or `python desktop.py --server-only` without a window.
 
-The KJV database is downloaded from the Midvash Bible Data project:
+Code layout: `bible/routes.py` (pages and API), `bible/db.py` (databases, migration, search index), `bible/refs.py` (reference parsing and linking), `bible/study.py` (study data, export/import), `bible/search.py`, `bible/lexicon.py`, `bible/plans.py`, `bible/auth.py`, templates in `bible/templates`, CSS/JS in `bible/static`.
 
-https://github.com/midvash/bible-data
+## Data sources and licences
 
-The project identifies the King James Version text as public domain. Its documentation also notes that the original source file for this particular KJV import was not recorded.
+- **Bible texts**: KJV, ASV and WEB from [midvash/bible-data](https://github.com/midvash/bible-data), all identified there as public domain. The project notes the original source file for its KJV import wasn't recorded.
+- **Strong's dictionaries**: [Open Scriptures](https://github.com/openscriptures/strongs), licensed CC BY-SA.
+- **Strong's word tags**: from [kaiserlik/kjv](https://github.com/kaiserlik/kjv), a community-tagged KJV that publishes no licence and was gathered by web scraping. Its tagged text leaves out some words in about 12% of verses, so it's used only for the word-study panel; the verse text you read always comes from the KJV database. Because of the unclear licence it is **off by default**: it's only downloaded if you ask for it (`--with-strongs`, `fetch_data.py --strongs` or `FETCH_STRONGS`). Without it, the Strong's button and pages simply don't appear.
 
 ## Security
 
-The application does not currently include user authentication.
-
-Use it on a trusted local network or through a private VPN such as Tailscale. Do not expose it directly to the public internet or forward port 5001 from your router.
-
-## Feedback and Testing
-
-This project is being shared for testing and feedback.
-
-Please report problems, suggestions, and improvements through the GitHub Issues page.
+The reader has profiles and an optional site password, but it's designed for a trusted home network or a private VPN such as Tailscale. Don't forward its port to the public internet.

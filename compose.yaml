@@ -1,0 +1,11 @@
+services:
+  bible:
+    build: .
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./data:/data
+    environment:
+      # FETCH_STRONGS: "1"        # opt in to Strong's word study (see README licensing note)
+      # NAS_BIBLE_PASSWORD: "choose-a-household-password"
+    restart: unless-stopped

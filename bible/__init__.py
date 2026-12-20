@@ -1,0 +1,104 @@
+"""NAS Bible Reader: a self-hosted Bible reader and study notebook."""
+import logging
+import os
+from datetime import timedelta
+
+from flask import Flask, render_template, request
+
+from . import auth, db
+from .refs import BOOKS, SHORT, format_ref
+
+__version__ = "2.2.0"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def create_app(test_config=None):
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    app = Flask(__name__)
+    app.config.update(
+        DATA_DIR=os.environ.get("NAS_BIBLE_DATA") or BASE_DIR,
+        TEXT_DIR=os.environ.get("NAS_BIBLE_TEXTS") or None,   # read-only bundled texts
+        ALLOWED_HOSTS=None,      # e.g. {"127.0.0.1:5001"} for the desktop app
+        DESKTOP=False,
+        SITE_PASSWORD=os.environ.get("NAS_BIBLE_PASSWORD") or None,
+        MAX_CONTENT_LENGTH=5 * 1024 * 1024,
+        SESSION_COOKIE_NAME="nasbible",
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        PERMANENT_SESSION_LIFETIME=timedelta(days=365),
+        SEND_FILE_MAX_AGE_DEFAULT=3600,
+    )
+    if test_config:
+        app.config.update(test_config)
+    data_dir = app.config["DATA_DIR"]
+    os.makedirs(data_dir, exist_ok=True)
+    if not os.path.exists(db.text_path("kjv.sqlite", app)):
+        raise RuntimeError(
+            f"kjv.sqlite not found in {data_dir}. Run: python3 scripts/fetch_data.py")
+    app.secret_key = app.config.get("SECRET_KEY") or auth.load_secret_key(data_dir)
+
+    app.config["TRANSLATIONS"] = {
+        code: (name, abbr) for code, name, abbr in db.TRANSLATIONS
+        if os.path.exists(db.text_path(code + ".sqlite", app))}
+    db.init_study(os.path.join(data_dir, "study.sqlite"))
+    app.config["CHAPTERS"] = db.chapter_map(app)
+    app.config["FTS"] = db.fts_available()
+    if app.config["FTS"]:
+        db.build_index(app, list(app.config["TRANSLATIONS"]))
+    app.config["STRONGS"] = os.path.exists(db.text_path("strongs.sqlite", app))
+
+    from .routes import bp
+    app.register_blueprint(bp)
+    app.teardown_appcontext(db.close_all)
+    @app.before_request
+    def check_host():
+        allowed = app.config.get("ALLOWED_HOSTS")
+        if allowed and request.host not in allowed:
+            # Blocks DNS-rebinding pages from reading the local desktop server.
+            return "Forbidden host", 403
+        return None
+
+    app.before_request(auth.before_request)
+
+    @app.after_request
+    def headers(resp):
+        resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        resp.headers.setdefault("X-Frame-Options", "DENY")
+        resp.headers.setdefault("Referrer-Policy", "same-origin")
+        resp.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+            "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+        return resp
+
+    @app.context_processor
+    def inject():
+        return {
+            "books": BOOKS, "short_books": SHORT, "fmt_ref": format_ref,
+            "chapters": app.config["CHAPTERS"], "translations": app.config["TRANSLATIONS"],
+            "csrf_token": auth.csrf_token, "user": auth.current_user(),
+            "has_strongs": app.config["STRONGS"], "version": __version__,
+            "desktop": app.config["DESKTOP"],
+        }
+
+    def error(code, title):
+        def handler(e):
+            desc = getattr(e, "description", "") or ""
+            if request.path.startswith("/api/"):
+                return {"error": desc or title}, code
+            return render_template("error.html", code=code, title=title, message=desc), code
+        return handler
+
+    for code, title in [(400, "Bad request"), (401, "Sign in needed"), (404, "Not found"),
+                        (413, "File too large"), (429, "Slow down"),
+                        (500, "Something went wrong")]:
+        app.register_error_handler(code, error(code, title))
+
+    host = os.environ.get("NAS_BIBLE_HOST", "127.0.0.1")
+    if host not in ("127.0.0.1", "localhost", "::1") and not app.config["SITE_PASSWORD"]:
+        with app.app_context():
+            if not auth.site_password_hash():
+                logging.warning("Listening on %s without a site password. Anyone on your network "
+                                "can open the reader. Set one in Settings or NAS_BIBLE_PASSWORD.",
+                                host)
+    return app

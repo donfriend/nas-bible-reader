@@ -1,0 +1,311 @@
+/* NAS Bible Reader — progressive enhancement for reading and study. */
+(function () {
+  "use strict";
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var root = document.documentElement;
+  var csrf = ($('meta[name="csrf-token"]') || {}).content || "";
+
+  function store(k, v) { try { localStorage.setItem("nbr." + k, v); } catch (e) {} }
+  function load(k, d) { try { return localStorage.getItem("nbr." + k) || d; } catch (e) { return d; } }
+
+  function toast(msg) {
+    var t = $("#toast"); if (!t) return;
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+
+  function api(method, url, body) {
+    var opts = { method: method, headers: { "X-CSRF-Token": csrf, "Accept": "application/json" }, credentials: "same-origin" };
+    if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+    return fetch(url, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (!r.ok) throw new Error(data.error || ("Request failed (" + r.status + ")"));
+        return data;
+      });
+    }).catch(function (e) { toast(e.message || "Couldn't reach the reader. Check your connection."); throw e; });
+  }
+
+  /* ---------- display preferences ---------- */
+  $$("[data-font]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var step = Math.max(-3, Math.min(6, (parseInt(load("font", "0"), 10) || 0) + parseInt(b.dataset.font, 10)));
+      store("font", String(step)); root.style.setProperty("--fs-step", String(step));
+    });
+  });
+  var THEMES = ["auto", "light", "sepia", "dark"];
+  function setTheme(t) { root.setAttribute("data-theme", t); store("theme", t); toast("Theme: " + (t === "auto" ? "match system" : t)); }
+  $$("[data-theme-cycle]").forEach(function (b) {
+    b.addEventListener("click", function () { var i = THEMES.indexOf(load("theme", "auto")); setTheme(THEMES[(i + 1) % THEMES.length]); });
+  });
+  $$("[data-theme-set]").forEach(function (b) { b.addEventListener("click", function () { setTheme(b.dataset.themeSet); }); });
+  $$("[data-layout-toggle]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var v = load("layout", "verse") === "verse" ? "para" : "verse";
+      root.setAttribute("data-layout", v); store("layout", v);
+      toast(v === "para" ? "Paragraph layout" : "Verse-by-verse layout");
+    });
+  });
+  function syncXrefs() {
+    var on = root.getAttribute("data-xrefs") === "1";
+    $$("[data-xrefs-toggle]").forEach(function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  }
+  $$("[data-xrefs-toggle]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var on = root.getAttribute("data-xrefs") === "1" ? "0" : "1";
+      root.setAttribute("data-xrefs", on); store("xrefs", on); syncXrefs();
+      toast(on === "1" ? "Cross-references shown" : "Cross-references hidden");
+    });
+  });
+  syncXrefs();
+
+  function syncReading() {
+    var on = root.getAttribute("data-reading") === "1";
+    $$("[data-reading-toggle]").forEach(function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "Exit reading mode" : "Reading mode"; });
+    if (on) closeBar();
+  }
+  $$("[data-reading-toggle]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var on = root.getAttribute("data-reading") === "1" ? "0" : "1";
+      root.setAttribute("data-reading", on); store("reading", on); syncReading();
+    });
+  });
+
+  /* ---------- navigation ---------- */
+  var nav = $("[data-autonav]");
+  if (nav) {
+    var bookSel = $("[data-book]", nav), chSel = $("[data-chapter]", nav);
+    bookSel.addEventListener("change", function () { location.href = "/read/" + bookSel.value + "/1"; });
+    chSel.addEventListener("change", function () { location.href = "/read/" + bookSel.value + "/" + chSel.value; });
+  }
+  $$("[data-autosubmit]").forEach(function (s) { s.addEventListener("change", function () { s.form.submit(); }); });
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || "")) return;
+    if (e.key === "ArrowLeft" && $("[data-key-prev]")) location.href = $("[data-key-prev]").href;
+    if (e.key === "ArrowRight" && $("[data-key-next]")) location.href = $("[data-key-next]").href;
+    if (e.key === "Escape") closeBar();
+    if (e.key === "/" && $(".goto input")) { e.preventDefault(); $(".goto input").focus(); }
+  });
+  $$("form[data-confirm]").forEach(function (f) {
+    f.addEventListener("submit", function (e) { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
+  });
+
+  /* ---------- verse targets (#v16 or #v16-18) ---------- */
+  function markTarget() {
+    $$(".verse.target").forEach(function (v) { v.classList.remove("target"); });
+    var m = /^#v(\d+)(?:-(\d+))?$/.exec(location.hash);
+    if (!m) return;
+    var a = +m[1], b = +(m[2] || m[1]);
+    for (var i = a; i <= b; i++) { var el = document.getElementById("v" + i); if (el) el.classList.add("target"); }
+    var first = document.getElementById("v" + a);
+    if (first) setTimeout(function () { first.scrollIntoView({ block: "center" }); }, 30);
+  }
+  window.addEventListener("hashchange", markTarget);
+
+  /* ---------- study tools ---------- */
+  var art = $(".scripture"), bar = $("#actionbar"), current = null;
+  var notes = {};
+  try { notes = JSON.parse(($("#note-data") || {}).textContent || "{}"); } catch (e) {}
+  var CODE = art ? art.dataset.code.toUpperCase() : "KJV";
+
+  function refText(v) { return $("h1", art).textContent + ":" + v; }
+  function verseText(el) {
+    var t = $(".vtext", el).cloneNode(true); var sup = $("sup", t); if (sup) sup.remove();
+    return t.textContent.trim();
+  }
+  function select(el) {
+    if (root.getAttribute("data-reading") === "1") return;
+    if (current) current.classList.remove("selected");
+    current = el; el.classList.add("selected");
+    $("#ab-ref").textContent = refText(el.dataset.v);
+    $("#ab-bm").textContent = el.classList.contains("is-bm") ? "★ Bookmarked" : "☆ Bookmark";
+    $("#ab-note").hidden = true; var wp = $("#ab-words-panel"); if (wp) wp.hidden = true;
+    bar.hidden = false;
+  }
+  function closeBar() {
+    if (!bar) return;
+    bar.hidden = true; if (current) current.classList.remove("selected"); current = null;
+  }
+  function payload(extra) {
+    var p = { book: +art.dataset.book, chapter: +art.dataset.chapter, verse: +current.dataset.v };
+    for (var k in extra) p[k] = extra[k];
+    return p;
+  }
+
+  if (art && bar) {
+    markTarget(); syncReading();
+    $$(".verse", art).forEach(function (el) {
+      el.addEventListener("click", function (e) { if (e.target.closest("a")) return; current === el ? closeBar() : select(el); });
+      el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(el); } });
+    });
+    $("[data-ab-close]").addEventListener("click", closeBar);
+
+    bar.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-act]"); if (!b || !current) return;
+      var el = current, v = el.dataset.v, act = b.dataset.act;
+      if (act === "bookmark") {
+        api("POST", "/api/bookmark", payload()).then(function (r) {
+          el.classList.toggle("is-bm", r.saved);
+          $("#ab-bm").textContent = r.saved ? "★ Bookmarked" : "☆ Bookmark";
+          toast(r.saved ? "Bookmarked " + refText(v) : "Bookmark removed");
+        });
+      } else if (act === "hl") {
+        api("POST", "/api/highlight", payload({ color: b.dataset.color || null })).then(function (r) {
+          el.className = el.className.replace(/\bhl-\w+/g, "").trim();
+          if (r.color) el.classList.add("hl-" + r.color);
+        });
+      } else if (act === "note") {
+        var n = notes[v] || { note: "", tags: "" };
+        $("#note-text").value = n.note; $("#note-tags").value = (n.tags || "").split(",").filter(Boolean).join(" ");
+        $("#ab-note").hidden = false; var wp = $("#ab-words-panel"); if (wp) wp.hidden = true;
+        $("#note-text").focus();
+      } else if (act === "note-cancel") {
+        $("#ab-note").hidden = true;
+      } else if (act === "note-delete") {
+        saveNote("", "");
+      } else if (act === "copy") {
+        copy("“" + verseText(el) + "” — " + refText(v) + " (" + CODE + ")", "Verse copied");
+      } else if (act === "link") {
+        copy(location.origin + location.pathname + "#v" + v, "Link copied");
+      } else if (act === "words") {
+        showWords(v);
+      } else if (act === "related") {
+        showRelated(v);
+      }
+    });
+
+    $("#ab-note").addEventListener("submit", function (e) { e.preventDefault(); saveNote($("#note-text").value, $("#note-tags").value); });
+  }
+
+  function saveNote(text, tags) {
+    var el = current, v = el.dataset.v;
+    api("POST", "/api/note", payload({ note: text, tags: tags })).then(function (r) {
+      var view = document.getElementById("n" + v);
+      if (r.note) {
+        notes[v] = { note: r.note, tags: r.tags };
+        $(".note-body", view).innerHTML = r.html;   // server-escaped, links only
+        var tg = $(".note-tags", view); tg.textContent = "";
+        r.tags.split(",").filter(Boolean).forEach(function (t) {
+          var a = document.createElement("a"); a.href = "/study?tag=" + encodeURIComponent(t); a.textContent = "#" + t;
+          tg.appendChild(a); tg.appendChild(document.createTextNode(" "));
+        });
+        view.hidden = false; el.classList.add("has-note"); toast("Note saved");
+      } else {
+        delete notes[v]; view.hidden = true; el.classList.remove("has-note"); toast("Note deleted");
+      }
+      $("#ab-note").hidden = true;
+    });
+  }
+
+  function copy(text, msg) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { prompt("Copy:", text); });
+    } else { prompt("Copy:", text); }
+  }
+
+  function showWords(v) {
+    var panel = $("#ab-words-panel");
+    if (art.dataset.strongs !== "1") { toast("Strong's numbers are available for the King James Version."); return; }
+    $("#ab-note").hidden = true; panel.hidden = false; panel.textContent = "Loading…";
+    api("GET", "/api/words/" + art.dataset.book + "/" + art.dataset.chapter + "/" + v).then(function (r) {
+      panel.textContent = "";
+      if (!r.words.length) { panel.textContent = "No word tags for this verse."; return; }
+      var list = document.createElement("div"); list.className = "wordlist";
+      r.words.forEach(function (w) {
+        var chip = document.createElement("span"); chip.className = "word";
+        var t = document.createElement("span"); t.textContent = w.text; chip.appendChild(t);
+        w.ids.forEach(function (id) {
+          var b = document.createElement("button"); b.type = "button"; b.className = "sid"; b.textContent = id;
+          b.addEventListener("click", function () { showEntry(id, def); });
+          chip.appendChild(b);
+        });
+        list.appendChild(chip);
+      });
+      var def = document.createElement("div"); def.className = "lexdef";
+      def.textContent = "Tap a number to see its meaning.";
+      panel.appendChild(list); panel.appendChild(def);
+    }, function () { panel.hidden = true; });
+  }
+
+  function showRelated(v) {
+    var panel = $("#ab-words-panel");
+    $("#ab-note").hidden = true; panel.hidden = false; panel.textContent = "Loading…";
+    api("GET", "/api/xrefs/" + art.dataset.book + "/" + art.dataset.chapter + "/" + v).then(function (r) {
+      panel.textContent = "";
+      if (!r.refs.length) {
+        panel.textContent = "No cross-references for this verse yet. You can import a set in Settings.";
+        return;
+      }
+      var list = document.createElement("div"); list.className = "relist";
+      r.refs.forEach(function (x) {
+        var row = document.createElement("div"); row.className = "rel";
+        var a = document.createElement("a"); a.className = "rref";
+        a.href = "/read/" + x.book + "/" + x.chapter + "#v" + x.verse; a.textContent = x.label;
+        row.appendChild(a);
+        if (x.note) { var n = document.createElement("span"); n.className = "hint"; n.textContent = " — " + x.note; row.appendChild(n); }
+        var p = document.createElement("p"); p.textContent = x.text; row.appendChild(p);
+        list.appendChild(row);
+      });
+      panel.appendChild(list);
+    }, function () { panel.hidden = true; });
+  }
+
+  function showEntry(id, box) {
+    box.textContent = "Loading…";
+    api("GET", "/api/strongs/" + id).then(function (e) {
+      box.textContent = "";
+      var h = document.createElement("h3");
+      var a = document.createElement("a"); a.href = e.url; a.textContent = e.id; h.appendChild(a);
+      var lem = document.createElement("span"); lem.className = "lemma"; lem.textContent = " " + e.lemma + " "; h.appendChild(lem);
+      var tr = document.createElement("em"); tr.textContent = e.translit; h.appendChild(tr);
+      box.appendChild(h);
+      [["", e.strongs_def], ["KJV: ", e.kjv_def]].forEach(function (p) {
+        if (!p[1]) return; var el = document.createElement("p");
+        if (p[0]) { var s = document.createElement("strong"); s.textContent = p[0]; el.appendChild(s); }
+        el.appendChild(document.createTextNode(p[1])); box.appendChild(el);
+      });
+      if (e.derivation) { var d = document.createElement("p"); d.className = "hint"; d.innerHTML = e.derivation_html; box.appendChild(d); }
+      var more = document.createElement("a"); more.href = e.url; more.textContent = "Every verse with " + e.id + " →"; box.appendChild(more);
+    });
+  }
+
+  /* ---------- reading plans ---------- */
+  var days = $("[data-plan]");
+  if (days) {
+    days.addEventListener("change", function (e) {
+      var cb = e.target; if (!cb.dataset.day) return;
+      api("POST", "/api/plan/" + days.dataset.plan + "/day/" + cb.dataset.day, { done: cb.checked }).then(function (r) {
+        var st = r.status, prog = $("[data-plan-progress]"), sum = $("[data-plan-summary]");
+        if (prog) prog.value = st.done;
+        if (sum) sum.textContent = st.done + " of " + st.total + " days done (" + st.percent + "%).";
+        if (st.finished) toast("Plan complete — well done!");
+      }, function () { cb.checked = !cb.checked; });
+    });
+    var today = $(".day.today"); if (today) today.scrollIntoView({ block: "center" });
+  }
+
+  /* ---------- Strong's download ---------- */
+  var dl = $("[data-strongs-download]");
+  if (dl) {
+    var box = $("[data-strongs-status]"), bar2 = box && $("progress", box), msg = box && $("[data-strongs-message]", box);
+    var poll = function () {
+      api("GET", "/api/strongs-status").then(function (s) {
+        box.hidden = false; msg.textContent = s.message;
+        if (s.total) { bar2.max = s.total; bar2.value = s.done; }
+        if (s.installed) { msg.textContent = "Ready — reloading…"; setTimeout(function () { location.reload(); }, 800); return; }
+        if (s.state === "running") setTimeout(poll, 1500);
+        else $("button", dl).disabled = false;
+      });
+    };
+    dl.addEventListener("submit", function (e) {
+      e.preventDefault(); $("button", dl).disabled = true;
+      api("POST", dl.action, {}).then(poll, function () { $("button", dl).disabled = false; });
+    });
+    if (box && !box.hidden) poll();
+  }
+
+  /* ---------- offline support ---------- */
+  if (root.getAttribute("data-desktop") !== "1" && "serviceWorker" in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+  }
+})();

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Settings</h1>
+  <h2>Profile: {{ user.name }}</h2>
+  <p>{{ counts.bookmarks }} bookmarks · {{ counts.highlights }} highlights · {{ counts.notes }} notes</p>
+  <div class="row">
+    <form method="post" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="rename">
+      <label>Name <input name="name" value="{{ user.name }}" maxlength="40" required></label>
+      <button type="submit">Rename</button>
+    </form>
+    <form method="post" action="{{ url_for('main.logout') }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Switch profile</button>
+    </form>
+  </div>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="password">
+    <h3>Profile password</h3>
+    <p class="hint">Optional. With a password, others in the house can't open this profile's notes. Leave the new password blank to remove it.</p>
+    {% if user.pw_hash %}<label>Current password <input type="password" name="current" autocomplete="current-password" required></label>{% endif %}
+    <label>New password <input type="password" name="new" autocomplete="new-password" minlength="4"></label>
+    <button type="submit">{{ 'Change' if user.pw_hash else 'Set' }} password</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Display</h2>
+  <p class="hint">Saved on this device.</p>
+  <div class="row">
+    <button type="button" data-font="-1">Smaller text</button>
+    <button type="button" data-font="1">Larger text</button>
+    <button type="button" data-theme-set="light">Light</button>
+    <button type="button" data-theme-set="sepia">Sepia</button>
+    <button type="button" data-theme-set="dark">Dark</button>
+    <button type="button" data-theme-set="auto">Match system</button>
+    <button type="button" data-layout-toggle>Verse-by-verse / paragraph</button>
+    <button type="button" data-xrefs-toggle aria-pressed="false">Cross-references on/off</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Back up and move your study</h2>
+  <p><a class="btn" href="{{ url_for('main.export', fmt='json') }}">Download backup (JSON)</a>
+     <a class="btn" href="{{ url_for('main.export', fmt='md') }}">Readable notes (Markdown)</a>
+     <a class="btn" href="{{ url_for('main.export', fmt='csv') }}">Spreadsheet (CSV)</a></p>
+  <form method="post" action="{{ url_for('main.import_') }}" enctype="multipart/form-data" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Import a JSON backup into this profile <input type="file" name="file" accept=".json,application/json" required></label>
+    <button type="submit">Import</button>
+  </form>
+  <p class="hint">Importing merges with what's already here; matching verses are updated.</p>
+</section>
+
+<section class="panel" id="xrefs">
+  <h2>Cross-references</h2>
+  <p>{% if xref_count %}{{ "{:,}".format(xref_count) }} cross-references loaded.{% else %}No cross-references loaded yet.{% endif %}
+  Turn them on or off with the <strong>Cross-refs</strong> button in the reader. Tap a verse and choose <strong>Related</strong> to see them with the verse text.</p>
+  {% for src, n in xref_sources %}
+  <form method="post" action="{{ url_for('main.xrefs_settings') }}" class="inline" data-confirm="Remove all {{ n }} cross-references from “{{ src }}”?">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="source" value="{{ src }}">
+    <span>“{{ src }}”: {{ "{:,}".format(n) }}</span> <button type="submit">Remove</button>
+  </form>
+  {% endfor %}
+  <form method="post" action="{{ url_for('main.xrefs_settings') }}" enctype="multipart/form-data" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="import">
+    <label>Cross-reference file (CSV or JSON) <input type="file" name="file" accept=".csv,.json,text/csv,application/json" required></label>
+    <label>Name for this set <input name="source" maxlength="60" placeholder="e.g. My AI cross-references"></label>
+    <label><input type="checkbox" name="replace" value="1"> Replace a set with the same name</label>
+    <button type="submit" class="primary">Import cross-references</button>
+  </form>
+  <p class="hint">Columns: <code>from,to,note,weight</code>, e.g. <code>John 3:16,Romans 5:8,God's love shown,5</code>. Only <code>from</code> and <code>to</code> are required; <code>to</code> can be a range like <code>1 John 4:9-10</code>. Higher weights are listed first.</p>
+</section>
+
+<section class="panel" id="strongs">
+  <h2>Strong's word study</h2>
+  {% if has_strongs %}
+  <p>Installed. In the reader, tap a verse and choose <strong>Strong's</strong> to see the Hebrew or Greek behind each word.</p>
+  {% else %}
+  <p class="hint">Adds Hebrew and Greek word meanings for the King James Version. It downloads about 110 MB once and keeps a 10 MB file on this computer.
+  The word tags come from a community project that publishes no licence; the dictionaries are from Open Scriptures (CC BY-SA).</p>
+  <form method="post" action="{{ url_for('main.strongs_download') }}" class="inline" data-strongs-download>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="primary"{% if job.state == 'running' %} disabled{% endif %}>Download Strong's word study</button>
+  </form>
+  <div data-strongs-status{% if job.state == 'idle' %} hidden{% endif %}>
+    <progress max="{{ job.total or 1 }}" value="{{ job.done }}"></progress>
+    <p class="hint" data-strongs-message>{{ job.message }}</p>
+  </div>
+  {% endif %}
+</section>
+
+{% if desktop %}
+<section class="panel">
+  <h2>Where your study is saved</h2>
+  <p class="hint">Your notes, highlights, bookmarks and plans are kept in <code>{{ data_dir }}</code>. Use “Download backup” above to keep a copy somewhere safe.</p>
+</section>
+{% else %}
+<section class="panel">
+  <h2>Network access</h2>
+  {% if site_pw_env %}
+  <p>A site password is set on the server (NAS_BIBLE_PASSWORD). Everyone needs it to open the reader.</p>
+  {% else %}
+  <p class="hint">If you share the reader with other devices on your network, set a site password so only your household can open it.</p>
+  <form method="post" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="site_password">
+    <label>Site password <input type="password" name="site_password" autocomplete="new-password" minlength="4" placeholder="{{ 'Leave blank to remove' if site_pw else '' }}"></label>
+    <button type="submit">{{ 'Change' if site_pw else 'Set' }}</button>
+  </form>
+  {% endif %}
+  {% if not fts %}<p class="warn">Fast search isn't available in this Python's SQLite, so search uses a slower method.</p>{% endif %}
+</section>
+{% endif %}
+
+<section class="panel danger-zone">
+  <h2>Delete this profile</h2>
+  <p class="hint">Removes {{ user.name }}'s bookmarks, highlights, notes and plans. Download a backup first. This can't be undone.</p>
+  <form method="post" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete">
+    <label>Type <strong>{{ user.name }}</strong> to confirm <input name="confirm" autocomplete="off" required></label>
+    <button type="submit" class="danger">Delete profile</button>
+  </form>
+</section>
+{% endblock %}

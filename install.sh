@@ -1,140 +1,79 @@
-
 #!/bin/bash
 set -euo pipefail
 
-# NAS Bible Reader installer
-# Run with: sudo ./install.sh [installation_directory]
+# NAS Bible Reader installer for Debian-based Linux (Raspberry Pi, NAS, server).
+#   sudo ./install.sh [--dir /opt/nas-bible] [--port 5001] [--with-strongs]
+# Running it again upgrades an existing install and keeps your study data.
 
 SOURCE_DIR="$(cd "$(dirname "$0")" && pwd)"
-INSTALL_DIR="${1:-/opt/nas-bible}"
+INSTALL_DIR="/opt/nas-bible"
+PORT="5001"
+STRONGS=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --dir) INSTALL_DIR="$2"; shift 2 ;;
+        --port) PORT="$2"; shift 2 ;;
+        --with-strongs) STRONGS="--strongs"; shift ;;
+        --no-strongs) STRONGS=""; shift ;;   # default; kept for compatibility
+        /*) INSTALL_DIR="$1"; shift ;;   # old style: ./install.sh /path
+        *) echo "Unknown option: $1"; exit 1 ;;
+    esac
+done
 
-# Require root privileges
 if [ "$EUID" -ne 0 ]; then
     echo "Please run this installer with sudo."
     exit 1
 fi
-
-# Identify the normal user running sudo
 INSTALL_USER="${SUDO_USER:-}"
-
 if [ -z "$INSTALL_USER" ] || [ "$INSTALL_USER" = "root" ]; then
-    echo "Could not identify the installing user."
     echo "Run this script using sudo from your normal user account."
     exit 1
 fi
-
 INSTALL_GROUP="$(id -gn "$INSTALL_USER")"
+SERVICE=/etc/systemd/system/nas-bible.service
 
-# Protect an existing Bible Reader installation
-if [ -f /etc/systemd/system/nas-bible.service ]; then
-    echo "An existing NAS Bible Reader service was found."
-    echo "Installation stopped to protect the existing service."
-    exit 1
-fi
+for cmd in python3 curl; do
+    command -v "$cmd" >/dev/null 2>&1 || { echo "$cmd is required (sudo apt install python3 python3-venv curl)."; exit 1; }
+done
+python3 -c "import venv" 2>/dev/null || { echo "Python venv support is required (sudo apt install python3-venv)."; exit 1; }
 
 echo "NAS Bible Reader installer"
 echo "Installation directory: $INSTALL_DIR"
-echo "Service account: $INSTALL_USER"
+echo "Service account: $INSTALL_USER   Port: $PORT"
 echo
 
-# Check required application files
-for file in app.py requirements.txt; do
-    if [ ! -f "$SOURCE_DIR/$file" ]; then
-        echo "Missing required file: $SOURCE_DIR/$file"
-        echo "Please make sure the release files are complete."
-        exit 1
+UPGRADE=0
+if [ -f "$SERVICE" ]; then
+    UPGRADE=1
+    echo "Existing installation found: upgrading (your study data is kept)."
+    systemctl stop nas-bible.service || true
+fi
+
+mkdir -p "$INSTALL_DIR"
+if [ -f "$INSTALL_DIR/study.sqlite" ]; then
+    cp -p "$INSTALL_DIR/study.sqlite" "$INSTALL_DIR/study.sqlite.backup-$(date +%Y%m%d-%H%M%S)"
+    echo "Backed up study.sqlite."
+fi
+
+# Application files (data files are never overwritten)
+install -m 644 "$SOURCE_DIR/app.py" "$SOURCE_DIR/requirements.txt" "$INSTALL_DIR/"
+rm -rf "$INSTALL_DIR/bible" "$INSTALL_DIR/scripts"
+cp -r "$SOURCE_DIR/bible" "$SOURCE_DIR/scripts" "$INSTALL_DIR/"
+for f in kjv.sqlite asv.sqlite web.sqlite; do
+    if [ -f "$SOURCE_DIR/$f" ] && [ ! -f "$INSTALL_DIR/$f" ]; then
+        install -m 644 "$SOURCE_DIR/$f" "$INSTALL_DIR/$f"
     fi
 done
-# Download the KJV database if it is not already present
-if [ ! -f "$SOURCE_DIR/kjv.sqlite" ]; then
-    echo "Downloading the King James Version database..."
 
-    if ! command -v curl >/dev/null 2>&1; then
-        echo "curl is required to download the KJV database."
-        exit 1
-    fi
+[ -d "$INSTALL_DIR/venv" ] || python3 -m venv "$INSTALL_DIR/venv"
+"$INSTALL_DIR/venv/bin/pip" install -q --disable-pip-version-check -r "$INSTALL_DIR/requirements.txt"
+"$INSTALL_DIR/venv/bin/python" "$INSTALL_DIR/scripts/fetch_data.py" --dest "$INSTALL_DIR" $STRONGS
 
-    if ! curl -fL --retry 3 \
-        -o "$SOURCE_DIR/kjv.sqlite.tmp" \
-        "https://raw.githubusercontent.com/midvash/bible-data/main/versions/en/kjv/kjv.sqlite"; then
-        rm -f "$SOURCE_DIR/kjv.sqlite.tmp"
-        echo "KJV database download failed."
-        exit 1
-    fi
-
-    mv "$SOURCE_DIR/kjv.sqlite.tmp" "$SOURCE_DIR/kjv.sqlite"
-fi
-# Verify KJV database structure and contents
-python3 - "$SOURCE_DIR/kjv.sqlite" <<'PY'
-import sqlite3
-import sys
-
-required_columns = {
-    "id", "book_id", "chapter", "number", "text"
-}
-
-try:
-    db = sqlite3.connect(sys.argv[1])
-
-    columns = {
-        row[1] for row in
-        db.execute("PRAGMA table_info(verses)").fetchall()
-    }
-
-    missing = required_columns - columns
-
-    if missing:
-        raise SystemExit(
-            f"Database is missing required columns: "
-            f"{', '.join(sorted(missing))}"
-        )
-
-    count = db.execute(
-        "SELECT COUNT(*) FROM verses"
-    ).fetchone()[0]
-
-    if count == 0:
-        raise SystemExit("The verses table is empty.")
-
-    print(f"KJV database verified: {count:,} verses.")
-    db.close()
-
-except sqlite3.Error as error:
-    raise SystemExit(f"Unable to read the KJV database: {error}")
-PY
-
-# Create installation directory
-mkdir -p "$INSTALL_DIR"
-
-# Install application files
-install -m 644 "$SOURCE_DIR/app.py" "$INSTALL_DIR/app.py"
-install -m 644 "$SOURCE_DIR/requirements.txt" "$INSTALL_DIR/requirements.txt"
-
-# Install KJV database only if one is not already present
-if [ ! -f "$INSTALL_DIR/kjv.sqlite" ]; then
-    install -m 644 "$SOURCE_DIR/kjv.sqlite" "$INSTALL_DIR/kjv.sqlite"
-fi
-
-# Create a private Python environment
-if [ ! -d "$INSTALL_DIR/venv" ]; then
-    python3 -m venv "$INSTALL_DIR/venv"
-fi
-
-# Install Python requirements
-"$INSTALL_DIR/venv/bin/pip" install -r "$INSTALL_DIR/requirements.txt"
-
-# Initialize personal study database
-cd "$INSTALL_DIR"
-"$INSTALL_DIR/venv/bin/python" -c \
-    "import app; app.init_study_db()"
-
-# Set ownership
 chown -R "$INSTALL_USER:$INSTALL_GROUP" "$INSTALL_DIR"
 
-# Create systemd service
-cat > /etc/systemd/system/nas-bible.service <<SERVICE
+cat > "$SERVICE" <<SERVICEFILE
 [Unit]
-Description=NAS King James Bible Reader
+Description=NAS Bible Reader
 After=network-online.target
 Wants=network-online.target
 
@@ -143,19 +82,24 @@ Type=simple
 User=$INSTALL_USER
 Group=$INSTALL_GROUP
 WorkingDirectory=$INSTALL_DIR
+Environment=NAS_BIBLE_HOST=0.0.0.0
+Environment=NAS_BIBLE_PORT=$PORT
 ExecStart=$INSTALL_DIR/venv/bin/python $INSTALL_DIR/app.py
 Restart=always
 RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
 
 [Install]
 WantedBy=multi-user.target
-SERVICE
+SERVICEFILE
 
-# Enable and start service
 systemctl daemon-reload
 systemctl enable --now nas-bible.service
 
+IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 echo
-echo "Installation completed successfully."
-echo "The NAS Bible Reader service is enabled and running."
-echo "Open http://YOUR-NAS-IP:5001 in your browser."
+if [ "$UPGRADE" = 1 ]; then echo "Upgrade complete."; else echo "Installation complete."; fi
+echo "Open http://${IP:-YOUR-DEVICE-IP}:$PORT in a browser on your network."
+echo "Then open Settings and set a site password so only your household can use it."

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Reading plans{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Reading plans</h1>
+  {% for pid, p in plans.items() %}
+  <div class="plan">
+    <h2>{{ p[0] }}</h2>
+    <p>{{ p[1] }}</p>
+    {% if pid in enrolled %}
+      {% set st = info[pid] %}
+      <progress max="{{ st.total }}" value="{{ st.done }}">{{ st.percent }}%</progress>
+      <p>{{ st.done }} of {{ st.total }} days done ({{ st.percent }}%).
+        {% if st.finished %}Finished — well done!{% elif st.behind > 1 %}{{ st.behind }} days to catch up.{% elif st.behind == 1 %}Today's reading is waiting.{% else %}You're on track.{% endif %}</p>
+      {% if st.next_day %}<p><strong>Day {{ st.next_day }}:</strong> {{ st.next_text }}
+        {% if st.next_link %}<a class="btn primary" href="{{ url_for('main.read', book=st.next_link[0], chapter=st.next_link[1]) }}">Start reading</a>{% endif %}</p>{% endif %}
+      <p><a href="{{ url_for('main.plan_detail', pid=pid) }}">See all days</a></p>
+    {% else %}
+      <form method="post" action="{{ url_for('main.plan_start', pid=pid) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Start date <input type="date" name="start" value="{{ today }}"></label>
+        <button type="submit" class="primary">Start plan</button>
+      </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

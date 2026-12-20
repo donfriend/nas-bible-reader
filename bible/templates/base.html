@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"{% if desktop %} data-desktop="1"{% endif %}>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="theme-color" content="#493923">
+<title>{% block title %}The Holy Bible{% endblock %} · NAS Bible Reader</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="{{ url_for('static', filename='icon.svg') }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css', v=version) }}">
+<script src="{{ url_for('static', filename='prefs.js', v=version) }}"></script>
+<script src="{{ url_for('static', filename='app.js', v=version) }}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="{{ url_for('main.index') }}" aria-label="Home">
+    <img src="{{ url_for('static', filename='icon.svg') }}" alt="" width="28" height="28">
+    <span>The Holy Bible</span>
+  </a>
+  <form class="goto" action="{{ url_for('main.go') }}" method="get" role="search">
+    <input type="search" name="q" placeholder="John 3:16 or search…" aria-label="Go to a passage or search" value="{% block goto_value %}{% endblock %}" autocomplete="off">
+  </form>
+  <nav class="mainnav" aria-label="Main">
+    <a href="{{ url_for('main.index') }}" {% if request.endpoint == 'main.read' %}aria-current="page"{% endif %}>Read</a>
+    <a href="{{ url_for('main.search') }}" {% if request.endpoint == 'main.search' %}aria-current="page"{% endif %}>Search</a>
+    <a href="{{ url_for('main.my_study') }}" {% if request.endpoint == 'main.my_study' %}aria-current="page"{% endif %}>My Study</a>
+    <a href="{{ url_for('main.plan_list') }}" {% if request.endpoint in ('main.plan_list','main.plan_detail') %}aria-current="page"{% endif %}>Plans</a>
+    <a href="{{ url_for('main.settings') }}" {% if request.endpoint == 'main.settings' %}aria-current="page"{% endif %} title="Settings{% if user %} · {{ user.name }}{% endif %}">{% if user %}{{ user.name }}{% else %}Settings{% endif %}</a>
+  </nav>
+</header>
+<main id="main">
+{% with msgs = get_flashed_messages() %}{% if msgs %}
+  <div class="flash" role="status">{% for m in msgs %}<p>{{ m }}</p>{% endfor %}</div>
+{% endif %}{% endwith %}
+{% block content %}{% endblock %}
+</main>
+<footer class="foot">
+  <p>Scripture: KJV, ASV and WEB are in the public domain (via midvash/bible-data).
+  {% if has_strongs %}Strong's dictionaries © Open Scriptures, CC BY-SA.{% endif %}</p>
+  <p>NAS Bible Reader {{ version }}</p>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

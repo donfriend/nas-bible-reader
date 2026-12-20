@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ plan[0] }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <p><a href="{{ url_for('main.plan_list') }}">← All plans</a></p>
+  <h1>{{ plan[0] }}</h1>
+  <p>Started {{ start }}. <span data-plan-summary>{{ st.done }} of {{ st.total }} days done ({{ st.percent }}%).</span></p>
+  <progress max="{{ st.total }}" value="{{ st.done }}" data-plan-progress>{{ st.percent }}%</progress>
+  <ol class="days" data-plan="{{ pid }}">
+    {% for d in days %}
+    <li class="day{% if d.n == st.due_day %} today{% endif %}" id="day{{ d.n }}">
+      <label><input type="checkbox" data-day="{{ d.n }}" {% if d.done %}checked{% endif %}> <span class="dnum">Day {{ d.n }}</span></label>
+      {% if d.first %}<a href="{{ url_for('main.read', book=d.first[0], chapter=d.first[1]) }}">{{ d.text }}</a>{% else %}<span>{{ d.text }}</span>{% endif %}
+      {% if d.n == st.due_day %}<span class="badge">Today</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  <form method="post" action="{{ url_for('main.plan_stop', pid=pid) }}" data-confirm="Stop this plan and clear its progress?">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="danger">Stop plan</button>
+  </form>
+</section>
+{% endblock %}
