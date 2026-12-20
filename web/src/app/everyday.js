@@ -103,11 +103,18 @@ export function shareImage(start, bookTitle, translation, verseText) {
 }
 
 // ---------- read aloud ----------
-export class Listener {
-  static available() { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); }
+// The KJV has a recorded natural voice (Kokoro, "George"), hosted on its own Cloudflare Pages
+// site. Other translations, or chapters that aren't recorded yet, use the device's voices.
+export const AUDIO_BASE = "https://nas-bible-audio.pages.dev";
+const NATURAL = "natural";
 
-  constructor(verses, verseText, button, nextHref) {
-    this.synth = window.speechSynthesis; this.verses = verses; this.verseText = verseText; this.button = button; this.nextHref = nextHref;
+export class Listener {
+  static available(recorded) { return !!recorded || !!(window.speechSynthesis && window.SpeechSynthesisUtterance); }
+
+  constructor(verses, verseText, button, nextHref, recorded) {
+    this.synth = window.speechSynthesis || null; this.verses = verses; this.verseText = verseText; this.button = button; this.nextHref = nextHref;
+    this.recorded = recorded || null; // { book, chapter }
+    this.audio = null; this.times = null; this.cur = -1;
     this.bar = null; this.idx = 0; this.playing = false; this.paused = false;
     this.rate = parseFloat(prefs.get("ttsRate", "1")) || 1;
     button.addEventListener("click", () => (this.playing ? this.stop() : this.start(null)));
@@ -115,11 +122,14 @@ export class Listener {
       prefs.set("ttsAutostart", "0");
       setTimeout(() => {
         this.start(null);
-        setTimeout(() => { if (this.playing && !this.synth.speaking) { this.stop(); toast("Tap ▶ Listen to keep reading aloud."); } }, 1500);
+        setTimeout(() => { if (this.playing && !this.isSounding()) { this.stop(); toast("Tap ▶ Listen to keep reading aloud."); } }, 1500);
       }, 400);
     }
   }
+  natural() { return !!this.recorded && prefs.get("ttsVoice", NATURAL) === NATURAL; }
+  isSounding() { return this.natural() ? !!this.audio && !this.audio.paused : !!this.synth && this.synth.speaking; }
   voices() {
+    if (!this.synth) return [];
     const all = this.synth.getVoices();
     const en = all.filter((v) => /^en/i.test(v.lang));
     return en.length ? en : all;
@@ -135,18 +145,18 @@ export class Listener {
   buildBar() {
     if (this.bar) return this.bar;
     const pp = el("button.primary.tts-pp", { type: "button" }, "Pause");
-    pp.addEventListener("click", () => {
-      if (this.paused) { this.synth.resume(); this.paused = false; pp.textContent = "Pause"; }
-      else { this.synth.pause(); this.paused = true; pp.textContent = "Resume"; }
-    });
-    const speed = el("select", { "aria-label": "Speed", onchange: () => { this.rate = parseFloat(speed.value); prefs.set("ttsRate", this.rate); this.restart(); } },
+    pp.addEventListener("click", () => (this.paused ? this.resume() : this.pause()));
+    const speed = el("select", { "aria-label": "Speed", onchange: () => { this.rate = parseFloat(speed.value); prefs.set("ttsRate", this.rate); if (this.audio) this.audio.playbackRate = this.rate; else this.restart(); } },
       [0.75, 0.9, 1, 1.15, 1.3, 1.5].map((r) => el("option", { value: r, selected: r === this.rate }, r + "×")));
     const voice = el("select.tts-voice", { "aria-label": "Voice", onchange: () => { prefs.set("ttsVoice", voice.value); this.restart(); } });
     const fill = () => {
-      const cur = this.voice(); voice.textContent = "";
+      voice.textContent = "";
+      const nat = this.natural();
+      if (this.recorded) voice.appendChild(el("option", { value: NATURAL, selected: nat }, "Natural voice (George)"));
+      const cur = nat ? null : this.voice();
       for (const v of this.voices()) voice.appendChild(el("option", { value: v.name, selected: !!cur && v.name === cur.name }, v.name));
     };
-    fill(); this.synth.addEventListener && this.synth.addEventListener("voiceschanged", fill);
+    fill(); this.synth && this.synth.addEventListener && this.synth.addEventListener("voiceschanged", fill);
     const cb = el("input", { type: "checkbox", onchange: () => prefs.set("ttsContinue", cb.checked ? "1" : "0") });
     cb.checked = prefs.get("ttsContinue", "0") === "1";
     this.pp = pp;
@@ -155,13 +165,45 @@ export class Listener {
     document.body.appendChild(this.bar);
     return this.bar;
   }
+  finished() {
+    this.playing = false; this.mark(null);
+    if (this.nextHref && prefs.get("ttsContinue", "0") === "1") { prefs.set("ttsAutostart", "1"); this.stop(); go(this.nextHref); return; }
+    this.stop();
+  }
+  // ----- recorded voice -----
+  async playRecorded() {
+    const { book, chapter } = this.recorded, base = `${AUDIO_BASE}/kjv/${book}/${chapter}`;
+    try {
+      if (!this.times) {
+        const r = await fetch(base + ".json", { mode: "cors" });
+        if (!r.ok) throw new Error("not recorded");
+        this.times = (await r.json()).verses.map(([v, t]) => [String(v), t]);
+      }
+    } catch (e) {
+      if (!this.playing) return;
+      toast(this.synth ? "This chapter isn't recorded yet, so your device's voice will read it." : "This chapter isn't recorded yet.");
+      if (!this.synth) { this.stop(); return; }
+      this.fallback = true; this.speakNext(); return;
+    }
+    if (!this.playing) return;
+    const a = this.audio || (this.audio = new Audio(base + ".mp3"));
+    a.preload = "auto"; a.playbackRate = this.rate;
+    const from = this.verses[this.idx], key = from ? String(from.dataset.v) : null;
+    const hit = this.times.find(([v]) => v === key);
+    a.ontimeupdate = () => {
+      const t = a.currentTime; let i = -1;
+      for (let k = 0; k < this.times.length && this.times[k][1] <= t + 0.05; k++) i = k;
+      if (i !== this.cur) { this.cur = i; this.mark(i >= 0 ? this.verses.find((n) => String(n.dataset.v) === this.times[i][0]) : null); }
+    };
+    a.onended = () => { if (this.playing) this.finished(); };
+    a.onerror = () => { if (this.playing) { toast("Couldn't load the recording. Check your connection."); this.stop(); } };
+    const go2 = () => { if (hit && this.idx > 0) a.currentTime = hit[1]; a.play().catch(() => { if (this.playing) { this.paused = true; this.pp.textContent = "Resume"; } }); };
+    if (a.readyState >= 1 || !(hit && this.idx > 0)) go2(); else a.addEventListener("loadedmetadata", go2, { once: true });
+  }
+  // ----- device voice -----
   speakNext() {
     if (!this.playing) return;
-    if (this.idx >= this.verses.length) {
-      this.playing = false; this.mark(null);
-      if (this.nextHref && prefs.get("ttsContinue", "0") === "1") { prefs.set("ttsAutostart", "1"); this.stop(); go(this.nextHref); return; }
-      this.stop(); return;
-    }
+    if (this.idx >= this.verses.length) { this.finished(); return; }
     const v = this.verses[this.idx], u = new SpeechSynthesisUtterance(this.verseText(v));
     const voice = this.voice(); if (voice) { u.voice = voice; u.lang = voice.lang; }
     u.rate = this.rate;
@@ -169,16 +211,35 @@ export class Listener {
     u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") { this.idx += 1; this.speakNext(); } };
     this.mark(v); this.synth.speak(u);
   }
-  restart() { if (!this.playing) return; this.synth.cancel(); this.paused = false; this.pp.textContent = "Pause"; setTimeout(() => this.speakNext(), 60); }
+  useRecorded() { return this.natural() && !this.fallback; }
+  pause() {
+    this.paused = true; this.pp.textContent = "Resume";
+    if (this.audio && this.useRecorded()) this.audio.pause(); else if (this.synth) this.synth.pause();
+  }
+  resume() {
+    this.paused = false; this.pp.textContent = "Pause";
+    if (this.audio && this.useRecorded()) this.audio.play().catch(() => {}); else if (this.synth) this.synth.resume();
+  }
+  halt() {
+    if (this.synth) this.synth.cancel();
+    if (this.audio) { this.audio.pause(); this.audio.ontimeupdate = this.audio.onended = this.audio.onerror = null; }
+  }
+  restart() {
+    if (!this.playing) return;
+    const at = this.useRecorded() && this.cur >= 0 ? this.verses.findIndex((n) => String(n.dataset.v) === this.times[this.cur][0]) : this.idx;
+    this.halt(); this.fallback = false; this.audio = null; this.cur = -1;
+    this.idx = Math.max(0, at); this.paused = false; this.pp.textContent = "Pause";
+    setTimeout(() => (this.useRecorded() ? this.playRecorded() : this.speakNext()), 60);
+  }
   start(from) {
-    this.synth.cancel();
+    this.halt(); this.audio = null; this.cur = -1; this.fallback = false;
     this.idx = Math.max(0, this.verses.indexOf(from)); this.playing = true; this.paused = false;
     this.buildBar().hidden = false; this.pp.textContent = "Pause";
     this.button.setAttribute("aria-pressed", "true");
-    this.speakNext();
+    if (this.useRecorded()) this.playRecorded(); else this.speakNext();
   }
   stop() {
-    this.playing = false; this.paused = false; this.synth.cancel(); this.mark(null);
+    this.playing = false; this.paused = false; this.halt(); this.audio = null; this.mark(null);
     if (this.bar) { this.bar.remove(); this.bar = null; }
     this.button.setAttribute("aria-pressed", "false");
   }

@@ -255,7 +255,8 @@ export async function render(view, p, id, alive) {
   document.addEventListener("keydown", onKey);
 
   // ---------- listen ----------
-  const listener = Listener.available() ? new Listener(verseNodes, verseText, listenBtn, next ? `/read/${next[0]}/${next[1]}${qs(code, par)}` : null) : null;
+  const recorded = code === "kjv" ? { book, chapter } : null;
+  const listener = Listener.available(recorded) ? new Listener(verseNodes, verseText, listenBtn, next ? `/read/${next[0]}/${next[1]}${qs(code, par)}` : null, recorded) : null;
   if (listener) { listenBtn.hidden = false; listenFrom.hidden = false; }
 
   // ---------- reading streak: a chapter counts after 20 seconds on it ----------
