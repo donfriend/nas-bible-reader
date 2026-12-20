@@ -103,6 +103,8 @@ export function shareImage(start, bookTitle, translation, verseText) {
 }
 
 // ---------- read aloud ----------
+// Voice choice is stored as ttsVoice2 so a voice picked before the recording existed
+// doesn't hide it.
 // The KJV has a recorded natural voice (Kokoro, "George"), hosted on its own Cloudflare Pages
 // site. Other translations, or chapters that aren't recorded yet, use the device's voices.
 export const AUDIO_BASE = "https://nas-bible-audio.pages.dev";
@@ -126,7 +128,7 @@ export class Listener {
       }, 400);
     }
   }
-  natural() { return !!this.recorded && prefs.get("ttsVoice", NATURAL) === NATURAL; }
+  natural() { return !!this.recorded && prefs.get("ttsVoice2", NATURAL) === NATURAL; }
   isSounding() { return this.natural() ? !!this.audio && !this.audio.paused : !!this.synth && this.synth.speaking; }
   voices() {
     if (!this.synth) return [];
@@ -135,7 +137,7 @@ export class Listener {
     return en.length ? en : all;
   }
   voice() {
-    const name = prefs.get("ttsVoice", ""), all = this.voices();
+    const name = prefs.get("ttsVoice2", ""), all = this.voices();
     return all.find((v) => v.name === name) || all.find((v) => /en[-_]US/i.test(v.lang) && v.localService) || all[0] || null;
   }
   mark(v) {
@@ -148,7 +150,7 @@ export class Listener {
     pp.addEventListener("click", () => (this.paused ? this.resume() : this.pause()));
     const speed = el("select", { "aria-label": "Speed", onchange: () => { this.rate = parseFloat(speed.value); prefs.set("ttsRate", this.rate); if (this.audio) this.audio.playbackRate = this.rate; else this.restart(); } },
       [0.75, 0.9, 1, 1.15, 1.3, 1.5].map((r) => el("option", { value: r, selected: r === this.rate }, r + "×")));
-    const voice = el("select.tts-voice", { "aria-label": "Voice", onchange: () => { prefs.set("ttsVoice", voice.value); this.restart(); } });
+    const voice = el("select.tts-voice", { "aria-label": "Voice", onchange: () => { prefs.set("ttsVoice2", voice.value); this.restart(); } });
     const fill = () => {
       voice.textContent = "";
       const nat = this.natural();
