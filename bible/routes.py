@@ -9,7 +9,7 @@ from datetime import date
 from flask import (Blueprint, Response, abort, current_app, flash, jsonify, make_response,
                    redirect, render_template, request, send_from_directory, session, url_for)
 
-from . import __version__, auth, db, devotional, lexicon, plans, search as searchmod, study, updater, xrefs
+from . import __version__, auth, db, devotional, history, lexicon, plans, search as searchmod, study, updater, xrefs
 from .refs import BOOKS, OT_LAST, autolink, format_ref, parse_reference
 
 bp = Blueprint("main", __name__)
@@ -340,6 +340,13 @@ def update_settings():
     con.commit()
     flash("Update setting saved.")
     return redirect(url_for("main.settings") + "#updates")
+
+
+@bp.route("/api/history/<int:b>/<int:c>")
+def api_history(b, c):
+    if not 1 <= b <= len(BOOKS) or not 1 <= c <= current_app.config["CHAPTERS"].get(b, 0):
+        abort(404)
+    return dict(history.for_chapter(b, c), reference=f"{BOOKS[b - 1]} {c}")
 
 
 @bp.route("/api/xrefs/<int:b>/<int:c>/<int:v>")

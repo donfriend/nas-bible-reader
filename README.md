@@ -22,6 +22,7 @@ Install guides: [Windows](docs/install-windows.md) · [Mac](docs/install-mac.md)
 - Tap any verse for bookmarks, five highlight colours, notes, copy and share link. Everything saves instantly without reloading the page.
 - Notes with tags; Bible references you type in a note (e.g. "see Rom 5:8") become links
 - Built-in cross-references you can switch on or off: about 73,000 links, including 2,300 hand-chosen ones with a note on why each matters, shown under each verse and in a **Related** list with the verse text. You can also import your own sets (CSV or JSON); see [Cross-references](docs/cross-references.md)
+- A **History** button on every chapter: historical background and archaeological finds (what they are, why they matter, where to see them), with sources. Covers all 66 books plus 200+ key chapters, and you can add your own family notes; see [History notes](docs/history.md)
 - **Devotional**: Charles H. Spurgeon's *Morning and Evening* (1865, public domain), a morning and an evening reading for every day of the year including February 29, with the key verse linked into the reader
 - My Study page listing notes, highlights and bookmarks, filterable by tag, colour or text
 - Optional: Strong's numbers for KJV words with Hebrew and Greek dictionary entries, and every verse that uses each word (see the licensing note below)
