@@ -9,8 +9,8 @@ from datetime import date
 from flask import (Blueprint, Response, abort, current_app, flash, jsonify, make_response,
                    redirect, render_template, request, send_from_directory, session, url_for)
 
-from . import __version__, auth, db, lexicon, plans, search as searchmod, study, updater, xrefs
-from .refs import BOOKS, OT_LAST, format_ref, parse_reference
+from . import __version__, auth, db, devotional, lexicon, plans, search as searchmod, study, updater, xrefs
+from .refs import BOOKS, OT_LAST, autolink, format_ref, parse_reference
 
 bp = Blueprint("main", __name__)
 YEAR = 365 * 24 * 3600
@@ -139,6 +139,31 @@ def my_study():
 
 
 # ---------------------------------------------------------------- plans
+
+@bp.route("/devotional")
+def devotional_page():
+    if not devotional.available():
+        abort(404)
+    key = devotional.parse_key(request.args.get("date"))
+    prev_key, next_key = devotional.neighbours(key)
+    chapters = _chapters()
+    entries = []
+    for period in ("morning", "evening"):
+        e = devotional.readings()[key][period]
+        ref = parse_reference(e["link"])  # checked against the KJV when the data was built
+        link = None
+        if ref:
+            link = {"href": url_for("main.read", book=ref["book"], chapter=ref["chapter"])
+                    + (f"#v{ref['verse']}" if ref["verse"] else ""),
+                    "ref": f"{ref['book']}/{ref['chapter']}/{ref['verse'] or 1}",
+                    "to": ref["verse_end"] or ref["verse"] or 1}
+        entries.append({"period": period, "title": period.capitalize(), "ref": e["ref"], "verse": e["verse"],
+                        "link": link, "body": [autolink(p, study.ref_url, chapters) for p in e["body"]]})
+    return render_template("devotional.html", key=key, label=devotional.label(key), entries=entries,
+                           prev_key=prev_key, next_key=next_key, prev_label=devotional.label(prev_key),
+                           next_label=devotional.label(next_key), credit=devotional.CREDIT,
+                           explicit=bool(request.args.get("date")))
+
 
 @bp.route("/plans")
 def plan_list():

@@ -584,3 +584,34 @@ def test_manual_copies_get_download_link(data_dir, monkeypatch):
     assert s["available"] and s["kind"] == "manual"
     tok = csrf(c)
     assert c.post("/api/update/install", json={}, headers={"X-CSRF-Token": tok}).status_code == 400
+
+
+def test_devotional_page(client):
+    html = client.get("/devotional?date=01-01").get_data(as_text=True)
+    assert "January 1" in html and "They did eat of the fruit of the land of Canaan" in html
+    assert 'id="morning"' in html and 'id="evening"' in html
+    assert 'href="/read/6/5#v12"' in html and 'data-ref="6/5/12"' in html
+    assert "Morning and Evening (1865), public domain" in html
+    assert 'href="/devotional"' in client.get("/read/43/3").get_data(as_text=True)  # in the top menu
+
+
+def test_devotional_leap_day_and_wrapping(client):
+    from bible import devotional
+    assert devotional.neighbours("12-31") == ("12-30", "01-01")
+    assert devotional.neighbours("01-01") == ("12-31", "01-02")
+    assert devotional.neighbours("02-28") == ("02-27", "02-29")
+    assert devotional.neighbours("02-29") == ("02-28", "03-01")
+    html = client.get("/devotional?date=02-29").get_data(as_text=True)
+    assert "February 29" in html and "/devotional?date=03-01" in html
+    html = client.get("/devotional?date=12-31").get_data(as_text=True)
+    assert "The harvest is past" in html and "/devotional?date=01-01" in html
+    data = devotional.readings()
+    assert len(data) == 366 and all(set(v) == {"morning", "evening"} for v in data.values())
+
+
+def test_devotional_bad_date_falls_back_to_today(client):
+    import datetime
+    from bible import devotional
+    assert devotional.parse_key("13-45") == datetime.date.today().strftime("%m-%d")
+    assert devotional.parse_key("2-3") == "02-03"
+    assert client.get("/devotional?date=nonsense").status_code == 200
