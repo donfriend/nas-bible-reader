@@ -979,3 +979,10 @@ def test_save_image_only_in_desktop_app(client, data_dir, monkeypatch, tmp_path)
     assert r2.json["name"] == "John 316x (2).png"
     bad = "data:image/png;base64," + base64.b64encode(b"not a png").decode()
     assert c.post("/api/save-image", json={"png": bad}, headers={"X-CSRF-Token": tok}).status_code == 400
+
+
+def test_no_flowing_column_layouts_with_spanning_cards():
+    # CSS multi-column with column-span made Settings cards overlap in the Mac app (2.7.0).
+    import os, re
+    css = open(os.path.join(os.path.dirname(__file__), "..", "bible", "static", "app.css")).read()
+    assert "column-span" not in css

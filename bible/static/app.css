@@ -103,7 +103,10 @@ details > summary::-webkit-details-marker { display: none; }
 details > summary::before { content: ""; width: 7px; height: 7px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(-45deg); transition: transform .15s; margin: 0 4px 0 2px; }
 details[open] > summary::before { transform: rotate(45deg); }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 10px 0; }
-form.inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 10px 0; }
+form.inline { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 10px 0; }
+/* forms with labelled text fields line up on the fields' bottom edge instead */
+form.inline:has(> label:not(.check)) { align-items: flex-end; }
+form.inline input[type=file] { min-width: 0; max-width: 100%; }
 form.stack { display: grid; gap: 12px; margin: 12px 0; max-width: 460px; }
 form.stack label, form.inline label { display: grid; gap: 6px; font-size: 14px; font-weight: 500; color: var(--muted); }
 form.stack label input, form.inline label input:not([type=checkbox]) { color: var(--ink); font-weight: 400; }
@@ -148,7 +151,9 @@ main { max-width: 1240px; margin: 0 auto; padding: 24px 24px 120px; }
 /* page layouts that use the width */
 .split { display: grid; gap: 20px; align-items: start; }
 .split > .panel, .split-main > .panel { margin-bottom: 16px; }
-.settings-grid > .panel { break-inside: avoid; }
+.settings-grid { display: grid; gap: 16px; align-items: start; }
+.settings-grid > .panel, .settings-col > .panel { margin: 0; }
+.settings-col { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .card-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: stretch; }
 .card-grid > .panel { margin: 0; display: flex; flex-direction: column; }
 @media (min-width: 980px) {
@@ -156,8 +161,8 @@ main { max-width: 1240px; margin: 0 auto; padding: 24px 24px 120px; }
   .split-aside { position: sticky; top: 24px; }
   .split-aside .searchform { flex-direction: column; }
   .split-aside .searchform > *, .split-aside .searchform input[type=search] { width: 100%; flex: none; }
-  .settings-grid { columns: 2; column-gap: 16px; }
-  .settings-grid > .danger-zone, .settings-grid > #xrefs { column-span: all; }
+  .settings-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .settings-grid > .panel { grid-column: 1 / -1; }
 }
 
 /* wide screens: navigation becomes a left sidebar */
