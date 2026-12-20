@@ -4,12 +4,12 @@ import os
 import threading
 from datetime import timedelta
 
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, g
 
 from . import auth, db
 from .refs import BOOKS, SHORT, format_ref
 
-__version__ = "2.9.0"
+__version__ = "2.10.0"
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -42,8 +42,9 @@ def create_app(test_config=None):
         code: (name, abbr) for code, name, abbr in db.TRANSLATIONS
         if os.path.exists(db.text_path(code + ".sqlite", app))}
     db.init_study(os.path.join(data_dir, "study.sqlite"))
-    from . import everyday
+    from . import everyday, cloud
     everyday.init(os.path.join(data_dir, "study.sqlite"))
+    cloud.init(os.path.join(data_dir, "study.sqlite"))
     app.config["CHAPTERS"] = db.chapter_map(app)
     app.config["FTS"] = db.fts_available()
     if app.config["FTS"]:
@@ -63,6 +64,7 @@ def create_app(test_config=None):
     from .routes import bp
     app.register_blueprint(bp)
     app.register_blueprint(everyday.bp)
+    app.register_blueprint(cloud.bp)
     app.teardown_appcontext(db.close_all)
     @app.before_request
     def check_host():
@@ -73,6 +75,19 @@ def create_app(test_config=None):
         return None
 
     app.before_request(auth.before_request)
+    app.before_request(cloud.first_run_prompt)
+    cloud.start_background(app)
+
+    @app.after_request
+    def sync_after_change(resp):
+        # Anything saved (a note, highlight, plan day...) is synced a few seconds later.
+        if (request.method == "POST" and resp.status_code < 400 and g.get("user")
+                and not (request.endpoint or "").startswith("cloud.")):
+            try:
+                cloud.sync_soon(g.user["id"])
+            except Exception:
+                pass
+        return resp
 
     @app.after_request
     def headers(resp):
@@ -95,6 +110,7 @@ def create_app(test_config=None):
             "csrf_token": auth.csrf_token, "user": auth.current_user(),
             "has_strongs": app.config["STRONGS"], "version": __version__,
             "desktop": app.config["DESKTOP"],
+            "cloud_account": lambda: cloud.account(g.user["id"]) if g.get("user") else None,
         }
 
     def error(code, title):
