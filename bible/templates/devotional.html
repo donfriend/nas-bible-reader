@@ -17,6 +17,7 @@
     </nav>
     <p class="devo-jump"><a href="#morning">Morning</a> · <a href="#evening">Evening</a> · <a href="{{ url_for('main.devotional_page') }}" data-devo-today>Today</a></p>
   </header>
+  {% include "_votd.html" %}
   <div class="devo-grid">
   {% for e in entries %}
   <article class="devo-entry panel" id="{{ e.period }}">
@@ -29,6 +30,7 @@
   </article>
   {% endfor %}
   </div>
+  <p class="devo-done"><button type="button" class="primary" data-devo-done>✓ I've read today's devotional</button></p>
   <p class="hint devo-credit">{{ credit }}</p>
 </section>
 {% endblock %}

@@ -9,7 +9,7 @@ from flask import Flask, render_template, request
 from . import auth, db
 from .refs import BOOKS, SHORT, format_ref
 
-__version__ = "2.6.0"
+__version__ = "2.7.0"
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -42,6 +42,8 @@ def create_app(test_config=None):
         code: (name, abbr) for code, name, abbr in db.TRANSLATIONS
         if os.path.exists(db.text_path(code + ".sqlite", app))}
     db.init_study(os.path.join(data_dir, "study.sqlite"))
+    from . import everyday
+    everyday.init(os.path.join(data_dir, "study.sqlite"))
     app.config["CHAPTERS"] = db.chapter_map(app)
     app.config["FTS"] = db.fts_available()
     if app.config["FTS"]:
@@ -60,6 +62,7 @@ def create_app(test_config=None):
 
     from .routes import bp
     app.register_blueprint(bp)
+    app.register_blueprint(everyday.bp)
     app.teardown_appcontext(db.close_all)
     @app.before_request
     def check_host():

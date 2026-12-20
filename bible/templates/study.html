@@ -8,7 +8,9 @@
     <a href="{{ url_for('main.my_study', tab='notes') }}" {% if tab=='notes' %}aria-current="page"{% endif %}>Notes</a>
     <a href="{{ url_for('main.my_study', tab='highlights') }}" {% if tab=='highlights' %}aria-current="page"{% endif %}>Highlights</a>
     <a href="{{ url_for('main.my_study', tab='bookmarks') }}" {% if tab=='bookmarks' %}aria-current="page"{% endif %}>Bookmarks</a>
+    <a href="{{ url_for('everyday.prayer_list') }}">Prayer</a>
   </nav>
+  {% include "_streak.html" %}
 
   {% if tab == 'notes' %}
   <form class="filters" method="get">

@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v=version) }}">
 <script src="{{ url_for('static', filename='prefs.js', v=version) }}"></script>
 <script src="{{ url_for('static', filename='app.js', v=version) }}" defer></script>
+<script src="{{ url_for('static', filename='everyday.js', v=version) }}" defer></script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
 <a class="skip" href="#main">Skip to content</a>
@@ -28,7 +29,7 @@
   <nav class="mainnav" aria-label="Main">
     <a href="{{ url_for('main.index') }}" {% if request.endpoint == 'main.read' %}aria-current="page"{% endif %}>{{ icon(ICONS.read) }}<span>Read</span></a>
     <a href="{{ url_for('main.search') }}" {% if request.endpoint == 'main.search' %}aria-current="page"{% endif %}>{{ icon(ICONS.search) }}<span>Search</span></a>
-    <a href="{{ url_for('main.my_study') }}" {% if request.endpoint == 'main.my_study' %}aria-current="page"{% endif %}>{{ icon(ICONS.study) }}<span><span class="nav-long">My Study</span><span class="nav-short">Study</span></span></a>
+    <a href="{{ url_for('main.my_study') }}" {% if request.endpoint in ('main.my_study', 'everyday.prayer_list') %}aria-current="page"{% endif %}>{{ icon(ICONS.study) }}<span><span class="nav-long">My Study</span><span class="nav-short">Study</span></span></a>
     <a href="{{ url_for('main.devotional_page') }}" {% if request.endpoint == 'main.devotional_page' %}aria-current="page"{% endif %}>{{ icon(ICONS.devo) }}<span><span class="nav-long">Devotional</span><span class="nav-short">Daily</span></span></a>
     <a href="{{ url_for('main.topics_page') }}" {% if request.endpoint in ('main.topics_page','main.topic_page','main.doctrine_page','main.word_page') %}aria-current="page"{% endif %}>{{ icon(ICONS.topics) }}<span>Topics</span></a>
     <a href="{{ url_for('main.plan_list') }}" {% if request.endpoint in ('main.plan_list','main.plan_detail') %}aria-current="page"{% endif %}>{{ icon(ICONS.plans) }}<span>Plans</span></a>

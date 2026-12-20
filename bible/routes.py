@@ -553,11 +553,14 @@ def xrefs_settings():
 def api_plan_day(pid, day):
     if pid not in plans.PLANS or not 1 <= day <= plans.PLANS[pid][2]:
         abort(400)
-    done = bool((request.get_json(silent=True) or {}).get("done"))
+    body = request.get_json(silent=True) or {}
+    done = bool(body.get("done"))
     con = db.study()
     if done:
         con.execute("INSERT OR IGNORE INTO plan_days (user_id, plan_id, day) VALUES (?,?,?)",
                     (auth.uid(), pid, day))
+        from . import everyday
+        everyday.record(auth.uid(), everyday.parse_day(body.get("today")), "plan")
     else:
         con.execute("DELETE FROM plan_days WHERE user_id=? AND plan_id=? AND day=?",
                     (auth.uid(), pid, day))
