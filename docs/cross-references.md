@@ -5,7 +5,20 @@ Cross-references link a verse to related verses elsewhere in the Bible. The read
 - **Under each verse**, as small links, when the **Cross-refs** button in the reader toolbar is on. Click it again to hide them. The choice is remembered on that device.
 - **Related**: tap any verse and choose **Related** to see all of its cross-references with the verse text and any notes.
 
-The app doesn't come with cross-references; you import your own set. You can have several sets (for example "My AI cross-references" and "Family study") and remove any of them later.
+## The built-in set
+
+Since version 2.3 the app comes with about 73,000 cross-references, loaded the first time it starts. Nothing to download or import. They were prepared for this app by Claude, an AI model made by Anthropic, in two layers:
+
+- **About 2,300 hand-chosen links** between the most-read verses: Old Testament promises and their New Testament fulfilment, quotations, parallel teachings, and verses on the same theme. Each has a short note saying why the two verses belong together, and these are always listed first.
+- **About 70,000 links found by comparing the wording** of the King James text: quotations, parallel passages in the Gospels, Kings and Chronicles, and verses that share unusual words. These are marked "Same wording", "Parallel passage" or "Shared words: …" and are listed after the hand-chosen ones.
+
+They are a study aid, not an authority; check them against Scripture itself. If you'd rather not have them, open **Settings → Cross-references** and click **Remove** next to "Built-in". They stay removed after updates; **Add them back** in the same place restores them.
+
+The sources are in [`scripts/crossrefs`](../scripts/crossrefs): `curated-nt.csv` and `curated-ot.csv` hold the hand-chosen links, `compute.py` finds the wording links, and `build.py` merges them (adding each hand-chosen link in both directions) into `bible/data/crossrefs-builtin.csv.gz`.
+
+## Your own sets
+
+You can import your own sets alongside the built-in one (for example "My AI cross-references" or "Family study") and remove any of them later.
 
 ## Importing
 

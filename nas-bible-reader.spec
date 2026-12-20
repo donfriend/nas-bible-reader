@@ -12,6 +12,7 @@ TEXTS = os.path.join("build", "texts")
 datas = [
     ("bible/templates", "bible/templates"),
     ("bible/static", "bible/static"),
+    ("bible/data", "bible/data"),
 ]
 for code in ("kjv", "asv", "web"):
     path = os.path.join(TEXTS, code + ".sqlite")

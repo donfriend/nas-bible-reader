@@ -424,6 +424,51 @@ def test_crossrefs_csv_json_and_display(client):
     assert client.get("/api/xrefs/43/3/16").json["refs"] == []
 
 
+def test_builtin_crossrefs_load_once_and_stay_removed(data_dir):
+    from bible import xrefs
+    cfg = {"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "t", "BUILTIN_XREFS": True}
+    app = create_app(cfg)
+    c = app.test_client()
+    with app.app_context():
+        total = xrefs.count()
+    assert total > 50_000
+    refs = c.get("/api/xrefs/43/3/16").json["refs"]
+    assert any(r["label"] == "Romans 5:8" and "love" in r["note"] for r in refs)
+    assert any(r["label"] == "Numbers 21:9" for r in c.get("/api/xrefs/43/3/14").json["refs"])
+    # reverse links exist too
+    assert any(r["label"].startswith("John 3:") for r in c.get("/api/xrefs/4/21/9").json["refs"])
+    # a second start does not reload
+    with app.app_context():
+        assert xrefs.load_builtin() == 0
+    # removing it sticks across restarts, and it can be restored
+    tok = csrf(c)
+    c.post("/settings/xrefs", data={"csrf_token": tok, "action": "delete", "source": "Built-in"})
+    create_app(cfg)
+    assert c.get("/api/xrefs/43/3/16").json["refs"] == []
+    page = c.get("/settings").get_data(as_text=True)
+    assert "Add them back" in page and "prepared for this app by Claude" in page
+    page = c.post("/settings/xrefs", data={"csrf_token": tok, "action": "restore"},
+                  follow_redirects=True).get_data(as_text=True)
+    assert "Added back" in page and "Add them back" not in page
+    assert c.get("/api/xrefs/43/3/16").json["refs"]
+
+
+def test_builtin_crossrefs_file_is_valid():
+    import csv, gzip
+    from bible import xrefs
+    from bible.refs import BOOKS
+    with gzip.open(xrefs.BUILTIN_FILE, "rt", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+    assert rows[0] == ["fb", "fc", "fv", "tb", "tc", "tv", "tv2", "note", "weight"]
+    seen = set()
+    for r in rows[1:]:
+        key = tuple(r[:6])
+        assert key not in seen
+        seen.add(key)
+        assert 1 <= int(r[0]) <= len(BOOKS) and 1 <= int(r[3]) <= len(BOOKS)
+        assert key[:3] != key[3:]
+
+
 def test_crossrefs_bad_file(client):
     tok = csrf(client)
     assert "needs a header row" in _import(client, tok, "a,b\n1,2\n", "x.csv").replace("&#34;", '"')
