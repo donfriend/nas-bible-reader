@@ -149,7 +149,11 @@
     return t.textContent.trim();
   }
   function select(el) {
-    if (root.getAttribute("data-reading") === "1") return;
+    if (root.getAttribute("data-reading") === "1") {
+      // Reading mode hides the verse tools on purpose; say so instead of doing nothing.
+      toast("Reading mode is on. Click \u201cExit reading mode\u201d at the top to use bookmarks, notes and other verse tools.");
+      return;
+    }
     if (current) current.classList.remove("selected");
     current = el; el.classList.add("selected");
     $("#ab-ref").textContent = refText(el.dataset.v);
