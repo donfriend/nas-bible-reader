@@ -5,10 +5,16 @@ hours while open). If it's newer, the reader shows a banner. "Update now":
 
 * Windows (installed with the Setup program): downloads the new Setup .exe,
   checks its SHA-256, runs it silently and quits; the installer reopens the app.
+* Windows single .exe: downloads the new .exe, and swaps it in for the
+  running one after the app quits, then reopens it.
+* Windows portable folder: downloads the zip and replaces the folder's
+  contents after the app quits, then reopens it.
 * macOS: downloads the .dmg, checks its SHA-256, copies the new app out of it,
   and swaps it in for the running one after the app quits, then reopens it.
-* Anything else (single .exe, portable zip, running from source): opens the
-  release page so the person can download it.
+  If the app is running from somewhere it can't replace itself (the disk
+  image, or a quarantined copy macOS runs from a hidden read-only location),
+  the new version goes into Applications instead.
+* Running from source, or a folder it can't write to: opens the release page.
 
 Study data lives outside the app, so updating never touches it.
 """
@@ -31,6 +37,8 @@ log = logging.getLogger("nas-bible.update")
 REPO = os.environ.get("NAS_BIBLE_UPDATE_REPO", "donfriend/nas-bible-reader")
 CHECK_EVERY = 6 * 3600
 WIN_SETUP = "NAS-Bible-Reader-Windows-Setup.exe"
+WIN_EXE = "NAS-Bible-Reader-Windows.exe"
+WIN_ZIP = "NAS-Bible-Reader-Windows-Portable.zip"
 MAC_DMG = "NAS-Bible-Reader-Mac.dmg"
 APP_NAME = "NAS Bible Reader"
 
@@ -64,18 +72,54 @@ def _fetch_json(url):
         return json.load(r)
 
 
+def _writable(folder):
+    """os.access is unreliable for folders on Windows, so actually try."""
+    try:
+        fd, probe = tempfile.mkstemp(prefix=".nbr-probe-", dir=folder)
+        os.close(fd)
+        os.remove(probe)
+        return True
+    except OSError:
+        return False
+
+
 def install_kind():
-    """How this copy can be updated: 'windows-installer', 'mac-app' or 'manual'."""
+    """How this copy can be updated: 'windows-installer', 'windows-exe', 'windows-portable',
+    'mac-app' or 'manual'."""
     if not getattr(sys, "frozen", False):
         return "manual"
     exe = os.path.abspath(sys.executable)
-    if sys.platform == "win32" and os.path.exists(os.path.join(os.path.dirname(exe), "unins000.exe")):
-        return "windows-installer"
-    if sys.platform == "darwin":
-        bundle = mac_bundle_path()
-        if bundle and os.access(os.path.dirname(bundle), os.W_OK):
-            return "mac-app"
+    folder = os.path.dirname(exe)
+    if sys.platform == "win32":
+        if os.path.exists(os.path.join(folder, "unins000.exe")):
+            return "windows-installer"
+        onefile = os.path.abspath(getattr(sys, "_MEIPASS", folder)) != folder
+        if onefile:
+            return "windows-exe" if _writable(folder) else "manual"
+        return "windows-portable" if _writable(os.path.dirname(folder)) else "manual"
+    if sys.platform == "darwin" and mac_bundle_path() and mac_target():
+        return "mac-app"
     return "manual"
+
+
+def mac_target():
+    """Where the updated Mac app should go: where it is now, or Applications when the
+    running copy can't be replaced (disk image, App Translocation, read-only folder)."""
+    bundle = mac_bundle_path()
+    if not bundle:
+        return None
+    parent = os.path.dirname(bundle)
+    stuck = "/AppTranslocation/" in bundle or bundle.startswith("/Volumes/") or not _writable(parent)
+    if not stuck:
+        return bundle
+    for apps in ("/Applications", os.path.expanduser("~/Applications")):
+        try:
+            os.makedirs(apps, exist_ok=True)
+        except OSError:
+            continue
+        if _writable(apps):
+            return os.path.join(apps, APP_NAME + ".app")
+    return None
 
 
 def mac_bundle_path():
@@ -97,7 +141,8 @@ def check(current, force=False):
         tag = rel.get("tag_name", "")
         assets = {a["name"]: a for a in rel.get("assets", [])}
         kind = install_kind()
-        want = {"windows-installer": WIN_SETUP, "mac-app": MAC_DMG}.get(kind)
+        want = {"windows-installer": WIN_SETUP, "windows-exe": WIN_EXE,
+                "windows-portable": WIN_ZIP, "mac-app": MAC_DMG}.get(kind)
         asset = assets.get(want) if want else None
         with _lock:
             state.update(
@@ -147,15 +192,77 @@ def _install_windows(path, quit_app):
     quit_app()
 
 
+WIN_SWAP = r"""param([int]$AppPid, [string]$New, [string]$Dest, [string]$Mode, [string]$Launch)
+# Waits for the old app to quit, swaps in the new one, and reopens it.
+Wait-Process -Id $AppPid -ErrorAction SilentlyContinue
+Start-Sleep -Milliseconds 800
+$ok = $false
+for ($i = 0; $i -lt 40 -and -not $ok; $i++) {
+  try {
+    if ($Mode -eq 'exe') {
+      Copy-Item -LiteralPath $New -Destination $Dest -Force -ErrorAction Stop
+    } else {
+      $old = "$Dest.old"
+      if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Recurse -Force -ErrorAction Stop }
+      Rename-Item -LiteralPath $Dest -NewName (Split-Path $old -Leaf) -ErrorAction Stop
+      try {
+        Copy-Item -LiteralPath $New -Destination $Dest -Recurse -Force -ErrorAction Stop
+        Remove-Item -LiteralPath $old -Recurse -Force -ErrorAction SilentlyContinue
+      } catch {
+        if (Test-Path -LiteralPath $Dest) { Remove-Item -LiteralPath $Dest -Recurse -Force -ErrorAction SilentlyContinue }
+        Rename-Item -LiteralPath $old -NewName (Split-Path $Dest -Leaf)
+        throw
+      }
+    }
+    $ok = $true
+  } catch { Start-Sleep -Milliseconds 500 }
+}
+Start-Process -FilePath $Launch
+Remove-Item -LiteralPath (Split-Path $New -Parent) -Recurse -Force -ErrorAction SilentlyContinue
+"""
+
+
+def _install_windows_copy(path, mode, quit_app):
+    """Single .exe or portable folder: a helper script swaps files once the app has quit."""
+    exe = os.path.abspath(sys.executable)
+    if mode == "exe":
+        new, dest = path, exe
+    else:
+        import zipfile
+        out = os.path.join(os.path.dirname(path), "unzipped")
+        with zipfile.ZipFile(path) as z:
+            for name in z.namelist():
+                target = os.path.abspath(os.path.join(out, name))
+                if not target.startswith(os.path.abspath(out) + os.sep):
+                    raise RuntimeError("The update file looked unsafe, so it wasn't installed.")
+            z.extractall(out)
+        new = os.path.join(out, APP_NAME)
+        if not os.path.exists(os.path.join(new, os.path.basename(exe))):
+            raise RuntimeError("The update didn't contain the app.")
+        dest = os.path.dirname(exe)
+    script = os.path.join(os.path.dirname(path), "swap.ps1")
+    with open(script, "w", encoding="utf-8") as f:
+        f.write(WIN_SWAP)
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    subprocess.Popen(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
+                      "-File", script, str(os.getpid()), new, dest, mode, exe],
+                     creationflags=flags, close_fds=True)
+    quit_app()
+
+
 MAC_SWAP = r"""#!/bin/bash
 # Waits for the old app to quit, swaps in the new one, and reopens it.
 PID="$1"; NEW="$2"; DEST="$3"
 for i in $(seq 1 100); do kill -0 "$PID" 2>/dev/null || break; sleep 0.2; done
 rm -rf "$DEST.old"
-if mv "$DEST" "$DEST.old" && ditto "$NEW" "$DEST"; then
-  rm -rf "$DEST.old"
+if [ -e "$DEST" ]; then
+  if mv "$DEST" "$DEST.old" && ditto "$NEW" "$DEST"; then
+    rm -rf "$DEST.old"
+  else
+    rm -rf "$DEST"; mv "$DEST.old" "$DEST"
+  fi
 else
-  rm -rf "$DEST"; mv "$DEST.old" "$DEST"
+  ditto "$NEW" "$DEST"
 fi
 xattr -dr com.apple.quarantine "$DEST" 2>/dev/null
 rm -rf "$(dirname "$NEW")"
@@ -164,7 +271,9 @@ open "$DEST"
 
 
 def _install_mac(dmg, quit_app):
-    bundle = mac_bundle_path()
+    bundle = mac_target()
+    if not bundle:
+        raise RuntimeError("There's nowhere this app can install the update. Move it to Applications and try again.")
     mount = tempfile.mkdtemp(prefix="nbr-mount-")
     stage = tempfile.mkdtemp(prefix="nbr-update-")
     subprocess.run(["hdiutil", "attach", "-nobrowse", "-readonly", "-mountpoint", mount, dmg],
@@ -197,12 +306,18 @@ def install(quit_app):
     def run():
         tmp = tempfile.mkdtemp(prefix="nbr-dl-")
         try:
-            name = WIN_SETUP if state["kind"] == "windows-installer" else MAC_DMG
+            kind = state["kind"]
+            name = {"windows-installer": WIN_SETUP, "windows-exe": WIN_EXE,
+                    "windows-portable": WIN_ZIP}.get(kind, MAC_DMG)
             path = os.path.join(tmp, name)
             _verify(_download(state["asset_url"], path, state.get("asset_size")))
             state.update(phase="installing", progress=100, message="Installing — the app will reopen in a moment…")
-            if state["kind"] == "windows-installer":
+            if kind == "windows-installer":
                 _install_windows(path, quit_app)
+            elif kind == "windows-exe":
+                _install_windows_copy(path, "exe", quit_app)
+            elif kind == "windows-portable":
+                _install_windows_copy(path, "portable", quit_app)
             else:
                 _install_mac(path, quit_app)
         except Exception as e:

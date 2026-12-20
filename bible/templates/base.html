@@ -27,6 +27,7 @@
     <a href="{{ url_for('main.index') }}" {% if request.endpoint == 'main.read' %}aria-current="page"{% endif %}>Read</a>
     <a href="{{ url_for('main.search') }}" {% if request.endpoint == 'main.search' %}aria-current="page"{% endif %}>Search</a>
     <a href="{{ url_for('main.my_study') }}" {% if request.endpoint == 'main.my_study' %}aria-current="page"{% endif %}>My Study</a>
+    <a href="{{ url_for('main.devotional_page') }}" {% if request.endpoint == 'main.devotional_page' %}aria-current="page"{% endif %}>Devotional</a>
     <a href="{{ url_for('main.plan_list') }}" {% if request.endpoint in ('main.plan_list','main.plan_detail') %}aria-current="page"{% endif %}>Plans</a>
     <a href="{{ url_for('main.settings') }}" {% if request.endpoint == 'main.settings' %}aria-current="page"{% endif %} title="Settings{% if user %} · {{ user.name }}{% endif %}">{% if user %}{{ user.name }}{% else %}Settings{% endif %}</a>
   </nav>
@@ -46,6 +47,18 @@
   <div class="flash" role="status">{% for m in msgs %}<p>{{ m }}</p>{% endfor %}</div>
 {% endif %}{% endwith %}
 {% block content %}{% endblock %}
+<div class="xmodal" id="xmodal" hidden>
+  <div class="xmodal-backdrop" data-xm-close></div>
+  <div class="xmodal-box" role="dialog" aria-modal="true" aria-labelledby="xm-title">
+    <div class="xmodal-head">
+      <button type="button" class="xm-back" data-xm-back hidden aria-label="Back">‹</button>
+      <h2 id="xm-title"></h2>
+      <button type="button" class="xm-close" data-xm-close aria-label="Close">×</button>
+    </div>
+    <div class="xmodal-body" id="xm-body" tabindex="-1"></div>
+    <div class="xmodal-foot"><a class="btn" id="xm-open" href="#">Go to this passage</a></div>
+  </div>
+</div>
 </main>
 <footer class="foot">
   <p>Scripture: KJV, ASV and WEB are in the public domain (via midvash/bible-data).

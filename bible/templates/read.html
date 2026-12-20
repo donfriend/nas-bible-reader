@@ -43,7 +43,7 @@
          id="v{{ num }}" data-v="{{ num }}" tabindex="0" role="button" aria-label="Verse {{ num }}, select for study tools">
       <span class="vtext"><sup class="vn">{{ num }}</sup>{{ text }}</span><span class="marks" aria-hidden="true"><span class="m-bm">★</span><span class="m-note">✎</span></span>
       {% if par and parallel.get(num) %}<span class="par"><abbr>{{ translations[par][1] }}</abbr> {{ parallel[num] }}</span>{% endif %}
-      {% if related.get(num) %}<span class="xrefs" aria-label="Cross-references">{% for label, tb, tc, tv, note in related[num] %}<a href="{{ url_for('main.read', book=tb, chapter=tc) }}#v{{ tv }}"{% if note %} title="{{ note }}"{% endif %}>{{ label }}</a>{% endfor %}</span>{% endif %}
+      {% if related.get(num) %}<span class="xrefs" aria-label="Cross-references">{% for label, tb, tc, tv, note, tv2 in related[num] %}<a href="{{ url_for('main.read', book=tb, chapter=tc) }}#v{{ tv }}" data-ref="{{ tb }}/{{ tc }}/{{ tv }}" data-to="{{ tv2 }}" data-note="{{ note }}"{% if note %} title="{{ note }}"{% endif %}>{{ label }}</a>{% endfor %}</span>{% endif %}
     </div>
     <div class="note-view" id="n{{ num }}"{% if num not in notes %} hidden{% endif %}>
       <div class="note-body">{% if num in notes %}{{ rendered[num] }}{% endif %}</div>

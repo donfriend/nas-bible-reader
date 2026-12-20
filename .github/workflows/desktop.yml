@@ -7,7 +7,7 @@ on:
   push:
     tags: ["v*"]
   pull_request:
-    paths: ["desktop.py", "nas-bible-reader.spec", "packaging/**", "requirements*.txt", ".github/workflows/desktop.yml"]
+    paths: ["desktop.py", "nas-bible-reader.spec", "bible/**", "scripts/**", "tests/**", "packaging/**", "requirements*.txt", ".github/workflows/desktop.yml"]
 
 permissions:
   contents: write
@@ -71,6 +71,10 @@ jobs:
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:47321/health && break; sleep 1; done
           curl -fs http://127.0.0.1:47321/read/43/3 | grep -q "For God so loved"
           taskkill //IM "NAS Bible Reader.exe" //F
+
+      - name: Test in-app update swap (Windows)
+        if: matrix.target == 'windows'
+        run: python scripts/test_windows_swap.py
 
       - name: Build single-file .exe (Windows)
         if: matrix.target == 'windows'
