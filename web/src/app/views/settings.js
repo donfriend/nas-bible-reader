@@ -56,7 +56,7 @@ export async function render(view) {
         el("div.aa-row", el("span.aa-label", "Layout"), el("div.seg",
           el("button", { type: "button", "data-layout-set": "verse" }, "Verses"), el("button", { type: "button", "data-layout-set": "para" }, "Paragraph"))),
         el("label", "Translation ", trSel)),
-      accountPanel(view))),
+      accountPanel(view)),
     el("div.settings-col",
       el("section.panel#backup",
         el("h2", "Backup"),
@@ -146,8 +146,10 @@ function accountPanel(view) {
   }
 
   let recovery = false;
+  let seen = false;   // stop listening once the page has been left
   const draw = (st) => {
-    if (!panel.isConnected && off) { off(); off = null; return; }
+    if (panel.isConnected) seen = true;
+    else if (seen && off) { off(); off = null; return; }
     st.signedIn ? signedIn(st, recovery) : signedOut();
   };
   const t = account.handleRedirect();
