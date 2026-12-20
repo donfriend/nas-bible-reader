@@ -304,6 +304,29 @@
     if (box && !box.hidden) poll();
   }
 
+  /* ---------- devotional ---------- */
+  var devo = $(".devotional[data-devo-key]");
+  if (devo) {
+    var now = new Date();
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    var todayKey = pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+    // The server's clock may be in another time zone (a NAS); follow this device's date.
+    if (!devo.dataset.devoExplicit && devo.dataset.devoKey !== todayKey) {
+      location.replace("/devotional?date=" + todayKey + location.hash);
+    } else if (!location.hash && !devo.dataset.devoExplicit && now.getHours() >= 14) {
+      var ev = $("#evening"); if (ev) ev.scrollIntoView();
+    }
+    var today = $("[data-devo-today]"); if (today) today.href = "/devotional?date=" + todayKey;
+    var picker = $("[data-devo-date]"), keyIn = $("[data-devo-key-input]");
+    if (picker && keyIn) {
+      picker.addEventListener("change", function () {
+        if (!picker.value) return;
+        keyIn.value = picker.value.slice(5);
+        picker.form.submit();
+      });
+    }
+  }
+
   /* ---------- desktop updates ---------- */
   var ub = $("#update-bar");
   if (ub) {
