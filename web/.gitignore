@@ -1,0 +1,5 @@
+# The root .gitignore ignores every build/, dist/ and data/ folder (desktop app). For the web app:
+/dist/
+/node_modules/
+!/build/
+!/public/data/

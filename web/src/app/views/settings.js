@@ -1,0 +1,89 @@
+// Settings: display, backup (export and import, including the desktop app's backup), account (coming soon), credits.
+import { el, clear, toast, prefs, todayISO } from "../util.js";
+import * as data from "../data.js";
+import * as store from "../store.js";
+import { syncDisplay } from "../main.js";
+
+export async function render(view) {
+  const meta = data.meta();
+  const counts = Object.fromEntries(store.COLLECTIONS.map((c) => [c, store.list(c).length]));
+  const result = el("p.hint", { role: "status" });
+  const file = el("input", { type: "file", accept: "application/json,.json", "aria-label": "Backup file" });
+  const fileName = el("span.filepick-name", "No file chosen");
+  file.addEventListener("change", () => {
+    fileName.textContent = file.files[0] ? file.files[0].name : "No file chosen";
+    fileName.classList.toggle("has-file", !!file.files[0]);
+  });
+
+  async function doImport(e) {
+    e.preventDefault();
+    const f = file.files[0];
+    if (!f) { toast("Choose a backup file first."); return; }
+    if (f.size > 20 * 1024 * 1024) { result.textContent = "That file is too big to be a backup."; return; }
+    try {
+      const n = store.importBackup(JSON.parse(await f.text()));
+      result.textContent = `Imported ${n.bookmarks} bookmarks, ${n.highlights} highlights, ${n.notes} notes, ${n.plans} plans` +
+        (n.prayer ? `, ${n.prayer} prayer requests` : "") + (n.reading_days ? `, ${n.reading_days} reading days` : "") + ".";
+      toast("Backup imported");
+    } catch (err) {
+      result.textContent = err instanceof SyntaxError ? "That file isn't valid JSON. Choose the .json backup file." : err.message;
+    }
+  }
+  function doExport() {
+    const blob = new Blob([JSON.stringify(store.exportAll(), null, 1)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = el("a", { href: url, download: `nas-bible-reader-backup-${todayISO()}.json` });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  function wipe() {
+    if (!window.confirm("Delete all your notes, highlights, bookmarks, plans, prayer requests and reading days from this browser? Export a backup first if you want to keep them.")) return;
+    store.wipe(); toast("Everything on this device was deleted"); render(view);
+  }
+  const trSel = el("select", { "aria-label": "Translation", onchange: () => { prefs.set("translation", trSel.value); toast("Translation: " + meta.translations[trSel.value][0]); } },
+    Object.entries(meta.translations).map(([k, v]) => el("option", { value: k, selected: k === prefs.get("translation", "kjv") }, v[0])));
+
+  clear(view, el("h1.page-title", "Settings"), el("div.settings-grid",
+    el("div.settings-col",
+      el("section.panel",
+        el("h2", "Display"),
+        el("div.aa-row", el("span.aa-label", "Text size"), el("div.seg",
+          el("button", { type: "button", "data-font": "-1", "aria-label": "Smaller text" }, el("span.aa-small", "A")),
+          el("button", { type: "button", "data-font": "1", "aria-label": "Larger text" }, el("span.aa-big", "A")))),
+        el("div.aa-row", el("span.aa-label", "Theme"), el("div.seg.seg-4",
+          ["light", "sepia", "dark", "auto"].map((t) => el("button", { type: "button", "data-theme-set": t }, t[0].toUpperCase() + t.slice(1))))),
+        el("div.aa-row", el("span.aa-label", "Layout"), el("div.seg",
+          el("button", { type: "button", "data-layout-set": "verse" }, "Verses"), el("button", { type: "button", "data-layout-set": "para" }, "Paragraph"))),
+        el("label", "Translation ", trSel)),
+      el("section.panel",
+        el("h2", "Account"),
+        el("p", "Sign in to keep your notes, highlights, plans and prayer list in step across your phone, tablet and computer. Until then, everything stays in this browser."),
+        el("p", el("button", { type: "button", disabled: true, "aria-disabled": "true", title: "Coming soon" }, "Sign in (coming soon)")))),
+    el("div.settings-col",
+      el("section.panel#backup",
+        el("h2", "Backup"),
+        el("p", `On this device: ${counts.bookmarks} bookmarks, ${counts.highlights} highlights, ${counts.notes} notes, ${counts.plans} plans, ${counts.prayer} prayer requests and ${counts.reading_days} reading days.`),
+        el("div.btnrow", el("button.primary", { type: "button", onclick: doExport }, "Export backup (JSON)")),
+        el("h3", "Import from desktop app backup (JSON)"),
+        el("p.hint", "In the NAS Bible Reader desktop app, open Settings and choose Export (JSON). Then choose that file here. Items you already have are kept; newer copies win."),
+        el("form.stack", { onsubmit: doImport },
+          el("div.filepick", el("div.filepick-row", el("label.btn.filepick-btn", "Choose file", file), fileName)),
+          el("button", { type: "submit" }, "Import")),
+        result,
+        el("h3", "Start over"),
+        el("p", el("button.danger", { type: "button", onclick: wipe }, "Delete everything on this device"))),
+      el("section.panel",
+        el("h2", "About and credits"),
+        el("p", "NAS Bible Reader is free and always will be, from Friend Family Ministries."),
+        el("p", meta.credits.scripture),
+        el("p", "Hebrew, Aramaic and Greek words, glosses, grammar and lexicons: ",
+          el("a", { href: meta.credits.words_url, target: "_blank", rel: "noopener" }, "STEP Bible"), " (Tyndale House Cambridge), ",
+          el("a", { href: "https://creativecommons.org/licenses/by/4.0/", target: "_blank", rel: "noopener" }, "CC BY 4.0"),
+          ". Our changes to their data are listed in scripts/words/build.py."),
+        el("p", el("a", { href: meta.credits.topics_url, target: "_blank", rel: "noopener" }, meta.credits.topics)),
+        el("p", meta.credits.devotional),
+        el("p", meta.credits.xrefs),
+        el("p", "History notes prepared for this app by Claude (Anthropic), with sources listed on each note. A study aid, not an authority.")))));
+  syncDisplay();
+  return { title: "Settings" };
+}

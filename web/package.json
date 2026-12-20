@@ -1,0 +1,14 @@
+{
+  "name": "nas-bible-reader-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NAS Bible Reader on the web: a static app for Cloudflare Pages.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
