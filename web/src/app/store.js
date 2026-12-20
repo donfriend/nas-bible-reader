@@ -85,15 +85,30 @@ export function chapterMarks(b, c) {
   return out;
 }
 
+// Items tied to one verse, plan or day share an id with the desktop app (bm-43-3-16 and so on),
+// so the same bookmark made on two devices is one item, not two.
+export const sharedId = {
+  bookmarks: (r) => `bm-${r.book_id}-${r.chapter}-${r.verse}`,
+  highlights: (r) => `hl-${r.book_id}-${r.chapter}-${r.verse}`,
+  notes: (r) => `nt-${r.book_id}-${r.chapter}-${r.verse}`,
+  plans: (r) => `pl-${r.plan_id}`,
+  reading_days: (r) => `rd-${r.date}`,
+};
+function keyedPut(collection, fields, match) {
+  const id = sharedId[collection](fields);
+  remove(collection, (r) => r.id !== id && match(r));   // an older copy with a random id
+  return put(collection, { ...fields, id });
+}
+
 export function toggleBookmark(b, c, v) {
   if (list("bookmarks", at(b, c, v)).length) { remove("bookmarks", at(b, c, v)); return false; }
-  put("bookmarks", { book_id: b, chapter: c, verse: v }); return true;
+  keyedPut("bookmarks", { book_id: b, chapter: c, verse: v }, at(b, c, v)); return true;
 }
 
 export function setHighlight(b, c, v, color) {
   if (!color) { remove("highlights", at(b, c, v)); return null; }
   if (!COLORS.includes(color)) throw new Error("Unknown colour");
-  put("highlights", { book_id: b, chapter: c, verse: v, color }, at(b, c, v)); return color;
+  keyedPut("highlights", { book_id: b, chapter: c, verse: v, color }, at(b, c, v)); return color;
 }
 
 export function cleanTags(tags) {
@@ -108,12 +123,12 @@ export function cleanTags(tags) {
 export function saveNote(b, c, v, note, tags) {
   note = String(note || "").trim().slice(0, MAX_NOTE);
   if (!note) { remove("notes", at(b, c, v)); return null; }
-  return put("notes", { book_id: b, chapter: c, verse: v, note, tags: cleanTags(tags) }, at(b, c, v));
+  return keyedPut("notes", { book_id: b, chapter: c, verse: v, note, tags: cleanTags(tags) }, at(b, c, v));
 }
 
 // ---------- reading plans ----------
 export function planState(pid) { return list("plans", (r) => r.plan_id === pid)[0] || null; }
-export function startPlan(pid, start) { return put("plans", { plan_id: pid, start_date: start, days_done: [] }, (r) => r.plan_id === pid); }
+export function startPlan(pid, start) { return keyedPut("plans", { plan_id: pid, start_date: start, days_done: [] }, (r) => r.plan_id === pid); }
 export function stopPlan(pid) { return remove("plans", (r) => r.plan_id === pid); }
 export function setPlanDay(pid, day, done) {
   const p = planState(pid); if (!p) return null;
@@ -140,7 +155,7 @@ export function answerPrayer(id, date, note) {
 // ---------- reading days and streak ----------
 export function markDay(date, kind = "read") {
   if (list("reading_days", (r) => r.date === date).length) return false;
-  put("reading_days", { date, kind }); return true;
+  keyedPut("reading_days", { date, kind }, (r) => r.date === date); return true;
 }
 
 export function streak(today) {
@@ -192,18 +207,18 @@ export function importBackup(data) {
 
   for (const r of rows("bookmarks")) {
     const p = verse(r); if (!p) continue;
-    if (!list("bookmarks", at(p.book_id, p.chapter, p.verse)).length) { put("bookmarks", p); n.bookmarks++; }
+    if (!list("bookmarks", at(p.book_id, p.chapter, p.verse)).length) { keyedPut("bookmarks", p, at(p.book_id, p.chapter, p.verse)); n.bookmarks++; }
   }
   for (const r of rows("highlights")) {
     const p = verse(r); if (!p || !COLORS.includes(r.color)) continue;
     const ex = list("highlights", at(p.book_id, p.chapter, p.verse))[0];
-    if (newer(ex, r.updated_at || r.created_at)) { put("highlights", { ...p, color: r.color }, at(p.book_id, p.chapter, p.verse)); n.highlights++; }
+    if (newer(ex, r.updated_at || r.created_at)) { keyedPut("highlights", { ...p, color: r.color }, at(p.book_id, p.chapter, p.verse)); n.highlights++; }
   }
   for (const r of rows("notes")) {
     const p = verse(r); const note = String(r.note || "").trim().slice(0, MAX_NOTE);
     if (!p || !note) continue;
     const ex = list("notes", at(p.book_id, p.chapter, p.verse))[0];
-    if (newer(ex, r.updated_at || r.created_at)) { put("notes", { ...p, note, tags: cleanTags(r.tags) }, at(p.book_id, p.chapter, p.verse)); n.notes++; }
+    if (newer(ex, r.updated_at || r.created_at)) { keyedPut("notes", { ...p, note, tags: cleanTags(r.tags) }, at(p.book_id, p.chapter, p.verse)); n.notes++; }
   }
   for (const r of rows("plans")) {
     if (typeof r.plan_id !== "string" || !/^\d{4}-\d\d-\d\d$/.test(r.start_date || "")) continue;
@@ -249,6 +264,18 @@ export function mergeRemote(collection, rows) {
     const mine = byId.get(r.id);
     if (!mine) { local.push(r); byId.set(r.id, r); n++; }
     else if ((r.updated_at || "") > (mine.updated_at || "")) { Object.keys(mine).forEach((k) => delete mine[k]); Object.assign(mine, r); n++; }
+  }
+  // The same verse, plan or day under two ids (one made before ids were shared): keep the newest.
+  const key = sharedId[collection];
+  if (key) {
+    const live = new Map();
+    for (const r of local) {
+      if (r.deleted || (collection !== "plans" && collection !== "reading_days" && !r.book_id)) continue;
+      const k = key(r), other = live.get(k);
+      if (!other) { live.set(k, r); continue; }
+      const [keep, drop] = (r.updated_at || "") > (other.updated_at || "") ? [r, other] : [other, r];
+      drop.deleted = true; drop.updated_at = new Date().toISOString(); live.set(k, keep); n++;
+    }
   }
   if (n) { backend.save(collection); emit(collection); }
   return n;

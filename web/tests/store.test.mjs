@@ -12,7 +12,7 @@ beforeEach(() => store.wipe());
 test("records have sync fields and soft deletes", () => {
   assert.equal(store.toggleBookmark(43, 3, 16), true);
   const [b] = store.list("bookmarks");
-  assert.match(b.id, /^[0-9a-f-]{36}$/);
+  assert.equal(b.id, "bm-43-3-16");   // shared with the desktop app
   assert.ok(b.updated_at && b.deleted === false);
   assert.equal(store.toggleBookmark(43, 3, 16), false);
   assert.equal(store.list("bookmarks").length, 0);
@@ -76,4 +76,14 @@ test("sync: changes since a time, and merging keeps the newer copy", () => {
   store.mergeRemote("bookmarks", [{ id: "b1", updated_at: new Date(Date.now() + 120000).toISOString(), deleted: true }]);
   assert.equal(store.list("bookmarks").length, 0);
   assert.equal(store.mergeRemote("passwords", [{ id: "x", updated_at: later }]), 0);
+});
+
+test("an older random-id copy of the same verse is merged into one", () => {
+  store.mergeRemote("notes", [{ id: "11111111-1111-4111-8111-111111111111", book_id: 1, chapter: 1, verse: 1, note: "old web", updated_at: "2026-01-01T00:00:00.000Z", deleted: false }]);
+  store.mergeRemote("notes", [{ id: "nt-1-1-1", book_id: 1, chapter: 1, verse: 1, note: "desktop", updated_at: "2026-06-01T00:00:00.000Z", deleted: false }]);
+  const live = store.list("notes");
+  assert.equal(live.length, 1);
+  assert.equal(live[0].note, "desktop");
+  store.saveNote(1, 1, 1, "edited", "");
+  assert.equal(store.list("notes")[0].id, "nt-1-1-1");
 });
