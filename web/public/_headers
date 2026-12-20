@@ -1,7 +1,7 @@
 # Cloudflare Pages response headers. No inline scripts or styles anywhere in the app,
 # so the Content-Security-Policy can be strict. Supabase (phase 2) is the only outside host.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://nas-bible-audio.pages.dev https://*.supabase.co wss://*.supabase.co; font-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self' https://nas-bible-audio.pages.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://nas-bible-audio.pages.dev https://nas-bible-api.channel-manager.workers.dev https://*.supabase.co wss://*.supabase.co; font-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self' https://nas-bible-audio.pages.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=63072000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

@@ -229,6 +229,7 @@ async function start() {
   }
   syncDisplay();
   await render();
+  import("./account.js").then((a) => a.startAutoSync()).catch((e) => console.warn("Sync unavailable", e));
   if ("serviceWorker" in navigator && location.protocol === "https:" || location.hostname === "localhost") {
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch((e) => console.warn("Offline support unavailable", e));
   }

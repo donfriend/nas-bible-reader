@@ -232,3 +232,24 @@ export function importBackup(data) {
 export function wipe() {
   for (const c of COLLECTIONS) { try { localStorage.removeItem(PREFIX + c); } catch (e) { /* ignore */ } mem.delete(c); emit(c); }
 }
+
+// ---------- sync support (used by account.js) ----------
+// Records changed on this device after a given time, including deletions, to send to the server.
+export function changedSince(collection, iso) {
+  return backend.all(collection).filter((r) => !iso || (r.updated_at || "") > iso);
+}
+// Records from the server: keep whichever copy is newer. Returns how many changed here.
+export function mergeRemote(collection, rows) {
+  if (!COLLECTIONS.includes(collection) || !Array.isArray(rows) || !rows.length) return 0;
+  const local = backend.all(collection);
+  const byId = new Map(local.map((r) => [r.id, r]));
+  let n = 0;
+  for (const r of rows) {
+    if (!r || typeof r.id !== "string") continue;
+    const mine = byId.get(r.id);
+    if (!mine) { local.push(r); byId.set(r.id, r); n++; }
+    else if ((r.updated_at || "") > (mine.updated_at || "")) { Object.keys(mine).forEach((k) => delete mine[k]); Object.assign(mine, r); n++; }
+  }
+  if (n) { backend.save(collection); emit(collection); }
+  return n;
+}

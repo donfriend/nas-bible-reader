@@ -1,8 +1,9 @@
-// Settings: display, backup (export and import, including the desktop app's backup), account (coming soon), credits.
+// Settings: display, account and sync, backup (export and import, including the desktop app's backup), credits.
 import { el, clear, toast, prefs, todayISO } from "../util.js";
 import * as data from "../data.js";
 import * as store from "../store.js";
 import { syncDisplay } from "../main.js";
+import * as account from "../account.js";
 
 export async function render(view) {
   const meta = data.meta();
@@ -55,10 +56,7 @@ export async function render(view) {
         el("div.aa-row", el("span.aa-label", "Layout"), el("div.seg",
           el("button", { type: "button", "data-layout-set": "verse" }, "Verses"), el("button", { type: "button", "data-layout-set": "para" }, "Paragraph"))),
         el("label", "Translation ", trSel)),
-      el("section.panel",
-        el("h2", "Account"),
-        el("p", "Sign in to keep your notes, highlights, plans and prayer list in step across your phone, tablet and computer. Until then, everything stays in this browser."),
-        el("p", el("button", { type: "button", disabled: true, "aria-disabled": "true", title: "Coming soon" }, "Sign in (coming soon)")))),
+      accountPanel(view))),
     el("div.settings-col",
       el("section.panel#backup",
         el("h2", "Backup"),
@@ -86,4 +84,76 @@ export async function render(view) {
         el("p", "History notes prepared for this app by Claude (Anthropic), with sources listed on each note. A study aid, not an authority.")))));
   syncDisplay();
   return { title: "Settings" };
+}
+
+// ---------- account ----------
+function when(iso) {
+  if (!iso) return "not yet";
+  const d = new Date(iso), mins = Math.round((Date.now() - d) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} minute${mins === 1 ? "" : "s"} ago`;
+  return d.toLocaleString();
+}
+
+function accountPanel(view) {
+  const panel = el("section.panel#account");
+  const status = el("p.hint", { role: "status", "aria-live": "polite" });
+  let off = null;
+  const say = (msg) => { status.textContent = msg || ""; };
+
+  function signedOut(mode = "in") {
+    const email = el("input", { type: "email", autocomplete: "email", required: true, maxlength: 254, "aria-label": "Email" });
+    const pw = el("input", { type: "password", autocomplete: mode === "up" ? "new-password" : "current-password", required: mode !== "forgot", minlength: 8, maxlength: 128, "aria-label": "Password" });
+    const busy = (b) => form.querySelectorAll("button").forEach((x) => { x.disabled = b; });
+    const form = el("form.stack", { onsubmit: async (e) => {
+      e.preventDefault(); busy(true); say(mode === "forgot" ? "Sending…" : "Signing in…");
+      try {
+        if (mode === "in") { await account.signIn(email.value.trim(), pw.value); say(""); }
+        else if (mode === "up") say(await account.signUp(email.value.trim(), pw.value));
+        else say(await account.forgot(email.value.trim()));
+      } catch (err) { say(err.message); }
+      busy(false);
+    } },
+      el("label", "Email ", email),
+      mode !== "forgot" ? el("label", "Password ", pw) : null,
+      el("button.primary", { type: "submit" }, { in: "Sign in", up: "Create account", forgot: "Send reset link" }[mode]));
+    clear(panel, el("h2", "Account"),
+      el("p", "Sign in to keep your notes, highlights, bookmarks, plans and prayer list in step on your phone, tablet and computer. Everything also stays on this device, so it works offline."),
+      form,
+      el("p.linkrow",
+        mode !== "in" ? el("button.linkbtn", { type: "button", onclick: () => signedOut("in") }, "Sign in") : null,
+        mode !== "up" ? el("button.linkbtn", { type: "button", onclick: () => signedOut("up") }, "Create an account") : null,
+        mode !== "forgot" ? el("button.linkbtn", { type: "button", onclick: () => signedOut("forgot") }, "Forgot password?") : null),
+      status);
+  }
+
+  function signedIn(st, recovery) {
+    const pw = el("input", { type: "password", autocomplete: "new-password", minlength: 8, maxlength: 128, required: true, "aria-label": "New password" });
+    clear(panel, el("h2", "Account"),
+      el("p", "Signed in as ", el("strong", st.email || "you"), "."),
+      el("p", st.syncing ? "Syncing…" : `Last synced ${when(st.lastSync)}.`, navigator.onLine ? "" : " You're offline; changes will sync when you're back online."),
+      st.error ? el("p.error", st.error) : null,
+      el("div.btnrow",
+        el("button.primary", { type: "button", onclick: () => account.sync() }, "Sync now"),
+        el("button", { type: "button", onclick: () => { account.signOut(); toast("Signed out. Your notes stay on this device."); } }, "Sign out")),
+      el("details", { open: !!recovery },
+        el("summary", recovery ? "Choose a new password" : "Change password"),
+        el("form.stack", { onsubmit: async (e) => {
+          e.preventDefault();
+          try { await account.newPassword(pw.value); pw.value = ""; say("Password changed."); } catch (err) { say(err.message); }
+        } }, el("label", "New password ", pw), el("button", { type: "submit" }, "Save password"))),
+      status);
+  }
+
+  let recovery = false;
+  const draw = (st) => {
+    if (!panel.isConnected && off) { off(); off = null; return; }
+    st.signedIn ? signedIn(st, recovery) : signedOut();
+  };
+  const t = account.handleRedirect();
+  if (t === "recovery") recovery = true;
+  if (t === "signup") setTimeout(() => toast("Your email is confirmed and you're signed in."), 300);
+  off = account.onAccount(draw);
+  draw(account.state());
+  return panel;
 }

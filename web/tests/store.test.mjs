@@ -58,3 +58,22 @@ test("imports the desktop app's backup (format 2)", () => {
   const again = store.importBackup(round);
   assert.equal(again.notes, 1); assert.equal(again.bookmarks, 1);
 });
+
+test("sync: changes since a time, and merging keeps the newer copy", () => {
+  const before = new Date(Date.now() - 1000).toISOString();
+  store.saveNote(43, 3, 16, "mine", "");
+  const [n] = store.list("notes");
+  assert.equal(store.changedSince("notes", before).length, 1);
+  assert.equal(store.changedSince("notes", new Date(Date.now() + 1000).toISOString()).length, 0);
+  // An older copy from the server loses; a newer one wins; a new record is added; deletions sync.
+  assert.equal(store.mergeRemote("notes", [{ ...n, note: "old", updated_at: "2000-01-01T00:00:00.000Z" }]), 0);
+  assert.equal(store.list("notes")[0].note, "mine");
+  const later = new Date(Date.now() + 60000).toISOString();
+  assert.equal(store.mergeRemote("notes", [{ ...n, note: "from phone", updated_at: later }]), 1);
+  assert.equal(store.list("notes")[0].note, "from phone");
+  assert.equal(store.mergeRemote("bookmarks", [{ id: "b1", book_id: 1, chapter: 1, verse: 1, updated_at: later, deleted: false }]), 1);
+  assert.equal(store.list("bookmarks").length, 1);
+  store.mergeRemote("bookmarks", [{ id: "b1", updated_at: new Date(Date.now() + 120000).toISOString(), deleted: true }]);
+  assert.equal(store.list("bookmarks").length, 0);
+  assert.equal(store.mergeRemote("passwords", [{ id: "x", updated_at: later }]), 0);
+});

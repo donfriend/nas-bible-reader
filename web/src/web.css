@@ -12,3 +12,8 @@ button[disabled][aria-disabled="true"] { cursor: not-allowed; }
 @media (min-width: 1280px) {
   html.xm-open:has(.studypanel > .xmodal:not([hidden])) body, html.hm-open body { overflow: visible; }
 }
+
+/* ---------- account ---------- */
+.linkrow { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; }
+#account .error { color: var(--danger, #b3261e); }
+#account input[type="email"], #account input[type="password"] { width: 100%; max-width: 360px; }
