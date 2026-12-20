@@ -25,7 +25,9 @@ requests and reading streaks are kept in the browser. Phase 2 adds sign-in and s
 
 ## Cloudflare Pages settings
 
-Use Cloudflare's own GitHub integration (no GitHub Actions workflow is needed, and none runs on pull requests).
+**How it's deployed now:** the code repository belongs to another GitHub account than the Cloudflare one, so Cloudflare's GitHub integration can't see it. Instead `.github/workflows/web.yml` builds the site on GitHub (Linux, about 2 build minutes) and uploads it with Wrangler whenever `web/` changes on `web` or `main`. It needs a repository secret `CLOUDFLARE_API_TOKEN` (a Cloudflare API token with **Account → Cloudflare Pages → Edit** only). The account id and project name default in the workflow and can be overridden with the `CLOUDFLARE_ACCOUNT_ID` and `PAGES_PROJECT` repository variables.
+
+The alternative, Cloudflare's own GitHub integration, works if the repository's owner installs the Cloudflare Pages app:
 
 1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
 2. Authorise the Cloudflare Pages GitHub app for the **nas-bible-reader** repository only, and pick it.

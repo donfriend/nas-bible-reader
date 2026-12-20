@@ -1,0 +1,42 @@
+name: Website
+
+# Builds the web app in web/ and uploads it to Cloudflare Pages.
+# Runs when the website changes on the web or main branch, or by hand from the Actions tab.
+# Linux only (about 2 build minutes); nothing runs on pull requests.
+on:
+  workflow_dispatch:
+  push:
+    branches: [web, main]
+    paths: ["web/**", "bible/static/app.css", ".github/workflows/web.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || 'd52f55b97657b4e056477dc89ee6126f' }}
+      PROJECT: ${{ vars.PAGES_PROJECT || 'nas-bible-reader' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Build
+        working-directory: web
+        run: node scripts/build.mjs
+      - name: Tests
+        working-directory: web
+        run: node --test tests/*.test.mjs
+      - name: Create the Pages project (first run only)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx --yes wrangler@3 pages project create "$PROJECT" --production-branch web || true
+      - name: Upload to Cloudflare Pages
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        working-directory: web
+        run: npx --yes wrangler@3 pages deploy dist --project-name "$PROJECT" --branch web --commit-dirty=true
