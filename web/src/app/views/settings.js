@@ -153,8 +153,9 @@ function accountPanel(view) {
     st.signedIn ? signedIn(st, recovery) : signedOut();
   };
   const t = account.handleRedirect();
-  if (t === "recovery") recovery = true;
-  if (t === "signup") setTimeout(() => toast("Your email is confirmed and you're signed in."), 300);
+  const flag = (k) => { try { const v = sessionStorage.getItem(k); sessionStorage.removeItem(k); return !!v; } catch (e) { return false; } };
+  if (t === "recovery" || flag("nbr.recovery")) recovery = true;
+  if (t === "signup" || flag("nbr.confirmed")) setTimeout(() => toast("Your email is confirmed and you're signed in."), 300);
   off = account.onAccount(draw);
   draw(account.state());
   return panel;
