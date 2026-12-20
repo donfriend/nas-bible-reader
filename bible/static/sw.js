@@ -1,6 +1,6 @@
 /* Offline support: app shell is cached; chapters you open are saved for offline reading. */
-var VERSION = "nbr-v2";
-var SHELL = ["/static/app.css", "/static/app.js", "/static/prefs.js", "/static/icon.svg", "/offline"];
+var VERSION = "nbr-v3";
+var SHELL = ["/static/app.css", "/static/app.js", "/static/everyday.js", "/static/prefs.js", "/static/icon.svg", "/offline"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

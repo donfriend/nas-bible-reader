@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Prayer list{% endblock %}
+{% block content %}
+<section class="panel prayer">
+  <h1>Prayer list</h1>
+  <nav class="tabs" aria-label="Study items">
+    <a href="{{ url_for('main.my_study', tab='notes') }}">Notes</a>
+    <a href="{{ url_for('main.my_study', tab='highlights') }}">Highlights</a>
+    <a href="{{ url_for('main.my_study', tab='bookmarks') }}">Bookmarks</a>
+    <a href="{{ url_for('everyday.prayer_list') }}" aria-current="page">Prayer</a>
+  </nav>
+
+  <form class="prayer-form stack" method="post" action="{{ url_for('everyday.prayer_save') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if edit %}<input type="hidden" name="id" value="{{ edit.id }}">{% endif %}
+    <h2>{% if edit %}Edit request{% else %}New prayer request{% endif %}</h2>
+    <label>Request <input name="title" maxlength="200" required value="{{ edit.title if edit else '' }}" placeholder="e.g. Healing for Grandma"></label>
+    <label>Details <span class="hint">optional</span>
+      <textarea name="details" rows="3" maxlength="5000">{{ edit.details if edit else '' }}</textarea></label>
+    <label>Verses to pray <span class="hint">optional, separated by semicolons, e.g. Phil 4:6-7; James 5:16</span>
+      <input name="verses" maxlength="500" value="{{ edit.verses if edit else '' }}" autocomplete="off"></label>
+    <label>Tags <span class="hint">optional, e.g. family health church</span>
+      <input name="tags" maxlength="300" value="{{ edit.tags.replace(',', ' ') if edit else '' }}" autocomplete="off"></label>
+    <div class="row"><button type="submit" class="primary">{% if edit %}Save changes{% else %}Add request{% endif %}</button>
+      {% if edit %}<a class="btn" href="{{ url_for('everyday.prayer_list') }}">Cancel</a>{% endif %}</div>
+  </form>
+</section>
+
+<section class="panel">
+  <nav class="tabs prayer-filter" aria-label="Show">
+    <a href="{{ url_for('everyday.prayer_list', show='active') }}" {% if show == 'active' %}aria-current="page"{% endif %}>Praying <span class="count">{{ active_count }}</span></a>
+    <a href="{{ url_for('everyday.prayer_list', show='answered') }}" {% if show == 'answered' %}aria-current="page"{% endif %}>Answered <span class="count">{{ answered_count }}</span></a>
+    <a href="{{ url_for('everyday.prayer_list', show='all') }}" {% if show == 'all' %}aria-current="page"{% endif %}>All</a>
+  </nav>
+  {% if tags %}<p class="tagcloud">{% for t in tags %}<a href="{{ url_for('everyday.prayer_list', show=show, tag=t) }}" {% if t == tag %}aria-current="true"{% endif %}>#{{ t }}</a> {% endfor %}
+    {% if tag %}<a href="{{ url_for('everyday.prayer_list', show=show) }}">Clear</a>{% endif %}</p>{% endif %}
+
+  {% for p in items %}
+  <article class="prayer-item{% if p.answered_on %} is-answered{% endif %}">
+    <h3>{{ p.title }}</h3>
+    {% if p.details %}<p class="prayer-details">{{ p.details }}</p>{% endif %}
+    {% if p.links %}<p class="prayer-verses">{% for l in p.links %}<a href="{{ l.href }}" data-ref="{{ l.ref }}" data-to="{{ l.to }}">{{ l.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+    {% if p.tag_list %}<p class="prayer-tags">{% for t in p.tag_list %}<a href="{{ url_for('everyday.prayer_list', show=show, tag=t) }}">#{{ t }}</a> {% endfor %}</p>{% endif %}
+    {% if p.answered_on %}
+    <p class="prayer-answer"><strong>Answered {{ p.answered_on }}</strong>{% if p.answer_note %}: {{ p.answer_note }}{% endif %}</p>
+    {% endif %}
+    <p class="hint">Added {{ (p.created_at or '')[:10] }}</p>
+    <div class="row prayer-actions">
+      {% if not p.answered_on %}
+      <details class="prayer-answer-form">
+        <summary class="btn">Mark answered</summary>
+        <form method="post" action="{{ url_for('everyday.prayer_answered', pid=p.id) }}" class="stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="show" value="{{ show }}">
+          <label>Answered on <input type="date" name="date" value="{{ today }}"></label>
+          <label>How God answered <span class="hint">optional</span><textarea name="note" rows="2" maxlength="2000"></textarea></label>
+          <button type="submit" class="primary">Save</button>
+        </form>
+      </details>
+      {% else %}
+      <form method="post" action="{{ url_for('everyday.prayer_answered', pid=p.id) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="undo" value="1"><input type="hidden" name="show" value="{{ show }}">
+        <button type="submit">Still praying</button>
+      </form>
+      {% endif %}
+      <a class="btn" href="{{ url_for('everyday.prayer_list', show=show, edit=p.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('everyday.prayer_delete', pid=p.id) }}" class="inline" data-confirm="Delete “{{ p.title }}”? This can't be undone.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Delete</button>
+      </form>
+    </div>
+  </article>
+  {% else %}
+  <p class="empty">{% if show == 'answered' %}No answered prayers yet. When God answers, tap <strong>Mark answered</strong> to remember how.{% else %}Nothing on your prayer list yet. Add a request above.{% endif %}</p>
+  {% endfor %}
+</section>
+{% endblock %}

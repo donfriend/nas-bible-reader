@@ -1,0 +1,12 @@
+{% set s = streak_summary() %}
+{% if s %}
+<div class="streak" aria-label="Reading streak">
+  <div class="streak-nums">
+    <p><strong class="streak-big">{{ s.current }}</strong> day{{ '' if s.current == 1 else 's' }} in a row{% if s.current and not s.today %} <span class="hint">· read today to keep it going</span>{% endif %}</p>
+    <p class="hint">Best {{ s.best }} · {{ s.total }} day{{ '' if s.total == 1 else 's' }} in all. A day counts when you read a chapter, tick off a plan day or finish the devotional.</p>
+  </div>
+  <div class="streak-cal" role="img" aria-label="Reading days over the last {{ s.weeks|length }} weeks">
+    {% for w in s.weeks %}<span class="streak-week">{% for d in w %}<span class="streak-day{% if d.read %} is-read{% endif %}{% if d.future %} is-future{% endif %}" title="{{ d.label }}{% if d.read %} · read{% endif %}"></span>{% endfor %}</span>{% endfor %}
+  </div>
+</div>
+{% endif %}

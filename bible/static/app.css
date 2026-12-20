@@ -370,3 +370,71 @@ button.linkbtn, .panel button.linkbtn { background: none; border: 0; box-shadow:
 .search-more { flex-basis: 100%; font-size: 15px; color: var(--muted); }
 .search-more summary { cursor: pointer; padding: 4px 0; }
 .search-more label { display: inline-flex; gap: 8px; align-items: center; margin-top: 6px; }
+
+/* ======================================================================
+   Everyday features: verse of the day, prayer list, streaks, verse images,
+   read aloud. Kept in one section so it merges cleanly with the redesign.
+   ====================================================================== */
+.votd { max-width: 820px; margin: 0 auto 16px; padding: 16px 20px; border-radius: 14px; background: var(--panel);
+  border: 1px solid var(--line); border-left: 4px solid #c08a3e; }
+.votd-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.votd-kicker { font: 600 12px system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.votd-close { background: none; border: 0; font-size: 22px; line-height: 1; color: var(--muted); min-width: 40px; min-height: 40px; cursor: pointer; }
+.votd-text { margin: 6px 0 4px; font-size: 19px; line-height: 1.55; font-style: italic; color: var(--verse); }
+.votd-ref { margin: 0; font-size: 15px; }
+.devotional .votd { margin-bottom: 18px; }
+.devo-done { text-align: center; margin: 8px 0 14px; }
+.devo-done button { min-height: 44px; }
+
+.streak { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; margin: 14px 0 4px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.streak-nums { flex: 1 1 240px; }
+.streak-nums p { margin: 0 0 4px; }
+.streak-big { font-size: 30px; color: var(--link); margin-right: 2px; }
+.streak-cal { display: flex; gap: 3px; flex-wrap: nowrap; overflow-x: auto; }
+.streak-week { display: flex; flex-direction: column; gap: 3px; }
+.streak-day { width: 12px; height: 12px; border-radius: 3px; background: var(--line); }
+.streak-day.is-read { background: #c08a3e; }
+.streak-day.is-future { background: transparent; }
+
+.prayer-form { max-width: 640px; }
+.prayer-form h2 { font-size: 18px; margin: 14px 0 4px; }
+.prayer-form textarea, .prayer-form input { width: 100%; box-sizing: border-box; }
+.prayer-item { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.prayer-item:last-child { border-bottom: 0; }
+.prayer-item h3 { margin: 0 0 4px; font-size: 18px; }
+.prayer-item.is-answered h3::before { content: "✓ "; color: #3f7a3a; }
+.prayer-details { margin: 0 0 6px; white-space: pre-line; }
+.prayer-verses, .prayer-tags { margin: 0 0 6px; font-size: 15px; }
+.prayer-answer { margin: 6px 0; padding: 6px 10px; border-left: 3px solid #3f7a3a; background: var(--bg); border-radius: 0 6px 6px 0; }
+.prayer-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin-top: 6px; }
+.prayer-answer-form summary { list-style: none; cursor: pointer; }
+.prayer-answer-form summary::-webkit-details-marker { display: none; }
+.prayer-answer-form[open] { flex-basis: 100%; }
+.prayer-answer-form form { margin-top: 8px; max-width: 480px; }
+
+.ev-canvas { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto 12px; border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+.ev-controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.ev-styles { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; justify-content: center; }
+.ev-style { min-height: 40px; }
+.ev-style[aria-pressed="true"] { outline: 2px solid var(--link); outline-offset: 1px; }
+.ev-foot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+.verse.speaking { background: var(--target, #f3e6c8); border-radius: 6px; }
+.tts-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 40;
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 10px 12px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 26px rgba(0,0,0,.2);
+  max-width: calc(100vw - 24px); box-sizing: border-box; }
+.tts-bar[hidden] { display: none; }
+.tts-bar button, .tts-bar select { min-height: 40px; }
+.tts-voice { max-width: 200px; }
+.tts-cont { display: inline-flex; align-items: center; gap: 4px; font-size: 15px; }
+[data-listen][aria-pressed="true"] { background: var(--accent); color: #fff; }
+.prayer-actions form { margin: 0; }
+.prayer-filter [aria-current] .count { color: inherit; opacity: .85; }
+@media (max-width: 600px) {
+  .tts-bar { left: 10px; right: 10px; transform: none; max-width: none; }
+  .tts-voice { max-width: 46vw; }
+}
+@media print { .votd, .tts-bar, .streak { display: none !important; } }
