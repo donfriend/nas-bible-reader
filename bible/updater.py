@@ -36,7 +36,7 @@ import urllib.request
 log = logging.getLogger("nas-bible.update")
 
 # Installers and release notes are published to this public repository; the code repository is private.
-REPO = os.environ.get("NAS_BIBLE_UPDATE_REPO", "donfriend/nas-bible-reader-releases")
+REPO = os.environ.get("NAS_BIBLE_UPDATE_REPO", "nfrienddeveloper/nas-bible-reader-releases")
 CHECK_EVERY = 6 * 3600
 RETRY_PENDING = 5 * 60  # recheck sooner while a new release's downloads are still uploading
 WIN_SETUP = "NAS-Bible-Reader-Windows-Setup.exe"

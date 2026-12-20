@@ -2,9 +2,9 @@
 
 A free Bible reader and study notebook for Windows and Mac, from Friend Family Ministries. Your notes, highlights and bookmarks stay on your own computer.
 
-[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/donfriend/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Windows-Setup.exe) [![Download for Mac](https://img.shields.io/badge/Download%20for%20Mac-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/donfriend/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Mac.dmg)
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/nfrienddeveloper/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Windows-Setup.exe) [![Download for Mac](https://img.shields.io/badge/Download%20for%20Mac-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/nfrienddeveloper/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Mac.dmg)
 
-Install guides: [Windows](docs/install-windows.md) · [Mac](docs/install-mac.md) · [All releases](https://github.com/donfriend/nas-bible-reader-releases/releases/latest)
+Install guides: [Windows](docs/install-windows.md) · [Mac](docs/install-mac.md) · [All releases](https://github.com/nfrienddeveloper/nas-bible-reader-releases/releases/latest)
 
 This page holds the installers and release notes. Once installed, the app updates itself: when a new version comes out, it offers **Update now**.
 

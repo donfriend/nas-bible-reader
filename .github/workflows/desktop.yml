@@ -131,7 +131,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     env:
-      PUBLIC_REPO: ${{ vars.RELEASES_REPO || 'donfriend/nas-bible-reader-releases' }}
+      PUBLIC_REPO: ${{ vars.RELEASES_REPO || 'nfrienddeveloper/nas-bible-reader-releases' }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
