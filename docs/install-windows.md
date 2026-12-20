@@ -4,17 +4,17 @@ Works on Windows 10 and 11 (64-bit). No administrator rights are needed.
 
 ## Download
 
-[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows-Setup.exe)
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/donfriend/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Windows-Setup.exe)
 
-Other options: [![Single .exe](https://img.shields.io/badge/Single%20.exe-2B5797?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows.exe) [![Portable .zip](https://img.shields.io/badge/Portable%20.zip-5A6B7B?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows-Portable.zip)
+Other options: [![Single .exe](https://img.shields.io/badge/Single%20.exe-2B5797?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/donfriend/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Windows.exe) [![Portable .zip](https://img.shields.io/badge/Portable%20.zip-5A6B7B?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/donfriend/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Windows-Portable.zip)
 
 | Choose | File | What it is |
 |---|---|---|
-| **Recommended** | [**NAS-Bible-Reader-Windows-Setup.exe**](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows-Setup.exe) | Installer: adds a Start menu entry and an optional desktop shortcut |
-| Single file | [NAS-Bible-Reader-Windows.exe](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows.exe) | One program file, nothing to install; just double-click it. Starts a few seconds slower. |
-| Portable | [NAS-Bible-Reader-Windows-Portable.zip](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows-Portable.zip) | Unzip anywhere (e.g. a USB stick) and run `NAS Bible Reader.exe` |
+| **Recommended** | [**NAS-Bible-Reader-Windows-Setup.exe**](https://github.com/donfriend/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Windows-Setup.exe) | Installer: adds a Start menu entry and an optional desktop shortcut |
+| Single file | [NAS-Bible-Reader-Windows.exe](https://github.com/donfriend/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Windows.exe) | One program file, nothing to install; just double-click it. Starts a few seconds slower. |
+| Portable | [NAS-Bible-Reader-Windows-Portable.zip](https://github.com/donfriend/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Windows-Portable.zip) | Unzip anywhere (e.g. a USB stick) and run `NAS Bible Reader.exe` |
 
-All downloads: [Releases page](https://github.com/donfriend/nas-bible-reader/releases/latest)
+All downloads: [Releases page](https://github.com/donfriend/nas-bible-reader-releases/releases/latest)
 
 ## Install
 

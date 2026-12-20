@@ -800,7 +800,7 @@ def test_release_notes_in_app(data_dir, monkeypatch):
     r = c.get("/api/release-notes/9.1.0").json
     assert r == {"version": "9.1.0", "title": "NAS Bible Reader 9.1.0", "date": "2026-12-20", "body": "- **New** thing"}
     c.get("/api/release-notes/v9.1.0")
-    assert calls == ["https://api.github.com/repos/donfriend/nas-bible-reader/releases/tags/v9.1.0"]  # cached
+    assert calls == ["https://api.github.com/repos/donfriend/nas-bible-reader-releases/releases/tags/v9.1.0"]  # cached
     assert c.get("/api/release-notes/../../etc").status_code == 404
     assert c.get("/api/release-notes/nightly").status_code == 404
     monkeypatch.setattr(updater, "_fetch_json", lambda url: (_ for _ in ()).throw(OSError("offline")))

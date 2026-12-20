@@ -2,9 +2,9 @@
 
 A Bible reader and study notebook that keeps everything on your own device. Use it as a **desktop app on Windows or Mac**, or host it on a Raspberry Pi, NAS or server and read from any computer, tablet or phone on your home network.
 
-[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows-Setup.exe) [![Download for Mac](https://img.shields.io/badge/Download%20for%20Mac-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Mac.dmg)
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/donfriend/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Windows-Setup.exe) [![Download for Mac](https://img.shields.io/badge/Download%20for%20Mac-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/donfriend/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Mac.dmg)
 
-Install guides: [Windows](docs/install-windows.md) · [Mac](docs/install-mac.md) · [All releases](https://github.com/donfriend/nas-bible-reader/releases/latest)
+Install guides: [Windows](docs/install-windows.md) · [Mac](docs/install-mac.md) · [All releases](https://github.com/donfriend/nas-bible-reader-releases/releases/latest)
 
 ## Features
 
@@ -51,8 +51,8 @@ Runs in its own window with nothing else to install.
 
 | | Download | Instructions |
 |---|---|---|
-| **Windows 10/11** | [Installer](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows-Setup.exe) · [Single .exe](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows.exe) · [Portable .zip](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Windows-Portable.zip) | [Windows install guide](docs/install-windows.md) |
-| **Mac (Apple Silicon)** | [NAS-Bible-Reader-Mac.dmg](https://github.com/donfriend/nas-bible-reader/releases/latest/download/NAS-Bible-Reader-Mac.dmg) | [Mac install guide](docs/install-mac.md) |
+| **Windows 10/11** | [Installer](https://github.com/donfriend/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Windows-Setup.exe) · [Single .exe](https://github.com/donfriend/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Windows.exe) · [Portable .zip](https://github.com/donfriend/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Windows-Portable.zip) | [Windows install guide](docs/install-windows.md) |
+| **Mac (Apple Silicon)** | [NAS-Bible-Reader-Mac.dmg](https://github.com/donfriend/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Mac.dmg) | [Mac install guide](docs/install-mac.md) |
 
 The apps aren't signed with paid certificates, so the first launch needs one extra click: **More info → Run anyway** on Windows, or **System Settings → Privacy & Security → Open Anyway** on a Mac. The guides walk through it.
 
