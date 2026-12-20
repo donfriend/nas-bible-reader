@@ -52,7 +52,7 @@ function friendly(d) {
   if (/password/i.test(m) && /least|short|weak/i.test(m)) return "Please use a longer password (at least 8 characters).";
   return m || "Something went wrong. Please try again.";
 }
-const redirect = () => location.origin + "/settings?account=1";
+const redirect = () => location.origin + "/reset-password";
 
 export async function signUp(email, password) {
   const d = await auth("signup?redirect_to=" + encodeURIComponent(redirect()), { email, password });
@@ -140,7 +140,7 @@ export function startAutoSync() {
   // A link from an email may land on any page; finish signing in here, and send a password
   // reset on to Settings where the new password is chosen.
   const t = handleRedirect();
-  if (t === "recovery") { try { sessionStorage.setItem("nbr.recovery", "1"); } catch (e) { /* ignore */ } if (!location.pathname.startsWith("/settings")) location.replace("/settings?account=1"); }
+  if (t === "recovery" && !location.pathname.startsWith("/reset-password")) location.replace("/reset-password");
   if (t === "signup") try { sessionStorage.setItem("nbr.confirmed", "1"); } catch (e) { /* ignore */ }
   store.onChange(() => { if (!session() || syncing) return; clearTimeout(timer); timer = setTimeout(sync, 3000); });
   window.addEventListener("online", () => sync());

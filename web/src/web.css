@@ -13,7 +13,31 @@ button[disabled][aria-disabled="true"] { cursor: not-allowed; }
   html.xm-open:has(.studypanel > .xmodal:not([hidden])) body, html.hm-open body { overflow: visible; }
 }
 
-/* ---------- account ---------- */
-.linkrow { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; }
-#account .error { color: var(--danger, #b3261e); }
-#account input[type="email"], #account input[type="password"] { width: 100%; max-width: 360px; }
+/* ---------- sign in and account ---------- */
+.acct { display: inline-flex; align-items: center; gap: 8px; color: rgba(246, 238, 224, .9); text-decoration: none; padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; font-size: 14px; white-space: nowrap; max-width: 220px; }
+.acct:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.acct .ico { width: 18px; height: 18px; }
+.acct-text { overflow: hidden; text-overflow: ellipsis; }
+.acct-badge { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; flex: none;
+  background: var(--gold, #c9a25b); color: #2a2118; font-weight: 700; font-size: 13px; }
+.acct-badge-lg { width: 52px; height: 52px; font-size: 24px; margin: 0 auto 6px; display: grid; }
+@media (min-width: 1100px) { .acct { margin-top: auto; align-self: stretch; justify-content: flex-start; max-width: none; border-radius: var(--r, 10px); } }
+@media (max-width: 760px) { .acct { padding: 6px; border: 0; } .acct .acct-text { display: none; } .acct .ico { width: 24px; height: 24px; } .acct-badge { width: 30px; height: 30px; } }
+
+.auth-wrap { display: flex; justify-content: center; padding: 24px 0 40px; }
+.auth-card { width: 100%; max-width: 420px; text-align: center; }
+.auth-card h1 { margin: 6px 0 6px; }
+.auth-logo { display: block; margin: 0 auto 4px; }
+.auth-intro { color: var(--muted); margin: 0 0 18px; }
+.auth-form { display: grid; gap: 14px; text-align: left; }
+.auth-field { display: grid; gap: 6px; position: relative; font-weight: 600; font-size: 14px; }
+.auth-field input { width: 100%; font-size: 16px; padding: 11px 12px; font-weight: 400; }
+.auth-show { position: absolute; right: 12px; bottom: 12px; font-size: 13px; }
+.auth-aside { margin: -6px 0 0; text-align: right; font-size: 14px; }
+.auth-submit { width: 100%; min-height: 46px; font-size: 16px; margin-top: 4px; }
+.auth-msg { margin: 0; min-height: 1.2em; font-size: 14px; }
+.auth-msg.error { color: var(--danger, #b3261e); }
+.auth-swap { margin: 18px 0 0; font-size: 15px; }
+.auth-note { margin: 16px 0 0; font-size: 13px; color: var(--muted); }
+.auth-card .btnrow { justify-content: center; }

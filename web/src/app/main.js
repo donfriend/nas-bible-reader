@@ -26,6 +26,11 @@ const ROUTES = [
   [/^\/study\/?$/, () => import("./views/study.js"), (m, q) => ({ page: "study", q })],
   [/^\/prayer\/?$/, () => import("./views/study.js"), (m, q) => ({ page: "prayer", q })],
   [/^\/settings\/?$/, () => import("./views/settings.js"), (m, q) => ({ q })],
+  [/^\/signin\/?$/, () => import("./views/signin.js"), (m, q) => ({ mode: "in", q })],
+  [/^\/signup\/?$/, () => import("./views/signin.js"), (m, q) => ({ mode: "up", q })],
+  [/^\/forgot\/?$/, () => import("./views/signin.js"), (m, q) => ({ mode: "forgot", q })],
+  [/^\/account\/?$/, () => import("./views/signin.js"), (m, q) => ({ mode: "account", q })],
+  [/^\/reset-password\/?$/, () => import("./views/signin.js"), (m, q) => ({ mode: "reset", q })],
 ];
 
 let cleanup = null, renderId = 0;
@@ -229,7 +234,21 @@ async function start() {
   }
   syncDisplay();
   await render();
-  import("./account.js").then((a) => a.startAutoSync()).catch((e) => console.warn("Sync unavailable", e));
+  import("./account.js").then((a) => {
+    const paint = (st) => {
+      const link = $("[data-acct]");
+      if (!link) return;
+      if (st.signedIn) {
+        link.href = "/account"; link.title = "Signed in as " + (st.email || "you");
+        clear(link, el("span.acct-badge", { "aria-hidden": "true" }, (st.email || "?")[0].toUpperCase()), el("span.acct-text", st.email || "Account"));
+      } else {
+        link.href = "/signin"; link.title = "Sign in to sync your notes";
+        clear(link, icon("me"), el("span.acct-text", "Sign in"));
+      }
+    };
+    a.onAccount(paint); paint(a.state());
+    a.startAutoSync();
+  }).catch((e) => console.warn("Sync unavailable", e));
   if ("serviceWorker" in navigator && location.protocol === "https:" || location.hostname === "localhost") {
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch((e) => console.warn("Offline support unavailable", e));
   }
