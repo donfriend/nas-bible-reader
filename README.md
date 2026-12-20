@@ -23,9 +23,11 @@ Install guides: [Windows](docs/install-windows.md) · [Mac](docs/install-mac.md)
 - Notes with tags; Bible references you type in a note (e.g. "see Rom 5:8") become links
 - Built-in cross-references you can switch on or off: about 73,000 links, including 2,300 hand-chosen ones with a note on why each matters, shown under each verse and in a **Related** list with the verse text. You can also import your own sets (CSV or JSON); see [Cross-references](docs/cross-references.md)
 - A **History** button on every chapter: historical background and archaeological finds (what they are, why they matter, where to see them), with sources. Covers all 66 books plus 200+ key chapters, and you can add your own family notes; see [History notes](docs/history.md)
+- **Original words**: tap a verse and choose **Original words** to see the Hebrew, Aramaic or Greek behind it, word by word: the original script, transliteration, English gloss, Strong's number and grammar in plain English. Tap a word for its dictionary entry, how it's translated, and every verse where it's used; see [Original words](docs/original-words.md)
+- **Topics**: about 5,900 Bible topics from Torrey's and Nave's topical Bibles, searchable A–Z, plus overviews of 22 major doctrines that say where Christian traditions differ. Tap a verse and choose **Topics** to see every topic that lists it; see [Topics](docs/topics.md)
 - **Devotional**: Charles H. Spurgeon's *Morning and Evening* (1865, public domain), a morning and an evening reading for every day of the year including February 29, with the key verse linked into the reader
 - My Study page listing notes, highlights and bookmarks, filterable by tag, colour or text
-- Optional: Strong's numbers for KJV words with Hebrew and Greek dictionary entries, and every verse that uses each word (see the licensing note below)
+- Optional: Strong's numbers attached to the KJV's English words ("KJV Strong's"), an older word-study source with an unclear licence (see the licensing note below). The built-in **Original words** covers the same ground and needs no download
 - Reading plans (Bible in a Year, Bible in 90 Days, New Testament in 90 Days, Gospels in 30 Days, Psalms and Proverbs in a Month) with progress tracking
 - Export your study as a JSON backup, readable Markdown, or a CSV spreadsheet; import a JSON backup into any profile
 
@@ -116,6 +118,8 @@ Code layout: `bible/routes.py` (pages and API), `bible/db.py` (databases, migrat
 ## Data sources and licences
 
 - **Bible texts**: KJV, ASV and WEB from [midvash/bible-data](https://github.com/midvash/bible-data), all identified there as public domain. The project notes the original source file for its KJV import wasn't recorded.
+- **Original words** (Hebrew, Aramaic and Greek text, glosses, grammar and lexicons): [STEPBible-Data](https://github.com/STEPBible/STEPBible-Data) by Tyndale House Cambridge and STEPBible.org, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Uses TAHOT, TAGNT, TBESH, TBESG, TEHMC and TEGMC; the changes made are listed in `scripts/words/build.py`.
+- **Topics**: Torrey's New Topical Textbook (1897) and Nave's Topical Bible (1896), both public domain, as digitised by the [NEUU Bible Topics Dataset](https://github.com/neuu-org/bible-topics-dataset) (CC BY 4.0). The doctrine overviews were written for this app by Claude (Anthropic).
 - **Strong's dictionaries**: [Open Scriptures](https://github.com/openscriptures/strongs), licensed CC BY-SA.
 - **Strong's word tags**: from [kaiserlik/kjv](https://github.com/kaiserlik/kjv), a community-tagged KJV that publishes no licence and was gathered by web scraping. Its tagged text leaves out some words in about 12% of verses, so it's used only for the word-study panel; the verse text you read always comes from the KJV database. Because of the unclear licence it is **off by default**: it's only downloaded if you ask for it (`--with-strongs`, `fetch_data.py --strongs` or `FETCH_STRONGS`). Without it, the Strong's button and pages simply don't appear.
 

@@ -68,7 +68,9 @@
       <button type="button" class="sw sw-none" data-act="hl" data-color="" aria-label="Remove highlight">⌀</button>
     </span>
     <button type="button" data-act="note">✎ Note</button>
-    {% if has_strongs %}<button type="button" data-act="words" id="ab-words">Strong's</button>{% endif %}
+    {% if has_words %}<button type="button" data-act="original" title="Hebrew, Aramaic or Greek words of this verse">Original words</button>{% endif %}
+    {% if has_topics %}<button type="button" data-act="topics" title="Topics and doctrines that include this verse">Topics</button>{% endif %}
+    {% if has_strongs %}<button type="button" data-act="words" id="ab-words">KJV Strong's</button>{% endif %}
     <button type="button" data-act="related">Related</button>
     <button type="button" data-act="copy">Copy</button>
     <button type="button" data-act="link">Link</button>
@@ -90,6 +92,17 @@
       <button type="button" class="hm-close" data-hm-close aria-label="Close">×</button>
     </div>
     <div class="hmodal-body" id="hm-body" tabindex="-1"></div>
+  </div>
+</div>
+<div class="hmodal smodal" id="smodal" hidden>
+  <div class="hmodal-backdrop" data-sm-close></div>
+  <div class="hmodal-box" role="dialog" aria-modal="true" aria-labelledby="sm-title">
+    <div class="hmodal-head">
+      <button type="button" class="hm-close sm-back" data-sm-back hidden aria-label="Back">‹</button>
+      <h2 id="sm-title">Study</h2>
+      <button type="button" class="hm-close" data-sm-close aria-label="Close">×</button>
+    </div>
+    <div class="hmodal-body" id="sm-body" tabindex="-1"></div>
   </div>
 </div>
 <noscript><p class="flash">Turn on JavaScript to bookmark, highlight and take notes.</p></noscript>

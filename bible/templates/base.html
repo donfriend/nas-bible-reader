@@ -28,6 +28,7 @@
     <a href="{{ url_for('main.search') }}" {% if request.endpoint == 'main.search' %}aria-current="page"{% endif %}>Search</a>
     <a href="{{ url_for('main.my_study') }}" {% if request.endpoint == 'main.my_study' %}aria-current="page"{% endif %}>My Study</a>
     <a href="{{ url_for('main.devotional_page') }}" {% if request.endpoint == 'main.devotional_page' %}aria-current="page"{% endif %}>Devotional</a>
+    <a href="{{ url_for('main.topics_page') }}" {% if request.endpoint in ('main.topics_page','main.topic_page','main.doctrine_page','main.word_page') %}aria-current="page"{% endif %}>Topics</a>
     <a href="{{ url_for('main.plan_list') }}" {% if request.endpoint in ('main.plan_list','main.plan_detail') %}aria-current="page"{% endif %}>Plans</a>
     <a href="{{ url_for('main.settings') }}" {% if request.endpoint == 'main.settings' %}aria-current="page"{% endif %} title="Settings{% if user %} · {{ user.name }}{% endif %}">{% if user %}{{ user.name }}{% else %}Settings{% endif %}</a>
   </nav>

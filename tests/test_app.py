@@ -677,3 +677,84 @@ def test_devotional_bad_date_falls_back_to_today(client):
     assert devotional.parse_key("13-45") == datetime.date.today().strftime("%m-%d")
     assert devotional.parse_key("2-3") == "02-03"
     assert client.get("/devotional?date=nonsense").status_code == 200
+
+
+# ---------------------------------------------------------------- original words (STEPBible data)
+
+def test_original_words_hebrew_greek_and_lexicon(client):
+    html = client.get("/read/43/3").get_data(as_text=True)
+    assert 'data-act="original"' in html and 'data-act="topics"' in html and 'id="smodal"' in html
+    r = client.get("/api/original/43/3/16").json
+    assert r["reference"] == "John 3:16" and "STEPBible" in r["credit"]
+    loved = next(w for w in r["words"] if w["strong"] == "G0025")
+    assert loved["word"] == "ἠγάπησεν" and loved["lang"] == "Greek" and loved["gloss"] == "loved"
+    assert loved["grammar"].startswith("Verb, Aorist, Active, Indicative, 3rd person")
+    gen = client.get("/api/original/1/1/1").json["words"]
+    assert gen[1]["strong"] == "H1254A" and gen[1]["lang"] == "Hebrew" and gen[1]["translit"] == "bara'"
+    assert "Qal stem" in gen[1]["grammar"]
+    # Psalm 23's title ("A Psalm of David") is verse 0 in Hebrew; it's shown with verse 1
+    ps = client.get("/api/original/19/23/1").json["words"]
+    assert ps[0]["title"] and not ps[-1]["title"]
+    e = client.get("/api/lexicon/G0025").json
+    assert e["lemma"] == "ἀγαπάω" and e["occurrences"] == 143 and e["verses_total"] == 110
+    assert e["verses"][0]["label"] == "Matthew 5:43" and e["url"] == "/word/G0025"
+    assert 'href="/read/40/5#v43" data-ref="40/5/43" data-to="43"' in e["definition"]
+    page = client.get("/word/G0025").get_data(as_text=True)
+    assert "ἀγαπάω" in page and "Where it" in page and "page 1 of 2" in page
+    assert client.get("/word/G0025?page=2").status_code == 200
+    for url in ("/api/lexicon/X1", "/word/H99999", "/api/original/99/1/1", "/api/original/43/99/1"):
+        assert client.get(url).status_code == 404
+
+
+def test_original_words_definition_is_sanitised():
+    from bible import words
+    assert str(words.definition_html('<b>love</b><br><a data-ref="43/3/16">Jn 3:16</a>')) == (
+        '<b>love</b><br><a href="/read/43/3#v16" data-ref="43/3/16" data-to="16">Jn 3:16</a>')
+    unsafe = str(words.definition_html('<img src=x onerror=alert(1)>hi <script>x</script>'))
+    assert "<img" not in unsafe and "<script" not in unsafe and "hi" in unsafe
+
+
+def test_original_words_data_files():
+    import lzma
+    from bible import words
+    assert words.available()
+    with lzma.open(os.path.join(words.HERE, "words.tsv.xz"), "rt", encoding="utf-8") as f:
+        verses = sum(1 for line in f if line.split("\t", 1)[0])
+    assert verses > 31000          # every KJV verse, plus Psalm titles
+    total = sum(os.path.getsize(os.path.join(words.HERE, n)) for n in words.FILES)
+    assert total < 6_000_000       # keep the download small
+
+
+# ---------------------------------------------------------------- topics and doctrines
+
+def test_topics_pages(client):
+    html = client.get("/topics").get_data(as_text=True)
+    assert "Major doctrines" in html and "/doctrine/doctrine-baptism" in html and 'href="/topics"' in html
+    html = client.get("/topics?q=prayer").get_data(as_text=True)
+    assert "/topics/torrey-prayer" in html and "/topics/nave-prayer" in html
+    html = client.get("/topics?letter=Z&source=Torrey").get_data(as_text=True)
+    assert "/topics/torrey-zeal" in html and "nave-" not in html.split("Major doctrines")[0]
+    html = client.get("/topics/torrey-prayer").get_data(as_text=True)
+    assert "Commanded" in html and 'data-ref="23/55/6"' in html and "/doctrine/doctrine-prayer" in html
+    html = client.get("/doctrine/doctrine-baptism").get_data(as_text=True)
+    assert "Prepared by Claude" in html and "infants" in html and 'data-ref="40/28/19"' in html
+    for url in ("/topics/nope", "/doctrine/nope", "/api/topics/99/1/1"):
+        assert client.get(url).status_code == 404
+
+
+def test_topics_for_a_verse(client):
+    r = client.get("/api/topics/43/3/16").json
+    names = [t["name"] for t in r["topics"]]
+    assert "Faith" in names and "Torrey" in r["credit"] and "Nave" in r["credit"]
+    first = r["topics"][0]
+    assert first["doctrines"] and first["url"].startswith("/topics/")
+
+
+def test_topics_data_is_complete():
+    from bible import topics
+    data = topics._load()
+    assert len(data["topics"]) > 5900 and len(data["doctrines"]) >= 20
+    ids = set(data["by_id"])
+    for d in data["doctrines"]:
+        assert all(t in ids for t in d["topics"]) and d["verses"]
+    assert sum(len(s["refs"]) for t in data["topics"] for s in t["subs"]) > 100_000

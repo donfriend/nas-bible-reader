@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Topics{% endblock %}
+{% block content %}
+<section class="panel topics-head">
+  <h1>Topics</h1>
+  <p class="hint">{{ "{:,}".format(total) }} Bible topics from Torrey's and Nave's topical Bibles, and overviews of major doctrines.</p>
+  <form method="get" action="{{ url_for('main.topics_page') }}" class="topic-search" role="search">
+    <label class="sr-only" for="topic-q">Search topics</label>
+    <input type="search" id="topic-q" name="q" value="{{ q }}" placeholder="Search topics, e.g. faith, prayer, Abraham" autocomplete="off">
+    <select name="source" aria-label="Which topical Bible">
+      <option value="">Torrey and Nave</option>
+      <option value="Torrey"{% if source == 'Torrey' %} selected{% endif %}>Torrey only</option>
+      <option value="Nave"{% if source == 'Nave' %} selected{% endif %}>Nave only</option>
+    </select>
+    <button type="submit" class="primary">Search</button>
+  </form>
+  <nav class="az" aria-label="Topics by letter">
+    {% for L in letters %}<a href="{{ url_for('main.topics_page', letter=L, source=source) }}"{% if L == letter and not q %} aria-current="page"{% endif %}>{{ L }}</a>{% endfor %}
+  </nav>
+</section>
+
+{% if q or letter %}
+<section class="panel">
+  <h2>{% if q %}Topics matching “{{ q }}”{% else %}{{ letter }}{% endif %} <span class="hint">({{ items|length }}{% if items|length >= 400 %}+{% endif %})</span></h2>
+  {% if items %}
+  <ul class="topic-list">
+    {% for t in items %}
+    <li><a href="{{ url_for('main.topic_page', tid=t.id) }}">{{ t.name }}</a> <span class="topic-src">{{ t.source }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No topics found. Try a shorter word.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Major doctrines</h2>
+  <p class="hint">Short overviews with key verses. Where Christian traditions understand a doctrine differently, the overview says so.</p>
+  <ul class="doctrine-grid">
+    {% for d in doctrines %}
+    <li><a href="{{ url_for('main.doctrine_page', did=d.id) }}"><strong>{{ d.name }}</strong><span>{{ d.text[0][:110] }}…</span></a></li>
+    {% endfor %}
+  </ul>
+</section>
+<p class="hint topic-credit"><a href="{{ credit_url }}" target="_blank" rel="noopener">{{ credit }}</a></p>
+{% endblock %}
