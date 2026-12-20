@@ -29,6 +29,7 @@
     <button type="button" data-theme-cycle aria-label="Change theme">◐</button>
     <button type="button" data-layout-toggle aria-label="Switch verse layout">¶</button>
     <button type="button" data-xrefs-toggle aria-pressed="false" title="Show related verses under each verse">Cross-refs</button>
+    <button type="button" data-history-open title="Historical background and archaeology for this chapter">History</button>
     <button type="button" data-reading-toggle aria-pressed="false">Reading mode</button>
   </div>
 </div>
@@ -80,6 +81,16 @@
     <div class="ab-row"><button type="submit" class="primary">Save note</button><button type="button" data-act="note-delete">Delete note</button><button type="button" data-act="note-cancel">Cancel</button></div>
   </form>
   <div class="ab-words" id="ab-words-panel" hidden></div>
+</div>
+<div class="hmodal" id="hmodal" hidden>
+  <div class="hmodal-backdrop" data-hm-close></div>
+  <div class="hmodal-box" role="dialog" aria-modal="true" aria-labelledby="hm-title">
+    <div class="hmodal-head">
+      <h2 id="hm-title">History</h2>
+      <button type="button" class="hm-close" data-hm-close aria-label="Close">×</button>
+    </div>
+    <div class="hmodal-body" id="hm-body" tabindex="-1"></div>
+  </div>
 </div>
 <noscript><p class="flash">Turn on JavaScript to bookmark, highlight and take notes.</p></noscript>
 {% endblock %}

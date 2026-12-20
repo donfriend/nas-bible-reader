@@ -348,6 +348,68 @@
     });
   }
 
+  /* ---------- history and archaeology sheet ---------- */
+  var hm = $("#hmodal");
+  if (hm) {
+    var hmBody = $("#hm-body"), hmTitle = $("#hm-title"), hmLast = null;
+    var hmArt = document.querySelector("article.scripture");
+    var el = function (tag, cls, text) {
+      var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n;
+    };
+    var hmSources = function (list) {
+      if (!list.length) return null;
+      var d = el("details", "hm-sources"); d.appendChild(el("summary", null, "Sources (" + list.length + ")"));
+      var ul = el("ul");
+      list.forEach(function (s) {
+        var li = el("li"), a = el("a", null, s.title);
+        a.href = s.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+        li.appendChild(a); ul.appendChild(li);
+      });
+      d.appendChild(ul); return d;
+    };
+    var hmNote = function (n, heading) {
+      var sec = el("section", "hm-note");
+      if (n.label) sec.appendChild(el("span", "hm-label", n.label));
+      if (heading) sec.appendChild(el("h3", null, heading));
+      sec.appendChild(el("p", null, n.text));
+      if (n.finds.length) {
+        var fh = el("h4", null, n.finds.length === 1 ? "Archaeological find" : "Archaeological finds");
+        sec.appendChild(fh);
+        n.finds.forEach(function (f) {
+          var card = el("div", "hm-find");
+          card.appendChild(el("strong", null, f.name));
+          card.appendChild(el("p", null, f.what));
+          if (f.why) card.appendChild(el("p", "hm-why", f.why));
+          if (f.where) card.appendChild(el("p", "hm-where", "Where it is now: " + f.where));
+          sec.appendChild(card);
+        });
+      }
+      var src = hmSources(n.sources); if (src) sec.appendChild(src);
+      return sec;
+    };
+    var hmClose = function () {
+      hm.hidden = true; document.documentElement.classList.remove("hm-open");
+      if (hmLast) hmLast.focus();
+    };
+    var hmOpen = function (btn) {
+      if (!hmArt) return;
+      hmLast = btn; hm.hidden = false; document.documentElement.classList.add("hm-open");
+      hmBody.textContent = "Loading…"; hmTitle.textContent = "History";
+      $(".hm-close", hm).focus();
+      api("GET", "/api/history/" + hmArt.dataset.book + "/" + hmArt.dataset.chapter).then(function (r) {
+        hmTitle.textContent = "History · " + r.reference; hmBody.textContent = "";
+        r.chapter.forEach(function (n) { hmBody.appendChild(hmNote(n, n.title)); });
+        if (!r.chapter.length) hmBody.appendChild(el("p", "hint", "No notes for this chapter yet. The background to the whole book is below."));
+        r.book.forEach(function (n, i) { hmBody.appendChild(hmNote(n, i === 0 ? "About this book" : null)); });
+        if (r.credit) hmBody.appendChild(el("p", "hm-credit", r.credit));
+        hmBody.scrollTop = 0;
+      }, function () { hmBody.textContent = "Couldn't load the history notes."; });
+    };
+    $$("[data-history-open]").forEach(function (b) { b.addEventListener("click", function () { hmOpen(b); }); });
+    $$("[data-hm-close]", hm).forEach(function (b) { b.addEventListener("click", hmClose); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !hm.hidden) hmClose(); });
+  }
+
   /* ---------- offline support ---------- */
   if (root.getAttribute("data-desktop") !== "1" && "serviceWorker" in navigator && window.isSecureContext) {
     navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});

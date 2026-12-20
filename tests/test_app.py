@@ -541,3 +541,65 @@ def test_manual_copies_get_download_link(data_dir, monkeypatch):
     assert s["available"] and s["kind"] == "manual"
     tok = csrf(c)
     assert c.post("/api/update/install", json={}, headers={"X-CSRF-Token": tok}).status_code == 400
+
+
+# ---------------------------------------------------------------- history notes
+
+def test_history_button_and_sheet(client):
+    html = client.get("/read/1/1").get_data(as_text=True)
+    assert "data-history-open" in html and 'id="hmodal"' in html
+
+
+def test_history_api_chapter_with_finds(client):
+    r = client.get("/api/history/1/1").json
+    assert r["reference"] == "Genesis 1"
+    assert r["chapter"] and r["chapter"][0]["title"]
+    finds = r["chapter"][0]["finds"]
+    assert finds and all(f["name"] and f["where"] and f["why"] for f in finds)
+    assert r["book"] and "Genesis" in r["book"][0]["text"]
+    assert all(s["url"].startswith("https://") for n in r["chapter"] + r["book"] for s in n["sources"])
+    assert "Claude" in r["credit"]
+
+
+def test_history_api_book_note_only_and_404s(client):
+    r = client.get("/api/history/43/3").json
+    assert r["chapter"] == [] and r["book"] and "John" in r["book"][0]["text"]
+    for url in ("/api/history/0/1", "/api/history/67/1", "/api/history/1/99"):
+        assert client.get(url).status_code == 404
+
+
+def test_history_library_covers_every_book():
+    import gzip, json
+    from bible import history
+    with gzip.open(history.BUILTIN_FILE, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    assert sorted(int(b) for b in data["books"]) == list(range(1, 67))
+    assert len(data["chapters"]) >= 200
+    for key, n in data["chapters"].items():
+        b, c = (int(x) for x in key.split(":"))
+        assert 1 <= b <= 66 and c >= 1 and n["title"] and len(n["text"].split()) >= 80
+        for f in n["finds"]:
+            assert f["id"] in data["finds"] and f["why"]
+        for s in n["sources"]:
+            assert s in data["sources"]
+    assert all(s["url"].startswith("https://") for s in data["sources"].values())
+    # A few well-known finds are where they should be
+    assert any(f["id"] == "teldan" for f in data["chapters"]["10:7"]["finds"])
+    assert any(f["id"] == "mesha" for f in data["chapters"]["12:3"]["finds"])
+    assert any(f["id"] == "delphi" for f in data["chapters"]["44:18"]["finds"])
+
+
+def test_history_family_notes(app, client, data_dir):
+    import json
+    local = {"chapters": {"43:3": [{"title": "Our trip", "text": "We saw the Jordan river.",
+                                   "finds": [{"name": "A pebble", "what": "From the river", "where": "Grandma's shelf", "why": "A keepsake"}],
+                                   "sources": [{"title": "Family album", "url": "https://example.com/album"}, "javascript:alert(1)"]}]}}
+    (data_dir / "history-local.json").write_text(json.dumps(local))
+    r = client.get("/api/history/43/3").json
+    assert r["chapter"][0]["label"] == "Family note" and r["chapter"][0]["title"] == "Our trip"
+    assert r["chapter"][0]["finds"][0]["name"] == "A pebble"
+    assert [s["url"] for s in r["chapter"][0]["sources"]] == ["https://example.com/album"]
+    (data_dir / "history-local.json").write_text("{not json")
+    import os, time
+    os.utime(data_dir / "history-local.json", (time.time() + 5, time.time() + 5))
+    assert client.get("/api/history/43/3").json["chapter"] == []
