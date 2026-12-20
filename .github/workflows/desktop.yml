@@ -66,7 +66,9 @@ jobs:
         run: |
           "dist/NAS Bible Reader.app/Contents/MacOS/NAS Bible Reader" --server-only --data "$RUNNER_TEMP/data" &
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:47321/health && break; sleep 1; done
-          curl -fs http://127.0.0.1:47321/read/43/3 | grep -q "For God so loved"
+          # Save the page first: piping into grep -q can end curl early (exit 23) once grep finds a match.
+          curl -fsS -o "$RUNNER_TEMP/page.html" http://127.0.0.1:47321/read/43/3
+          grep -q "For God so loved" "$RUNNER_TEMP/page.html"
           kill %1
 
       - name: Smoke test (Windows)
@@ -74,7 +76,9 @@ jobs:
         run: |
           "dist/NAS Bible Reader/NAS Bible Reader.exe" --server-only --data "$RUNNER_TEMP/data" &
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:47321/health && break; sleep 1; done
-          curl -fs http://127.0.0.1:47321/read/43/3 | grep -q "For God so loved"
+          # Save the page first: piping into grep -q can end curl early (exit 23) once grep finds a match.
+          curl -fsS -o "$RUNNER_TEMP/page.html" http://127.0.0.1:47321/read/43/3
+          grep -q "For God so loved" "$RUNNER_TEMP/page.html"
           taskkill //IM "NAS Bible Reader.exe" //F
 
       - name: Test in-app update swap (Windows)
@@ -89,7 +93,9 @@ jobs:
           sleep 2
           dist-onefile/NAS-Bible-Reader.exe --server-only --data "$RUNNER_TEMP/data1" &
           for i in $(seq 1 60); do curl -fs http://127.0.0.1:47321/health && break; sleep 1; done
-          curl -fs http://127.0.0.1:47321/read/43/3 | grep -q "For God so loved"
+          # Save the page first: piping into grep -q can end curl early (exit 23) once grep finds a match.
+          curl -fsS -o "$RUNNER_TEMP/page.html" http://127.0.0.1:47321/read/43/3
+          grep -q "For God so loved" "$RUNNER_TEMP/page.html"
           taskkill //IM "NAS-Bible-Reader.exe" //F
           cp dist-onefile/NAS-Bible-Reader.exe dist/NAS-Bible-Reader-Windows.exe
 
