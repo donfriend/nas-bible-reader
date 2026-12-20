@@ -1,7 +1,7 @@
 ; Inno Setup script for the NAS Bible Reader Windows installer.
 ; Installs for the current user only (no administrator rights needed).
 #ifndef AppVersion
-  #define AppVersion "2.4.2"
+  #define AppVersion "2.4.3"
 #endif
 
 [Setup]

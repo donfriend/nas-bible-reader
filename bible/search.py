@@ -4,11 +4,11 @@ import re
 from flask import current_app
 from markupsafe import Markup, escape
 
-from . import db
+from . import db, wordforms
 from .refs import OT_LAST
 
 PAGE_SIZE = 50
-MODES = {"all": "All of these words", "phrase": "Exact phrase",
+MODES = {"all": "All of these words, any form", "phrase": "Exact phrase",
          "any": "Any of these words", "prefix": "Words starting with"}
 _MARK_OPEN, _MARK_CLOSE = "\x02", "\x03"
 
@@ -17,15 +17,35 @@ def tokens(q):
     return re.findall(r"\w+", q.lower())[:12]
 
 
+def _endings(t):
+    # King James endings the stemmer doesn't know: believeth, believest, believedst.
+    if len(t) < 3 or t.endswith(("eth", "est", "dst")):
+        return [t]
+    if t.endswith("e"):
+        return [t, t + "th", t + "st", t + "dst"]
+    return [t, t + "eth", t + "est", t + "edst"]
+
+
+def _forms(t):
+    """Every form of a word: the index is stemmed (divorce finds divorced and
+    divorcement), plus King James endings and irregular forms (go finds went, gone, goeth)."""
+    forms = []
+    for w in wordforms.related(t):
+        for f in _endings(w):
+            if f not in forms:
+                forms.append(f)
+    return "(" + " OR ".join(f'"{f}"' for f in forms) + ")"
+
+
 def _fts_query(toks, mode):
     quoted = [f'"{t}"' for t in toks]
     if mode == "phrase":
         return '"' + " ".join(toks) + '"'
     if mode == "any":
-        return " OR ".join(quoted)
+        return " OR ".join(_forms(t) for t in toks)
     if mode == "prefix":
         return " AND ".join(q + "*" for q in quoted)
-    return " AND ".join(quoted)
+    return " AND ".join(_forms(t) for t in toks)
 
 
 def _render(text):
@@ -46,12 +66,28 @@ def _scope(testament, book):
 
 
 def search(q, code="kjv", mode="all", testament="", book=None, page=1):
+    """Search without needing any settings: every form of each word is found,
+    "quoted words" are an exact phrase, and if nothing matches, words starting
+    with what was typed are tried (proph -> prophet, prophecy)."""
+    q = q or ""
+    if mode not in MODES:
+        mode = "all"
+    if mode == "all" and q.count('"') >= 2:
+        mode = "phrase"
+    result = _search(q, code, mode, testament, book, page)
+    if not result["total"] and mode == "all" and tokens(q):
+        result = _search(q, code, "prefix", testament, book, page)
+        if result["total"]:
+            result["note"] = "No exact matches, so these are words starting with what you typed."
+    result["mode"] = mode
+    return result
+
+
+def _search(q, code, mode, testament, book, page):
     toks = tokens(q)
     result = {"rows": [], "total": 0, "by_book": [], "pages": 0}
     if not toks:
         return result
-    if mode not in MODES:
-        mode = "all"
     where, args = _scope(testament, book)
     offset = (max(page, 1) - 1) * PAGE_SIZE
     if current_app.config.get("FTS"):

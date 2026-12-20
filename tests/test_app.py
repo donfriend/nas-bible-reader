@@ -743,3 +743,23 @@ def test_stylesheet_braces_balance():
         depth -= ch == "}"
         assert depth >= 0
     assert depth == 0
+
+
+def test_search_finds_every_form_of_a_word():
+    from bible import search, wordforms
+    q = search._fts_query(["go"], "all")
+    for f in ("go", "goeth", "went", "gone"):
+        assert f'"{f}"' in q
+    assert '"believeth"' in search._fts_query(["believe"], "all")
+    assert '"forgiven"' in search._fts_query(["forgave"], "all")
+    assert wordforms.related("spake") == wordforms.related("speak")
+    assert search._fts_query(["love", "god"], "phrase") == '"love god"'
+
+
+def test_search_needs_no_settings(client):
+    html = client.get("/search?q=" + "%22only begotten%22").get_data(as_text=True)
+    assert "found" in html
+    from bible import search
+    with client.application.test_request_context():
+        assert search.search('"for god so loved"')["mode"] == "phrase"
+        assert search.search("love")["mode"] == "all"
