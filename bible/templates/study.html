@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}My Study{% endblock %}
 {% block content %}
-<section class="panel">
-  <h1>My Study</h1>
+<h1 class="page-title">My Study</h1>
+<div class="split">
+<section class="panel split-aside">
   <nav class="tabs" aria-label="Study items">
     <a href="{{ url_for('main.my_study', tab='notes') }}" {% if tab=='notes' %}aria-current="page"{% endif %}>Notes</a>
     <a href="{{ url_for('main.my_study', tab='highlights') }}" {% if tab=='highlights' %}aria-current="page"{% endif %}>Highlights</a>
@@ -41,4 +42,5 @@
   In the reader, tap a verse to bookmark, highlight or add a note.</p>
   {% endfor %}
 </section>
+</div>
 {% endblock %}
