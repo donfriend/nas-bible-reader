@@ -37,7 +37,7 @@
 <div class="update-bar" id="update-bar" hidden role="status">
   <span data-update-text></span>
   <progress data-update-progress max="100" value="0" hidden></progress>
-  <a data-update-notes href="#" target="_blank" rel="noopener">What's new</a>
+  <button type="button" class="linkbtn" data-update-notes>What's new</button>
   <button type="button" class="primary" data-update-install>Update now</button>
   <a class="btn primary" data-update-download href="#" target="_blank" rel="noopener" hidden>Download</a>
   <button type="button" data-update-later>Later</button>
@@ -48,6 +48,18 @@
   <div class="flash" role="status">{% for m in msgs %}<p>{{ m }}</p>{% endfor %}</div>
 {% endif %}{% endwith %}
 {% block content %}{% endblock %}
+{% if desktop %}
+<div class="xmodal" id="rnmodal" hidden data-current="{{ version }}">
+  <div class="xmodal-backdrop" data-rn-close></div>
+  <div class="xmodal-box" role="dialog" aria-modal="true" aria-labelledby="rn-title">
+    <div class="xmodal-head">
+      <h2 id="rn-title">What's new</h2>
+      <button type="button" class="xm-close" data-rn-close aria-label="Close">×</button>
+    </div>
+    <div class="xmodal-body rn-body" id="rn-body" tabindex="-1"></div>
+  </div>
+</div>
+{% endif %}
 <div class="xmodal" id="xmodal" hidden>
   <div class="xmodal-backdrop" data-xm-close></div>
   <div class="xmodal-box" role="dialog" aria-modal="true" aria-labelledby="xm-title">
