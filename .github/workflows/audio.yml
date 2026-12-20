@@ -14,6 +14,10 @@ on:
         description: "How many machines to split the work across"
         required: false
         default: "30"
+  # Until this file is on main, it runs when the recording settings change.
+  push:
+    branches: [web]
+    paths: ["web/scripts/audio/run.env"]
 
 permissions: { contents: read }
 concurrency: { group: bible-audio, cancel-in-progress: false }
@@ -24,10 +28,18 @@ jobs:
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
       shards: ${{ steps.m.outputs.shards }}
+      books: ${{ steps.m.outputs.books }}
     steps:
       - id: m
         run: |
-          n="${{ inputs.shards }}"; [ -n "${{ inputs.books }}" ] && n=1
+          books="${{ inputs.books }}"; n="${{ inputs.shards }}"
+          if [ "${{ github.event_name }}" = push ]; then
+            . <(curl -sSLf -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github.raw" \
+              "https://api.github.com/repos/${{ github.repository }}/contents/web/scripts/audio/run.env?ref=${{ github.sha }}")
+            books="$BOOKS"; n="$SHARDS"
+          fi
+          [ -n "$books" ] && n=1
+          echo "books=$books" >> "$GITHUB_OUTPUT"
           echo "shards=$n" >> "$GITHUB_OUTPUT"
           echo "matrix=$(python3 -c "import json;print(json.dumps(list(range($n))))")" >> "$GITHUB_OUTPUT"
 
@@ -55,7 +67,7 @@ jobs:
         run: >
           python web/scripts/audio/record.py --data web/public/data --out audio
           --shard ${{ matrix.shard }} --shards ${{ needs.plan.outputs.shards }}
-          --books "${{ inputs.books }}"
+          --books "${{ needs.plan.outputs.books }}"
       - uses: actions/upload-artifact@v4
         with:
           name: audio-${{ matrix.shard }}
