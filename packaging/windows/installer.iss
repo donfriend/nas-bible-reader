@@ -17,6 +17,7 @@ OutputDir=..\..\dist
 OutputBaseFilename=NAS-Bible-Reader-Windows-Setup
 SetupIconFile=icon.ico
 UninstallDisplayIcon={app}\NAS Bible Reader.exe
+CloseApplications=force
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -34,6 +35,7 @@ Name: "{group}\NAS Bible Reader"; Filename: "{app}\NAS Bible Reader.exe"
 Name: "{userdesktop}\NAS Bible Reader"; Filename: "{app}\NAS Bible Reader.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\NAS Bible Reader.exe"; Description: "Open NAS Bible Reader"; Flags: nowait postinstall skipifsilent
+; Not skipped in silent mode, so the app reopens itself after an in-app update.
+Filename: "{app}\NAS Bible Reader.exe"; Description: "Open NAS Bible Reader"; Flags: nowait postinstall
 
 ; Study data in %APPDATA%\NAS Bible Reader is kept when uninstalling.

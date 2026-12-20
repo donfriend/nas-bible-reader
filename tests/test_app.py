@@ -428,3 +428,71 @@ def test_crossrefs_bad_file(client):
     tok = csrf(client)
     assert "needs a header row" in _import(client, tok, "a,b\n1,2\n", "x.csv").replace("&#34;", '"')
     assert "couldn" in _import(client, tok, "[not json", "x.json")
+
+
+# ---------------------------------------------------------------- desktop updates
+
+def test_version_compare():
+    from bible import updater
+    assert updater.is_newer("v2.3.0", "2.2.0") and updater.is_newer("2.10.0", "2.9.9")
+    assert not updater.is_newer("v2.2.0", "2.2.0") and not updater.is_newer("v2.1.0", "2.2.0")
+    assert not updater.is_newer("nightly", "2.2.0")
+
+
+def _fake_release(monkeypatch, tag, kind):
+    from bible import updater
+    rel = {"tag_name": tag, "html_url": "https://github.com/x/y/releases/tag/" + tag, "assets": [
+        {"name": updater.MAC_DMG, "browser_download_url": "https://example.invalid/m.dmg",
+         "digest": "sha256:" + "ab" * 32, "size": 10},
+        {"name": updater.WIN_SETUP, "browser_download_url": "https://example.invalid/s.exe",
+         "digest": "sha256:" + "cd" * 32, "size": 10}]}
+    monkeypatch.setattr(updater, "_fetch_json", lambda url: rel)
+    monkeypatch.setattr(updater, "install_kind", lambda: kind)
+    updater.state.update(checked_at=0, phase="idle")
+    return updater
+
+
+def test_update_check_and_banner(data_dir, monkeypatch):
+    up = _fake_release(monkeypatch, "v9.0.0", "mac-app")
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "t", "DESKTOP": True})
+    c = app.test_client()
+    assert 'id="update-bar"' in c.get("/read/43/3").get_data(as_text=True)
+    s = c.get("/api/update").json
+    assert s["available"] and s["latest"] == "9.0.0" and s["kind"] == "mac-app"
+    assert up.state["asset_url"].endswith("m.dmg")
+    # turning automatic checks off hides the banner
+    tok = csrf(c)
+    c.post("/settings/updates", data={"csrf_token": tok})
+    assert c.get("/api/update").json["available"] is False
+    assert c.get("/api/update?force=1").json["available"] is True
+
+
+def test_update_not_offered_when_current(data_dir, monkeypatch):
+    from bible import __version__
+    _fake_release(monkeypatch, "v" + __version__, "windows-installer")
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "t", "DESKTOP": True})
+    assert app.test_client().get("/api/update?force=1").json["available"] is False
+
+
+def test_update_api_only_in_desktop_app(client):
+    assert client.get("/api/update").status_code == 404
+    assert 'id="update-bar"' not in client.get("/read/43/3").get_data(as_text=True)
+
+
+def test_update_rejects_bad_checksum(monkeypatch):
+    import pytest as _pytest
+    from bible import updater
+    updater.state["asset_digest"] = "sha256:" + "00" * 32
+    with _pytest.raises(RuntimeError, match="checksum"):
+        updater._verify("ff" * 32)
+    updater._verify("00" * 32)  # matching digest passes
+
+
+def test_manual_copies_get_download_link(data_dir, monkeypatch):
+    _fake_release(monkeypatch, "v9.0.0", "manual")
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "t", "DESKTOP": True})
+    c = app.test_client()
+    s = c.get("/api/update?force=1").json
+    assert s["available"] and s["kind"] == "manual"
+    tok = csrf(c)
+    assert c.post("/api/update/install", json={}, headers={"X-CSRF-Token": tok}).status_code == 400

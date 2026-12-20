@@ -31,6 +31,16 @@
     <a href="{{ url_for('main.settings') }}" {% if request.endpoint == 'main.settings' %}aria-current="page"{% endif %} title="Settings{% if user %} · {{ user.name }}{% endif %}">{% if user %}{{ user.name }}{% else %}Settings{% endif %}</a>
   </nav>
 </header>
+{% if desktop %}
+<div class="update-bar" id="update-bar" hidden role="status">
+  <span data-update-text></span>
+  <progress data-update-progress max="100" value="0" hidden></progress>
+  <a data-update-notes href="#" target="_blank" rel="noopener">What's new</a>
+  <button type="button" class="primary" data-update-install>Update now</button>
+  <a class="btn primary" data-update-download href="#" target="_blank" rel="noopener" hidden>Download</a>
+  <button type="button" data-update-later>Later</button>
+</div>
+{% endif %}
 <main id="main">
 {% with msgs = get_flashed_messages() %}{% if msgs %}
   <div class="flash" role="status">{% for m in msgs %}<p>{{ m }}</p>{% endfor %}</div>

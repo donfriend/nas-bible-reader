@@ -33,7 +33,11 @@ Your notes, highlights, bookmarks and reading plans are saved in `%APPDATA%\NAS 
 
 ## Updating
 
-Download and run the newest Setup file; it replaces the old version and keeps your data.
+From version 2.2 on, the app checks for updates when it starts. When a new version is out, a yellow bar appears at the top: click **Update now** and the app downloads the update, checks it against GitHub's fingerprint, installs it and reopens. Your notes stay as they are. Click **Later** to skip that version; you can always use **Settings → Updates → Check for updates now**, or turn automatic checks off there.
+
+This works for the installed version. The single-file `.exe` and the portable zip show the same bar with a **Download** button that opens the download page instead.
+
+Updating from 2.1 to 2.2 has to be done once by hand: download and run the newest Setup file. It replaces the old version and keeps your data.
 
 ## Uninstalling
 
