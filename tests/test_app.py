@@ -490,7 +490,11 @@ def _fake_release(monkeypatch, tag, kind):
         {"name": updater.MAC_DMG, "browser_download_url": "https://example.invalid/m.dmg",
          "digest": "sha256:" + "ab" * 32, "size": 10},
         {"name": updater.WIN_SETUP, "browser_download_url": "https://example.invalid/s.exe",
-         "digest": "sha256:" + "cd" * 32, "size": 10}]}
+         "digest": "sha256:" + "cd" * 32, "size": 10},
+        {"name": updater.WIN_EXE, "browser_download_url": "https://example.invalid/one.exe",
+         "digest": "sha256:" + "ef" * 32, "size": 10},
+        {"name": updater.WIN_ZIP, "browser_download_url": "https://example.invalid/p.zip",
+         "digest": "sha256:" + "12" * 32, "size": 10}]}
     monkeypatch.setattr(updater, "_fetch_json", lambda url: rel)
     monkeypatch.setattr(updater, "install_kind", lambda: kind)
     updater.state.update(checked_at=0, phase="idle")
@@ -510,6 +514,32 @@ def test_update_check_and_banner(data_dir, monkeypatch):
     c.post("/settings/updates", data={"csrf_token": tok})
     assert c.get("/api/update").json["available"] is False
     assert c.get("/api/update?force=1").json["available"] is True
+
+
+def test_every_windows_copy_updates_in_app(data_dir, monkeypatch):
+    for kind, ending in (("windows-installer", "s.exe"), ("windows-exe", "one.exe"), ("windows-portable", "p.zip")):
+        up = _fake_release(monkeypatch, "v9.0.0", kind)
+        app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "t", "DESKTOP": True})
+        s = app.test_client().get("/api/update?force=1").json
+        assert s["kind"] == kind and up.state["asset_url"].endswith(ending)
+
+
+def test_mac_update_goes_to_applications_when_stuck(monkeypatch, tmp_path):
+    from bible import updater
+    apps = tmp_path / "Applications"
+    apps.mkdir()
+    real = updater._writable
+    monkeypatch.setattr(updater.os.path, "expanduser", lambda p: str(apps) if p == "~/Applications" else p)
+    monkeypatch.setattr(updater, "_writable", lambda d: d == str(apps) or (not d.startswith("/") and real(d)))
+    for running in ("/private/var/folders/x/AppTranslocation/ABC/d/NAS Bible Reader.app",
+                    "/Volumes/NAS Bible Reader/NAS Bible Reader.app"):
+        monkeypatch.setattr(updater, "mac_bundle_path", lambda r=running: r)
+        assert updater.mac_target() == str(apps / "NAS Bible Reader.app")
+    ok = tmp_path / "Mine"
+    ok.mkdir()
+    monkeypatch.setattr(updater, "_writable", lambda d: True)
+    monkeypatch.setattr(updater, "mac_bundle_path", lambda: str(ok / "NAS Bible Reader.app"))
+    assert updater.mac_target() == str(ok / "NAS Bible Reader.app")
 
 
 def test_update_not_offered_when_current(data_dir, monkeypatch):
