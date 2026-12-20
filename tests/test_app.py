@@ -684,3 +684,22 @@ def test_settings_links_to_this_versions_notes(data_dir):
     app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "t", "DESKTOP": True})
     html = app.test_client().get("/settings").get_data(as_text=True)
     assert f"releases/tag/v{__version__}" in html and "What's new in this version" in html
+
+
+def test_update_waits_while_release_files_upload(data_dir, monkeypatch):
+    import time
+    from bible import updater
+    rel = {"tag_name": "v9.0.0", "html_url": "https://github.com/x/y/releases/tag/v9.0.0", "assets": []}
+    monkeypatch.setattr(updater, "_fetch_json", lambda url: rel)
+    monkeypatch.setattr(updater, "install_kind", lambda: "windows-installer")
+    updater.state.update(checked_at=0, phase="idle", available=False, kind=None)
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "t", "DESKTOP": True})
+    c = app.test_client()
+    s = c.get("/api/update?force=1").json
+    assert s["available"] is False  # no "Download" fallback while files are uploading
+    # it looks again in about five minutes rather than six hours
+    assert time.time() - updater.state["checked_at"] > updater.CHECK_EVERY - updater.RETRY_PENDING - 5
+    rel["assets"] = [{"name": updater.WIN_SETUP, "browser_download_url": "https://example.invalid/s.exe",
+                      "digest": "sha256:" + "cd" * 32, "size": 10}]
+    s = c.get("/api/update?force=1").json
+    assert s["available"] and s["kind"] == "windows-installer"

@@ -36,6 +36,7 @@ log = logging.getLogger("nas-bible.update")
 
 REPO = os.environ.get("NAS_BIBLE_UPDATE_REPO", "donfriend/nas-bible-reader")
 CHECK_EVERY = 6 * 3600
+RETRY_PENDING = 5 * 60  # recheck sooner while a new release's downloads are still uploading
 WIN_SETUP = "NAS-Bible-Reader-Windows-Setup.exe"
 WIN_EXE = "NAS-Bible-Reader-Windows.exe"
 WIN_ZIP = "NAS-Bible-Reader-Windows-Portable.zip"
@@ -144,10 +145,18 @@ def check(current, force=False):
         want = {"windows-installer": WIN_SETUP, "windows-exe": WIN_EXE,
                 "windows-portable": WIN_ZIP, "mac-app": MAC_DMG}.get(kind)
         asset = assets.get(want) if want else None
+        newer = is_newer(tag, current)
+        if newer and want and not asset:
+            # Just published: the downloads are still being built and attached (about ten
+            # minutes). Don't fall back to a download link; look again in a few minutes.
+            with _lock:
+                state.update(error=None, available=False, latest=tag.lstrip("v"),
+                             checked_at=time.time() - CHECK_EVERY + RETRY_PENDING)
+            return dict(state)
         with _lock:
             state.update(
                 error=None, latest=tag.lstrip("v"), notes_url=rel.get("html_url"),
-                available=is_newer(tag, current), kind=kind if asset or kind == "manual" else "manual",
+                available=newer, kind=kind if asset or kind == "manual" else "manual",
                 asset_url=asset["browser_download_url"] if asset else None,
                 asset_digest=(asset.get("digest") or "") if asset else "",
                 asset_size=asset.get("size") if asset else None,
