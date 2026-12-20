@@ -1,0 +1,61 @@
+name: API
+on:
+  workflow_dispatch:
+  push:
+    branches: [api, web, main]
+    paths: ["api/**", "web/public/data/**", ".github/workflows/api.yml"]
+  pull_request:
+    paths: ["api/**", ".github/workflows/api.yml"]
+permissions: { contents: read }
+concurrency:
+  group: api-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: api } }
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || 'd52f55b97657b4e056477dc89ee6126f' }}
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: api/package-lock.json }
+      - run: npm ci
+      - name: Build
+        run: npm run build && node scripts/bible-sql.mjs .bible-sql
+      - name: Test (local copy of the API and database)
+        env: { CLOUDFLARE_API_TOKEN: "" }
+        run: |
+          npx wrangler d1 migrations apply nas-bible --local
+          for f in .bible-sql/*.sql; do npx wrangler d1 execute nas-bible --local --file "$f" > /dev/null; done
+          npm test
+
+      - name: Database
+        if: github.event_name != 'pull_request' && env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          id=$(npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const d=JSON.parse(s).find(x=>x.name==="nas-bible");console.log(d?d.uuid:"")})')
+          if [ -z "$id" ]; then
+            npx wrangler d1 create nas-bible --location enam
+            id=$(npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).find(x=>x.name==="nas-bible").uuid))')
+          fi
+          sed -i "s/00000000-0000-0000-0000-000000000000/$id/" wrangler.toml
+          npx wrangler d1 migrations apply nas-bible --remote
+          want=$(cat .bible-sql/version.txt)
+          have=$(npx wrangler d1 execute nas-bible --remote --json --command "SELECT value FROM settings WHERE key = 'bible_version'" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s)[0].results[0]?.value||"")}catch{console.log("")}})')
+          echo "Bible text in database: ${have:-none}; this build: $want"
+          if [ "$have" != "$want" ]; then
+            for f in .bible-sql/*.sql; do echo "loading $f"; npx wrangler d1 execute nas-bible --remote --file "$f" --yes > /dev/null; done
+          fi
+      - name: Deploy
+        if: github.event_name != 'pull_request' && env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          args=""; [ -n "$SUPABASE_URL" ] && args="--var SUPABASE_URL:$SUPABASE_URL"
+          npx wrangler deploy $args | tee deploy.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "API address: $url"
+          sleep 5; curl -sSf "$url/v1/health" && echo
+          curl -sSf "$url/v1/search?q=divorce&limit=1" | head -c 300 && echo
