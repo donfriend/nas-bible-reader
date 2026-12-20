@@ -218,7 +218,7 @@ def for_chapter(book, chapter, limit=INLINE_LIMIT):
     for v, tb, tc, tv, tv2, note in rows:
         lst = out.setdefault(v, [])
         if len(lst) < limit and not any(x[1:4] == (tb, tc, tv) for x in lst):
-            lst.append((_fmt((tb, tc, tv, tv2)), tb, tc, tv, note))
+            lst.append((_fmt((tb, tc, tv, tv2)), tb, tc, tv, note, tv2 or tv))
     return out
 
 
@@ -240,6 +240,6 @@ def for_verse(book, chapter, verse):
         text = " ".join(t for (t,) in bible.execute(
             "SELECT text FROM verses WHERE book_id=? AND chapter=? AND number BETWEEN ? AND ? ORDER BY number",
             (tb, tc, tv, min(end, tv + 5))))
-        out.append({"label": format_ref(tb, tc, tv, tv2), "book": tb, "chapter": tc, "verse": tv,
+        out.append({"label": format_ref(tb, tc, tv, tv2), "book": tb, "chapter": tc, "verse": tv, "to": end,
                     "note": note or "", "text": text})
     return out

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Morning and Evening · {{ label }}{% endblock %}
+{% block content %}
+<section class="devotional" data-devo-key="{{ key }}"{% if explicit %} data-devo-explicit="1"{% endif %}>
+  <header class="devo-head">
+    <p class="devo-kicker">Spurgeon’s Morning and Evening</p>
+    <h1>{{ label }}</h1>
+    <nav class="devo-nav" aria-label="Choose a day">
+      <a class="btn" href="{{ url_for('main.devotional_page', date=prev_key) }}" rel="prev" aria-label="Previous day: {{ prev_label }}">‹ {{ prev_label }}</a>
+      <form method="get" action="{{ url_for('main.devotional_page') }}" class="devo-pick">
+        <label class="sr-only" for="devo-date">Pick a day</label>
+        <input type="date" id="devo-date" data-devo-date value="2024-{{ key }}" min="2024-01-01" max="2024-12-31">
+        <input type="hidden" name="date" value="{{ key }}" data-devo-key-input>
+        <button type="submit" class="devo-go">Go</button>
+      </form>
+      <a class="btn" href="{{ url_for('main.devotional_page', date=next_key) }}" rel="next" aria-label="Next day: {{ next_label }}">{{ next_label }} ›</a>
+    </nav>
+    <p class="devo-jump"><a href="#morning">Morning</a> · <a href="#evening">Evening</a> · <a href="{{ url_for('main.devotional_page') }}" data-devo-today>Today</a></p>
+  </header>
+  {% for e in entries %}
+  <article class="devo-entry panel" id="{{ e.period }}">
+    <h2>{{ e.title }}</h2>
+    <blockquote class="devo-verse">
+      <p>“{{ e.verse }}”</p>
+      <cite>{% if e.link %}<a href="{{ e.link.href }}" data-ref="{{ e.link.ref }}" data-to="{{ e.link.to }}">{{ e.ref }}</a>{% else %}{{ e.ref }}{% endif %}</cite>
+    </blockquote>
+    {% for p in e.body %}<p>{{ p }}</p>{% endfor %}
+  </article>
+  {% endfor %}
+  <p class="hint devo-credit">{{ credit }}</p>
+</section>
+{% endblock %}

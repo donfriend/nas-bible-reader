@@ -469,6 +469,19 @@ def test_builtin_crossrefs_file_is_valid():
         assert key[:3] != key[3:]
 
 
+def test_crossref_popup(client):
+    tok = csrf(client)
+    _import(client, tok, "from,to,note\nJohn 3:16,Romans 8:28,God's love shown\nRomans 8:28,John 3:16,\n", "m.csv", source="t")
+    html = client.get("/read/43/3").get_data(as_text=True)
+    assert 'data-ref="45/8/28"' in html and 'data-note="God&#39;s love shown"' in html and 'id="xmodal"' in html
+    r = client.get("/api/passage/45/8/28?to=28").json
+    assert r["label"] == "Romans 8:28" and r["url"] == "/read/45/8#v28"
+    assert [v["n"] for v in r["verses"] if v["target"]] == [28] and "work together" in r["verses"][0]["text"]
+    assert r["related"][0]["label"] == "John 3:16"
+    assert client.get("/api/passage/45/99/1").status_code == 404
+    assert client.get("/api/passage/99/1/1").status_code == 404
+
+
 def test_crossrefs_bad_file(client):
     tok = csrf(client)
     assert "needs a header row" in _import(client, tok, "a,b\n1,2\n", "x.csv").replace("&#34;", '"')
@@ -490,7 +503,11 @@ def _fake_release(monkeypatch, tag, kind):
         {"name": updater.MAC_DMG, "browser_download_url": "https://example.invalid/m.dmg",
          "digest": "sha256:" + "ab" * 32, "size": 10},
         {"name": updater.WIN_SETUP, "browser_download_url": "https://example.invalid/s.exe",
-         "digest": "sha256:" + "cd" * 32, "size": 10}]}
+         "digest": "sha256:" + "cd" * 32, "size": 10},
+        {"name": updater.WIN_EXE, "browser_download_url": "https://example.invalid/one.exe",
+         "digest": "sha256:" + "ef" * 32, "size": 10},
+        {"name": updater.WIN_ZIP, "browser_download_url": "https://example.invalid/p.zip",
+         "digest": "sha256:" + "12" * 32, "size": 10}]}
     monkeypatch.setattr(updater, "_fetch_json", lambda url: rel)
     monkeypatch.setattr(updater, "install_kind", lambda: kind)
     updater.state.update(checked_at=0, phase="idle")
@@ -510,6 +527,32 @@ def test_update_check_and_banner(data_dir, monkeypatch):
     c.post("/settings/updates", data={"csrf_token": tok})
     assert c.get("/api/update").json["available"] is False
     assert c.get("/api/update?force=1").json["available"] is True
+
+
+def test_every_windows_copy_updates_in_app(data_dir, monkeypatch):
+    for kind, ending in (("windows-installer", "s.exe"), ("windows-exe", "one.exe"), ("windows-portable", "p.zip")):
+        up = _fake_release(monkeypatch, "v9.0.0", kind)
+        app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "t", "DESKTOP": True})
+        s = app.test_client().get("/api/update?force=1").json
+        assert s["kind"] == kind and up.state["asset_url"].endswith(ending)
+
+
+def test_mac_update_goes_to_applications_when_stuck(monkeypatch, tmp_path):
+    from bible import updater
+    apps = tmp_path / "Applications"
+    apps.mkdir()
+    real = updater._writable
+    monkeypatch.setattr(updater.os.path, "expanduser", lambda p: str(apps) if p == "~/Applications" else p)
+    monkeypatch.setattr(updater, "_writable", lambda d: d == str(apps) or (not d.startswith("/") and real(d)))
+    for running in ("/private/var/folders/x/AppTranslocation/ABC/d/NAS Bible Reader.app",
+                    "/Volumes/NAS Bible Reader/NAS Bible Reader.app"):
+        monkeypatch.setattr(updater, "mac_bundle_path", lambda r=running: r)
+        assert updater.mac_target() == str(apps / "NAS Bible Reader.app")
+    ok = tmp_path / "Mine"
+    ok.mkdir()
+    monkeypatch.setattr(updater, "_writable", lambda d: True)
+    monkeypatch.setattr(updater, "mac_bundle_path", lambda: str(ok / "NAS Bible Reader.app"))
+    assert updater.mac_target() == str(ok / "NAS Bible Reader.app")
 
 
 def test_update_not_offered_when_current(data_dir, monkeypatch):
@@ -541,3 +584,34 @@ def test_manual_copies_get_download_link(data_dir, monkeypatch):
     assert s["available"] and s["kind"] == "manual"
     tok = csrf(c)
     assert c.post("/api/update/install", json={}, headers={"X-CSRF-Token": tok}).status_code == 400
+
+
+def test_devotional_page(client):
+    html = client.get("/devotional?date=01-01").get_data(as_text=True)
+    assert "January 1" in html and "They did eat of the fruit of the land of Canaan" in html
+    assert 'id="morning"' in html and 'id="evening"' in html
+    assert 'href="/read/6/5#v12"' in html and 'data-ref="6/5/12"' in html
+    assert "Morning and Evening (1865), public domain" in html
+    assert 'href="/devotional"' in client.get("/read/43/3").get_data(as_text=True)  # in the top menu
+
+
+def test_devotional_leap_day_and_wrapping(client):
+    from bible import devotional
+    assert devotional.neighbours("12-31") == ("12-30", "01-01")
+    assert devotional.neighbours("01-01") == ("12-31", "01-02")
+    assert devotional.neighbours("02-28") == ("02-27", "02-29")
+    assert devotional.neighbours("02-29") == ("02-28", "03-01")
+    html = client.get("/devotional?date=02-29").get_data(as_text=True)
+    assert "February 29" in html and "/devotional?date=03-01" in html
+    html = client.get("/devotional?date=12-31").get_data(as_text=True)
+    assert "The harvest is past" in html and "/devotional?date=01-01" in html
+    data = devotional.readings()
+    assert len(data) == 366 and all(set(v) == {"morning", "evening"} for v in data.values())
+
+
+def test_devotional_bad_date_falls_back_to_today(client):
+    import datetime
+    from bible import devotional
+    assert devotional.parse_key("13-45") == datetime.date.today().strftime("%m-%d")
+    assert devotional.parse_key("2-3") == "02-03"
+    assert client.get("/devotional?date=nonsense").status_code == 200
