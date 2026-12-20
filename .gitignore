@@ -4,6 +4,8 @@
 *.sqlite-shm
 *.sqlite.part
 data/
+!bible/data/
+!bible/data/**
 
 # Personal study data and secrets
 study.sqlite*
