@@ -18,7 +18,7 @@ migrations_dir = "migrations"
 
 [vars]
 # Set to the Supabase project URL (https://<ref>.supabase.co) to switch accounts on.
-SUPABASE_URL = ""
+SUPABASE_URL = "https://rkapitlyvpdyhltctrax.supabase.co"
 
 [observability]
 enabled = true
