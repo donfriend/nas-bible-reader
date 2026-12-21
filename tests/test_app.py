@@ -447,7 +447,7 @@ def test_builtin_crossrefs_load_once_and_stay_removed(data_dir):
     create_app(cfg)
     assert c.get("/api/xrefs/43/3/16").json["refs"] == []
     page = c.get("/settings").get_data(as_text=True)
-    assert "Add them back" in page and "prepared for this app by Claude" in page
+    assert "Add them back" in page and "prepared for this app" in page
     page = c.post("/settings/xrefs", data={"csrf_token": tok, "action": "restore"},
                   follow_redirects=True).get_data(as_text=True)
     assert "Added back" in page and "Add them back" not in page
@@ -739,7 +739,7 @@ def test_topics_pages(client):
     html = client.get("/topics/torrey-prayer").get_data(as_text=True)
     assert "Commanded" in html and 'data-ref="23/55/6"' in html and "/doctrine/doctrine-prayer" in html
     html = client.get("/doctrine/doctrine-baptism").get_data(as_text=True)
-    assert "Prepared by Claude" in html and "infants" in html and 'data-ref="40/28/19"' in html
+    assert "A study aid" in html and "infants" in html and 'data-ref="40/28/19"' in html
     for url in ("/topics/nope", "/doctrine/nope", "/api/topics/99/1/1"):
         assert client.get(url).status_code == 404
 

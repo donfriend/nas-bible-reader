@@ -145,7 +145,7 @@
     <span>The built-in cross-references are switched off.</span> <button type="submit">Add them back</button>
   </form>
   {% endif %}
-  <p class="hint">The built-in set was prepared for this app by Claude, an AI model made by Anthropic: about 2,300 hand-chosen links between well-known verses, each with a short note on why they belong together, plus about 70,000 links found by comparing the wording of the King James text. They are a study aid, not an authority; check them against Scripture itself.</p>
+  <p class="hint">The built-in set was prepared for this app: about 2,300 chosen links between well-known verses, each with a short note on why they belong together, plus about 70,000 links found by comparing the wording of the King James text. They are a study aid, not an authority; check them against Scripture itself.</p>
   <form method="post" action="{{ url_for('main.xrefs_settings') }}" enctype="multipart/form-data" class="stack">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="import">
     <div class="filepick">
