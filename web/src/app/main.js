@@ -9,7 +9,6 @@ const NAV = [
   ["/devotional", "devo", "Devotional", "Daily", /^\/devotional/],
   ["/topics", "topics", "Topics", null, /^\/(topics|topic\/|doctrine\/|word\/|finds)/],
   ["/plans", "plans", "Plans", null, /^\/plans/, true],
-  ["/community", "people", "Community", "Friends", /^\/community/, true],
   ["/settings", "me", "Settings", null, /^\/settings/],
 ];
 
@@ -54,6 +53,44 @@ function markNav(path) {
     if (n && n[4].test(path)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
 }
+// The Bible | Community switch at the top of the app. "Bible" goes back to the last page read
+// outside Community (or the reader); "Community" opens the feed (or its sign-in gate).
+const COMMUNITY_RE = /^\/community(\/|$)/;
+const MODE_SKIP = /^\/(community|signin|signup|forgot|reset-password|account)(\/|$)/;
+function lastBible() { try { return localStorage.getItem("nbr.lastBible") || "/"; } catch (e) { return "/"; } }
+function buildModes() {
+  if ($(".modes")) return;
+  const tab = (mode, href, ic, label) => el("a.mode", { href, role: "tab", "data-mode": mode }, icon(ic), el("span.mode-label", label));
+  const box = el("div.modes", { role: "tablist", "aria-label": "Switch between the Bible and Community" },
+    tab("bible", "/", "read", "Bible"), tab("community", "/community", "people", "Community"));
+  box.addEventListener("click", (e) => {
+    const a = e.target.closest("a.mode");
+    if (a && a.dataset.mode === "bible") a.setAttribute("href", lastBible());
+  });
+  box.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const tabs = $$(".modes a.mode"), i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault(); tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length].focus();
+  });
+  const brand = $("header.top .brand");
+  brand.after(box);
+}
+function markModes(path) {
+  const box = $(".modes");
+  if (!box) return;
+  const community = COMMUNITY_RE.test(path);
+  box.dataset.on = community ? "community" : "bible";
+  for (const a of $$(".modes a.mode")) {
+    const on = (a.dataset.mode === "community") === community;
+    a.setAttribute("aria-selected", String(on));
+    if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    a.tabIndex = on ? 0 : -1;
+    if (a.dataset.mode === "bible") a.setAttribute("href", lastBible());
+  }
+  if (!MODE_SKIP.test(path)) try { localStorage.setItem("nbr.lastBible", path + location.search); } catch (e) { /* storage off */ }
+}
+
 const NEEDS_ACCOUNT = /^\/(study|prayer|plans|community)(\/|$)/;
 
 async function render() {
@@ -63,6 +100,7 @@ async function render() {
   if (cleanup) { try { cleanup(); } catch (e) { console.warn(e); } cleanup = null; }
   closeAllSheets();
   markNav(path);
+  markModes(path);
   const view = $("#view");
   document.body.className = "";
   let route = null, m = null;
@@ -247,6 +285,7 @@ export function closeAllSheets() {
 // ---------- start ----------
 async function start() {
   buildNav();
+  buildModes(); markModes(location.pathname);
   try { await data.loadMeta(); }
   catch (e) {
     clear($("#view"), el("section.panel", el("h1", "Couldn't start"), el("p", "The Bible text couldn't be loaded. Check your connection and reload the page.")));
