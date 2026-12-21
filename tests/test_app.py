@@ -1738,3 +1738,113 @@ def test_devotional_search_matching_and_hub_filters(turn_dir):
         assert f'data-section="{name}" aria-pressed' in hub
     assert 'data-section="Featured" data-words="overcoming overcom anxiety' in hub and " worry " in hub
     assert 'data-section="Classics" data-words="daily light on the path' in hub
+
+
+# ---------------------------------------------------------------- joining the Community
+
+class FakeCommunity(FakeCloud):
+    """FakeCloud plus the Community profile API; "nathanfriend" is already taken."""
+    def __init__(self, profile=None):
+        super().__init__()
+        self.profile, self.tried = profile, []
+
+    def __call__(self, method, url, body=None, headers=None):
+        if "grant_type=refresh_token" in url:
+            return 200, {"access_token": "tok2", "refresh_token": "ref2", "expires_in": 3600 * 24 * 365}
+        if url.endswith("/v1/profile"):
+            if method == "POST":
+                self.tried.append(body["handle"])
+                if body["handle"] == "nathanfriend":
+                    return 409, {"error": {"code": "handle_taken", "message": f"@{body['handle']} is taken."}}
+                self.profile = {"name": body["name"], "handle": body["handle"]}
+            return 200, {"profile": self.profile}
+        return super().__call__(method, url, body, headers)
+
+
+def _welcome_app(data_dir, monkeypatch, profile=None):
+    from bible import cloud
+    fake = FakeCommunity(profile)
+    monkeypatch.setattr(cloud, "_http", fake)
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "test", "COMMUNITY_WELCOME": True})
+    return app, app.test_client(), fake
+
+
+def _sign_in(c, email="nathan.friend@example.org", nxt="/read/43/3"):
+    tok = csrf(c)
+    return tok, c.post("/account/sign-in", data={"csrf_token": tok, "email": email, "password": "right-password", "next": nxt})
+
+
+def test_community_name_and_handle_suggestions():
+    from bible import cloud
+    assert cloud.suggest_name("nathan.friend42@example.org") == "Nathan Friend"
+    assert cloud.suggest_name("x@y.org", "Nathan Friend") == "Nathan Friend"
+    assert cloud.suggest_name("") == "Friend"
+    assert cloud.suggest_handle("Nathan Friend") == "nathanfriend"
+    assert cloud.suggest_handle("José Núñez") == "josenunez"
+    assert cloud.suggest_handle("", "jo@x.org") == "jofriend"
+    assert cloud.handle_try("nathanfriend", 1) == "nathanfriend2"
+    assert re.fullmatch(r"abcdefghijklmnopq\d{3}", cloud.handle_try("abcdefghijklmnopqrst", 3, lambda: 0.5))
+    day = 86400
+    assert cloud.should_remind({}, 100 * day)
+    assert not cloud.should_remind({"declinedAt": 98 * day}, 100 * day)
+    assert cloud.should_remind({"declinedAt": 90 * day}, 100 * day)
+    assert not cloud.should_remind({"declinedAt": 90 * day}, 100 * day, True)
+    assert not cloud.should_remind({"lastShown": 10 * day, "reminders": 4}, 100 * day)
+    assert not cloud.should_remind({"member": True}, 100 * day)
+
+
+def test_first_sign_in_without_a_profile_offers_the_community(data_dir, monkeypatch):
+    app, c, fake = _welcome_app(data_dir, monkeypatch)
+    tok, r = _sign_in(c)
+    assert r.status_code == 302 and "/welcome?next=" in r.headers["Location"]
+    page = html.unescape(c.get(r.headers["Location"]).get_data(as_text=True))
+    assert "Welcome to The Holy Bible" in page and "Join the Community" in page and "Not now" in page
+    assert "Nathan Friend" in page and "@nathanfriend" in page and "See how the app works" in page
+    # One tap: the suggested @handle is taken, so a number goes on the end.
+    r = c.post("/welcome/join", data={"csrf_token": tok, "name": "Nathan Friend", "handle": "nathanfriend",
+                                       "suggested": "nathanfriend", "next": "/read/43/3"})
+    done = html.unescape(r.get_data(as_text=True))
+    assert "You're in" in done and "@nathanfriend2" in done and "Find friends" in done and "Start reading" in done
+    assert fake.tried == ["nathanfriend", "nathanfriend2"]
+    # A handle typed by hand isn't changed behind their back.
+    r = c.post("/welcome/join", data={"csrf_token": tok, "name": "N", "handle": "nathanfriend", "suggested": "other", "next": "/"})
+    assert "is taken" in html.unescape(r.get_data(as_text=True))
+    # Signed in again later: a member goes straight on.
+    _, r = _sign_in(c)
+    assert r.headers["Location"].endswith("/read/43/3")
+
+
+def test_with_a_profile_sign_in_goes_straight_on(data_dir, monkeypatch):
+    app, c, fake = _welcome_app(data_dir, monkeypatch, profile={"name": "N", "handle": "n1"})
+    _, r = _sign_in(c)
+    assert r.headers["Location"].endswith("/read/43/3")
+
+
+def test_not_now_and_the_occasional_reminder(data_dir, monkeypatch):
+    import time as _time
+    from bible import cloud
+    app, c, fake = _welcome_app(data_dir, monkeypatch)
+    tok, r = _sign_in(c)
+    assert "/welcome" in r.headers["Location"]
+    c.get(r.headers["Location"])
+    r = c.post("/welcome/later", data={"csrf_token": tok, "next": "/read/43/3"})
+    assert r.headers["Location"].endswith("/read/43/3")
+    _, r = _sign_in(c)
+    assert r.headers["Location"].endswith("/read/43/3"), "the welcome shows once"
+    # Not in the same session as Not now, and not within a week.
+    assert "data-cm-remind" not in c.get("/read/43/3").get_data(as_text=True)
+    c2 = app.test_client()
+    _sign_in(c2)
+    assert "data-cm-remind" not in c2.get("/read/43/3").get_data(as_text=True)
+    real = _time.time
+    monkeypatch.setattr(cloud.time, "time", lambda: real() + 8 * 86400)
+    page = c2.get("/read/43/3").get_data(as_text=True)
+    assert "data-cm-remind" in page and "welcome.js" in page
+    tok2 = csrf(c2)
+    assert c2.post("/welcome/check", json={}, headers={"X-CSRF-Token": tok2}).get_json() == {"show": True}
+    assert c2.post("/welcome/check", json={}, headers={"X-CSRF-Token": tok2}).get_json() == {"show": False}, "once a week"
+    # One-tap Join from the card.
+    r = c2.post("/welcome/join", json={}, headers={"X-CSRF-Token": tok2}).get_json()
+    assert r["ok"] and r["profile"]["handle"] == "nathanfriend2"
+    monkeypatch.setattr(cloud.time, "time", lambda: real() + 30 * 86400)
+    assert "data-cm-remind" not in c2.get("/read/43/3").get_data(as_text=True), "members aren't reminded"
