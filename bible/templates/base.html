@@ -45,6 +45,7 @@
     {% if acct %}<span class="acct-badge" aria-hidden="true">{{ acct.email[:1]|upper }}</span><span class="acct-text">{{ acct.email }}</span>
     {% else %}{{ icon(ICONS.me) }}<span class="acct-text">Sign in</span>{% endif %}</a>
   {% endif %}
+  <a class="side-help" href="{{ url_for('main.help_page') }}">How to use The Holy Bible</a>
 </header>
 {% if desktop %}
 <div class="update-bar" id="update-bar" hidden role="status">
