@@ -109,7 +109,7 @@ export async function render(view, p, id, alive) {
   const finds = chNote && chNote.finds ? chNote.finds.length : 0;
   // A small marker on each verse an archaeological find relates to; tap it to read about the find.
   for (const f of (chNote && chNote.finds) || []) {
-    for (const v of f.verses || []) {
+    for (const v of (f.verses || []).slice(0, 1)) {
       const node = verseNodes.find((n) => +n.dataset.v === v);
       if (!node) continue;
       let box = node.querySelector(".find-marks");
