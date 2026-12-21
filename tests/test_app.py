@@ -1556,3 +1556,12 @@ def test_signed_out_menu_and_community_tab(data_dir, cloudfake):
     c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
     page = c.get("/read/43/3").get_data(as_text=True)
     assert ">Settings</span>" not in page and 'href="/devotionals"' in page
+
+
+def test_community_composer_starts_as_a_slim_row():
+    js = open(os.path.join(ROOT, "bible", "static", "community.js"), encoding="utf-8").read()
+    css = open(os.path.join(ROOT, "bible", "static", "community.css"), encoding="utf-8").read()
+    assert 'composer(function () { go(tab); }, me.profile.name)' in js
+    assert 'el("button.cm-pill", { type: "button", "aria-expanded": "false", "aria-controls": "cm-compose"' in js
+    assert 'form.hidden = true' in js and '"Cancel"' in js and "body.focus()" in js and "pill.focus()" in js
+    assert ".cm-compose[hidden], .cm-start[hidden] { display: none; }" in css and "min-height: 44px" in css
