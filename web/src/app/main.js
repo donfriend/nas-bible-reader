@@ -32,6 +32,7 @@ const ROUTES = [
   [/^\/settings\/?$/, () => import("./views/settings.js"), (m, q) => ({ q })],
   [/^\/finds\/?$/, () => import("./views/finds.js"), (m, q) => ({ q })],
   [/^\/privacy\/?$/, () => import("./views/privacy.js"), () => ({})],
+  [/^\/help\/?$/, () => import("./views/help.js"), () => ({})],
   [/^\/community\/?$/, () => import("./views/community.js"), (m, q) => ({ q })],
   [/^\/signin\/?$/, () => import("./views/signin.js"), (m, q) => ({ mode: "in", q })],
   [/^\/signup\/?$/, () => import("./views/signin.js"), (m, q) => ({ mode: "up", q })],
