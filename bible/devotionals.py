@@ -107,6 +107,35 @@ def progress(uid):
             "percent": round(100 * len(done) / total) if total else 0}
 
 
+# ---------------------------------------------------------------- sharing
+# The same words as the website (web/src/app/devoshare.js). Links point at the public website so
+# they work for whoever receives them.
+SITE = "https://nas-bible-reader.pages.dev"
+
+
+def share_url(n=None):
+    return f"{SITE}/devotionals/the-turn" + (f"/day/{n}" if n else "")
+
+
+def share_journey(t):
+    return {"title": t["title"], "text": f"{t['title']}: {t['tagline']}. {t['subtitle']} By {t['author']}.", "url": share_url()}
+
+
+def share_progress(t, count):
+    total = len(t["days"])
+    what = f"all {total} days" if count >= total else f"{count} of {total} days"
+    verb = "I finished" if count >= total else "I’ve finished"
+    return {"title": t["title"], "text": f"{verb} {what} of {t['title']}, {t['tagline'].lower()}.", "url": share_url()}
+
+
+def share_day(t, d, done):
+    total = len(t["days"])
+    lead = (f"I just finished Day {d['day']} of {total} in {t['title']}" if done
+            else f"I’m on Day {d['day']} of {total} in {t['title']}")
+    return {"title": f"{t['title']}: Day {d['day']}",
+            "text": f"{lead}: “{d['title']}” (Proverbs {d['chapter']}). Today’s turn: {d['turn']}", "url": share_url(d["day"])}
+
+
 # ---------------------------------------------------------------- pages
 
 def _ref(text):
@@ -134,7 +163,8 @@ def _need():
 @bp.route("/devotionals")
 def hub():
     t = _need()
-    return render_template("devotionals.html", page="hub", t=t, pr=progress(auth.uid()))
+    pr = progress(auth.uid())
+    return render_template("devotionals.html", page="hub", t=t, pr=pr, share=share_journey(t))
 
 
 @bp.route("/devotionals/the-turn")
@@ -145,7 +175,9 @@ def overview():
     for i, start in enumerate(keys):
         end = keys[i + 1] - 1 if i + 1 < len(keys) else len(t["days"])
         parts.append((t["parts"][str(start)], start, [d for d in t["days"] if start <= d["day"] <= end]))
-    return render_template("devotionals.html", page="turn", t=t, parts=parts, pr=progress(auth.uid()))
+    pr = progress(auth.uid())
+    return render_template("devotionals.html", page="turn", t=t, parts=parts, pr=pr,
+                           share=share_journey(t), share_pr=share_progress(t, pr["count"]))
 
 
 @bp.route("/devotionals/the-turn/<any(begin, end):which>")
@@ -175,7 +207,8 @@ def day(n):
     return render_template("devotionals.html", page="day", t=t, d=d, n=n, rec=rec, step=step, steps=STEPS,
                            key=STEPS[step - 1][0], verses=verses, part=_part(t, n), pr=progress(auth.uid()),
                            key_ref=_ref(d["keyVerse"]["ref"]), jesus_ref=_ref(d["jesus"]["ref"]),
-                           next_day=t["days"][n] if n < len(t["days"]) else None)
+                           next_day=t["days"][n] if n < len(t["days"]) else None,
+                           share=share_day(t, d, bool(rec["done"])), share_done=share_day(t, d, True))
 
 
 @bp.route("/devotionals/the-turn/day/<int:n>", methods=["POST"])

@@ -1423,6 +1423,50 @@ def test_devotionals_hub_and_the_turn_are_open_but_saving_needs_an_account(turn_
     assert "2 of 31 days complete" in c.get("/devotionals/the-turn").get_data(as_text=True)
 
 
+def test_sharing_the_turn_and_day_1_narration(turn_dir, cloudfake):
+    import html
+    app = create_app({"DATA_DIR": str(turn_dir), "TESTING": True, "SECRET_KEY": "test", "REQUIRE_ACCOUNT": True})
+    c = app.test_client()
+    site = "https://nas-bible-reader.pages.dev/devotionals/the-turn"
+    # Signed out: Share only (no posting), on the hub, the overview and each day.
+    hub = c.get("/devotionals").get_data(as_text=True)
+    assert "Share this devotional" in hub and f'data-url="{site}"' in hub and "data-devo-post" not in hub
+    over = c.get("/devotionals/the-turn").get_data(as_text=True)
+    assert "Share this devotional" in over and "Share my progress" not in over and "devoshare.js" in over
+    day3 = c.get("/devotionals/the-turn/day/3").get_data(as_text=True)
+    assert "Share this day" in day3 and f'data-url="{site}/day/3"' in day3
+    assert "Listen to today" in day3 and "day-03.mp3" in day3          # every day now has its narration
+    assert "in the reader</a></div>" not in c.get("/devotionals/the-turn/day/3?step=2").get_data(as_text=True)
+    # Day 1 has Nathan's narration, served from this app.
+    day1 = html.unescape(c.get("/devotionals/the-turn/day/1").get_data(as_text=True))
+    assert "Listen to today’s devotional" in day1 and 'src="/static/audio/devotionals/the-turn/day-01.mp3"' in day1
+    assert 'preload="none"' in day1 and "introduction to The Turn" in day1
+    r = c.get("/static/audio/devotionals/the-turn/day-01.mp3")
+    assert r.status_code == 200 and r.content_length > 1_000_000
+    r.close()
+    # Signed in, after finishing a day: Post to friends, and Share my progress.
+    tok = re.search(r'name="csrf-token" content="([^"]+)"', day3).group(1)
+    c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
+    c.post("/devotionals/the-turn/day/3", data={"csrf_token": tok, "step": "6", "done": "1"})
+    done = html.unescape(c.get("/devotionals/the-turn/day/3?step=6").get_data(as_text=True))
+    assert "data-devo-post" in done and "I just finished Day 3 of 31 in The Turn" in done
+    over = html.unescape(c.get("/devotionals/the-turn").get_data(as_text=True))
+    assert "Share my progress" in over and "I’ve finished 1 of 31 days of The Turn" in over
+
+
+def test_day_1_text_matches_the_narration():
+    with open(os.path.join(ROOT, "bible", "data", "devotionals", "the-turn.json"), encoding="utf-8") as f:
+        t = json.load(f)
+    d1 = t["days"][0]
+    text = " ".join(d1["reflection"])
+    assert d1["audio"] == "/audio/devotionals/the-turn/day-01.mp3"
+    assert os.path.getsize(os.path.join(ROOT, "bible", "static", d1["audio"].lstrip("/"))) > 1_000_000
+    assert "So you’re never too far behind to start." in text and "“eat of the fruit of their own way.”" in text
+    for i, d in enumerate(t["days"], 1):
+        assert d["audio"] == "/audio/devotionals/the-turn/day-%02d.mp3" % i
+        assert os.path.getsize(os.path.join(ROOT, "bible", "static", d["audio"].lstrip("/"))) > 500_000
+
+
 def test_verse_tools_are_a_compact_icon_bar(client):
     page = client.get("/read/43/3", follow_redirects=True).get_data(as_text=True)
     assert 'class="ab-tools"' in page and 'class="ab-tool"' in page

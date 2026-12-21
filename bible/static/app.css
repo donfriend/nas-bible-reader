@@ -571,6 +571,16 @@ mark { background: var(--hl-yellow); color: inherit; padding: 0 1px; border-radi
 .turn-saved { display: inline-block; min-height: 1.4em; margin-top: 4px; }
 .turn-did { margin: 8px 0 4px; }
 .turn-finish { text-align: center; margin: 18px 0 4px; }
+/* sharing a devotional, a day or your progress; and a day's recorded narration */
+.devo-share { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.devo-share-btn { border-radius: var(--r-pill); padding: 6px 14px; font-size: 14px; }
+.turn-hero .devo-share, .turn-day > .devo-share, .devo-share-done .devo-share { justify-content: center; }
+.devo-share-progress { margin: 14px 0 0; }
+.devo-share-progress .devo-share { margin-top: 6px; }
+.devo-share-done { text-align: center; margin: 10px 0 4px; }
+.turn-audio { margin: 0 0 16px; text-align: center; }
+.turn-audio-player audio { width: 100%; max-width: 560px; }
+.turn-audio-player .hint { margin: 6px 0 0; }
 .turn-complete { min-width: 220px; }
 .turn-complete.is-done { background: var(--panel-2); color: var(--ink); border-color: var(--gold); }
 .turn-readbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
