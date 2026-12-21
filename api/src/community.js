@@ -12,6 +12,7 @@
 // comment on it; comments are plain text and follow the post's visibility and blocks.
 
 import { fail, int } from "./http.js";
+import { isAdmin, isBanned } from "./admin.js";
 
 const HANDLE = /^[a-z0-9_]{3,20}$/;
 const REPORTS_TO_HIDE = 3, POSTS_PER_DAY = 40, PAGE = 20;
@@ -20,10 +21,6 @@ export const REACTIONS = ["amen", "love", "praise", "encouraged"];   // one per 
 const ALL_REACTIONS = [...REACTIONS, "prayed"];                        // "I prayed" is separate
 const now = () => new Date().toISOString();
 
-function admins(env) {
-  return String(env.ADMIN_EMAILS || "").toLowerCase().split(/[\s,]+/).filter(Boolean);
-}
-const isAdmin = (env, user) => !!user.email && admins(env).includes(String(user.email).toLowerCase());
 
 export async function profileOf(env, userId) {
   return env.DB.prepare("SELECT user_id, handle, name FROM profiles WHERE user_id = ?1").bind(userId).first();
@@ -32,6 +29,7 @@ export async function profileOf(env, userId) {
 async function needProfile(env, user) {
   const p = await profileOf(env, user.id);
   if (!p) fail(409, "profile_required", "Choose a name and @handle first.");
+  if (await isBanned(env, user.id)) fail(403, "blocked", "Your Community access has been paused. Write to support@friendfamilyministries.org if you think this is a mistake.");
   return p;
 }
 
@@ -48,7 +46,7 @@ const pub = (p) => p && { handle: p.handle, name: p.name };
 // ---------- profile ----------
 export async function getProfile(env, user) {
   const p = await profileOf(env, user.id);
-  return { profile: pub(p), admin: isAdmin(env, user) };
+  return { profile: pub(p), admin: (await isAdmin(env, user)) };
 }
 
 export async function putProfile(env, user, body) {
@@ -197,7 +195,7 @@ export async function deletePost(env, user, id) {
   if (!pid || Number.isNaN(pid)) fail(400, "bad_id", "Unknown post.");
   const post = await env.DB.prepare("SELECT user_id FROM posts WHERE id = ?1").bind(pid).first();
   if (!post) fail(404, "not_found", "That post is gone.");
-  if (post.user_id !== user.id && !isAdmin(env, user)) fail(403, "not_yours", "You can only delete your own posts.");
+  if (post.user_id !== user.id && !(await isAdmin(env, user))) fail(403, "not_yours", "You can only delete your own posts.");
   await env.DB.batch([
     env.DB.prepare("DELETE FROM posts WHERE id = ?1").bind(pid),
     env.DB.prepare("DELETE FROM reactions WHERE post_id = ?1").bind(pid),
@@ -232,7 +230,7 @@ export async function feed(env, user, url) {
      WHERE p.id < ?2 AND ${where} ORDER BY p.id DESC LIMIT ${PAGE + 1}`
   ).bind(user.id, before).all();
   const more = results.length > PAGE;
-  const admin = isAdmin(env, user);
+  const admin = (await isAdmin(env, user));
   const posts = results.slice(0, PAGE).map((r) => {
     const reacted = String(r.mine || "").split(",").filter(Boolean);
     return {
@@ -294,7 +292,7 @@ export async function report(env, user, id, body) {
   await env.DB.prepare("INSERT OR IGNORE INTO reports (post_id, user_id, reason, created_at) VALUES (?1, ?2, ?3, ?4)")
     .bind(pid, user.id, String(body.reason || "").slice(0, 300), now()).run();
   const n = (await env.DB.prepare("SELECT count(*) AS n FROM reports WHERE post_id = ?1").bind(pid).first()).n;
-  if (n >= REPORTS_TO_HIDE || isAdmin(env, user)) await env.DB.prepare("UPDATE posts SET hidden = 1 WHERE id = ?1").bind(pid).run();
+  if (n >= REPORTS_TO_HIDE || (await isAdmin(env, user))) await env.DB.prepare("UPDATE posts SET hidden = 1 WHERE id = ?1").bind(pid).run();
   return { reported: true };
 }
 
@@ -305,7 +303,7 @@ export async function listComments(env, user, id, url) {
   await needProfile(env, user);
   const pid = postId(id);
   const post = await visiblePost(env, user, pid);
-  const admin = isAdmin(env, user);
+  const admin = (await isAdmin(env, user));
   const notBlocked = "c.user_id NOT IN (SELECT blocked FROM blocks WHERE blocker = ?2) AND c.user_id NOT IN (SELECT blocker FROM blocks WHERE blocked = ?2)";
   const base = `FROM comments c JOIN profiles pr ON pr.user_id = c.user_id WHERE c.post_id = ?1 AND c.deleted = 0 AND ${notBlocked}`;
   const total = (await env.DB.prepare(`SELECT count(*) AS n ${base}`).bind(pid, user.id).first()).n;
@@ -350,7 +348,7 @@ export async function deleteComment(env, user, id) {
   if (!cid || Number.isNaN(cid)) fail(400, "bad_id", "Unknown comment.");
   const c = await env.DB.prepare("SELECT c.user_id, p.user_id AS post_user FROM comments c JOIN posts p ON p.id = c.post_id WHERE c.id = ?1 AND c.deleted = 0").bind(cid).first();
   if (!c) fail(404, "not_found", "That comment is gone.");
-  if (c.user_id !== user.id && c.post_user !== user.id && !isAdmin(env, user)) fail(403, "not_yours", "You can only delete your own comments, or comments on your own posts.");
+  if (c.user_id !== user.id && c.post_user !== user.id && !(await isAdmin(env, user))) fail(403, "not_yours", "You can only delete your own comments, or comments on your own posts.");
   await env.DB.prepare("UPDATE comments SET deleted = 1 WHERE id = ?1").bind(cid).run();
   return { deleted: true };
 }

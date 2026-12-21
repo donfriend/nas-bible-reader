@@ -10,6 +10,7 @@ import { search } from "./search.js";
 import { requireUser } from "./auth.js";
 import { sync, summary, deleteAll, COLLECTIONS } from "./sync.js";
 import * as community from "./community.js";
+import * as admin from "./admin.js";
 
 const VERSION = "1.0.0";
 
@@ -49,6 +50,8 @@ function index(url) {
       "POST /v1/posts/{id}/react {kind: amen|love|praise|encouraged|prayed, on}": "React: one of 🙏 ❤️ 🙌 💪 per person (another switches it), and \"I prayed\" separately",
       "GET|POST /v1/posts/{id}/comments?last=&after=, DELETE /v1/comments/{id}": "Comments on a post",
       "GET /v1/notifications, POST /v1/notifications/seen": "Friend requests, and comments and reactions on your posts",
+      "GET /v1/devotionals/index.json, /v1/devotionals/{id}.json": "Published devotionals",
+      "/v1/admin/...": "Devotional Studio and account administration (Friend Family Ministries administrators only)",
     },
     collections: COLLECTIONS,
   };
@@ -124,9 +127,57 @@ async function route(request, env, url) {
     fail(405, "method", "That isn't allowed here.");
   }
 
+  // ---------- published devotionals ----------
+  if (p.startsWith("/v1/devotionals/")) {
+    if (m !== "GET" && m !== "HEAD") fail(405, "method", "Use GET.");
+    const r = await admin.publicDevotional(env, request, p);
+    if (r.response) return r.response;
+    return json(r.body, 200, r.headers);
+  }
+
+  // ---------- Devotional Studio and administration ----------
+  if (p === "/v1/admin" || p.startsWith("/v1/admin/")) return json(await adminRoute(request, env, url, p, m), 200, NO_STORE);
+
   // Anything else under /v1 is a static content file; the assets layer answers it before this
   // Worker runs, so reaching here means it doesn't exist.
   fail(404, "not_found", "There's nothing at that address. See /v1 for what's available.");
+}
+
+async function adminRoute(request, env, url, p, m) {
+  const user = await requireUser(env, request);
+  const sub = p.slice("/v1/admin".length) || "/";
+  if (sub === "/me" && m === "GET") return { admin: await admin.isAdmin(env, user), email: user.email, setup: admin.setupState(env) };
+  const me = await admin.requireAdmin(env, user);
+  const body = () => readJson(request, 2 * 1024 * 1024);
+  let mm;
+  if (sub === "/devotionals" && m === "GET") return admin.listDevotionals(env);
+  if (sub === "/devotionals/import" && m === "POST") return admin.importFromSite(env, me, await body());
+  if (sub === "/devotionals/order" && m === "POST") return admin.reorder(env, me, await body());
+  if ((mm = /^\/devotionals\/([a-z0-9-]{2,60})$/.exec(sub))) {
+    if (m === "GET") return admin.getDevotional(env, mm[1]);
+    if (m === "POST") return admin.saveDevotional(env, me, mm[1], await body());
+    if (m === "DELETE") return admin.deleteDevotional(env, me, mm[1]);
+  }
+  if ((mm = /^\/devotionals\/([a-z0-9-]{2,60})\/(publish|unpublish|restore)$/.exec(sub)) && m === "POST") {
+    if (mm[2] === "publish") return admin.publishDevotional(env, me, mm[1]);
+    if (mm[2] === "unpublish") return admin.unpublishDevotional(env, me, mm[1]);
+    return admin.restoreVersion(env, me, mm[1], await body());
+  }
+  if ((mm = /^\/devotionals\/([a-z0-9-]{2,60})\/versions\/(\d+)$/.exec(sub)) && m === "GET") return admin.getVersion(env, mm[1], +mm[2]);
+  if (sub === "/users" && m === "GET") return admin.listUsers(env, me, url);
+  if ((mm = /^\/users\/([^/]+)$/.exec(sub))) {
+    const id = decodeURIComponent(mm[1]);
+    if (m === "GET") return admin.getUser(env, me, id);
+    if (m === "DELETE") return admin.deleteUser(env, me, id, Object.fromEntries(url.searchParams));
+  }
+  if ((mm = /^\/users\/([^/]+)\/(ban|unban)$/.exec(sub)) && m === "POST")
+    return admin.banUser(env, me, decodeURIComponent(mm[1]), await body(), mm[2] === "ban");
+  if ((mm = /^\/posts\/(\d+)$/.exec(sub)) && m === "DELETE") return admin.deletePostAsAdmin(env, me, mm[1]);
+  if (sub === "/moderators" && m === "GET") return admin.moderators(env);
+  if (sub === "/moderators" && m === "POST") return admin.grant(env, me, await body());
+  if ((mm = /^\/moderators\/([^/]+)$/.exec(sub)) && m === "DELETE") return admin.revoke(env, me, decodeURIComponent(mm[1]));
+  if (sub === "/audit" && m === "GET") return admin.auditLog(env, url);
+  fail(404, "not_found", "There's nothing at that address.");
 }
 
 export default {
