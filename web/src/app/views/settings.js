@@ -45,7 +45,7 @@ export async function render(view) {
     Object.entries(meta.translations).map(([k, v]) => el("option", { value: k, selected: k === prefs.get("translation", "kjv") }, v[0])));
 
   clear(view, el("h1.page-title", "Settings"), el("p.help-link", el("a.btn", { href: "/help" }, "How to use The Holy Bible"), " ", el("button", { type: "button", "data-tour-start": "" }, "Take the tour"), " ",
-    el("a", { href: "/terms" }, "Terms and disclosures"), " · ", el("a", { href: "/privacy" }, "Privacy")), el("div.settings-grid",
+    el("a", { href: "/community?edit=1" }, "Community profile"), " · ", el("a", { href: "/terms" }, "Terms and disclosures"), " · ", el("a", { href: "/privacy" }, "Privacy")), el("div.settings-grid",
     el("div.settings-col",
       el("section.panel",
         el("h2", "Display"),

@@ -71,7 +71,7 @@ const MODE_SKIP = /^\/(community|signin|signup|forgot|reset-password|account)(\/
 function lastBible() { try { return localStorage.getItem("nbr.lastBible") || "/"; } catch (e) { return "/"; } }
 function buildModes() {
   if ($(".modes")) return;
-  const tab = (mode, href, ic, label) => el("a.mode", { href, role: "tab", "data-mode": mode }, icon(ic), el("span.mode-label", label));
+  const tab = (mode, href, ic, label) => el("a.mode", { href, role: "tab", "data-mode": mode, "aria-label": label, title: label }, icon(ic), el("span.mode-label", label));
   const box = el("div.modes", { role: "tablist", "aria-label": "Switch between the Bible and Community" },
     tab("bible", "/", "read", "Bible"), tab("community", "/community", "people", "Community"));
   box.addEventListener("click", (e) => {

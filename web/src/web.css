@@ -218,3 +218,11 @@ button[disabled][aria-disabled="true"] { cursor: not-allowed; }
   .st-dl { grid-template-columns: 1fr; }
   .st-row { flex-direction: column; align-items: flex-start; }
 }
+
+/* Phones: the Bible/Community switch shows icons only, so the bell and account fit on one row. */
+@media (max-width: 760px) {
+  .modes .mode-label { display: none; }
+  .modes { flex: 0 1 auto; max-width: 160px; }
+  .modes .mode { padding: 0 16px; }
+  .modes a.mode.has-dot::after { top: 5px; right: 8px; }
+}
