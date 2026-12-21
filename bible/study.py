@@ -226,7 +226,7 @@ def import_data(uid, payload):
     except (ValueError, UnicodeDecodeError):
         raise ValueError("That file isn't a valid export (JSON could not be read).")
     if not isinstance(data, dict) or data.get("app") != "nas-bible-reader":
-        raise ValueError("That file isn't a NAS Bible Reader export.")
+        raise ValueError("That file isn't a Holy Bible export.")
     counts = {"bookmarks": 0, "highlights": 0, "notes": 0, "plans": 0}
     con = db.study()
 

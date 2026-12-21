@@ -20,7 +20,8 @@ import socket
 import sys
 import threading
 
-APP_NAME = "NAS Bible Reader"
+APP_NAME = "NAS Bible Reader"  # folder and update name; keep it so data and updates still work
+WINDOW_TITLE = "The Holy Bible"
 PREFERRED_PORT = 47321  # fixed so settings and sign-in survive restarts
 
 HERE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -124,11 +125,11 @@ def main(argv=None):
     webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = True
     if error:
         from html import escape
-        webview.create_window(APP_NAME, html=ERROR_PAGE.format(
-            title=APP_NAME, error=escape(str(error)),
+        webview.create_window(WINDOW_TITLE, html=ERROR_PAGE.format(
+            title=WINDOW_TITLE, error=escape(str(error)),
             log=escape(os.path.join(data_dir, "logs", "app.log"))), width=720, height=480)
     else:
-        window = webview.create_window(APP_NAME, url, width=1180, height=900, min_size=(420, 520),
+        window = webview.create_window(WINDOW_TITLE, url, width=1180, height=900, min_size=(420, 520),
                                        text_select=True, background_color="#F4F0E6")
         # Lets the updater close the app once the new version is ready to install.
         flask_app.config["QUIT_HOOK"] = window.destroy

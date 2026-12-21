@@ -823,7 +823,7 @@ def strongs_status():
 @bp.route("/manifest.webmanifest")
 def manifest():
     body = {
-        "name": "NAS Bible Reader", "short_name": "Bible", "start_url": "/",
+        "name": "The Holy Bible", "short_name": "Bible", "start_url": "/",
         "display": "standalone", "background_color": "#f4f0e6", "theme_color": "#493923",
         "icons": [{"src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png"},
                   {"src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png"},

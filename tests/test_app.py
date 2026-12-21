@@ -1280,3 +1280,12 @@ def test_community_needs_an_account_and_passes_calls_through(data_dir, cloudfake
     assert c.get("/api/community/sync").status_code == 404           # only community calls pass through
     r = c.post("/api/community/posts", json={"kind": "text"})        # no CSRF token
     assert r.status_code in (400, 403)
+
+
+def test_tab_title_says_the_holy_bible(client):
+    import re
+    home = client.get("/", follow_redirects=True).get_data(as_text=True)
+    assert re.search(r"<title>(.*?)</title>", home).group(1).endswith("The Holy Bible")
+    assert "NAS Bible Reader" not in re.search(r"<title>(.*?)</title>", home).group(1)
+    finds = client.get("/finds").get_data(as_text=True)
+    assert "<title>Archaeology · The Holy Bible</title>" in finds or "· The Holy Bible</title>" in finds
