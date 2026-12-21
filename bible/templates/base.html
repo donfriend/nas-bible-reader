@@ -21,7 +21,7 @@
 <style>
 /* Computers: Help sits low in the side menu with the account button at its foot; the bell sits at the top right of the page. */
 @media (min-width: 1100px) {
-  .top .acct { margin-top: 8px; }
+  .top .acct { margin-top: auto; }
   .top .notif-bell { position: fixed; top: 14px; right: 22px; z-index: 40; color: var(--ink); background: var(--panel); border: 1px solid var(--line, #e2ddd3); box-shadow: var(--shadow-1); }
   .top .notif-bell:hover { background: var(--panel-2); color: var(--ink); }
   .top .notif-bell .notif-badge { box-shadow: 0 0 0 2px var(--panel); }
@@ -52,7 +52,7 @@
     {% if signed_in %}<a href="{{ url_for('main.plan_list') }}" {% if request.endpoint in ('main.plan_list','main.plan_detail') %}aria-current="page"{% endif %}>{{ icon(ICONS.plans) }}<span>Plans</span></a>{% endif %}
     <a href="{{ url_for('main.settings') }}" {% if request.endpoint == 'main.settings' %}aria-current="page"{% endif %} title="Settings{% if user and signed_in %} · {{ user.name }}{% endif %}">{% if user and signed_in %}{{ icon(ICONS.me) }}<span>{{ user.name }}</span>{% else %}{{ icon(ICONS.gear) }}<span>Settings</span>{% endif %}</a>
   </nav>
-  <a class="side-help" href="{{ url_for('main.help_page') }}">How to use Gather Bible</a>
+  <a class="side-help" href="{{ url_for('main.help_page') }}" title="How to use Gather Bible" {% if request.endpoint == 'main.help_page' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span>Help</span></a>
   {% if user %}{% set acct = cloud_account() %}
   <a class="acct" href="{{ url_for('cloud.page') }}" data-acct{% if acct %} data-cloud="{{ acct.email }}"{% endif %} {% if request.endpoint == 'cloud.page' %}aria-current="page"{% endif %}
      title="{% if acct %}Signed in as {{ acct.email }}{% else %}Sign in to sync your notes{% endif %}">

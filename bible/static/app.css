@@ -370,9 +370,11 @@ html.xm-open, html.xm-open body, html.hm-open, html.hm-open body { overflow: hid
 .rn-body p { margin: 0 0 10px; line-height: 1.55; }
 .rn-body h3 { font-size: 16px; margin: 14px 0 6px; }
 @media (max-width: 600px) {
-  .xmodal, .hmodal { padding: 0; align-items: flex-end; }
-  .xmodal-box, .hmodal-box { width: 100%; max-height: 88vh; max-height: 88dvh; border-radius: 18px 18px 0 0; }
-  .hmodal-box { max-height: 90vh; max-height: 90dvh; }
+  /* A card that floats just above the bottom menu, rounded all round, with a little space on each side. */
+  .xmodal, .hmodal { padding: 8px 8px calc(72px + env(safe-area-inset-bottom)); align-items: flex-end; }
+  .xmodal-box, .hmodal-box { width: 100%; max-height: calc(100dvh - 96px - env(safe-area-inset-bottom)); border-radius: 18px; }
+  .hmodal-box { max-height: calc(100dvh - 96px - env(safe-area-inset-bottom)); }
+  .xmodal-foot { padding-bottom: 14px; }
   .xmodal-box::before, .hmodal-box::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 8px auto 0; }
   .xmodal-foot { text-align: center; }
   .xmodal-foot .btn { display: flex; width: 100%; }
@@ -817,6 +819,7 @@ mark { background: var(--hl-yellow); color: inherit; padding: 0 1px; border-radi
 .ev-style { min-height: 36px; padding: 6px 12px; font-size: 14px; border-radius: var(--r-pill); }
 .ev-style[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
 .ev-foot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.xmodal-foot:empty, .xmodal-foot:not(:has(> :not([hidden]))) { display: none; }
 
 /* read aloud */
 .verse.speaking { background: var(--target); border-radius: var(--r-sm); box-shadow: inset 3px 0 0 var(--gold); }
@@ -1219,11 +1222,14 @@ a.ch-chip { text-decoration: none; color: inherit; }
 .welcome-list li { margin: 4px 0; }
 .welcome-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 @media (max-width: 600px) { .help-toc ol { columns: 1; } .welcome-card { padding: 14px 16px; } }
-/* "How to use" link at the foot of the side menu (computers; phones reach it from Settings and the ⋯ menu). */
+/* "Help" sits right under the side menu's links (computers; phones reach it from Settings and the ⋯ menu). */
 .side-help { display: none; }
 @media (min-width: 1100px) {
-  .side-help { display: block; margin-top: auto; padding: 8px 12px; font-size: 13px; color: rgba(255, 255, 255, .72); text-decoration: none; }
-  .side-help:hover { color: #fff; text-decoration: underline; }
+  .side-help { display: flex; align-items: center; gap: 8px; margin-top: -16px; padding: 10px 12px; min-height: 40px; border-radius: var(--r-sm);
+    font-size: 15px; font-weight: 500; color: rgba(239, 232, 220, .72); text-decoration: none; }
+  .side-help:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+  .side-help[aria-current="page"] { background: rgba(255, 255, 255, .16); color: #fff; }
+  .side-help svg { width: 20px; height: 20px; flex: none; }
 }
 /* ---------- joining the Community: welcome after the first sign-in, and the occasional reminder ---------- */
 .cm-welcome-box { text-align: left; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-lg, 14px); padding: 16px 18px; margin: 18px 0 6px; }
