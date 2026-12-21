@@ -1580,7 +1580,7 @@ def test_overcoming_anxiety_devotional(tmp_path, cloudfake):
 
     hub = html.unescape(c.get("/devotionals").get_data(as_text=True))
     assert hub.index("The Turn") < hub.index("Overcoming Anxiety") < hub.index("Spurgeon")
-    assert 'href="/devotionals/overcoming-anxiety"' in hub and "All 7 days" in hub and "All 31 days" in hub
+    assert 'href="/devotionals/overcoming-anxiety"' in hub and ">7 days<" in hub and "All 31 days" in hub
     over = html.unescape(c.get("/devotionals/overcoming-anxiety").get_data(as_text=True))
     assert over.count('href="/devotionals/overcoming-anxiety/day/') >= 7 and "Psalm 55:1–8" in over
     assert "Why this journey" not in over and "After Day" not in over
@@ -1672,3 +1672,67 @@ def test_offline_uses_the_saved_copy_then_the_bundled_devotionals(data_dir, monk
     app3 = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "test", "DEVOTIONALS_REMOTE": True})
     hub = html.unescape(app3.test_client().get("/devotionals").get_data(as_text=True))
     assert "Be Still" not in hub and "The Turn" in hub and "Overcoming Anxiety" in hub   # nothing saved: bundled
+
+
+# ---------------------------------------------------------------- the devotional library
+
+def test_library_hub_groups_devotionals_and_shows_the_classics(turn_dir):
+    import html
+    from bible import devotionals as dv
+    app = create_app({"DATA_DIR": str(turn_dir), "TESTING": True, "SECRET_KEY": "test"})
+    c = app.test_client()
+    hub = html.unescape(c.get("/devotionals").get_data(as_text=True))
+    assert hub.index("The Turn") < hub.index("Overcoming Anxiety") < hub.index("devos-sechead\">Classics<")
+    assert hub.index("devos-sechead\">Classics<") < hub.index("Daily Light on the Daily Path") < hub.index("Faith’s Checkbook") < hub.index("Spurgeon’s Morning")
+    assert "Samuel Bagster &amp; Sons, 1875" in c.get("/devotionals").get_data(as_text=True)
+    # Grouping and seasons follow the website's rules.
+    its = [{"t": {"id": "the-turn"}}, {"t": {"id": "grief", "category": "Topics"}}, {"t": {"id": "advent", "category": "Seasons"}},
+           {"t": {"id": "john", "category": "Bible journeys"}}, {"t": {"id": "x", "category": "Odd"}}]
+    assert [n for n, _ in dv.group_library(its)] == ["Featured", "Topics", "Seasons", "Bible journeys"]
+    assert [i["t"]["id"] for i in dv.group_library(its)[0][1]] == ["the-turn", "x"]
+    import datetime as d
+    assert dv.easter(2027) == d.date(2027, 3, 28) and dv.easter(2026) == d.date(2026, 4, 5)
+    assert dv.in_season({"id": "advent"}, d.date(2026, 12, 21)) and not dv.in_season({"id": "advent"}, d.date(2026, 12, 26))
+    assert dv.in_season({"id": "holy-week"}, d.date(2027, 3, 25)) and dv.in_season({"id": "fresh-start"}, d.date(2027, 1, 3))
+    assert not dv.in_season({"id": "grief"}, d.date(2027, 1, 3))
+
+
+def test_daily_classics_read_by_date_with_morning_and_evening(turn_dir):
+    import html
+    from bible import devotionals as dv
+    app = create_app({"DATA_DIR": str(turn_dir), "TESTING": True, "SECRET_KEY": "test"})
+    c = app.test_client()
+    page = html.unescape(c.get("/devotionals/daily-light?date=07-04&part=evening").get_data(as_text=True))
+    assert "July 4" in page and "Morning</a>" in page and 'aria-selected="true" aria-current="page">Evening' in page
+    assert "Jesus Christ the righteous" in page and "date=07-03" in page and "date=07-05" in page
+    leap = html.unescape(c.get("/devotionals/faiths-checkbook?m=2&d=29").get_data(as_text=True))
+    assert "February 29" in leap and "date=03-01" in leap and "<h2>" in leap
+    assert "Back to today" in leap
+    assert c.get("/devotionals/faiths-checkbook/day/1").status_code == 404      # not a guided journey
+    assert c.get("/devotionals/daily-light/begin").status_code == 404
+    assert dv.step_key("12-31", 1) == "01-01" and dv.step_key("03-01", -1) == "02-29" and not dv.valid_key("02-30")
+    for name in ("daily-light", "faiths-checkbook"):          # every day of the year is there
+        assert sum(len(dv.daily_month(name, f"{m:02d}")) for m in range(1, 13)) == 366
+    assert dv.valid_month({"01": {"verse": {"ref": "Ps 1:1", "text": "Blessed"}, "paragraphs": ["x"]}})
+    assert not dv.valid_month({"01": {"paragraphs": [1]}}) and not dv.valid_month({"1x": {}})
+    assert dv.valid({"id": "z", "type": "daily", "title": "Z", "author": "A"}, "z") and not dv.valid({"id": "z", "type": "daily"}, "z")
+
+
+def test_devotional_search_matching_and_hub_filters(turn_dir):
+    import html
+    from bible import devotionals as dv
+    anx = {"id": "overcoming-anxiety", "title": "Overcoming Anxiety", "tags": ["anxiety", "worry", "fear"],
+           "days": [{"title": "The Dread Before Anything Happens", "theme": "Naming the fear honestly"}]}
+    adv = {"id": "advent", "title": "Advent", "category": "Seasons", "tags": ["christmas", "nativity"]}
+    for q in ("worry", "worried", "worrying", "WORRIES", "anx", "dread", "honest", ""):
+        assert dv.matches(anx, q), q
+    assert dv.matches(adv, "Christmas") and dv.matches(adv, "Chrïstmas") and dv.matches(adv, "nativity seasons")
+    assert not dv.matches(adv, "worry") and not dv.matches(anx, "christmas")
+    assert dv.stem("praying") == "pray" and dv.fold("Nathan’s Café") == "nathans cafe"
+    app = create_app({"DATA_DIR": str(turn_dir), "TESTING": True, "SECRET_KEY": "test"})
+    hub = html.unescape(app.test_client().get("/devotionals").get_data(as_text=True))
+    assert 'class="devos-search"' in hub and "devosearch.js" in hub and "No devotionals match." in hub
+    for name in ("All", "Featured", "Topics", "Seasons", "Bible journeys", "Classics"):
+        assert f'data-section="{name}" aria-pressed' in hub
+    assert 'data-section="Featured" data-words="overcoming overcom anxiety' in hub and " worry " in hub
+    assert 'data-section="Classics" data-words="daily light on the path' in hub
