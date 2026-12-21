@@ -136,7 +136,15 @@ button[disabled][aria-disabled="true"] { cursor: not-allowed; }
 .notif-badge { position: absolute; top: -3px; right: -3px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #d64545; color: #fff;
   font: 700 11.5px/19px var(--sans); text-align: center; box-shadow: 0 0 0 2px #15110d; }
 .notif-badge[hidden] { display: none; }
-@media (min-width: 1100px) { .notif-bell { align-self: flex-start; margin-top: auto; } .notif-bell:not([hidden]) + .acct { margin-top: 0; } }
+/* Computers: the bell sits at the top right of the page; the side menu keeps Help, the desktop app and the account at its foot. */
+@media (min-width: 1100px) {
+  .notif-bell { position: fixed; top: 14px; right: 22px; z-index: 40; color: var(--ink); background: var(--panel); border: 1px solid var(--line, #e2ddd3); box-shadow: var(--shadow-1); }
+  .notif-bell:hover { background: var(--panel-2); color: var(--ink); }
+  .notif-bell .notif-badge { box-shadow: 0 0 0 2px var(--panel); }
+  body:has(.notif-bell:not([hidden])) main { padding-top: 66px; }
+  .top .acct { margin-top: 8px; }
+  .get-desktop { margin-top: 4px; }
+}
 @media (max-width: 760px) { .notif-bell { width: 36px; height: 36px; border: 0; } }
 .modes a.mode { position: relative; }
 .modes a.mode.has-dot::after { content: ""; position: absolute; top: 6px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: #d64545; box-shadow: 0 0 0 2px #15110d; }
