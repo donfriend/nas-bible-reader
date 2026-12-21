@@ -774,3 +774,18 @@
     navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
   }
 })();
+
+// If this profile's sign-in runs out while a page is open, go back to the sign-in page.
+(function () {
+  if (location.pathname.indexOf("/account") === 0 || location.pathname.indexOf("/profiles") === 0) return;
+  function check() {
+    fetch("/api/account/expired", { headers: { Accept: "application/json" }, credentials: "same-origin" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.expired) location.replace("/account?expired=1&next=" + encodeURIComponent(location.pathname + location.search));
+      })
+      .catch(function () {});
+  }
+  setInterval(function () { if (document.visibilityState === "visible") check(); }, 60000);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") check(); });
+})();

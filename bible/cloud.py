@@ -177,6 +177,7 @@ def sign_in(uid, email, password):
         _save_session(con, uid, d, email)
     finally:
         con.close()
+    _clear_expired(uid)
 
 
 def sign_up(uid, email, password):
@@ -188,6 +189,7 @@ def sign_up(uid, email, password):
         _save_session(con, uid, d, email)
     finally:
         con.close()
+    _clear_expired(uid)
     return ""
 
 
@@ -196,6 +198,7 @@ def forgot(email):
 
 
 def sign_out(uid):
+    _clear_expired(uid)
     con = _connect()
     try:
         row = account(uid, con)
@@ -219,13 +222,34 @@ def _token(con, uid):
         return row["access_token"]
     try:
         d = _auth("token?grant_type=refresh_token", {"refresh_token": row["refresh_token"]})
+    except Offline:
+        return None   # offline: stay signed in; changes wait here until the next sync
     except CloudError:
-        con.execute("UPDATE cloud_accounts SET error=? WHERE user_id=?",
-                    ("Your sign-in expired. Please sign in again.", uid))
-        con.commit()
+        _expire(con, uid)
         return None
     _save_session(con, uid, d, row["email"])
     return d["access_token"]
+
+
+def _expire(con, uid):
+    """The sign-in ran out (the server turned it down): sign this profile out here and send it
+    back to the sign-in page on its next page view. Notes on this computer are kept."""
+    con.execute("DELETE FROM cloud_accounts WHERE user_id=?", (uid,))
+    con.execute("DELETE FROM cloud_seen WHERE user_id=?", (uid,))
+    con.commit()
+    st = db.study()
+    st.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, '1')", (f"cloud_expired:{uid}",))
+    st.commit()
+
+
+def expired(uid):
+    return bool(db.study().execute("SELECT 1 FROM app_settings WHERE key=?", (f"cloud_expired:{uid}",)).fetchone())
+
+
+def _clear_expired(uid):
+    st = db.study()
+    st.execute("DELETE FROM app_settings WHERE key=?", (f"cloud_expired:{uid}",))
+    st.commit()
 
 
 # ---------------------------------------------------------------- local records
@@ -426,9 +450,8 @@ def sync(uid):
             body = {"since": cursor, "changes": changes if first else {}}
             status, d = _http("POST", API + "/v1/sync", body, {"Authorization": "Bearer " + token})
             if status == 401:
-                con.execute("UPDATE cloud_accounts SET error=? WHERE user_id=?", ("Your sign-in expired. Please sign in again.", uid))
-                con.commit()
-                return "Please sign in again."
+                _expire(con, uid)
+                return "Your sign-in expired. Please sign in again."
             if status >= 400:
                 raise CloudError(_friendly(d))
             if first:
@@ -548,11 +571,13 @@ def first_run_prompt():
     """The first time a profile opens the app without an account, ask it to sign in (it can skip)."""
     if request.method != "GET" or not g.get("user") or request.path.startswith("/api/"):
         return None
-    if not current_app.config.get("CLOUD_PROMPT", not current_app.config.get("TESTING")):
-        return None
     if (request.endpoint or "") in PROMPT_SKIP or "text/html" not in (request.headers.get("Accept") or "text/html"):
         return None
     uid = g.user["id"]
+    if expired(uid) and not account(uid):   # a sign-in that ran out goes back to the sign-in page
+        return redirect(url_for("cloud.page", expired=1, next=request.full_path if request.path != "/" else None))
+    if not current_app.config.get("CLOUD_PROMPT", not current_app.config.get("TESTING")):
+        return None
     if account(uid) or _dismissed(uid):
         return None
     return redirect(url_for("cloud.page", first=1, next=request.full_path if request.path != "/" else None))
@@ -614,7 +639,8 @@ def page():
     mode = request.args.get("mode", "in")
     return render_template("account.html", acct=acct, mode=mode if mode in ("in", "up", "forgot") else "in",
                            first=bool(request.args.get("first")), next=request.args.get("next") or "",
-                           need=(request.args.get("need") or "")[:40], website=WEBSITE)
+                           need=(request.args.get("need") or "")[:40], website=WEBSITE,
+                           expired=bool(request.args.get("expired")) and not acct)
 
 
 def _form():
@@ -673,7 +699,15 @@ def forgot_post():
 @bp.post("/account/skip")
 def skip():
     _dismiss(g.user["id"])
+    _clear_expired(g.user["id"])
     return redirect(_safe_next(request.form.get("next")))
+
+
+@bp.get("/api/account/expired")
+def api_expired():
+    """Open pages ask this now and then, so an expired sign-in goes to the sign-in page right away."""
+    uid = g.user["id"] if g.get("user") else None
+    return {"expired": bool(uid) and expired(uid) and not account(uid)}
 
 
 @bp.post("/account/sync")
