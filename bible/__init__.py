@@ -15,7 +15,7 @@ from .refs import BOOKS, SHORT, format_ref
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
 
-__version__ = "2.18.0"
+__version__ = "2.18.1"
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 

@@ -18,6 +18,16 @@
 <script src="{{ url_for('static', filename='everyday.js', v=version) }}" defer></script>
 <script src="{{ url_for('static', filename='tour.js', v=version) }}" defer></script>
 <link rel="stylesheet" href="{{ url_for('static', filename='cm/community.css', v=version) }}">
+<style>
+/* Computers: Help sits low in the side menu with the account button at its foot; the bell sits at the top right of the page. */
+@media (min-width: 1100px) {
+  .top .acct { margin-top: 8px; }
+  .top .notif-bell { position: fixed; top: 14px; right: 22px; z-index: 40; color: var(--ink); background: var(--panel); border: 1px solid var(--line, #e2ddd3); box-shadow: var(--shadow-1); }
+  .top .notif-bell:hover { background: var(--panel-2); color: var(--ink); }
+  .top .notif-bell .notif-badge { box-shadow: 0 0 0 2px var(--panel); }
+  body:has(.notif-bell:not([hidden])) main { padding-top: 66px; }
+}
+</style>
 <script type="module" src="{{ url_for('static', filename='cm/boot.js', v=version) }}"></script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -42,13 +52,13 @@
     {% if signed_in %}<a href="{{ url_for('main.plan_list') }}" {% if request.endpoint in ('main.plan_list','main.plan_detail') %}aria-current="page"{% endif %}>{{ icon(ICONS.plans) }}<span>Plans</span></a>{% endif %}
     <a href="{{ url_for('main.settings') }}" {% if request.endpoint == 'main.settings' %}aria-current="page"{% endif %} title="Settings{% if user and signed_in %} · {{ user.name }}{% endif %}">{% if user and signed_in %}{{ icon(ICONS.me) }}<span>{{ user.name }}</span>{% else %}{{ icon(ICONS.gear) }}<span>Settings</span>{% endif %}</a>
   </nav>
+  <a class="side-help" href="{{ url_for('main.help_page') }}">How to use Gather Bible</a>
   {% if user %}{% set acct = cloud_account() %}
   <a class="acct" href="{{ url_for('cloud.page') }}" data-acct{% if acct %} data-cloud="{{ acct.email }}"{% endif %} {% if request.endpoint == 'cloud.page' %}aria-current="page"{% endif %}
      title="{% if acct %}Signed in as {{ acct.email }}{% else %}Sign in to sync your notes{% endif %}">
     {% if acct %}<span class="acct-badge" aria-hidden="true">{{ acct.email[:1]|upper }}</span><span class="acct-text">{{ acct.email }}</span>
     {% else %}{{ icon(ICONS.me) }}<span class="acct-text">Sign in</span>{% endif %}</a>
   {% endif %}
-  <a class="side-help" href="{{ url_for('main.help_page') }}">How to use Gather Bible</a>
 </header>
 {% if desktop %}
 <div class="update-bar" id="update-bar" hidden role="status">
