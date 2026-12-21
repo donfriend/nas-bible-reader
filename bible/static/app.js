@@ -158,9 +158,29 @@
     if (current) current.classList.remove("selected");
     current = el; el.classList.add("selected");
     $("#ab-ref").textContent = refText(el.dataset.v);
-    $("#ab-bm").textContent = el.classList.contains("is-bm") ? "★ Bookmarked" : "☆ Bookmark";
+    setBm(el.classList.contains("is-bm"));
     $("#ab-note").hidden = true; var wp = $("#ab-words-panel"); if (wp) wp.hidden = true;
+    hideColors();
     bar.hidden = false;
+    keepVisible(el);
+  }
+  function setBm(on) {
+    var b = $("#ab-bm"); if (!b) return;
+    b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on));
+    var l = $(".ab-lbl", b); if (l) l.textContent = on ? "Saved" : "Bookmark";
+  }
+  function hideColors() {
+    var c = $("#ab-colors"), m = $('[data-act="hl-menu"]');
+    if (c) c.hidden = true; if (m) m.setAttribute("aria-expanded", "false");
+  }
+  // When the bar floats over the text (narrow windows), keep the chosen verse above it.
+  function keepVisible(el) {
+    if (!bar || getComputedStyle(bar).position !== "fixed") return;
+    requestAnimationFrame(function () {
+      var top = bar.getBoundingClientRect().top, r = el.getBoundingClientRect();
+      if (r.bottom > top - 12) window.scrollBy(0, Math.min(r.bottom - top + 24, r.top - 80));
+      else if (r.top < 70) window.scrollBy(0, r.top - 90);
+    });
   }
   function closeBar() {
     if (!bar) return;
@@ -186,18 +206,22 @@
       if (act === "bookmark") {
         api("POST", "/api/bookmark", payload()).then(function (r) {
           el.classList.toggle("is-bm", r.saved);
-          $("#ab-bm").textContent = r.saved ? "★ Bookmarked" : "☆ Bookmark";
+          setBm(r.saved);
           toast(r.saved ? "Bookmarked " + refText(v) : "Bookmark removed");
         });
+      } else if (act === "hl-menu") {
+        var c = $("#ab-colors"); if (c) { c.hidden = !c.hidden; b.setAttribute("aria-expanded", String(!c.hidden)); }
+        $("#ab-note").hidden = true;
       } else if (act === "hl") {
         api("POST", "/api/highlight", payload({ color: b.dataset.color || null })).then(function (r) {
           el.className = el.className.replace(/\bhl-\w+/g, "").trim();
           if (r.color) el.classList.add("hl-" + r.color);
         });
+        hideColors();
       } else if (act === "note") {
         var n = notes[v] || { note: "", tags: "" };
         $("#note-text").value = n.note; $("#note-tags").value = (n.tags || "").split(",").filter(Boolean).join(" ");
-        $("#ab-note").hidden = false; var wp = $("#ab-words-panel"); if (wp) wp.hidden = true;
+        hideColors(); $("#ab-note").hidden = false; var wp = $("#ab-words-panel"); if (wp) wp.hidden = true;
         $("#note-text").focus();
       } else if (act === "note-cancel") {
         $("#ab-note").hidden = true;

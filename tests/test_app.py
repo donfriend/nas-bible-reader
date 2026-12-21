@@ -1338,3 +1338,10 @@ def test_offline_refresh_keeps_you_signed_in(client, app, monkeypatch):
         assert cloud.account(uid, con) is not None
         assert not cloud.expired(uid)
         con.close()
+
+
+def test_verse_tools_are_a_compact_icon_bar(client):
+    page = client.get("/read/43/3", follow_redirects=True).get_data(as_text=True)
+    assert 'class="ab-tools"' in page and 'class="ab-tool"' in page
+    assert "create a free account</a>" not in page.split('id="actionbar"')[1].split("</div>")[0]
+    assert 'data-act="copy"' in page and 'data-share-image' in page and 'data-act="link"' in page
