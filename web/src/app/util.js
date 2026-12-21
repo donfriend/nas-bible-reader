@@ -45,7 +45,7 @@ export function dayIndex(d = new Date()) {   // 0..365, Feb 29 = 59 every year (
   return Math.round((Date.UTC(2024, d.getMonth(), d.getDate()) - Date.UTC(2024, 0, 1)) / 86400000);
 }
 
-export function setTitle(t) { document.title = (t ? t + " · " : "") + "NAS Bible Reader"; }
+export function setTitle(t) { document.title = (t ? t + " · " : "") + "The Holy Bible"; }
 
 const SVG = "http://www.w3.org/2000/svg";
 const ICONS = {

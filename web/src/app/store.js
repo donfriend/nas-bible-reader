@@ -195,7 +195,7 @@ export function exportAll() {
 // Accepts this web app's own export and the desktop app's backup (Settings → Export, format 2).
 // Merges: an item that already exists for the same verse/plan is updated only if the backup is newer.
 export function importBackup(data) {
-  if (!data || typeof data !== "object" || data.app !== "nas-bible-reader") throw new Error("That isn't a NAS Bible Reader backup file.");
+  if (!data || typeof data !== "object" || data.app !== "nas-bible-reader") throw new Error("That isn’t a Holy Bible backup file.");
   const n = { bookmarks: 0, highlights: 0, notes: 0, plans: 0, prayer: 0, reading_days: 0 };
   const int = (x) => (Number.isInteger(+x) && +x > 0 ? +x : 0);
   const verse = (r) => {
