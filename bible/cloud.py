@@ -13,6 +13,7 @@ import datetime
 import hashlib
 import json
 import sqlite3
+import ssl
 import threading
 import time
 import urllib.error
@@ -100,7 +101,10 @@ def _http(method, url, body=None, headers=None):
         "Content-Type": "application/json", "Accept": "application/json",
         "User-Agent": "NAS-Bible-Reader-Desktop", **(headers or {})})
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        # The packaged app has no system certificate store of its own, so use the same
+        # certificate bundle as the updater; without it every call looked like "offline".
+        from .updater import _ssl_context
+        with urllib.request.urlopen(req, timeout=TIMEOUT, context=_ssl_context()) as r:
             raw = r.read()
             return r.status, (json.loads(raw) if raw else {})
     except urllib.error.HTTPError as e:
@@ -109,7 +113,11 @@ def _http(method, url, body=None, headers=None):
         except ValueError:
             payload = {}
         return e.code, payload
-    except (urllib.error.URLError, TimeoutError, OSError) as e:
+    except urllib.error.URLError as e:
+        if isinstance(getattr(e, "reason", None), ssl.SSLError):
+            raise CloudError("Couldn't make a secure connection to the sync service. Please update the app.") from e
+        raise Offline("Can't reach the internet right now.") from e
+    except (TimeoutError, OSError) as e:
         raise Offline("Can't reach the internet right now.") from e
 
 
