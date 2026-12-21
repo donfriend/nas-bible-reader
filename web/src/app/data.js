@@ -2,7 +2,7 @@
 const cache = new Map();
 export function json(path) {
   if (!cache.has(path)) {
-    const p = fetch("/data/" + path, { headers: { Accept: "application/json" } }).then((r) => {
+    const p = fetch("/data/" + path, { headers: { Accept: "application/json" }, cache: path.startsWith("devotionals/") ? "no-cache" : "default" }).then((r) => {
       if (!r.ok) throw new Error(r.status + " " + path);
       return r.json();
     });
