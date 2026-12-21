@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='community.css', v=version) }}">
 {% if acct %}
 <div id="community" data-website="https://nas-bible-reader.pages.dev"><p class="hint">Loading…</p></div>
+<script src="{{ url_for('static', filename='postlinks.js', v=version) }}" defer></script>
 <script src="{{ url_for('static', filename='community.js', v=version) }}" defer></script>
 {% else %}
 <div class="auth-wrap"><section class="panel auth-card">

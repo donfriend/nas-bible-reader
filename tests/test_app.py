@@ -1912,3 +1912,41 @@ def test_terms_page(client):
     assert not re.search(r"\b(AI|artificial intelligence|Claude|Anthropic|OpenAI|GPT)\b", body)
     assert 'href="/terms"' in client.get("/help").get_data(as_text=True)
     assert 'href="/terms"' in client.get("/settings").get_data(as_text=True)
+def test_community_comments_reactions_and_link_cards(data_dir, cloudfake):
+    from bible import cloud
+    seen = []
+    base = cloudfake.__call__
+
+    def fake(method, url, body=None, headers=None):
+        if "/v1/posts" in url or "/v1/comments" in url:
+            seen.append((method, url, body))
+            if url.endswith("/comments?last=3"):
+                return 200, {"post": 7, "total": 1, "comments": [{"id": 1, "body": "Amen", "author": {"handle": "don", "name": "Don"}}], "next": None}
+            return 200, {"ok": True}
+        return base(method, url, body, headers)
+    cloud._http = fake
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "test", "REQUIRE_ACCOUNT": True})
+    c = app.test_client()
+    tok = csrf(c)
+    c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
+    page = c.get("/community").get_data(as_text=True)
+    assert page.index("postlinks.js") < page.index("community.js")
+    # Comments and the new reactions pass through to the API.
+    assert c.get("/api/community/posts/7/comments?last=3").get_json()["total"] == 1
+    assert post_json(c, "/api/community/posts/7/comments", {"body": "Praying for you"}, tok).status_code == 200
+    assert seen[-1][0] == "POST" and seen[-1][1].endswith("/v1/posts/7/comments") and seen[-1][2]["body"] == "Praying for you"
+    assert c.delete("/api/community/comments/3", headers={"X-CSRF-Token": tok}).status_code == 200
+    assert seen[-1][0] == "DELETE" and seen[-1][1].endswith("/v1/comments/3")
+    assert post_json(c, "/api/community/posts/7/react", {"kind": "love", "on": True}, tok).status_code == 200
+    assert c.get("/api/community/comments/abc").status_code == 404
+    # Links to the website show as cards: what they point to, looked up here.
+    info = lambda p: c.get("/api/link-info", query_string={"path": p}).get_json()
+    t = info("/devotionals/the-turn/day/3")
+    assert t["title"] == "The Turn" and t["sub"].startswith("Day 3: ")
+    assert info("/devotionals/the-turn")["title"] == "The Turn"
+    assert info("/read/43/3#v16")["title"] == "John 3:16"
+    assert info("/devotionals")["title"] == "Devotionals"
+    assert info("/somewhere")["title"] == "Open in The Holy Bible"
+    assert info("/devotionals/no-such-one/day/1")["title"] == "Open in The Holy Bible"
+    # The share composer on devotional pages uses the same link cards.
+    assert "postlinks.js" in c.get("/devotionals").get_data(as_text=True)
