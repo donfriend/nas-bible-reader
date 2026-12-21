@@ -6,7 +6,7 @@ const NAV = [
   ["/", "read", "Read", null, /^\/(read\/|$)/],
   ["/search", "search", "Search", null, /^\/search/],
   ["/study", "study", "My Study", "Study", /^\/(study|prayer)/, true],
-  ["/devotionals", "devo", "Devotional", "Daily", /^\/devotionals?(\/|$)/],
+  ["/devotionals", "devo", "Devotional", "Daily", /^\/devotionals?(\/|$)/, true],
   ["/topics", "topics", "Topics", null, /^\/(topics|topic\/|doctrine\/|word\/|finds)/],
   ["/plans", "plans", "Plans", null, /^\/plans/, true],
   ["/settings", "me", "Settings", null, /^\/settings/],
@@ -96,7 +96,7 @@ function markModes(path) {
   if (!MODE_SKIP.test(path)) try { localStorage.setItem("nbr.lastBible", path + location.search); } catch (e) { /* storage off */ }
 }
 
-const NEEDS_ACCOUNT = /^\/(study|prayer|plans|community)(\/|$)/;
+const NEEDS_ACCOUNT = /^\/(study|prayer|plans|community|devotionals?)(\/|$)/;
 
 async function render() {
   const id = ++renderId;
