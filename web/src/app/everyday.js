@@ -119,7 +119,8 @@ export function shareImage(start, bookTitle, translation, verseText) {
       const fromPath = location.pathname.split("/").slice(2, 4).map(Number);
       const book = +document.body.dataset.book || fromPath[0], chapter = +document.body.dataset.chapter || fromPath[1];
       const data = { book, chapter, verse: a, verse_end: b > a ? b : null, text: verses.map(verseText).join(" "), ref: label(),
-        translation: (new URLSearchParams(location.search).get("t") || prefs.get("translation", "kjv")), style: BG.list.indexOf(style), square };
+        translation: (new URLSearchParams(location.search).get("t") || prefs.get("translation", "kjv")), translation_name: translation,
+        style: BG.list.indexOf(style), square };
       s.close();
       const s2 = sheet("Post to friends");
       import("./views/community.js").then((m) => s2.body.appendChild(m.composer(() => s2.close(), { kind: "image", data })));
