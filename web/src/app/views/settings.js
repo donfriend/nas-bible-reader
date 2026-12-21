@@ -44,7 +44,7 @@ export async function render(view) {
   const trSel = el("select", { "aria-label": "Translation", onchange: () => { prefs.set("translation", trSel.value); toast("Translation: " + meta.translations[trSel.value][0]); } },
     Object.entries(meta.translations).map(([k, v]) => el("option", { value: k, selected: k === prefs.get("translation", "kjv") }, v[0])));
 
-  clear(view, el("h1.page-title", "Settings"), el("div.settings-grid",
+  clear(view, el("h1.page-title", "Settings"), el("p.help-link", el("a.btn", { href: "/help" }, "How to use The Holy Bible")), el("div.settings-grid",
     el("div.settings-col",
       el("section.panel",
         el("h2", "Display"),
