@@ -414,6 +414,7 @@ export async function notifications(env, user) {
       WHERE po.user_id = ?1 AND r.user_id != ?1 AND r.created_at > ?2 AND ${notBlocked("r.user_id")}
       GROUP BY r.post_id, r.kind ORDER BY at DESC LIMIT ${NOTIF_MAX}`).bind(user.id, since),
     env.DB.prepare(`SELECT m.post_id, m.comment_id, m.created_at, pr.handle, pr.name, po.user_id AS post_user,
+        EXISTS (SELECT 1 FROM friendships f WHERE f.status = 'accepted' AND ((f.requester = ?1 AND f.addressee = po.user_id) OR (f.addressee = ?1 AND f.requester = po.user_id))) AS friend_post,
         COALESCE(c.body, po.body) AS body
       FROM mentions m JOIN posts po ON po.id = m.post_id AND po.hidden = 0
       JOIN profiles pr ON pr.user_id = m.by_user
@@ -426,7 +427,7 @@ export async function notifications(env, user) {
   for (const r of accepted.results) items.push({ type: "friend_accepted", at: r.at, from: { handle: r.handle, name: r.name } });
   for (const r of comments.results) items.push({ type: "comment", at: r.created_at, post: r.post_id, comment: r.id, from: { handle: r.handle, name: r.name }, text: String(r.body).slice(0, 140) });
   for (const r of tags.results) items.push({ type: "mention", at: r.created_at, post: r.post_id, comment: r.comment_id || null,
-    mine: r.post_user === user.id, from: { handle: r.handle, name: r.name }, text: String(r.body || "").slice(0, 140) });
+    mine: r.post_user === user.id, tab: r.post_user === user.id ? "mine" : r.friend_post ? "friends" : "public", from: { handle: r.handle, name: r.name }, text: String(r.body || "").slice(0, 140) });
   for (const r of reacts.results) items.push({ type: "reaction", at: r.at, post: r.post_id, kind: r.kind, count: r.n, last_name: r.last_name });
   items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
   for (const it of items) it.unread = it.type === "friend_request" || it.at > seen;

@@ -559,7 +559,7 @@ test("@mentions tag friends who can see the post, and notify them", async () => 
   const pid = j.id;
   [, j] = await call(b, "GET", "/v1/notifications");
   const n = j.items.find((x) => x.type === "mention");
-  assert.ok(n); assert.equal(n.post, pid); assert.equal(n.from.handle, "ma_" + tag); assert.equal(n.comment, null); assert.ok(n.unread);
+  assert.ok(n); assert.equal(n.post, pid); assert.equal(n.from.handle, "ma_" + tag); assert.equal(n.comment, null); assert.ok(n.unread); assert.equal(n.tab, "friends");
   [, j] = await call(c, "GET", "/v1/notifications");
   assert.ok(!j.items.some((x) => x.type === "mention"));
   // In a comment, too; deleting the comment drops the notification.
