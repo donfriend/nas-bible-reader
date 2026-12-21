@@ -16,6 +16,7 @@
 <script src="{{ url_for('static', filename='app.js', v=version) }}" defer></script>
 <script src="{{ url_for('static', filename='backgrounds.js', v=version) }}" defer></script>
 <script src="{{ url_for('static', filename='everyday.js', v=version) }}" defer></script>
+<script src="{{ url_for('static', filename='tour.js', v=version) }}" defer></script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
 <a class="skip" href="#main">Skip to content</a>
@@ -95,7 +96,7 @@
 <footer class="foot">
   <p>Scripture: KJV, ASV and WEB are in the public domain (via midvash/bible-data).
   {% if has_strongs %}Strong's dictionaries © Open Scriptures, CC BY-SA.{% endif %}</p>
-  <p>The Holy Bible {{ version }} · from Friend Family Ministries</p>
+  <p>The Holy Bible {{ version }} · from Friend Family Ministries · <a href="{{ url_for('main.help_page') }}">How to use</a> · <a href="{{ url_for('main.terms_page') }}">Terms</a> · <a href="https://nas-bible-reader.pages.dev/privacy" target="_blank" rel="noopener">Privacy</a></p>
 </footer>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>

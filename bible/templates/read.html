@@ -21,8 +21,9 @@
   <form class="welcome-actions" method="post" action="{{ url_for('main.welcome_dismiss') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
-    <a class="btn primary" href="{{ url_for('main.help_page', **{'from': 'welcome'}) }}">Take the quick tour</a>
+    <button type="button" class="primary" data-tour-start>Take the quick tour</button>
     <button type="submit">Got it</button>
+    <a class="welcome-guide" href="{{ url_for('main.help_page', **{'from': 'welcome'}) }}">How to use</a>
   </form>
 </section>{% endif %}
 <div class="readbar">
