@@ -1136,5 +1136,7 @@ a.ch-chip { text-decoration: none; color: inherit; }
   .actionbar { width: calc(100% - 12px); bottom: calc(70px + env(safe-area-inset-bottom)); }
 }
 /* Docked in the Study column on wide screens: the same tools, wrapped. */
-.studypanel .ab-tools { flex-wrap: wrap; overflow: visible; }
-.studypanel .ab-tool { min-width: 64px; }
+@media (min-width: 1280px) {
+  .studypanel .ab-tools { flex-wrap: wrap; overflow: visible; }
+  .studypanel .ab-tool { min-width: 64px; }
+}
