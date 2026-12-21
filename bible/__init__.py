@@ -9,7 +9,7 @@ from flask import Flask, render_template, request, g
 from . import auth, db
 from .refs import BOOKS, SHORT, format_ref
 
-__version__ = "2.11.0"
+__version__ = "2.12.0"
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -76,6 +76,7 @@ def create_app(test_config=None):
 
     app.before_request(auth.before_request)
     app.before_request(cloud.first_run_prompt)
+    app.before_request(cloud.require_account)
     cloud.start_background(app)
 
     @app.after_request
@@ -111,6 +112,7 @@ def create_app(test_config=None):
             "has_strongs": app.config["STRONGS"], "version": __version__,
             "desktop": app.config["DESKTOP"],
             "cloud_account": lambda: cloud.account(g.user["id"]) if g.get("user") else None,
+            "has_account": cloud.has_account,
         }
 
     def error(code, title):

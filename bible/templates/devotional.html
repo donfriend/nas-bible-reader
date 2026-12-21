@@ -30,7 +30,7 @@
   </article>
   {% endfor %}
   </div>
-  <p class="devo-done"><button type="button" class="primary" data-devo-done>✓ I've read today's devotional</button></p>
+  <p class="devo-done">{% if has_account() %}<button type="button" class="primary" data-devo-done>✓ I've read today's devotional</button>{% else %}<a class="btn" href="{{ url_for('cloud.page', mode='up', need='Your reading streak', next=request.path) }}">Create a free account to track your reading streak</a>{% endif %}</p>
   <p class="hint devo-credit">{{ credit }}</p>
 </section>
 {% endblock %}
