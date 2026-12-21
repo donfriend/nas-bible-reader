@@ -1289,3 +1289,52 @@ def test_tab_title_says_the_holy_bible(client):
     assert "NAS Bible Reader" not in re.search(r"<title>(.*?)</title>", home).group(1)
     finds = client.get("/finds").get_data(as_text=True)
     assert "<title>Archaeology · The Holy Bible</title>" in finds or "· The Holy Bible</title>" in finds
+
+
+def test_expired_sign_in_goes_back_to_sign_in(client, app, monkeypatch):
+    from bible import cloud
+    client.get("/", follow_redirects=True)
+    with app.app_context():
+        from bible import db
+        uid = db.study().execute("SELECT id FROM users ORDER BY id LIMIT 1").fetchone()
+    assert uid is not None
+    uid = uid[0]
+    con = None
+    with app.app_context():
+        con = cloud._connect()
+        con.execute("INSERT OR REPLACE INTO cloud_accounts (user_id, email, access_token, refresh_token, expires_at) VALUES (?,?,?,?,?)",
+                    (uid, "e@x.com", "old", "r", 1))
+        con.commit()
+
+        def refused(*a, **k):
+            raise cloud.CloudError("Invalid Refresh Token")
+        monkeypatch.setattr(cloud, "_auth", refused)
+        assert cloud._token(con, uid) is None
+        assert cloud.account(uid, con) is None
+        assert cloud.expired(uid)
+        con.close()
+    r = client.get("/read/43/3")
+    assert r.status_code == 302 and "/account?expired=1" in r.headers["Location"]
+    page = client.get(r.headers["Location"]).get_data(as_text=True)
+    assert "Your sign-in expired" in page
+    assert client.get("/api/account/expired").get_json() == {"expired": True}
+
+
+def test_offline_refresh_keeps_you_signed_in(client, app, monkeypatch):
+    from bible import cloud
+    client.get("/", follow_redirects=True)
+    with app.app_context():
+        from bible import db
+        uid = db.study().execute("SELECT id FROM users ORDER BY id LIMIT 1").fetchone()[0]
+        con = cloud._connect()
+        con.execute("INSERT OR REPLACE INTO cloud_accounts (user_id, email, access_token, refresh_token, expires_at) VALUES (?,?,?,?,?)",
+                    (uid, "e@x.com", "old", "r", 1))
+        con.commit()
+
+        def offline(*a, **k):
+            raise cloud.Offline("no internet")
+        monkeypatch.setattr(cloud, "_auth", offline)
+        assert cloud._token(con, uid) is None
+        assert cloud.account(uid, con) is not None
+        assert not cloud.expired(uid)
+        con.close()

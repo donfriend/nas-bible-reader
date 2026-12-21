@@ -19,7 +19,8 @@
 {% else %}
   <h1>{% if mode == 'up' %}Create your account{% elif mode == 'forgot' %}Reset your password{% else %}Sign in{% endif %}</h1>
   <p class="auth-intro">
-  {% if need %}{{ need }} {{ 'are' if need.endswith('s') and not need.startswith('Your') else 'is' }} part of a free account, so everything is backed up and the same on all your devices. Reading, search, listening and the study references stay free without one.
+  {% if expired %}<strong>Your sign-in expired. Please sign in again.</strong> Your notes on this computer are safe and will sync once you're back in.
+  {% elif need %}{{ need }} {{ 'are' if need.endswith('s') and not need.startswith('Your') else 'is' }} part of a free account, so everything is backed up and the same on all your devices. Reading, search, listening and the study references stay free without one.
   {% elif first %}Welcome! Sign in to keep your notes, highlights, plans and prayer list in step with the website and your other devices.
   {% elif mode == 'up' %}It's free, always. Your notes, highlights, plans and prayer list will sync with the website and your other devices.
   {% elif mode == 'forgot' %}Enter your account's email and we'll send you a link to choose a new password.
