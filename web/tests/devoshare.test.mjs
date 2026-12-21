@@ -30,13 +30,16 @@ test("the whole devotional, progress and a day each have plain text and a link",
   assert.ok(asPost(d).endsWith(`\n${devoUrl(5)}`));
 });
 
-test("Day 1 has its narration, and the file is there", () => {
-  const d1 = turn.days[0];
-  assert.equal(d1.audio, "/audio/devotionals/the-turn/day-01.mp3");
-  const f = url(`../public${d1.audio}`);
-  assert.ok(existsSync(f), "narration file exists");
-  assert.ok(statSync(f).size > 1_000_000 && statSync(f).size < 25 * 1048576, "narration size");
-  assert.ok(turn.days.slice(1).every((d) => !d.audio), "other days have no audio yet");
+test("Every day has its narration, and the files are there", () => {
+  assert.equal(turn.days.length, 31);
+  turn.days.forEach((d, i) => {
+    const nn = String(i + 1).padStart(2, "0");
+    assert.equal(d.audio, `/audio/devotionals/the-turn/day-${nn}.mp3`);
+    const f = url(`../public${d.audio}`);
+    assert.ok(existsSync(f), `narration file exists for day ${i + 1}`);
+    assert.ok(statSync(f).size > 500_000 && statSync(f).size < 25 * 1048576, `narration size for day ${i + 1}`);
+  });
+  assert.ok(turn.days[0].audioNote, "Day 1 notes that it begins with the introduction");
 });
 
 test("Day 1 talks to the reader and keeps the KJV wording", () => {
