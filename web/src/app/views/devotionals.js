@@ -8,7 +8,7 @@ import * as data from "../data.js";
 import * as store from "../store.js";
 import { countReadingDay, refLink } from "../common.js";
 import { Listener } from "../everyday.js";
-import { shareRow, journeyText, progressText, dayText } from "../devoshare.js";
+import { shareRow, shareButton, journeyText, progressText, dayText, dailyText, SITE } from "../devoshare.js";
 import { groupLibrary, filterLibrary, SECTIONS, inSeason, todayKey, validKey, stepKey, keyLabel, monthName, defaultPart } from "../devolib.js";
 
 // The guided devotionals, in the order the hub shows them, come from data/devotionals/index.json
@@ -127,7 +127,7 @@ function bigCard(t) {
     el("p.devos-actions",
       el("a.btn.primary", { href: started ? go1 : startHref(t) }, !started ? "Begin the journey" : pr.next ? `Continue: Day ${pr.next}` : t.closing ? "Read the closing" : "See all days"),
       el("a.btn", { href: base }, `All ${pr.total} days`)),
-    shareRow(() => journeyText(t), "Share this devotional"),
+    shareButton(() => journeyText(t), "Share"),
     el("p.hint.devos-by", "By ", t.author));
 }
 function miniCard(t) {
@@ -138,7 +138,7 @@ function miniCard(t) {
       el("p.devo-kicker", t.tagline || "Every day"),
       el("h3", el("a", { href: base }, t.title)),
       t.subtitle ? el("p.devos-mini-sub", t.subtitle) : null,
-      el("p.devos-mini-foot", el("span.hint", t.author, t.year ? `, ${t.year}` : ""), el("a.btn.small", { href: base }, "Today’s reading")));
+      el("p.devos-mini-foot", el("span.hint", t.author, t.year ? `, ${t.year}` : ""), shareButton(() => journeyText(t), `Share ${t.title}`, { compact: true }), el("a.btn.small", { href: base }, "Today’s reading")));
   }
   const pr = progress(t), started = pr.count > 0;
   return el("article.panel.devos-mini",
@@ -148,6 +148,7 @@ function miniCard(t) {
     started ? el("progress.devos-mini-bar", { max: pr.total, value: pr.count, "aria-label": `${pr.count} of ${pr.total} days complete` }) : null,
     el("p.devos-mini-foot",
       el("span.hint", started ? `${pr.count} of ${pr.total} days` : `${pr.total} days`),
+      shareButton(() => journeyText(t), `Share ${t.title}`, { compact: true }),
       el("a.btn.small", { href: started && pr.next ? `${base}/day/${pr.next}` : started ? base : startHref(t) }, !started ? "Start" : pr.next ? `Day ${pr.next}` : "Done ✓")));
 }
 function spurgeonCard() {
@@ -155,7 +156,9 @@ function spurgeonCard() {
     el("p.devo-kicker", "Every morning and evening"),
     el("h3", el("a", { href: "/devotional" }, "Spurgeon’s Morning and Evening")),
     el("p.devos-mini-sub", "A short reading to begin and end each day."),
-    el("p.devos-mini-foot", el("span.hint", "Charles H. Spurgeon, 1865"), el("a.btn.small", { href: "/devotional" }, "Today’s reading")));
+    el("p.devos-mini-foot", el("span.hint", "Charles H. Spurgeon, 1865"),
+      shareButton(() => ({ title: "Spurgeon’s Morning and Evening", text: "Spurgeon’s Morning and Evening: a short reading to begin and end each day.", url: `${SITE}/devotional` }), "Share Spurgeon’s Morning and Evening", { compact: true }),
+      el("a.btn.small", { href: "/devotional" }, "Today’s reading")));
 }
 // Spurgeon's Morning and Evening has its own page; for search it's one more classic.
 const SPURGEON = { id: "spurgeon", category: "Classics", title: "Spurgeon’s Morning and Evening", tagline: "Every morning and evening",
@@ -261,6 +264,7 @@ async function daily(view, t, q, alive) {
       el("a.daily-tab", { href: href(key, p), role: "tab", "aria-selected": String(p === part), "aria-current": p === part ? "page" : null },
         p === "morning" ? "Morning" : "Evening"))) : null,
     entry ? show(part) : el("p.panel", "This reading couldn’t be loaded. Check your connection and try again."),
+    entry ? shareButton(() => dailyText(t, key, parts.length > 1 ? part : null, `${keyLabel(key)}${parts.length > 1 ? (part === "evening" ? ", evening" : ", morning") : ""}`), "Share this reading") : null,
     t.source ? el("p.hint.turn-credit", t.source) : null));
   return { title: `${t.title}: ${keyLabel(key)}` };
 }

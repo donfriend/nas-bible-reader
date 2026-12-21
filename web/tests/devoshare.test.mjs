@@ -49,3 +49,14 @@ test("Day 1 talks to the reader and keeps the KJV wording", () => {
   assert.ok(all.includes("“The fear of the LORD is the beginning of knowledge.”"));
   assert.ok(!all.includes("This is a hard place to start"), "the opening now lives in the introduction");
 });
+
+test("one Share button: its menu offers the share sheet or copy, Community or sign-in, and Copy link", async () => {
+  const { shareMenuItems, journeyText, dailyText } = await import("../src/app/devoshare.js");
+  assert.deepEqual(shareMenuItems(true, true), ["share", "post", "copy"]);
+  assert.deepEqual(shareMenuItems(false, false), ["copy-text", "signin", "copy"]);
+  const s = journeyText({ id: "daily-light", title: "Daily Light on the Daily Path", author: "Samuel Bagster" });
+  assert.equal(s.text, "Daily Light on the Daily Path. By Samuel Bagster.");
+  assert.ok(!/undefined/.test(s.text));
+  const d = dailyText({ id: "daily-light", title: "Daily Light" }, "12-21", "evening", "December 21, evening");
+  assert.equal(d.url, "https://nas-bible-reader.pages.dev/devotionals/daily-light?date=12-21&part=evening");
+});
