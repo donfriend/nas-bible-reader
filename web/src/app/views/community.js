@@ -2,7 +2,8 @@
 // finding people. Posts can be plain text, a verse with a note, a verse image or a prayer request.
 import { siteLinks } from "../devoshare.js";
 import { $$, el, clear, toast, prefs } from "../util.js";
-import { api } from "../account.js";
+import { api, state } from "../account.js";
+import { markMember } from "../welcome.js";
 import { draw } from "../everyday.js";
 import { go } from "../main.js";
 
@@ -26,6 +27,8 @@ export async function render(view, { q }) {
   try { me = await api("/v1/profile"); }
   catch (e) { clear(view, el("section.panel", el("h1", "Community"), el("p", e.message))); return { title: "Community" }; }
   if (!me.profile) return setup(view, q);
+  markMember(state().uid);
+  if (q.get("edit")) return setup(view, q, me.profile);
 
   const tabs = el("nav.cm-tabs", { "aria-label": "Community" },
     TABS.map(([k, label]) => el("a", { href: `/community?tab=${k}`, "aria-current": k === tab ? "page" : null }, label)));

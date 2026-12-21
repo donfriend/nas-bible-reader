@@ -21,6 +21,7 @@ const ROUTES = [
   [/^\/doctrine\/([\w-]+)\/?$/, () => import("./views/topics.js"), (m, q) => ({ page: "doctrine", id: m[1], q })],
   [/^\/word\/([GH]\d+[A-Za-z]?)\/?$/, () => import("./views/word.js"), (m, q) => ({ sid: m[1], q })],
   [/^\/devotional\/?$/, () => import("./views/devotional.js"), (m, q) => ({ q })],
+  [/^\/welcome\/?$/, () => import("./welcome.js"), (m, q) => ({ q })],
   [/^\/devotionals\/?$/, () => import("./views/devotionals.js"), (m, q) => ({ page: "hub", q })],
   [/^\/devotionals\/([a-z0-9-]+)\/?$/, () => import("./views/devotionals.js"), (m, q) => ({ page: "turn", slug: m[1], q })],
   [/^\/devotionals\/([a-z0-9-]+)\/(begin|end)\/?$/, () => import("./views/devotionals.js"), (m, q) => ({ page: m[2], slug: m[1], q })],
@@ -129,6 +130,8 @@ async function render() {
       const target = document.getElementById(url.hash.slice(1));
       if (target && !res.handlesHash) target.scrollIntoView();
     } else if (!res.keepScroll) window.scrollTo(0, 0);
+    // Now and then, on the reader and the Devotionals page, invite people who aren't in Community yet.
+    if (/^\/(read\/|devotionals\/?$|$)/.test(path)) import("./welcome.js").then((w) => w.maybeRemind(view, () => id === renderId)).catch(() => {});
   } catch (e) {
     console.error(e);
     if (id !== renderId) return;
@@ -307,6 +310,13 @@ async function start() {
       go("/signin?expired=1&next=" + encodeURIComponent(location.pathname + location.search), { replace: true });
     });
     a.startAutoSync();
+    // Back from Google (or an email link): the first time, offer to join the Community.
+    let just = false;
+    try { just = sessionStorage.getItem("nbr.justSignedIn") === "1"; sessionStorage.removeItem("nbr.justSignedIn"); } catch (e) { /* ignore */ }
+    if (just) import("./welcome.js").then(async (w) => {
+      const to = await w.afterSignIn(location.pathname + location.search);
+      if (to.startsWith("/welcome")) go(to, { replace: true });
+    }).catch(() => {});
   }).catch((e) => console.warn("Sync unavailable", e));
   if ("serviceWorker" in navigator && location.protocol === "https:" || location.hostname === "localhost") {
     if ("serviceWorker" in navigator) {

@@ -22,7 +22,7 @@ function saveSession(s) {
   const keep = {
     access_token: s.access_token, refresh_token: s.refresh_token,
     expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (s.expires_in || 3600),
-    user: { id: s.user && s.user.id, email: s.user && s.user.email },
+    user: { id: s.user && s.user.id, email: s.user && s.user.email, name: s.user && (s.user.name || (s.user.user_metadata && (s.user.user_metadata.full_name || s.user.user_metadata.name))) || "" },
   };
   set(K_SESSION, JSON.stringify(keep)); emit();
 }
@@ -43,7 +43,7 @@ function expire() {
 export function signedIn() { return !!session(); }
 export function state() {
   const s = session();
-  return { signedIn: !!s, email: s && s.user && s.user.email, lastSync: get(K_LAST), syncing, error: lastError };
+  return { signedIn: !!s, email: s && s.user && s.user.email, uid: s && s.user && s.user.id, name: s && s.user && s.user.name, lastSync: get(K_LAST), syncing, error: lastError };
 }
 
 async function auth(path, body, token) {
@@ -128,10 +128,10 @@ export function handleRedirect() {
   saveSession({ access_token: p.get("access_token"), refresh_token: p.get("refresh_token"), expires_in: +p.get("expires_in") || 3600,
     user: decodeUser(p.get("access_token")) });
   sync();
-  return p.get("type");   // "signup", "recovery", "magiclink"...
+  return p.get("type") || "oauth";   // "signup", "recovery", "magiclink"..., or "oauth" back from Google
 }
 function decodeUser(t) {
-  try { const c = JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); return { id: c.sub, email: c.email }; }
+  try { const c = JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); const um = c.user_metadata || {}; return { id: c.sub, email: c.email, name: um.full_name || um.name || "" }; }
   catch (e) { return {}; }
 }
 
@@ -172,6 +172,8 @@ export function startAutoSync() {
   const t = handleRedirect();
   if (t === "recovery" && !location.pathname.startsWith("/reset-password")) location.replace("/reset-password");
   if (t === "signup") try { sessionStorage.setItem("nbr.confirmed", "1"); } catch (e) { /* ignore */ }
+  // Just signed in (Google, or an email link): the app may offer the Community welcome.
+  if (t && t !== "recovery") try { sessionStorage.setItem("nbr.justSignedIn", "1"); } catch (e) { /* ignore */ }
   store.onChange(() => { if (!session() || syncing) return; clearTimeout(timer); timer = setTimeout(sync, 3000); });
   window.addEventListener("online", () => sync());
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(); });
