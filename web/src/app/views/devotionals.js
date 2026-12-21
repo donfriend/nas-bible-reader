@@ -10,8 +10,17 @@ import { countReadingDay, refLink } from "../common.js";
 import { Listener } from "../everyday.js";
 import { shareRow, journeyText, progressText, dayText } from "../devoshare.js";
 
-// The guided devotionals, in the order the hub shows them.
+// The guided devotionals, in the order the hub shows them, come from data/devotionals/index.json
+// (written by Devotional Studio), so a new devotional needs no code change. This list is the fallback.
 export const DEVOS = ["the-turn", "overcoming-anxiety"];
+const ID = /^[a-z0-9-]{2,60}$/;
+export async function devoList() {
+  try {
+    const idx = await data.json("devotionals/index.json");
+    const ids = (idx && Array.isArray(idx.devotionals) ? idx.devotionals : []).filter((x) => typeof x === "string" && ID.test(x));
+    return ids.length ? ids : DEVOS;
+  } catch (e) { return DEVOS; }
+}
 const PROVERBS = 20;
 let DV = "the-turn", BASE = "/devotionals/the-turn";   // the devotional on screen
 const load = (id) => data.json(`devotionals/${id}.json`);
@@ -29,12 +38,13 @@ const STEPS = [
 ];
 
 export async function render(view, p, id, alive) {
+  const ids = await devoList();
   if (p.page === "hub") {
-    const all = await Promise.all(DEVOS.map((x) => load(x).catch(() => null)));
+    const all = await Promise.all(ids.map((x) => load(x).catch(() => null)));
     if (!alive()) return {};
-    return hub(view, all.filter(Boolean));
+    return hub(view, all.filter((t) => t && Array.isArray(t.days) && t.days.length));
   }
-  if (!DEVOS.includes(p.slug)) return missing(view);
+  if (!ids.includes(p.slug)) return missing(view);
   DV = p.slug; BASE = `/devotionals/${DV}`;
   const t = await load(DV);
   if (!alive()) return {};
