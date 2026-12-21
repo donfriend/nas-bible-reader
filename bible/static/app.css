@@ -967,7 +967,12 @@ a.ch-chip { text-decoration: none; color: inherit; }
 .mode[aria-selected="true"] { color: #17130f; }
 .mode[aria-selected="true"] .ico { color: var(--gold-ink, #8a6427); }
 .mode:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-@media (min-width: 1100px) { .modes { display: grid; width: 100%; } }
+@media (min-width: 1100px) {
+  .modes { display: grid; width: 100%; border-radius: 14px; }
+  .modes::before { border-radius: 11px; }
+  .mode { flex-direction: column; gap: 4px; min-height: 54px; padding: 6px 4px; border-radius: 11px; font-size: 12.5px; }
+  .mode .ico { width: 20px; height: 20px; }
+}
 /* phones: the open side shows its name, the other just its icon, so the search box keeps its room */
 @media (max-width: 760px) {
   .modes { display: inline-flex; }
