@@ -4,7 +4,7 @@ import { $, $$, el, clear, toast, prefs } from "../util.js";
 import * as data from "../data.js";
 import * as store from "../store.js";
 import { go, syncDisplay } from "../main.js";
-import { shareImage, Listener } from "../everyday.js";
+import { shareImage, Listener, overviewSheet } from "../everyday.js";
 import { studySheet } from "../sheets.js";
 import { renderNote, votdCard, countReadingDay } from "../common.js";
 
@@ -48,14 +48,15 @@ export async function render(view, p, id, alive) {
     Object.entries(meta.translations).map(([k, v]) => el("option", { value: k, selected: k === code }, v[1])));
   const pSel = el("select", { id: "p", "aria-label": "Compare with", onchange: () => go(`/read/${book}/${chapter}${qs(code, pSel.value)}`, { replace: true }) },
     el("option", { value: "" }, "No comparison"),
-    Object.entries(meta.translations).filter(([k]) => k !== code).map(([k, v]) => el("option", { value: k, selected: k === par }, "Compare " + v[1])));
-  const listenBtn = el("button", { type: "button", "data-listen": true, hidden: true, title: "Read this chapter aloud" }, "▶ Listen");
+    Object.entries(meta.translations).filter(([k]) => k !== code).map(([k, v]) => el("option", { value: k, selected: k === par }, v[0])));
+  const listenBtn = el("button", { type: "button", "data-listen": true, hidden: true, title: "Read this chapter aloud" }, "▶", el("span.rb-label", " Listen"));
+  const videos = await data.videos(book);
+  if (!alive()) return {};
 
   const readbar = el("div.readbar",
     el("form.chapnav", { onsubmit: (e) => e.preventDefault() }, bookSel, chSel),
-    el("div.tools", { role: "toolbar", "aria-label": "Reading options" },
-      el("form.transform", { onsubmit: (e) => e.preventDefault() },
-        el("label.sr", { for: "t" }, "Translation"), tSel, el("label.sr", { for: "p" }, "Compare with"), pSel),
+    el("form.transform", { onsubmit: (e) => e.preventDefault() }, el("label.sr", { for: "t" }, "Translation"), tSel),
+    el("div.tools.rb-actions", { role: "toolbar", "aria-label": "Reading options" },
       el("div.aa",
         el("button.aa-btn", { type: "button", "data-aa-toggle": true, "aria-expanded": "false", "aria-controls": "aa-menu", title: "Text size, theme and layout" },
           el("span", { "aria-hidden": "true" }, "Aa"), el("span.sr", "Display options")),
@@ -67,10 +68,16 @@ export async function render(view, p, id, alive) {
             ["light", "sepia", "dark", "auto"].map((t) => el("button", { type: "button", "data-theme-set": t }, t[0].toUpperCase() + t.slice(1))))),
           el("div.aa-row", el("span.aa-label", "Layout"), el("div.seg",
             el("button", { type: "button", "data-layout-set": "verse" }, "Verses"), el("button", { type: "button", "data-layout-set": "para" }, "Paragraph"))))),
-      el("button", { type: "button", "data-xrefs-toggle": true, "aria-pressed": "false", title: "Show related verses under each verse" }, "Cross-refs"),
-      el("button", { type: "button", "data-history-open": true, title: "Historical background and archaeology for this chapter" }, "History"),
-      el("button", { type: "button", "data-reading-toggle": true, "aria-pressed": "false" }, "Reading mode"),
-      listenBtn));
+      listenBtn,
+      el("div.aa.more",
+        el("button.more-btn", { type: "button", "data-aa-toggle": true, "aria-expanded": "false", "aria-controls": "more-menu", title: "More reading options" },
+          el("span", { "aria-hidden": "true" }, "⋯"), el("span.sr", "More reading options")),
+        el("div.aa-menu.more-menu#more-menu", { role: "dialog", "aria-label": "More reading options", hidden: true },
+          el("div.more-row", el("label", { for: "p" }, "Compare with"), pSel),
+          el("button.more-item", { type: "button", "data-xrefs-toggle": true, "aria-pressed": "false" }, "Cross-references under each verse"),
+          el("button.more-item", { type: "button", "data-history-open": true }, "History of this chapter"),
+          el("button.more-item", { type: "button", "data-reading-toggle": true, "aria-pressed": "false" }, "Reading mode"),
+          videos ? el("button.more-item", { type: "button", onclick: () => overviewSheet(name, videos) }, `▷ Watch the ${name} overview (BibleProject)`) : null))));
 
   // ---------- the chapter ----------
   const verseNodes = [];

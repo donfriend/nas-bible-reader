@@ -1,5 +1,5 @@
 // Verse images and read aloud (the device's own voices), as in the desktop app.
-import { $$, el, toast, prefs } from "./util.js";
+import { $$, el, clear, toast, prefs } from "./util.js";
 import { go } from "./main.js";
 
 // ---------- a simple sheet (same look as the cross-reference pop-up) ----------
@@ -16,6 +16,23 @@ export function sheet(title) {
   back.addEventListener("click", close); x.addEventListener("click", close); document.addEventListener("keydown", esc);
   setTimeout(() => x.focus(), 0);
   return { body, foot, close };
+}
+
+// ---------- book overview videos (BibleProject, embedded from YouTube) ----------
+export function overviewSheet(bookName, v) {
+  const s = sheet(`${bookName} overview`);
+  const frame = el("div.video-frame"), tabs = el("div.video-parts");
+  const show = (i) => {
+    clear(frame);
+    const f = el("iframe", { src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.parts[i].id)}?rel=0&modestbranding=1`, title: v.parts[i].title,
+      allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "", referrerpolicy: "strict-origin-when-cross-origin" });
+    frame.appendChild(f);
+    $$("button", tabs).forEach((t, k) => t.setAttribute("aria-pressed", String(k === i)));
+  };
+  if (v.parts.length > 1) v.parts.forEach((p, i) => tabs.appendChild(el("button", { type: "button", onclick: () => show(i) }, `Part ${i + 1}`)));
+  s.body.appendChild(tabs); s.body.appendChild(frame);
+  s.body.appendChild(el("p.hint.video-credit", v.credit + " ", el("a", { href: v.url, target: "_blank", rel: "noopener" }, "bibleproject.com")));
+  show(0);
 }
 
 // ---------- verse images ----------
@@ -142,7 +159,7 @@ export class Listener {
   }
   buildBar() {
     if (this.bar) return this.bar;
-    const pp = el("button.primary.tts-pp", { type: "button" }, "Pause");
+    const pp = el("button.primary.tts-pp", { type: "button", "aria-label": "Pause or resume" }, "❚❚");
     pp.addEventListener("click", () => (this.paused ? this.resume() : this.pause()));
     const speed = el("select", { "aria-label": "Speed", onchange: () => { this.rate = parseFloat(speed.value); prefs.set("ttsRate", this.rate); if (this.audio) this.audio.playbackRate = this.rate; else this.restart(); } },
       [0.75, 0.9, 1, 1.15, 1.3, 1.5].map((r) => el("option", { value: r, selected: r === this.rate }, r + "×")));
@@ -158,8 +175,12 @@ export class Listener {
     const cb = el("input", { type: "checkbox", onchange: () => prefs.set("ttsContinue", cb.checked ? "1" : "0") });
     cb.checked = prefs.get("ttsContinue", "0") === "1";
     this.pp = pp;
+    // A small floating player: pause/stop always visible, speed, voice and "next chapter" behind ⚙.
+    const more = el("div.tts-more", { hidden: true }, speed, voice, el("label.tts-cont", cb, " Next chapter"));
+    const gear = el("button.tts-gear", { type: "button", "aria-label": "Voice and speed", "aria-expanded": "false",
+      onclick: () => { more.hidden = !more.hidden; gear.setAttribute("aria-expanded", String(!more.hidden)); } }, "⚙");
     this.bar = el("div.tts-bar", { role: "region", "aria-label": "Read aloud" }, pp,
-      el("button", { type: "button", onclick: () => this.stop() }, "Stop"), speed, voice, el("label.tts-cont", cb, " Next chapter"));
+      el("button.tts-stop", { type: "button", "aria-label": "Stop", onclick: () => this.stop() }, "■"), gear, more);
     document.body.appendChild(this.bar);
     return this.bar;
   }
@@ -195,7 +216,7 @@ export class Listener {
     };
     a.onended = () => { if (this.playing) this.finished(); };
     a.onerror = () => { if (this.playing) { toast("Couldn't load the recording. Check your connection."); this.stop(); } };
-    const go2 = () => { if (hit && this.idx > 0) a.currentTime = hit[1]; a.play().catch(() => { if (this.playing) { this.paused = true; this.pp.textContent = "Resume"; } }); };
+    const go2 = () => { if (hit && this.idx > 0) a.currentTime = hit[1]; a.play().catch(() => { if (this.playing) { this.paused = true; this.pp.textContent = "▶"; } }); };
     if (a.readyState >= 1 || !(hit && this.idx > 0)) go2(); else a.addEventListener("loadedmetadata", go2, { once: true });
   }
   // ----- device voice -----
@@ -211,11 +232,11 @@ export class Listener {
   }
   useRecorded() { return this.natural() && !this.fallback; }
   pause() {
-    this.paused = true; this.pp.textContent = "Resume";
+    this.paused = true; this.pp.textContent = "▶";
     if (this.audio && this.useRecorded()) this.audio.pause(); else if (this.synth) this.synth.pause();
   }
   resume() {
-    this.paused = false; this.pp.textContent = "Pause";
+    this.paused = false; this.pp.textContent = "❚❚";
     if (this.audio && this.useRecorded()) this.audio.play().catch(() => {}); else if (this.synth) this.synth.resume();
   }
   halt() {
@@ -226,13 +247,13 @@ export class Listener {
     if (!this.playing) return;
     const at = this.useRecorded() && this.cur >= 0 ? this.verses.findIndex((n) => String(n.dataset.v) === this.times[this.cur][0]) : this.idx;
     this.halt(); this.fallback = false; this.audio = null; this.cur = -1;
-    this.idx = Math.max(0, at); this.paused = false; this.pp.textContent = "Pause";
+    this.idx = Math.max(0, at); this.paused = false; this.pp.textContent = "❚❚";
     setTimeout(() => (this.useRecorded() ? this.playRecorded() : this.speakNext()), 60);
   }
   start(from) {
     this.halt(); this.audio = null; this.cur = -1; this.fallback = false;
     this.idx = Math.max(0, this.verses.indexOf(from)); this.playing = true; this.paused = false;
-    this.buildBar().hidden = false; this.pp.textContent = "Pause";
+    this.buildBar().hidden = false; this.pp.textContent = "❚❚";
     this.button.setAttribute("aria-pressed", "true");
     if (this.useRecorded()) this.playRecorded(); else this.speakNext();
   }

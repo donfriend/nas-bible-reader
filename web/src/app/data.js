@@ -96,3 +96,13 @@ export function searchIndex(code) {
   }
   return searchIdx.get(code);
 }
+
+// BibleProject overview video(s) for a book (embedded from YouTube, as they ask).
+let videoList = null;
+export async function videos(book) {
+  try {
+    if (!videoList) videoList = await (await fetch("/data/videos.json")).json();
+    const parts = (videoList.books || {})[String(book)];
+    return parts && parts.length ? { parts, credit: videoList.credit, url: videoList.url } : null;
+  } catch (e) { return null; }
+}
