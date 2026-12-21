@@ -1047,7 +1047,7 @@ def sign_out_post():
 # The page talks to these local routes, which add the account's sign-in and pass the call on to
 # the API, so the app's content security policy stays limited to this computer.
 COMMUNITY_PATHS = re.compile(r"^(profile|users|feed|blocks|friends(/request|/respond|/[a-z0-9_]{1,20})?"
-                             r"|posts(/[0-9]{1,12}(/react|/report|/comments)?)?|comments/[0-9]{1,12})$")
+                             r"|posts(/[0-9]{1,12}(/react|/report|/comments)?)?|comments/[0-9]{1,12}|notifications(/seen)?)$")
 
 
 @bp.route("/community")

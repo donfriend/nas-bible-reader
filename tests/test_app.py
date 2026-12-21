@@ -1950,3 +1950,35 @@ def test_community_comments_reactions_and_link_cards(data_dir, cloudfake):
     assert info("/devotionals/no-such-one/day/1")["title"] == "Open in The Holy Bible"
     # The share composer on devotional pages uses the same link cards.
     assert "postlinks.js" in c.get("/devotionals").get_data(as_text=True)
+
+
+def test_notifications_bell_and_moderator_removal(data_dir, cloudfake):
+    """Signed-in pages carry the bell; its list comes through the Community proxy. Delete only shows on
+    your own posts and comments; a moderator's removal sits in the ⋯ menu with its own confirm."""
+    from bible import cloud
+    seen = []
+    base = cloudfake.__call__
+
+    def fake(method, url, body=None, headers=None):
+        if "/v1/notifications" in url:
+            seen.append((method, url))
+            return 200, {"seen_at": None, "unread": 1, "requests": 1, "items": []}
+        return base(method, url, body, headers)
+    cloud._http = fake
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "test", "REQUIRE_ACCOUNT": True})
+    c = app.test_client()
+    tok = csrf(c)
+    assert "data-notif-bell" not in c.get("/account/sign-in").get_data(as_text=True)
+    c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
+    page = c.get("/read/43/3").get_data(as_text=True)
+    assert "data-notif-bell" in page and "notifications.js" in page and "notifications.css" in page
+    assert c.get("/api/community/notifications").get_json()["unread"] == 1
+    assert post_json(c, "/api/community/notifications/seen", {}, tok).status_code == 200
+    assert [m for m, _ in seen] == ["GET", "POST"] and seen[-1][1].endswith("/v1/notifications/seen")
+    assert c.get("/api/community/notifications/other").status_code == 404
+    js = open(os.path.join(ROOT, "bible", "static", "notifications.js"), encoding="utf-8").read()
+    assert "friends/respond" in js and "Mark all read" in js and "has-dot" in js and "60 * 1000" in js
+    cm = open(os.path.join(ROOT, "bible", "static", "community.js"), encoding="utf-8").read()
+    assert "p.mine && p.can_delete" in cm and "c.mine && c.can_delete" in cm
+    assert "Remove post (moderator)" in cm and "Remove comment (moderator)" in cm and "someone else's post" in cm
+    assert 'params.get("open") === "comments"' in cm

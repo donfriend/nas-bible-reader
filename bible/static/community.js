@@ -211,11 +211,20 @@
       }, function (err) { toast(err.message); sendBtn.disabled = false; input.disabled = false; });
     }
     function row(c) {
-      var li;
-      var del = c.can_delete ? el("button.linkbtn.cm-comment-del", { type: "button", "aria-label": "Delete comment", onclick: function () {
+      var li, del = null;
+      function drop() { li.remove(); total = Math.max(0, total - 1); label(); }
+      if (c.mine && c.can_delete) del = el("button.linkbtn.cm-comment-del", { type: "button", "aria-label": "Delete comment", onclick: function () {
         if (!window.confirm("Delete this comment?")) return;
-        api("comments/" + c.id, { method: "DELETE" }).then(function () { li.remove(); total = Math.max(0, total - 1); label(); }, function (err) { toast(err.message); });
-      } }, "Delete") : null;
+        api("comments/" + c.id, { method: "DELETE" }).then(drop, function (err) { toast(err.message); });
+      } }, "Delete");
+      else if (c.can_moderate) {
+        // Someone else's comment: removing it lives behind ⋯, never as a plain Delete.
+        var asMod = !p.mine;
+        del = moreMenu([el("button.linkbtn", { type: "button", onclick: function () {
+          if (!window.confirm("Remove " + c.author.name + "'s comment? This removes someone else's comment" + (asMod ? " as a moderator." : " from your post."))) return;
+          api("comments/" + c.id, { method: "DELETE" }).then(function () { drop(); toast("Comment removed"); }, function (err) { toast(err.message); });
+        } }, asMod ? "Remove comment (moderator)" : "Remove comment")], "More for this comment");
+      }
       li = el("li.cm-comment", el("span.acct-badge", { "aria-hidden": "true" }, initial(c.author.name)),
         el("div.cm-comment-main",
           el("div.cm-comment-head", el("strong", c.author.name), " ", el("span.cm-handle", "@" + c.author.handle), " ", el("span.cm-meta", ago(c.created_at)), del),
@@ -225,17 +234,35 @@
     return { toggle: toggle, panel: panel };
   }
 
+  // A small "⋯" button that opens a list of less-common actions.
+  function moreMenu(items, label) {
+    var list = el("div.cm-more-menu", { role: "menu", hidden: true }, items), btn;
+    btn = el("button.linkbtn.cm-more-btn", { type: "button", "aria-label": label, "aria-haspopup": "menu", "aria-expanded": "false", onclick: function (e) {
+      e.stopPropagation(); var open = list.hidden; list.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+      if (open) setTimeout(function () { document.addEventListener("click", function () { list.hidden = true; btn.setAttribute("aria-expanded", "false"); }, { once: true }); });
+    } }, "⋯");
+    return el("span.cm-more-wrap", btn, list);
+  }
+
   function postCard(p, refresh) {
     var menu = [];
-    if (p.can_delete) menu.push(el("button.linkbtn", { type: "button", onclick: function () {
+    // Delete is only ever shown on your own post.
+    if (p.mine && p.can_delete) menu.push(el("button.linkbtn", { type: "button", onclick: function () {
       if (!window.confirm("Delete this post?")) return;
       api("posts/" + p.id, { method: "DELETE" }).then(function () { toast("Post deleted"); refresh(); }, function (err) { toast(err.message); });
     } }, "Delete"));
-    if (!p.mine) menu.push(el("button.linkbtn", { type: "button", onclick: function () {
-      if (!window.confirm("Report this post for review? Posts reported by several people are hidden.")) return;
-      api("posts/" + p.id + "/report", { method: "POST", body: { reason: "" } }).then(function () { toast("Thanks. The post was reported."); },
-        function (err) { toast(err.message); });
-    } }, "Report"));
+    if (!p.mine) {
+      var extra = [el("button.linkbtn", { type: "button", onclick: function () {
+        if (!window.confirm("Report this post for review? Posts reported by several people are hidden.")) return;
+        api("posts/" + p.id + "/report", { method: "POST", body: { reason: "" } }).then(function () { toast("Thanks. The post was reported."); },
+          function (err) { toast(err.message); });
+      } }, "Report")];
+      if (p.can_moderate) extra.push(el("button.linkbtn.cm-mod", { type: "button", onclick: function () {
+        if (!window.confirm("Remove " + p.author.name + "'s post? This removes someone else's post, as a moderator, for everyone. It can't be undone.")) return;
+        api("posts/" + p.id, { method: "DELETE" }).then(function () { toast("Post removed"); refresh(); }, function (err) { toast(err.message); });
+      } }, "Remove post (moderator)"));
+      menu.push(moreMenu(extra, "More for this post"));
+    }
     var comments = commentsBlock(p);
     return el("article.panel.cm-post", { id: "post-" + p.id },
       el("header.cm-post-head", el("span.acct-badge", initial(p.author.name)),
@@ -246,6 +273,14 @@
       el("footer.cm-actions", reactionsRow(p), comments.toggle, el("span.cm-spacer"), menu),
       comments.panel);
   }
+  // From a notification: bring that post into view (and open its comments).
+  function focusPost() {
+    var card = params.get("post") && document.getElementById("post-" + params.get("post"));
+    if (!card) return;
+    card.classList.add("cm-flash"); card.scrollIntoView({ block: "center" });
+    if (params.get("open") === "comments") { var b = card.querySelector(".cm-comment-btn"); if (b) b.click(); }
+    if (window.NBRNotify) window.NBRNotify.refresh();
+  }
   function feed(main, scope) {
     var list = el("div.cm-feed"), more = el("button", { type: "button", hidden: true }, "Show older posts"), before = "";
     main.appendChild(list); main.appendChild(el("p.cm-more", more));
@@ -255,8 +290,10 @@
       api("feed?scope=" + scope + (before ? "&before=" + encodeURIComponent(before) : "")).then(function (d) {
         if (!d.posts.length && !before) list.appendChild(el("section.panel.cm-empty", el("p",
           scope === "friends" ? "Nothing here yet. Add some friends from People, or write the first post." : scope === "mine" ? "You haven't posted yet." : "No public posts yet.")));
+        var first = !before;
         d.posts.forEach(function (p) { list.appendChild(postCard(p, refresh)); });
         before = d.next || ""; more.hidden = !d.next; more.disabled = false;
+        if (first) focusPost();
       }, function (err) { list.appendChild(el("p.auth-msg.error", err.message)); more.disabled = false; });
     }
     more.addEventListener("click", load);

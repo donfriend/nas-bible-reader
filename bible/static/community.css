@@ -77,3 +77,14 @@
 .cm-comment-main .cm-links { margin: 6px 0 0; }
 .cm-reply-row { display: flex; gap: 8px; }
 .cm-reply { flex: 1; min-width: 0; min-height: 40px; border-radius: 999px; padding: 0 14px; font-size: 15px; }
+
+/* "⋯" menu for less-common actions (report, moderator removal). */
+.cm-more-wrap { position: relative; display: inline-block; }
+.cm-more-btn { font-size: 18px; line-height: 1; padding: 4px 8px; }
+.cm-more-menu { position: absolute; right: 0; bottom: calc(100% + 4px); z-index: 20; display: grid; min-width: 200px; padding: 6px; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow-2, 0 8px 24px rgba(0,0,0,.25)); }
+.cm-more-menu[hidden] { display: none; }
+.cm-more-menu .linkbtn { text-align: left; padding: 8px 10px; white-space: nowrap; }
+.cm-more-menu .cm-mod { color: #c0392b; }
+.cm-comment-head .cm-more-menu { bottom: auto; top: calc(100% + 4px); }
+.cm-flash { box-shadow: 0 0 0 2px var(--gold), var(--shadow-1); }
