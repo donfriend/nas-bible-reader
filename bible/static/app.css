@@ -1065,7 +1065,6 @@ a.ch-chip { text-decoration: none; color: inherit; }
   .sp-extras .ch-chip small { max-width: none; white-space: normal; }
 }
 
-
 /* Bible | Community switch at the top of the app */
 .modes { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: var(--r-pill);
   background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .10); flex: none; isolation: isolate; }
@@ -1093,6 +1092,11 @@ a.ch-chip { text-decoration: none; color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) { .modes::before { transition: none; } }
 
+/* Privacy policy and other plain legal pages */
+.legal { max-width: 760px; }
+.legal h2 { font-size: 20px; margin: 26px 0 8px; }
+.legal ul { padding-left: 20px; }
+.legal li { margin: 6px 0; }
 
 /* ---------- verse tools: a slim icon bar ---------- */
 .ab-tools { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
