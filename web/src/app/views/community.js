@@ -36,7 +36,7 @@ export async function render(view, { q }) {
         " ", el("button.linkbtn", { type: "button", onclick: () => setup(view, q, me.profile) }, "Edit"))),
     tabs, main));
   if (tab === "people") await people(main, me.profile);
-  else { if (tab !== "mine") main.appendChild(composer(() => go(`/community?tab=${tab}`, { replace: true }))); await feed(main, tab); }
+  else { if (tab !== "mine") main.appendChild(composer(() => go(`/community?tab=${tab}`, { replace: true }), { collapsed: true, name: me.profile.name })); await feed(main, tab); }
   return { title: "Community" };
 }
 
@@ -73,7 +73,9 @@ export function composer(done, preset = {}) {
   const msg = el("p.auth-msg", { role: "status" });
   const submit = el("button.primary", { type: "submit" }, "Post");
   const preview = preset.data ? postAttachment({ kind: preset.kind, data: preset.data }) : null;
-  return el("form.panel.cm-compose", { onsubmit: async (e) => {
+  // On the Community page the composer starts as one slim row, so the feed comes first.
+  const cancel = preset.collapsed ? el("button", { type: "button", onclick: () => close() }, "Cancel") : null;
+  const form = el("form.panel.cm-compose", { onsubmit: async (e) => {
     e.preventDefault(); submit.disabled = true; msg.textContent = "";
     const k = preset.data ? preset.kind : type.value;
     try {
@@ -81,7 +83,15 @@ export function composer(done, preset = {}) {
       prefs.set("postVis", vis.value); body.value = ""; toast(vis.value === "public" ? "Posted for everyone" : "Posted for your friends"); done && done();
     } catch (err) { msg.className = "auth-msg error"; msg.textContent = err.code === "profile_required" ? "Open Community to choose your name first." : err.message; }
     submit.disabled = false;
-  } }, preview, body, el("div.cm-compose-row", preset.data ? null : type, el("label.cm-vis", "Who sees it ", vis), submit), msg);
+  } }, preview, body, el("div.cm-compose-row", preset.data ? null : type, el("label.cm-vis", "Who sees it ", vis), cancel, submit), msg);
+  if (!preset.collapsed) return form;
+  form.id = "cm-compose"; form.hidden = true;
+  const pill = el("button.cm-pill", { type: "button", "aria-expanded": "false", "aria-controls": "cm-compose", onclick: () => open() },
+    "Share something encouraging…");
+  const bar = el("div.panel.cm-start", el("span.acct-badge", { "aria-hidden": "true" }, initial(preset.name || "")), pill);
+  function open() { bar.hidden = true; form.hidden = false; pill.setAttribute("aria-expanded", "true"); body.focus(); }
+  function close() { form.hidden = true; bar.hidden = false; body.value = ""; msg.textContent = ""; pill.setAttribute("aria-expanded", "false"); pill.focus(); }
+  return el("div.cm-composer", bar, form);
 }
 
 // ---------- the feed ----------
