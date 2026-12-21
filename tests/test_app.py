@@ -1435,7 +1435,7 @@ def test_sharing_the_turn_and_day_1_narration(turn_dir, cloudfake):
     assert "Share this devotional" in over and "Share my progress" not in over and "devoshare.js" in over
     day3 = c.get("/devotionals/the-turn/day/3").get_data(as_text=True)
     assert "Share this day" in day3 and f'data-url="{site}/day/3"' in day3
-    assert "Listen to today" not in day3                          # only days with a narration get the player
+    assert "Listen to today" in day3 and "day-03.mp3" in day3          # every day now has its narration
     assert "in the reader</a></div>" not in c.get("/devotionals/the-turn/day/3?step=2").get_data(as_text=True)
     # Day 1 has Nathan's narration, served from this app.
     day1 = html.unescape(c.get("/devotionals/the-turn/day/1").get_data(as_text=True))
@@ -1462,7 +1462,9 @@ def test_day_1_text_matches_the_narration():
     assert d1["audio"] == "/audio/devotionals/the-turn/day-01.mp3"
     assert os.path.getsize(os.path.join(ROOT, "bible", "static", d1["audio"].lstrip("/"))) > 1_000_000
     assert "So you’re never too far behind to start." in text and "“eat of the fruit of their own way.”" in text
-    assert all(not d.get("audio") for d in t["days"][1:])
+    for i, d in enumerate(t["days"], 1):
+        assert d["audio"] == "/audio/devotionals/the-turn/day-%02d.mp3" % i
+        assert os.path.getsize(os.path.join(ROOT, "bible", "static", d["audio"].lstrip("/"))) > 500_000
 
 
 def test_verse_tools_are_a_compact_icon_bar(client):
