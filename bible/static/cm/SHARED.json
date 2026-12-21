@@ -1,6 +1,6 @@
 {
   "community.css": {
-    "sha256": "5db2d49f16f1e14c1a332dc7afc8a59d7aad258deb6b4b301c7abf097239d31e",
+    "sha256": "f6f22c056175cf1e21e103abe6b0b12db497d5eb36b9bfdb89ec66f5edaefcaa",
     "web": "web/src/community.css"
   },
   "everyday.js": {
@@ -20,7 +20,7 @@
     "web": "web/src/app/util.js"
   },
   "views/community.js": {
-    "sha256": "3db372fe4c3dc7abb54189a6bab52185fc1a255b595ab694af316eb4f7e38347",
+    "sha256": "7bedb31061d51bb16a916974285f66c14f10bdf7e5bc3939e57540b479f847c2",
     "web": "web/src/app/views/community.js"
   },
   "welcome.js": {

@@ -34,9 +34,7 @@ export async function render(view, { q }) {
     TABS.map(([k, label]) => el("a", { href: `/community?tab=${k}`, "aria-current": k === tab ? "page" : null }, label)));
   const main = el("div.cm-main");
   clear(view, el("div.cm",
-    el("header.cm-head", el("h1.page-title", "Community"),
-      el("p.cm-me", el("span.acct-badge", initial(me.profile.name)), ` ${me.profile.name} `, el("span.cm-handle", "@" + me.profile.handle),
-        " ", el("button.linkbtn", { type: "button", onclick: () => setup(view, q, me.profile) }, "Edit"))),
+    el("header.cm-head", el("h1.page-title", "Community")),
     tabs, main));
   if (tab === "people") await people(main, me.profile);
   else {
