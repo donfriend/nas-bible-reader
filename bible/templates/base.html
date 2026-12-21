@@ -4,7 +4,7 @@
 <html lang="en"{% if desktop %} data-desktop="1"{% endif %}>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="theme-color" content="#493923">
 <title>{% block title %}The Holy Bible{% endblock %} · NAS Bible Reader</title>
@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v=version) }}">
 <script src="{{ url_for('static', filename='prefs.js', v=version) }}"></script>
 <script src="{{ url_for('static', filename='app.js', v=version) }}" defer></script>
+<script src="{{ url_for('static', filename='backgrounds.js', v=version) }}" defer></script>
 <script src="{{ url_for('static', filename='everyday.js', v=version) }}" defer></script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
