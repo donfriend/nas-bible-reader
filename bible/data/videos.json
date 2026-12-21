@@ -1,0 +1,443 @@
+{
+"source":"BibleProject",
+"credit":"BibleProject is the author and owner of this content. To find more BibleProject resources, visit bibleproject.com.",
+"url":"https://bibleproject.com",
+"books":{
+"1":[
+{
+"id":"GQI72THyO5I",
+"title":"Genesis overview, part 1"
+},
+{
+"id":"F4isSyennFo",
+"title":"Genesis overview, part 2"
+}
+],
+"2":[
+{
+"id":"jH_aojNJM3E",
+"title":"Exodus overview, part 1"
+},
+{
+"id":"oNpTha80yyE",
+"title":"Exodus overview, part 2"
+}
+],
+"3":[
+{
+"id":"IJ-FekWUZzE",
+"title":"Leviticus overview"
+}
+],
+"4":[
+{
+"id":"tp5MIrMZFqo",
+"title":"Numbers overview"
+}
+],
+"5":[
+{
+"id":"q5QEH9bH8AU",
+"title":"Deuteronomy overview"
+}
+],
+"6":[
+{
+"id":"JqOqJlFF_eU",
+"title":"Joshua overview"
+}
+],
+"7":[
+{
+"id":"kOYy8iCfIJ4",
+"title":"Judges overview"
+}
+],
+"9":[
+{
+"id":"QJOju5Dw0V0",
+"title":"1 Samuel overview"
+}
+],
+"10":[
+{
+"id":"YvoWDXNDJgs",
+"title":"2 Samuel overview"
+}
+],
+"11":[
+{
+"id":"bVFW3wbi9pk",
+"title":"1-2 Kings overview"
+}
+],
+"12":[
+{
+"id":"bVFW3wbi9pk",
+"title":"1-2 Kings overview"
+}
+],
+"23":[
+{
+"id":"d0A6Uchb1F8",
+"title":"Isaiah overview, part 1"
+},
+{
+"id":"_TzdEPuqgQg",
+"title":"Isaiah overview, part 2"
+}
+],
+"24":[
+{
+"id":"RSK36cHbrk0",
+"title":"Jeremiah overview"
+}
+],
+"26":[
+{
+"id":"R-CIPu1nko8",
+"title":"Ezekiel overview, part 1"
+},
+{
+"id":"SDeCWW_Bnyw",
+"title":"Ezekiel overview, part 2"
+}
+],
+"28":[
+{
+"id":"kE6SZ1ogOVU",
+"title":"Hosea overview"
+}
+],
+"29":[
+{
+"id":"zQLazbgz90c",
+"title":"Joel overview"
+}
+],
+"30":[
+{
+"id":"mGgWaPGpGz4",
+"title":"Amos overview"
+}
+],
+"31":[
+{
+"id":"i4ogCrEoG5s",
+"title":"Obadiah overview"
+}
+],
+"32":[
+{
+"id":"dLIabZc0O4c",
+"title":"Jonah overview"
+}
+],
+"33":[
+{
+"id":"MFEUEcylwLc",
+"title":"Micah overview"
+}
+],
+"34":[
+{
+"id":"Y30DanA5EhU",
+"title":"Nahum overview"
+}
+],
+"35":[
+{
+"id":"OPMaRqGJPUU",
+"title":"Habakkuk overview"
+}
+],
+"36":[
+{
+"id":"oFZknKPNvz8",
+"title":"Zephaniah overview"
+}
+],
+"37":[
+{
+"id":"juPvv_xcX-U",
+"title":"Haggai overview"
+}
+],
+"38":[
+{
+"id":"_106IfO6Kc0",
+"title":"Zechariah overview"
+}
+],
+"39":[
+{
+"id":"HPGShWZ4Jvk",
+"title":"Malachi overview"
+}
+],
+"19":[
+{
+"id":"j9phNEaPrv8",
+"title":"Psalms overview"
+}
+],
+"20":[
+{
+"id":"AzmYV8GNAIM",
+"title":"Proverbs overview"
+}
+],
+"18":[
+{
+"id":"xQwnH8th_fs",
+"title":"Job overview"
+}
+],
+"22":[
+{
+"id":"4KC7xE4fgOw",
+"title":"Song of Songs overview"
+}
+],
+"8":[
+{
+"id":"0h1eoBeR4Jk",
+"title":"Ruth overview"
+}
+],
+"25":[
+{
+"id":"p8GDFPdaQZQ",
+"title":"Lamentations overview"
+}
+],
+"21":[
+{
+"id":"lrsQ1tc-2wk",
+"title":"Ecclesiastes overview"
+}
+],
+"17":[
+{
+"id":"JydNSlufRIs",
+"title":"Esther overview"
+}
+],
+"27":[
+{
+"id":"9cSC9uobtPM",
+"title":"Daniel overview"
+}
+],
+"15":[
+{
+"id":"MkETkRv9tG8",
+"title":"Ezra-Nehemiah overview"
+}
+],
+"16":[
+{
+"id":"MkETkRv9tG8",
+"title":"Ezra-Nehemiah overview"
+}
+],
+"13":[
+{
+"id":"HR7xaHv3Ias",
+"title":"1-2 Chronicles overview"
+}
+],
+"14":[
+{
+"id":"HR7xaHv3Ias",
+"title":"1-2 Chronicles overview"
+}
+],
+"40":[
+{
+"id":"3Dv4-n6OYGI",
+"title":"Matthew overview, part 1"
+},
+{
+"id":"GGCF3OPWN14",
+"title":"Matthew overview, part 2"
+}
+],
+"41":[
+{
+"id":"HGHqu9-DtXk",
+"title":"Mark overview"
+}
+],
+"42":[
+{
+"id":"XIb_dCIxzr0",
+"title":"Luke overview, part 1"
+},
+{
+"id":"26z_KhwNdD8",
+"title":"Luke overview, part 2"
+}
+],
+"43":[
+{
+"id":"G-2e9mMf7E8",
+"title":"John overview, part 1"
+},
+{
+"id":"RUfh_wOsauk",
+"title":"John overview, part 2"
+}
+],
+"44":[
+{
+"id":"CGbNw855ksw",
+"title":"Acts overview, part 1"
+},
+{
+"id":"Z-17KxpjL0Q",
+"title":"Acts overview, part 2"
+}
+],
+"45":[
+{
+"id":"ej_6dVdJSIU",
+"title":"Romans overview, part 1"
+},
+{
+"id":"0SVTl4Xa5fY",
+"title":"Romans overview, part 2"
+}
+],
+"46":[
+{
+"id":"yiHf8klCCc4",
+"title":"1 Corinthians overview"
+}
+],
+"47":[
+{
+"id":"3lfPK2vfC54",
+"title":"2 Corinthians overview"
+}
+],
+"48":[
+{
+"id":"vmx4UjRFp0M",
+"title":"Galatians overview"
+}
+],
+"49":[
+{
+"id":"Y71r-T98E2Q",
+"title":"Ephesians overview"
+}
+],
+"50":[
+{
+"id":"oE9qqW1-BkU",
+"title":"Philippians overview"
+}
+],
+"51":[
+{
+"id":"pXTXlDxQsvc",
+"title":"Colossians overview"
+}
+],
+"52":[
+{
+"id":"No7Nq6IX23c",
+"title":"1 Thessalonians overview"
+}
+],
+"53":[
+{
+"id":"kbPBDKOn1cc",
+"title":"2 Thessalonians overview"
+}
+],
+"54":[
+{
+"id":"7RoqnGcEjcs",
+"title":"1 Timothy overview"
+}
+],
+"55":[
+{
+"id":"urlvnxCaL00",
+"title":"2 Timothy overview"
+}
+],
+"56":[
+{
+"id":"PUEYCVXJM3k",
+"title":"Titus overview"
+}
+],
+"57":[
+{
+"id":"aW9Q3Jt6Yvk",
+"title":"Philemon overview"
+}
+],
+"58":[
+{
+"id":"1fNWTZZwgbs",
+"title":"Hebrews overview"
+}
+],
+"59":[
+{
+"id":"qn-hLHWwRYY",
+"title":"James overview"
+}
+],
+"60":[
+{
+"id":"WhP7AZQlzCg",
+"title":"1 Peter overview"
+}
+],
+"61":[
+{
+"id":"wWLv_ITyKYc",
+"title":"2 Peter overview"
+}
+],
+"62":[
+{
+"id":"l3QkE6nKylM",
+"title":"1-3 John overview"
+}
+],
+"63":[
+{
+"id":"l3QkE6nKylM",
+"title":"1-3 John overview"
+}
+],
+"64":[
+{
+"id":"l3QkE6nKylM",
+"title":"1-3 John overview"
+}
+],
+"65":[
+{
+"id":"6UoCmakZmys",
+"title":"Jude overview"
+}
+],
+"66":[
+{
+"id":"5nvVVcYD-0w",
+"title":"Revelation overview, part 1"
+},
+{
+"id":"QpnIrbq2bKo",
+"title":"Revelation overview, part 2"
+}
+]
+}
+}

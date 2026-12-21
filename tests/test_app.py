@@ -1193,3 +1193,90 @@ def test_study_tools_need_an_account_but_reading_does_not(data_dir, cloudfake):
     assert 'href="/study"' in html and 'data-act="bookmark"' in html
     assert c.get("/study").status_code == 200
     assert post_json(c, "/api/bookmark", {"book": 43, "chapter": 3, "verse": 16}, tok).status_code == 200
+
+
+def test_reader_bar_more_menu_and_overview_video(client):
+    html = client.get("/read/43/3").get_data(as_text=True)
+    assert 'id="more-menu"' in html and "Compare with" in html
+    assert "youtube-nocookie.com" not in html                       # the player is only built when asked for
+    assert "data-overview=" in html and "RUfh_wOsauk" in html      # John overview, part 2
+    csp = client.get("/read/43/3").headers["Content-Security-Policy"]
+    assert "frame-src https://www.youtube-nocookie.com" in csp
+    js = client.get("/static/everyday.js").get_data(as_text=True)
+    assert "BibleProject is the author" not in js                   # credit comes from the data file
+    assert "tts-gear" in js
+    assert "MutationObserver" in client.get("/static/prefs.js").get_data(as_text=True)
+
+
+# ---------------------------------------------------------------- archaeology and community
+
+def test_finds_data_ties_every_find_to_verses():
+    from bible import history
+    finds = history.finds()
+    assert len(finds) >= 140 and all(f.get("verses") for f in finds)
+    kh = [f for f in finds if f["name"].startswith("Ketef Hinnom")][0]
+    assert (kh["book"], kh["chapter"], kh["verses"][0]) == (4, 6, 24)
+
+
+def test_reader_shows_chapter_chips_and_find_markers(client, monkeypatch):
+    from bible import history
+    fake = [{"book": 43, "chapter": 3, "name": "Test pool", "what": "A pool.", "where": "Jerusalem", "why": "It matters.", "verses": [16, 17]}]
+    monkeypatch.setitem(history._cache, "finds-list", fake)
+    html = client.get("/read/43/3").get_data(as_text=True)
+    assert 'class="ch-extras"' in html and "Watch: John overview" in html
+    assert "1 archaeological find<" in html
+    v16 = html[html.index('id="v16"'):html.index('id="v17"')]
+    assert 'class="find-mark"' in v16 and "Test pool" in v16
+    assert "find-mark" not in html[html.index('id="v17"'):html.index('class="pager"')]   # only on the first verse
+    js = client.get("/static/everyday.js").get_data(as_text=True)
+    assert "[data-find]" in js and "All archaeology" in js
+
+
+def test_archaeology_page_searches_and_filters(client):
+    html = client.get("/finds").get_data(as_text=True)
+    assert "Archaeology" in html and "Ketef Hinnom" in html and "Pilate stone" in html
+    ot = client.get("/finds?part=ot").get_data(as_text=True)
+    assert "Ketef Hinnom" in ot and "Pilate stone" not in ot
+    hit = client.get("/finds?q=hinnom").get_data(as_text=True)
+    assert "Ketef Hinnom" in hit and "Pilate stone" not in hit and "/read/4/6#v24" in hit
+    assert "No finds match" in client.get("/finds?q=zzzznothing").get_data(as_text=True)
+    assert 'href="/finds"' in client.get("/topics").get_data(as_text=True)
+    css = client.get("/static/app.css").get_data(as_text=True)
+    assert ".ch-extras" in css and ".find-mark" in css and ".finds-grid" in css
+
+
+def test_community_needs_an_account_and_passes_calls_through(data_dir, cloudfake):
+    from bible import cloud
+    seen = []
+    base = cloudfake.__call__
+
+    def fake(method, url, body=None, headers=None):
+        if "/v1/profile" in url or "/v1/feed" in url or "/v1/posts" in url:
+            seen.append((method, url, body, (headers or {}).get("Authorization")))
+            if url.endswith("/v1/posts/5/react"):
+                return 400, {"error": {"message": "Post not found.", "code": "not_found"}}
+            return 200, {"profile": {"name": "Nathan", "handle": "nathan"}, "posts": [], "next": None}
+        return base(method, url, body, headers)
+    cloud._http = fake   # restored by the cloudfake fixture's monkeypatch
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "test", "REQUIRE_ACCOUNT": True})
+    c = app.test_client()
+    assert 'href="/community"' not in c.get("/read/43/3").get_data(as_text=True)
+    r = c.get("/community")
+    assert r.status_code == 302 and "/account?mode=up" in r.headers["Location"]
+    tok = csrf(c)
+    assert c.get("/api/community/feed?scope=friends").status_code == 403
+    c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
+    assert 'href="/community"' in c.get("/read/43/3").get_data(as_text=True)
+    page = c.get("/community").get_data(as_text=True)
+    assert 'id="community"' in page and "community.js" in page
+    d = c.get("/api/community/feed?scope=friends").get_json()
+    assert d["profile"]["handle"] == "nathan"
+    assert seen[-1][1].endswith("/v1/feed?scope=friends") and seen[-1][3] == "Bearer tok"
+    r = post_json(c, "/api/community/posts", {"kind": "text", "body": "Hello", "visibility": "friends"}, tok)
+    assert r.status_code == 200 and seen[-1][0] == "POST" and seen[-1][2]["body"] == "Hello"
+    r = post_json(c, "/api/community/posts/5/react", {"kind": "amen", "on": True}, tok)
+    assert r.status_code == 400 and r.get_json()["error"] == "Post not found."
+    assert c.get("/api/community/../sync").status_code == 404
+    assert c.get("/api/community/sync").status_code == 404           # only community calls pass through
+    r = c.post("/api/community/posts", json={"kind": "text"})        # no CSRF token
+    assert r.status_code in (400, 403)

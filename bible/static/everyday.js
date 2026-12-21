@@ -87,6 +87,55 @@
     return { body: body, foot: foot, close: close };
   }
 
+  /* ---------- archaeology markers on verses ---------- */
+  $$("[data-find]").forEach(function (b) {
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var f; try { f = JSON.parse(b.getAttribute("data-find")); } catch (err) { return; }
+      var s = sheet(f.name);
+      s.body.appendChild(el("p", "", f.what));
+      if (f.why) { var w = el("p", ""); w.appendChild(el("strong", "", "Why it matters: ")); w.appendChild(document.createTextNode(f.why)); s.body.appendChild(w); }
+      if (f.where) s.body.appendChild(el("p", "hint", "📍 " + f.where));
+      var art = document.querySelector("article.scripture h1");
+      var row = el("p", "");
+      var hist = el("button", "", "History of " + (art ? art.textContent : "this chapter")); hist.type = "button";
+      hist.addEventListener("click", function () {
+        s.close(); var h = document.querySelector(".sp-empty [data-history-open], [data-history-open]"); if (h) h.click();
+      });
+      var all = el("a", "btn", "All archaeology"); all.href = "/finds";
+      row.appendChild(hist); row.appendChild(document.createTextNode(" ")); row.appendChild(all);
+      s.body.appendChild(row);
+    });
+  });
+
+  /* ---------- book overview videos (BibleProject, embedded from YouTube) ---------- */
+  $$("[data-overview]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var v; try { v = JSON.parse(b.getAttribute("data-overview")); } catch (e) { return; }
+      var s = sheet((b.getAttribute("data-book-name") || "Book") + " overview");
+      var frameWrap = el("div", "video-frame");
+      var tabs = el("div", "video-parts");
+      function show(i) {
+        frameWrap.textContent = "";
+        var f = document.createElement("iframe");
+        f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(v.parts[i].id) + "?rel=0&modestbranding=1";
+        f.title = v.parts[i].title; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        f.setAttribute("allowfullscreen", ""); f.referrerPolicy = "strict-origin-when-cross-origin";
+        frameWrap.appendChild(f);
+        $$("button", tabs).forEach(function (t, k) { t.setAttribute("aria-pressed", k === i ? "true" : "false"); });
+      }
+      if (v.parts.length > 1) v.parts.forEach(function (p, i) {
+        var t = el("button", "", "Part " + (i + 1)); t.type = "button";
+        t.addEventListener("click", function () { show(i); }); tabs.appendChild(t);
+      });
+      s.body.appendChild(tabs); s.body.appendChild(frameWrap);
+      var credit = el("p", "hint video-credit", v.credit + " ");
+      var a = el("a", "", "bibleproject.com"); a.href = v.url; a.target = "_blank"; a.rel = "noopener";
+      credit.appendChild(a); s.body.appendChild(credit);
+      show(0);
+    });
+  });
+
   /* ---------- verse images ---------- */
   var BG = window.NBRBackgrounds;
   function verseText(v) {
@@ -215,8 +264,8 @@
     function buildBar() {
       if (bar) return bar;
       bar = el("div", "tts-bar"); bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Read aloud");
-      var pp = el("button", "primary tts-pp", "Pause"); pp.type = "button";
-      var stop = el("button", "", "Stop"); stop.type = "button";
+      var pp = el("button", "primary tts-pp", "\u275a\u275a"); pp.type = "button"; pp.setAttribute("aria-label", "Pause or resume");
+      var stop = el("button", "tts-stop", "\u25a0"); stop.type = "button"; stop.setAttribute("aria-label", "Stop");
       var speed = el("select"); speed.setAttribute("aria-label", "Speed");
       [0.75, 0.9, 1, 1.15, 1.3, 1.5].forEach(function (r) { var o = el("option", "", r + "×"); o.value = r; if (r === rate) o.selected = true; speed.appendChild(o); });
       var voice = el("select", "tts-voice"); voice.setAttribute("aria-label", "Voice");
@@ -232,10 +281,10 @@
       cont.appendChild(cb); cont.appendChild(document.createTextNode(" Next chapter"));
       pp.addEventListener("click", function () {
         if (paused) {
-          paused = false; pp.textContent = "Pause";
+          paused = false; pp.textContent = "\u275a\u275a";
           if (audio && natural()) audio.play().catch(function () {}); else if (synth) synth.resume();
         } else {
-          paused = true; pp.textContent = "Resume";
+          paused = true; pp.textContent = "\u25b6";
           if (audio && natural()) audio.pause(); else if (synth) synth.pause();
         }
       });
@@ -246,7 +295,12 @@
       });
       voice.addEventListener("change", function () { store("ttsVoice2", voice.value); restartAt(currentIndex()); });
       cb.addEventListener("change", function () { store("ttsContinue", cb.checked ? "1" : "0"); });
-      bar.appendChild(pp); bar.appendChild(stop); bar.appendChild(speed); bar.appendChild(voice); bar.appendChild(cont);
+      // A small floating player: pause/stop always visible, speed, voice and "next chapter" behind ⚙.
+      var gear = el("button", "tts-gear", "\u2699"); gear.type = "button"; gear.setAttribute("aria-label", "Voice and speed"); gear.setAttribute("aria-expanded", "false");
+      var more = el("div", "tts-more"); more.hidden = true;
+      gear.addEventListener("click", function () { more.hidden = !more.hidden; gear.setAttribute("aria-expanded", more.hidden ? "false" : "true"); });
+      more.appendChild(speed); more.appendChild(voice); more.appendChild(cont);
+      bar.appendChild(pp); bar.appendChild(stop); bar.appendChild(gear); bar.appendChild(more);
       document.body.appendChild(bar);
       return bar;
     }
@@ -290,7 +344,7 @@
         audio.onerror = function () { if (playing) { halt(); useDeviceVoice("Couldn't load the recording."); } };
         var go = function () {
           if (hit && idx > 0) audio.currentTime = hit[1];
-          audio.play().catch(function () { if (playing) { paused = true; $(".tts-pp", bar).textContent = "Resume"; } });
+          audio.play().catch(function () { if (playing) { paused = true; $(".tts-pp", bar).textContent = "\u25b6"; } });
         };
         if (hit && idx > 0 && audio.readyState < 1) audio.addEventListener("loadedmetadata", go, { once: true }); else go();
       }).catch(function () { if (playing) useDeviceVoice("The recording couldn't be loaded (are you offline?)."); });
@@ -308,13 +362,13 @@
     function begin() { if (natural()) playRecorded(); else if (synth) speakNext(); }
     function restartAt(i) {
       if (!playing) return;
-      halt(); fallback = false; idx = Math.max(0, i); paused = false; $(".tts-pp", bar).textContent = "Pause";
+      halt(); fallback = false; idx = Math.max(0, i); paused = false; $(".tts-pp", bar).textContent = "\u275a\u275a";
       setTimeout(begin, 60);
     }
     function start(from) {
       halt(); fallback = false;
       queue = $$(".verse", article); idx = Math.max(0, queue.indexOf(from)); playing = true; paused = false;
-      buildBar().hidden = false; $(".tts-pp", bar).textContent = "Pause";
+      buildBar().hidden = false; $(".tts-pp", bar).textContent = "\u275a\u275a";
       listenBtn.setAttribute("aria-pressed", "true");
       begin();
     }

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Community{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='community.css', v=version) }}">
+{% if acct %}
+<div id="community" data-website="https://nas-bible-reader.pages.dev"><p class="hint">Loading…</p></div>
+<script src="{{ url_for('static', filename='community.js', v=version) }}" defer></script>
+{% else %}
+<div class="auth-wrap"><section class="panel auth-card">
+  <h1>Community</h1>
+  <p class="auth-intro">Share verses, prayer requests and encouragement with your friends. Create a free account or sign in to join.</p>
+  <p><a class="btn primary" href="{{ url_for('cloud.page', mode='up', need='Community', next=request.path) }}">Create a free account</a>
+     <a class="btn" href="{{ url_for('cloud.page', mode='in', need='Community', next=request.path) }}">Sign in</a></p>
+</section></div>
+{% endif %}
+{% endblock %}

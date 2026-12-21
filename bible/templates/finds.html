@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Archaeology{% endblock %}
+{% block content %}
+<h1 class="page-title">Archaeology</h1>
+<p class="lede">{{ total }} discoveries that shed light on the Bible's people, places and events, each linked to the chapter it belongs to.</p>
+<form class="finds-search panel" method="get" action="{{ url_for('main.finds_page') }}" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search finds, places or books" aria-label="Search finds" autocomplete="off">
+  <select name="part" aria-label="Testament" data-autosubmit>
+    <option value="">Whole Bible</option>
+    <option value="ot"{% if part == 'ot' %} selected{% endif %}>Old Testament</option>
+    <option value="nt"{% if part == 'nt' %} selected{% endif %}>New Testament</option>
+  </select>
+  <button type="submit" class="primary">Search</button>
+</form>
+{% for b, items in groups %}
+<section class="finds-book">
+  <h2>{{ books[b - 1] }}<span class="count"> {{ items|length }}</span></h2>
+  <div class="finds-grid">
+    {% for f in items %}
+    <article class="panel find-card">
+      <h3>🏛 {{ f.name }}</h3>
+      <p>{{ f.what }}</p>
+      {% if f.why %}<p class="find-why"><strong>Why it matters: </strong>{{ f.why }}</p>{% endif %}
+      {% if f.where %}<p class="hint">📍 {{ f.where }}</p>{% endif %}
+      <p class="find-links"><a class="btn" href="{{ url_for('main.read', book=b, chapter=f.chapter or 1) }}{% if f.verses %}#v{{ f.verses[0] }}{% endif %}">Read {{ books[b - 1] }}{% if f.chapter %} {{ f.chapter }}{% endif %} →</a></p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<section class="panel"><p class="empty">No finds match that search.</p></section>
+{% endfor %}
+<p class="hint">From the history notes prepared for this app by Claude (Anthropic), with sources listed in each chapter's History. A study aid, not an authority.</p>
+{% endblock %}

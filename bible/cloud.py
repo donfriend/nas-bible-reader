@@ -12,6 +12,7 @@ newest change wins. Each local profile can be linked to its own account.
 import datetime
 import hashlib
 import json
+import re
 import sqlite3
 import ssl
 import threading
@@ -571,6 +572,7 @@ GATED = {
     "everyday.prayer_list": "Your prayer list", "everyday.prayer_save": "Your prayer list",
     "everyday.prayer_answered": "Your prayer list", "everyday.prayer_delete": "Your prayer list",
     "everyday.api_devotional_read": "Your reading streak",
+    "cloud.community_page": "Community", "cloud.community_api": "Community",
 }
 
 
@@ -685,3 +687,49 @@ def sign_out_post():
     sign_out(g.user["id"])
     flash("Signed out. Your notes stay on this computer.")
     return redirect(url_for("cloud.page"))
+
+
+# ---------------------------------------------------------------- community (friends and posts)
+
+# The page talks to these local routes, which add the account's sign-in and pass the call on to
+# the API, so the app's content security policy stays limited to this computer.
+COMMUNITY_PATHS = re.compile(r"^(profile|users|feed|blocks|friends(/request|/respond|/[a-z0-9_]{1,20})?"
+                             r"|posts(/[0-9]{1,12}(/react|/report)?)?)$")
+
+
+@bp.route("/community")
+def community_page():
+    acct = account(g.user["id"])
+    return render_template("community.html", acct=acct)
+
+
+@bp.route("/api/community/<path:path>", methods=["GET", "POST", "DELETE"])
+def community_api(path):
+    if not COMMUNITY_PATHS.match(path):
+        return {"ok": False, "error": "Not found."}, 404
+    uid = g.user["id"]
+    con = _connect()
+    try:
+        token = _token(con, uid)
+    finally:
+        con.close()
+    if not token:
+        return {"ok": False, "error": "Sign in to use Community.", "code": "account_required"}, 401
+    url = f"{API}/v1/{path}"
+    if request.query_string:
+        url += "?" + request.query_string.decode("utf-8", "replace")
+    body = request.get_json(silent=True) if request.method == "POST" else None
+    try:
+        status, data = _http(request.method, url, body if body is not None else ({} if request.method == "POST" else None),
+                             {"Authorization": f"Bearer {token}"})
+    except Offline:
+        return {"ok": False, "error": "Can't reach the internet right now."}, 503
+    except CloudError as e:
+        return {"ok": False, "error": str(e)}, 502
+    if status >= 400 and isinstance(data, dict):
+        err = data.get("error")
+        if isinstance(err, dict):
+            data = {"ok": False, "error": str(err.get("message") or "Something went wrong."), "code": err.get("code")}
+        elif not err:
+            data = {"ok": False, "error": f"Request failed ({status})"}
+    return data if isinstance(data, dict) else {"data": data}, status

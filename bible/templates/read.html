@@ -14,18 +14,14 @@
     </select>
     <noscript><button type="submit">Go</button></noscript>
   </form>
-  <div class="tools" role="toolbar" aria-label="Reading options">
-    <form method="get" class="transform">
-      <label class="sr" for="t">Translation</label>
-      <select id="t" name="t" data-autosubmit aria-label="Translation">
-        {% for k, v in translations.items() %}<option value="{{ k }}" {% if k == code %}selected{% endif %}>{{ v[1] }}</option>{% endfor %}
-      </select>
-      <label class="sr" for="p">Compare with</label>
-      <select id="p" name="p" data-autosubmit aria-label="Compare with">
-        <option value="">No comparison</option>
-        {% for k, v in translations.items() if k != code %}<option value="{{ k }}" {% if k == par %}selected{% endif %}>Compare {{ v[1] }}</option>{% endfor %}
-      </select>
-    </form>
+  <form method="get" class="transform">
+    <label class="sr" for="t">Translation</label>
+    <select id="t" name="t" data-autosubmit aria-label="Translation">
+      {% for k, v in translations.items() %}<option value="{{ k }}" {% if k == code %}selected{% endif %}>{{ v[1] }}</option>{% endfor %}
+    </select>
+    {% if par %}<input type="hidden" name="p" value="{{ par }}">{% endif %}
+  </form>
+  <div class="tools rb-actions" role="toolbar" aria-label="Reading options">
     <div class="aa">
       <button type="button" class="aa-btn" data-aa-toggle aria-expanded="false" aria-controls="aa-menu" title="Text size, theme and layout"><span aria-hidden="true">Aa</span><span class="sr">Display options</span></button>
       <div class="aa-menu" id="aa-menu" role="dialog" aria-label="Display options" hidden>
@@ -37,10 +33,24 @@
           <div class="seg"><button type="button" data-layout-set="verse">Verses</button><button type="button" data-layout-set="para">Paragraph</button></div></div>
       </div>
     </div>
-    <button type="button" data-xrefs-toggle aria-pressed="false" title="Show related verses under each verse">Cross-refs</button>
-    <button type="button" data-history-open title="Historical background and archaeology for this chapter">History</button>
-    <button type="button" data-reading-toggle aria-pressed="false">Reading mode</button>
-    <button type="button" data-listen hidden title="Read this chapter aloud">▶ Listen</button>
+    <button type="button" data-listen hidden title="Read this chapter aloud">▶<span class="rb-label"> Listen</span></button>
+    <div class="aa more">
+      <button type="button" class="more-btn" data-aa-toggle aria-expanded="false" aria-controls="more-menu" title="More reading options"><span aria-hidden="true">⋯</span><span class="sr">More reading options</span></button>
+      <div class="aa-menu more-menu" id="more-menu" role="dialog" aria-label="More reading options" hidden>
+        <form method="get" class="more-row">
+          <input type="hidden" name="t" value="{{ code }}">
+          <label for="p">Compare with</label>
+          <select id="p" name="p" data-autosubmit aria-label="Compare with">
+            <option value="">No comparison</option>
+            {% for k, v in translations.items() if k != code %}<option value="{{ k }}" {% if k == par %}selected{% endif %}>{{ v[0] }}</option>{% endfor %}
+          </select>
+        </form>
+        <button type="button" class="more-item" data-xrefs-toggle aria-pressed="false" title="Show related verses under each verse">Cross-references under each verse</button>
+        <button type="button" class="more-item" data-history-open title="Historical background and archaeology for this chapter">History of this chapter</button>
+        <button type="button" class="more-item" data-reading-toggle aria-pressed="false">Reading mode</button>
+        {% if videos %}<button type="button" class="more-item" data-overview="{{ videos|tojson|forceescape }}" data-book-name="{{ book_name }}">▷ Watch the {{ book_name }} overview (BibleProject)</button>{% endif %}
+      </div>
+    </div>
   </div>
 </div>
 
@@ -48,11 +58,16 @@
 <article class="scripture" data-book="{{ book }}" data-chapter="{{ chapter }}" data-code="{{ code }}" data-strongs="{{ 1 if has_strongs and code == 'kjv' else 0 }}">
   <h1>{{ book_name }} {{ chapter }}</h1>
   <p class="trans-label">{{ translations[code][0] }}{% if par %} · compared with {{ translations[par][0] }}{% endif %}</p>
+  {% if videos or ch_finds or ch_title %}<div class="ch-extras">
+    {% if videos %}<button type="button" class="ch-chip ch-video" data-overview="{{ videos|tojson|forceescape }}" data-book-name="{{ book_name }}"><span class="ch-chip-icon" aria-hidden="true">▶</span><span><strong>Watch: {{ book_name }} overview</strong><small>Animated video · BibleProject</small></span></button>{% endif %}
+    {% if ch_finds %}<button type="button" class="ch-chip ch-dig" data-history-open><span class="ch-chip-icon" aria-hidden="true">🏛</span><span><strong>{{ ch_finds|length }} archaeological find{{ '' if ch_finds|length == 1 else 's' }}</strong><small>{{ ch_title or "From this chapter's world" }}</small></span></button>
+    {% elif ch_title %}<button type="button" class="ch-chip ch-dig" data-history-open><span class="ch-chip-icon" aria-hidden="true">📜</span><span><strong>History</strong><small>{{ ch_title }}</small></span></button>{% endif %}
+  </div>{% endif %}
   <div class="verses">
   {% for num, text in verses %}
     <div class="verse{% if num in highlights %} hl-{{ highlights[num] }}{% endif %}{% if num in bookmarked %} is-bm{% endif %}{% if num in notes %} has-note{% endif %}"
          id="v{{ num }}" data-v="{{ num }}" tabindex="0" role="button" aria-label="Verse {{ num }}, select for study tools">
-      <span class="vtext"><sup class="vn">{{ num }}</sup>{{ text }}</span><span class="marks" aria-hidden="true"><span class="m-bm">★</span><span class="m-note">✎</span></span>
+      <span class="vtext"><sup class="vn">{{ num }}</sup>{{ text }}</span>{% if find_marks.get(num) %}<span class="find-marks">{% for f in find_marks[num] %}<button type="button" class="find-mark" data-find="{{ f|tojson|forceescape }}" title="{{ f.name }}" aria-label="Archaeology: {{ f.name }}">🏛 <span>{{ f.name }}</span></button>{% endfor %}</span>{% endif %}<span class="marks" aria-hidden="true"><span class="m-bm">★</span><span class="m-note">✎</span></span>
       {% if par and parallel.get(num) %}<span class="par"><abbr>{{ translations[par][1] }}</abbr> {{ parallel[num] }}</span>{% endif %}
       {% if related.get(num) %}<span class="xrefs" aria-label="Cross-references">{% for label, tb, tc, tv, note, tv2 in related[num] %}<a href="{{ url_for('main.read', book=tb, chapter=tc) }}#v{{ tv }}" data-ref="{{ tb }}/{{ tc }}/{{ tv }}" data-to="{{ tv2 }}" data-note="{{ note }}"{% if note %} title="{{ note }}"{% endif %}>{{ label }}</a>{% endfor %}</span>{% endif %}
     </div>

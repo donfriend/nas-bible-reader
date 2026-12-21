@@ -53,6 +53,24 @@ def index():
     return redirect(url_for("main.read", book=1, chapter=1))
 
 
+_videos = None
+
+
+def overview_videos(book):
+    """BibleProject's overview video(s) for a book, embedded from their YouTube channel as they ask."""
+    global _videos
+    if _videos is None:
+        import os
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "videos.json")
+        try:
+            with open(path, encoding="utf-8") as f:
+                _videos = json.load(f)
+        except (OSError, ValueError):
+            _videos = {"books": {}}
+    parts = _videos.get("books", {}).get(str(book), [])
+    return {"parts": parts, "credit": _videos.get("credit", ""), "url": _videos.get("url", "")} if parts else None
+
+
 @bp.route("/read/<int:book>/<int:chapter>")
 def read(book, chapter):
     chapters = _chapters()
@@ -73,11 +91,17 @@ def read(book, chapter):
     related = xrefs.for_chapter(book, chapter)
     prev = (book, chapter - 1) if chapter > 1 else ((book - 1, chapters[book - 1]) if book > 1 else None)
     nxt = (book, chapter + 1) if chapter < chapters[book] else ((book + 1, 1) if book < 66 else None)
+    ch_finds = history.finds_for_chapter(book, chapter)
+    find_marks = {}
+    for f in ch_finds:
+        if f.get("verses"):
+            find_marks.setdefault(f["verses"][0], []).append(f)
     resp = make_response(render_template(
-        "read.html", book=book, chapter=chapter, book_name=BOOKS[book - 1], verses=verses,
+        "read.html", ch_finds=ch_finds, find_marks=find_marks, ch_title=history.chapter_title(book, chapter),
+        book=book, chapter=chapter, book_name=BOOKS[book - 1], verses=verses,
         parallel=parallel, code=code, par=par, bookmarked=bm, highlights=hl, notes=notes,
         rendered=rendered, prev=prev, next=nxt, colors=study.COLORS, related=related,
-        has_words=words.available(), has_topics=topics.available()))
+        has_words=words.available(), has_topics=topics.available(), videos=overview_videos(book)))
     resp.set_cookie("last", f"{book}/{chapter}", max_age=YEAR, samesite="Lax")
     if "t" in request.args:
         resp.set_cookie("trans", code, max_age=YEAR, samesite="Lax")
@@ -356,6 +380,24 @@ def update_settings():
     con.commit()
     flash("Update setting saved.")
     return redirect(url_for("main.settings") + "#updates")
+
+
+@bp.route("/finds")
+def finds_page():
+    """Archaeology: every find in the history notes, searchable, linked to its chapter."""
+    q = (request.args.get("q") or "").strip()[:80]
+    part = request.args.get("part") if request.args.get("part") in ("ot", "nt") else ""
+    all_finds = history.finds()
+    text = q.lower()
+    groups = {}
+    for f in all_finds:
+        if part == "ot" and f["book"] > OT_LAST or part == "nt" and f["book"] <= OT_LAST:
+            continue
+        if text and text not in " ".join(str(x) for x in (f.get("name"), f.get("what"), f.get("where"), f.get("why"),
+                                                         f.get("note"), BOOKS[f["book"] - 1])).lower():
+            continue
+        groups.setdefault(f["book"], []).append(f)
+    return render_template("finds.html", q=q, part=part, total=len(all_finds), groups=sorted(groups.items()))
 
 
 @bp.route("/api/history/<int:b>/<int:c>")

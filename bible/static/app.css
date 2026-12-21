@@ -829,3 +829,107 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
 .auth-logo { width: 52px; height: 52px; border-radius: 12px; box-shadow: 0 6px 16px rgba(23, 19, 15, .18); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .tools > button, .seg button, .linkbtn, .bgp-arrow:not(:hover), .ab-close, .xm-close { box-shadow: none; }
+
+/* ---------- overview videos ---------- */
+.video-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
+.video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-parts { display: flex; gap: 6px; margin-bottom: 10px; }
+.video-parts button { min-height: 34px; padding: 5px 14px; border-radius: var(--r-pill); font-size: 14px; }
+.video-parts button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.video-credit { margin: 10px 0 0; }
+
+/* ---------- reader bar: one compact row (book, chapter, translation | Aa, Listen, More) ---------- */
+.readbar { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.readbar .chapnav { display: flex; flex: 1 1 auto; gap: 8px; min-width: 0; flex-wrap: nowrap; }
+.readbar .chapnav select[data-book], .readbar .chapnav select[aria-label="Book"] { flex: 1 1 auto; min-width: 0; max-width: 240px; }
+.readbar .chapnav select:not([data-book]):not([aria-label="Book"]) { flex: none; width: 76px; }
+.readbar .transform { flex: none; display: flex; }
+.readbar .transform select { width: 86px; }
+.readbar .rb-actions { display: flex; flex: none; flex-wrap: nowrap; gap: 6px; margin-left: auto; align-items: center; }
+.readbar .rb-actions > .aa > button { min-width: 44px; padding: 8px 12px; }
+.readbar [data-listen] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); border-radius: var(--r-pill);
+  padding: 8px 16px; font-weight: 600; box-shadow: 0 1px 2px rgba(23, 19, 15, .18); }
+.readbar [data-listen]:hover { background: color-mix(in srgb, var(--brand) 86%, #fff); color: var(--brand-ink); border-color: var(--brand); }
+.readbar [data-listen][aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #fff; }
+.more-btn { font-size: 20px; line-height: 1; letter-spacing: .05em; }
+.aa-menu.more-menu { left: auto; right: 0; width: 300px; padding: 8px; display: grid; gap: 2px; }
+.more-menu .more-row { display: grid; gap: 6px; padding: 8px 10px 10px; margin: 0 0 4px; border-bottom: 1px solid var(--line); }
+.more-menu .more-row label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.more-menu .more-row select { width: 100%; }
+.more-menu .more-item { justify-content: flex-start; text-align: left; width: 100%; background: transparent; border-color: transparent; box-shadow: none;
+  color: var(--ink); font-weight: 500; padding: 10px 12px; border-radius: 10px; }
+.more-menu .more-item:hover { background: var(--panel-2); border-color: transparent; }
+.more-menu .more-item[aria-pressed="true"] { background: var(--brand-soft); }
+.more-menu .more-item[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--gold-ink); font-weight: 700; }
+@media (min-width: 1280px) {
+  .readbar .tools { display: flex; }
+  .readbar::before { content: none; }
+  .readbar .chapnav, .readbar .transform, .readbar .aa, .readbar .tools > button { order: 0; }
+}
+@media (max-width: 760px) {
+  .readbar { gap: 6px; }
+  .readbar .chapnav { gap: 6px; }
+  .readbar .chapnav select:not([data-book]):not([aria-label="Book"]) { width: 64px; padding-right: 26px; }
+  .readbar .transform select { width: 74px; padding-right: 26px; }
+  .readbar select { padding-left: 10px; background-position: right 9px center; }
+  .readbar .rb-label { display: none; }
+  .readbar [data-listen] { padding: 8px 12px; }
+  .readbar .tools, .readbar .transform { flex: none; }
+  .readbar .rb-actions { gap: 4px; }
+  .readbar .rb-actions > .aa > button { min-width: 40px; padding: 8px 9px; }
+  .aa-menu.more-menu { position: fixed; left: 10px; right: 10px; top: auto; bottom: calc(72px + env(safe-area-inset-bottom)); width: auto; }
+}
+@media (max-width: 380px) { .readbar .aa:not(.more) { display: none; } }
+
+/* ---------- read aloud: a small floating player in the top corner ---------- */
+.tts-bar { left: auto; right: 16px; bottom: auto; top: 16px; transform: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+  gap: 6px; padding: 6px; max-width: min(340px, calc(100vw - 24px)); width: auto; border-radius: 999px; background: var(--panel);
+  border: 1px solid var(--line); box-shadow: var(--shadow-2); }
+.tts-bar > .tts-pp, .tts-bar > .tts-stop, .tts-bar > .tts-gear { width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; font-size: 15px; }
+.tts-bar > .tts-stop, .tts-bar > .tts-gear { background: var(--panel-2); border-color: var(--line); color: var(--ink); }
+.tts-bar > .tts-gear[aria-expanded="true"] { background: var(--brand-soft); }
+.tts-bar:has(.tts-more:not([hidden])) { border-radius: 18px; }
+.tts-more { flex-basis: 100%; display: grid; gap: 8px; padding: 6px 6px 4px; }
+.tts-more select { width: 100%; max-width: none; }
+@media (min-width: 1100px) { body .tts-bar { left: auto; right: 24px; top: 20px; } }
+@media (max-width: 760px) {
+  .tts-bar { left: auto; right: 10px; top: calc(64px + env(safe-area-inset-top)); bottom: auto; max-width: calc(100vw - 20px); }
+}
+
+/* ---------- chapter extras: overview video and archaeology, under the chapter title ---------- */
+.ch-extras { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: -8px 0 24px; }
+.ch-chip { display: inline-flex; align-items: center; gap: 10px; text-align: left; padding: 8px 14px 8px 8px; min-height: 52px; border-radius: 14px;
+  background: var(--panel-2); border: 1px solid var(--line); box-shadow: none; max-width: 100%; }
+.ch-chip:hover { background: var(--brand-soft); border-color: var(--line-strong); }
+.ch-chip > span:last-child { display: grid; line-height: 1.25; min-width: 0; }
+.ch-chip strong { font-size: 14.5px; font-weight: 650; color: var(--ink); }
+.ch-chip small { font-size: 12.5px; color: var(--muted); font-weight: 450; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+.ch-chip-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; flex: none; font-size: 15px; }
+.ch-video .ch-chip-icon { background: #d8442f; color: #fff; }
+.ch-dig .ch-chip-icon { background: var(--brand-soft); font-size: 18px; }
+:root[data-reading="1"] .ch-extras { display: none; }
+@media (max-width: 760px) { .ch-extras { margin-top: -4px; } .ch-chip { flex: 1 1 100%; } }
+
+/* ---------- archaeology page ---------- */
+a.ch-chip { text-decoration: none; color: inherit; }
+.topics-finds { margin: 4px 0 14px; }
+.lede { color: var(--muted); font-size: 17px; max-width: 680px; margin: -8px 0 18px; }
+.finds-search { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.finds-search input { flex: 1 1 240px; }
+.finds-book h2 { margin: 26px 0 12px; }
+.finds-book h2 .count { color: var(--faint); font-family: var(--sans); font-size: 15px; font-weight: 500; }
+.finds-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.find-card { margin: 0; display: flex; flex-direction: column; }
+.find-card h3 { margin: 0 0 8px; font-size: 18px; }
+.find-card p { font-size: 15px; }
+.find-why { color: var(--ink); }
+.find-links { margin-top: auto; padding-top: 6px; }
+
+/* archaeology markers on the verses a find relates to */
+.find-marks { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 6px; vertical-align: 2px; }
+.find-mark { min-height: 0; padding: 2px 9px 2px 7px; border-radius: 999px; font: 600 12px/1.5 var(--sans); letter-spacing: 0;
+  background: var(--brand-soft); border: 1px solid var(--line-strong); color: var(--gold-ink); box-shadow: none; }
+.find-mark span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom; }
+.find-mark:hover { background: var(--gold); color: #fff; border-color: var(--gold); }
+:root[data-reading="1"] .find-marks { display: none; }
+@media (max-width: 760px) { .find-mark span { max-width: 120px; } }
