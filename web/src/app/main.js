@@ -251,7 +251,21 @@ async function start() {
     a.startAutoSync();
   }).catch((e) => console.warn("Sync unavailable", e));
   if ("serviceWorker" in navigator && location.protocol === "https:" || location.hostname === "localhost") {
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch((e) => console.warn("Offline support unavailable", e));
+    if ("serviceWorker" in navigator) {
+      // When a new version of the site takes over, reload once so the page isn't left on old code
+      // (unless someone is typing, then offer a one-tap reload instead).
+      const hadController = !!navigator.serviceWorker.controller;
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!hadController || reloaded) return;
+        const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+        if (!typing) { reloaded = true; location.reload(); }
+        else toast("A new version is ready. Reload the page to use it.");
+      });
+      navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" })
+        .then((reg) => { reg.update().catch(() => {}); })
+        .catch((e) => console.warn("Offline support unavailable", e));
+    }
   }
 }
 start();
