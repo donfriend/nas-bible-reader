@@ -8,7 +8,7 @@
   <p class="auth-intro">Your friends can find you as <strong>{{ joined.name }}</strong> <span class="cm-handle">@{{ joined.handle }}</span>.</p>
   <div class="auth-form">
     <a class="btn primary auth-submit" href="{{ url_for('cloud.community_page', tab='people') }}">Find friends</a>
-    <button type="button" class="auth-submit" data-copy-invite="https://nas-bible-reader.pages.dev/community?tab=people&amp;add={{ joined.handle }}">Copy an invite link</button>
+    <button type="button" class="auth-submit" data-copy-invite="https://gatherbible.app/community?tab=people&amp;add={{ joined.handle }}">Copy an invite link</button>
     <a class="btn auth-submit" href="{{ next }}">Start reading</a>
   </div>
   <p class="auth-note"><a href="/help">See how the app works</a></p>

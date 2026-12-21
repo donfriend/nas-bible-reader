@@ -1,4 +1,4 @@
-# NAS Bible Reader
+# Gather Bible
 
 A free Bible reader and study notebook for Windows and Mac, from Friend Family Ministries. Your notes, highlights and bookmarks stay on your own computer.
 

@@ -1,11 +1,12 @@
 """Keep the desktop's Community page the same as the website's.
 
 The desktop app runs the website's own Community code and styles. They're copied byte-for-byte from
-the website (the `web` branch) into bible/static/cm, and SHARED.json records each file's sha256 so the
+the website into bible/static/cm. Since 2.20.0 the website is Gather Bible (gatherbible.app, the
+gather-bible repository's web/src); the `web` branch here is the earlier proof of concept. SHARED.json records each file's sha256 so the
 tests catch a hand edit. Run this after the website's Community changes, then commit:
 
-    python3 scripts/sync_community.py            # from origin/web
-    python3 scripts/sync_community.py --from ../web-checkout/web/src
+    python3 scripts/sync_community.py --from ../gather-bible/web/src     # Gather Bible (use this)
+    python3 scripts/sync_community.py                                   # the old web branch
 
 Only account.js, main.js, data.js and boot.js are the desktop's own (small adapters); never copy those.
 """

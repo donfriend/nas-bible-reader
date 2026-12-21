@@ -15,7 +15,7 @@ from .refs import BOOKS, SHORT, format_ref
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
 
-__version__ = "2.19.0"
+__version__ = "2.20.0"
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -107,7 +107,7 @@ def create_app(test_config=None):
             "Content-Security-Policy",
             "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
             # The recorded KJV voice and its verse timings come from the ministry's audio site.
-            "media-src 'self' https://nas-bible-audio.pages.dev https://nas-bible-reader.pages.dev; connect-src 'self' https://nas-bible-audio.pages.dev; "
+            "media-src 'self' https://nas-bible-audio.pages.dev https://gather-bible-media.nyc3.cdn.digitaloceanspaces.com; connect-src 'self' https://nas-bible-audio.pages.dev; "
             # BibleProject's overview videos, embedded from YouTube (privacy-enhanced mode).
             "frame-src https://www.youtube-nocookie.com; "
             "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")

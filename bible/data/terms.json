@@ -16,7 +16,7 @@
    "title": "Free, with no ads",
    "blocks": [
     {"type": "p", "text": "Gather Bible is free to use. There are no ads, and we never sell or rent your information. Our privacy policy explains what we keep and why."},
-    {"type": "links", "items": [{"text": "Privacy policy", "href": "https://nas-bible-reader.pages.dev/privacy"}]}
+    {"type": "links", "items": [{"text": "Privacy policy", "href": "https://gatherbible.app/privacy"}]}
    ]
   },
   {

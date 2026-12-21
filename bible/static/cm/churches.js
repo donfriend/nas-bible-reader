@@ -16,6 +16,9 @@ export async function churchTab(main, q, helpers) {
   try { d = await api("/v1/churches"); } catch (err) { main.appendChild(el("p.auth-msg.error", err.message)); return; }
   const code = (q.get("join") || "").toUpperCase();
   if (code) return joinCard(main, d, code);
+  // Administrators can manage any church from the admin hub, even one they don't belong to.
+  const asked = Number(q.get("church"));
+  if (q.get("manage") && d.can_create && asked && !d.churches.some((c) => c.id === asked && c.status === "active")) return manage(main, { id: asked });
   const active = d.churches.filter((c) => c.status === "active");
   if (!active.length) return startCard(main, d);
   const want = Number(q.get("church")) || recall();

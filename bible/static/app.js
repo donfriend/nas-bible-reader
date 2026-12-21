@@ -563,7 +563,7 @@
       $("[data-update-later]", ub).hidden = s.phase === "downloading" || s.phase === "installing";
       up.hidden = s.phase !== "downloading";
       up.value = s.progress || 0;
-      ut.textContent = (s.phase === "idle" || !s.phase) ? "Version " + s.latest + " of NAS Bible Reader is available (you have " + s.current + ")."
+      ut.textContent = (s.phase === "idle" || !s.phase) ? "Version " + s.latest + " of Gather Bible is available (you have " + s.current + ")."
         : s.message;
     };
     var pollUpdate = function () {

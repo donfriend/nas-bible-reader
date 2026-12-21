@@ -43,7 +43,8 @@ WIN_SETUP = "NAS-Bible-Reader-Windows-Setup.exe"
 WIN_EXE = "NAS-Bible-Reader-Windows.exe"
 WIN_ZIP = "NAS-Bible-Reader-Windows-Portable.zip"
 MAC_DMG = "NAS-Bible-Reader-Mac.dmg"
-APP_NAME = "NAS Bible Reader"
+APP_NAME = "Gather Bible"
+OLD_APP_NAME = "NAS Bible Reader"   # the app's name before 2.20.0: older copies are found and replaced
 
 _lock = threading.Lock()
 state = {"checked_at": 0, "available": False, "latest": None, "error": None,
@@ -80,7 +81,7 @@ _etags = {}  # url -> (etag, parsed body): a "not changed" answer doesn't count 
 
 
 def _fetch_json(url):
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": "NAS-Bible-Reader-Updater"}
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "Gather-Bible-Updater"}
     cached = _etags.get(url)
     if cached:
         headers["If-None-Match"] = cached[0]
@@ -141,7 +142,7 @@ def mac_target():
     parent = os.path.dirname(bundle)
     stuck = "/AppTranslocation/" in bundle or bundle.startswith("/Volumes/") or not _writable(parent)
     if not stuck:
-        return bundle
+        return os.path.join(parent, APP_NAME + ".app")   # a copy still named NAS Bible Reader gets the new name
     for apps in ("/Applications", os.path.expanduser("~/Applications")):
         try:
             os.makedirs(apps, exist_ok=True)
@@ -153,7 +154,7 @@ def mac_target():
 
 
 def mac_bundle_path():
-    # .../NAS Bible Reader.app/Contents/MacOS/NAS Bible Reader
+    # .../Gather Bible.app/Contents/MacOS/Gather Bible
     p = os.path.abspath(sys.executable)
     for _ in range(3):
         p = os.path.dirname(p)
@@ -230,7 +231,7 @@ def release_notes(version):
 # ---------------------------------------------------------------- installing
 
 def _download(url, dest, size=None):
-    req = urllib.request.Request(url, headers={"User-Agent": "NAS-Bible-Reader-Updater"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Gather-Bible-Updater"})
     h = hashlib.sha256()
     done = 0
     with urllib.request.urlopen(req, timeout=60, context=_ssl_context()) as r, open(dest, "wb") as f:
@@ -294,7 +295,7 @@ def _install_windows_copy(path, mode, quit_app):
     """Single .exe or portable folder: a helper script swaps files once the app has quit."""
     exe = os.path.abspath(sys.executable)
     if mode == "exe":
-        new, dest = path, exe
+        new, dest, launch = path, exe, exe
     else:
         import zipfile
         out = os.path.join(os.path.dirname(path), "unzipped")
@@ -304,23 +305,26 @@ def _install_windows_copy(path, mode, quit_app):
                 if not target.startswith(os.path.abspath(out) + os.sep):
                     raise RuntimeError("The update file looked unsafe, so it wasn't installed.")
             z.extractall(out)
-        new = os.path.join(out, APP_NAME)
-        if not os.path.exists(os.path.join(new, os.path.basename(exe))):
+        new = next((os.path.join(out, n) for n in (APP_NAME, OLD_APP_NAME) if os.path.isdir(os.path.join(out, n))), None)
+        launch_name = next((n + ".exe" for n in (APP_NAME, OLD_APP_NAME) if new and os.path.exists(os.path.join(new, n + ".exe"))), None)
+        if not launch_name:
             raise RuntimeError("The update didn't contain the app.")
         dest = os.path.dirname(exe)
+        launch = os.path.join(dest, launch_name)
     script = os.path.join(os.path.dirname(path), "swap.ps1")
     with open(script, "w", encoding="utf-8") as f:
         f.write(WIN_SWAP)
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     subprocess.Popen(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
-                      "-File", script, str(os.getpid()), new, dest, mode, exe],
+                      "-File", script, str(os.getpid()), new, dest, mode, launch],
                      creationflags=flags, close_fds=True)
     quit_app()
 
 
 MAC_SWAP = r"""#!/bin/bash
 # Waits for the old app to quit, swaps in the new one, and reopens it.
-PID="$1"; NEW="$2"; DEST="$3"
+# OLD is the running copy when it still has the name from before the rename; it goes once DEST is in place.
+PID="$1"; NEW="$2"; DEST="$3"; OLD="$4"
 for i in $(seq 1 100); do kill -0 "$PID" 2>/dev/null || break; sleep 0.2; done
 rm -rf "$DEST.old"
 if [ -e "$DEST" ]; then
@@ -332,6 +336,7 @@ if [ -e "$DEST" ]; then
 else
   ditto "$NEW" "$DEST"
 fi
+if [ -n "$OLD" ] && [ "$OLD" != "$DEST" ] && [ -e "$DEST" ]; then rm -rf "$OLD"; fi
 xattr -dr com.apple.quarantine "$DEST" 2>/dev/null
 rm -rf "$(dirname "$NEW")"
 open "$DEST"
@@ -347,8 +352,9 @@ def _install_mac(dmg, quit_app):
     subprocess.run(["hdiutil", "attach", "-nobrowse", "-readonly", "-mountpoint", mount, dmg],
                    check=True, capture_output=True)
     try:
-        src = os.path.join(mount, APP_NAME + ".app")
-        if not os.path.isdir(src):
+        src = next((os.path.join(mount, n + ".app") for n in (APP_NAME, OLD_APP_NAME)
+                    if os.path.isdir(os.path.join(mount, n + ".app"))), None)
+        if not src:
             raise RuntimeError("The update didn't contain the app.")
         subprocess.run(["ditto", src, os.path.join(stage, APP_NAME + ".app")], check=True)
     finally:
@@ -357,7 +363,10 @@ def _install_mac(dmg, quit_app):
     with open(script, "w") as f:
         f.write(MAC_SWAP)
     os.chmod(script, 0o755)
-    subprocess.Popen(["/bin/bash", script, str(os.getpid()), os.path.join(stage, APP_NAME + ".app"), bundle],
+    running = mac_bundle_path() or ""
+    # A copy with another name (NAS Bible Reader, from before the rename) in the same folder is the one being replaced.
+    old = running if running and running != bundle and os.path.dirname(running) == os.path.dirname(bundle) else ""
+    subprocess.Popen(["/bin/bash", script, str(os.getpid()), os.path.join(stage, APP_NAME + ".app"), bundle, old],
                      start_new_session=True, close_fds=True)
     quit_app()
 

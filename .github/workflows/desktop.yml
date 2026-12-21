@@ -64,7 +64,7 @@ jobs:
       - name: Smoke test (macOS)
         if: matrix.target == 'mac'
         run: |
-          "dist/NAS Bible Reader.app/Contents/MacOS/NAS Bible Reader" --server-only --data "$RUNNER_TEMP/data" &
+          "dist/Gather Bible.app/Contents/MacOS/Gather Bible" --server-only --data "$RUNNER_TEMP/data" &
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:47321/health && break; sleep 1; done
           # Save the page first: piping into grep -q can end curl early (exit 23) once grep finds a match.
           curl -fsS -o "$RUNNER_TEMP/page.html" http://127.0.0.1:47321/read/43/3
@@ -74,12 +74,12 @@ jobs:
       - name: Smoke test (Windows)
         if: matrix.target == 'windows'
         run: |
-          "dist/NAS Bible Reader/NAS Bible Reader.exe" --server-only --data "$RUNNER_TEMP/data" &
+          "dist/Gather Bible/Gather Bible.exe" --server-only --data "$RUNNER_TEMP/data" &
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:47321/health && break; sleep 1; done
           # Save the page first: piping into grep -q can end curl early (exit 23) once grep finds a match.
           curl -fsS -o "$RUNNER_TEMP/page.html" http://127.0.0.1:47321/read/43/3
           grep -q "For God so loved" "$RUNNER_TEMP/page.html"
-          taskkill //IM "NAS Bible Reader.exe" //F
+          taskkill //IM "Gather Bible.exe" //F
 
       - name: Test in-app update swap (Windows)
         if: matrix.target == 'windows'
@@ -102,8 +102,11 @@ jobs:
       - name: Package .dmg (macOS)
         if: matrix.target == 'mac'
         run: |
-          mkdir -p dmg && cp -R "dist/NAS Bible Reader.app" dmg/ && ln -s /Applications dmg/Applications
-          hdiutil create -volname "NAS Bible Reader" -srcfolder dmg -ov -format UDZO \
+          mkdir -p dmg && cp -R "dist/Gather Bible.app" dmg/ && ln -s /Applications dmg/Applications
+          # Copies from before 2.20.0 update themselves by looking for "NAS Bible Reader.app" in the
+          # disk image: a hidden second copy under that name keeps their one-click update working.
+          cp -R "dist/Gather Bible.app" "dmg/NAS Bible Reader.app" && chflags hidden "dmg/NAS Bible Reader.app"
+          hdiutil create -volname "Gather Bible" -srcfolder dmg -ov -format UDZO \
             "dist/NAS-Bible-Reader-Mac.dmg"
 
       - name: Package installer and zip (Windows)
@@ -111,7 +114,7 @@ jobs:
         run: |
           choco install innosetup --no-progress -y
           "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" //DAppVersion=$VERSION packaging/windows/installer.iss
-          (cd dist && 7z a -tzip "NAS-Bible-Reader-Windows-Portable.zip" "NAS Bible Reader")
+          (cd dist && 7z a -tzip "NAS-Bible-Reader-Windows-Portable.zip" "Gather Bible")
 
       - uses: actions/upload-artifact@v4
         with:
@@ -168,7 +171,7 @@ jobs:
           cp docs/public/README.md public/README.md
           mkdir -p public/docs && cp docs/install-windows.md docs/install-mac.md public/docs/
           cd public
-          git config user.name "NAS Bible Reader release"
+          git config user.name "Gather Bible release"
           git config user.email "actions@users.noreply.github.com"
           git add -A
           git diff --cached --quiet || (git commit -m "Install pages for $GITHUB_REF_NAME" && git push)

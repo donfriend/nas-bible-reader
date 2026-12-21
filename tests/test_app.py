@@ -1,4 +1,4 @@
-"""Tests for NAS Bible Reader. Run: python -m pytest tests"""
+"""Tests for Gather Bible. Run: python -m pytest tests"""
 import html
 import json
 import os
@@ -546,14 +546,17 @@ def test_mac_update_goes_to_applications_when_stuck(monkeypatch, tmp_path):
     monkeypatch.setattr(updater.os.path, "expanduser", lambda p: str(apps) if p == "~/Applications" else p)
     monkeypatch.setattr(updater, "_writable", lambda d: d == str(apps) or (not d.startswith("/") and real(d)))
     for running in ("/private/var/folders/x/AppTranslocation/ABC/d/NAS Bible Reader.app",
-                    "/Volumes/NAS Bible Reader/NAS Bible Reader.app"):
+                    "/Volumes/Gather Bible/Gather Bible.app"):
         monkeypatch.setattr(updater, "mac_bundle_path", lambda r=running: r)
-        assert updater.mac_target() == str(apps / "NAS Bible Reader.app")
+        assert updater.mac_target() == str(apps / "Gather Bible.app")
     ok = tmp_path / "Mine"
     ok.mkdir()
     monkeypatch.setattr(updater, "_writable", lambda d: True)
+    monkeypatch.setattr(updater, "mac_bundle_path", lambda: str(ok / "Gather Bible.app"))
+    assert updater.mac_target() == str(ok / "Gather Bible.app")
+    # A copy from before the rename is replaced by one with the new name, in the same folder.
     monkeypatch.setattr(updater, "mac_bundle_path", lambda: str(ok / "NAS Bible Reader.app"))
-    assert updater.mac_target() == str(ok / "NAS Bible Reader.app")
+    assert updater.mac_target() == str(ok / "Gather Bible.app")
 
 
 def test_update_not_offered_when_current(data_dir, monkeypatch):
@@ -1434,7 +1437,7 @@ def test_sharing_the_turn_and_day_1_narration(turn_dir, cloudfake):
     import html
     app = create_app({"DATA_DIR": str(turn_dir), "TESTING": True, "SECRET_KEY": "test", "REQUIRE_ACCOUNT": True})
     c = app.test_client()
-    site = "https://nas-bible-reader.pages.dev/devotionals/the-turn"
+    site = "https://gatherbible.app/devotionals/the-turn"
     assert c.get("/devotionals").status_code == 302                       # signed out: sign in first
     gate = c.get(c.get("/devotionals").headers["Location"]).get_data(as_text=True)
     tok = re.search(r'name="csrf_token" value="([^"]+)"', gate).group(1)
@@ -1595,7 +1598,7 @@ def test_overcoming_anxiety_devotional(tmp_path, cloudfake):
     d1 = html.unescape(c.get("/devotionals/overcoming-anxiety/day/1?step=1").get_data(as_text=True))
     assert "Day 1 of 7" in d1 and "The Dread Before Anything Happens" in d1 and "tired of being afraid" in d1
     assert "Listen to today" not in d1                                                  # no narration yet
-    assert 'data-url="https://nas-bible-reader.pages.dev/devotionals/overcoming-anxiety/day/1"' in d1
+    assert 'data-url="https://gatherbible.app/devotionals/overcoming-anxiety/day/1"' in d1
     read = c.get("/devotionals/overcoming-anxiety/day/1?step=2").get_data(as_text=True)
     assert "Psalm 55:1–8" in read and "verse 8." in read and "verse 9." not in read     # the passage only
     last = html.unescape(c.get("/devotionals/overcoming-anxiety/day/7?step=6").get_data(as_text=True))
@@ -1653,8 +1656,8 @@ def test_a_devotional_published_on_the_website_appears_in_the_app(data_dir, monk
     assert c.get("/devotionals/broken").status_code == 404
     day = html.unescape(c.get("/devotionals/be-still/day/1?step=2").get_data(as_text=True))
     assert "Quiet Day 1" in day and "John 3:16" in day
-    assert 'src="https://nas-bible-reader.pages.dev/audio/devotionals/be-still/day-01.mp3"' in day   # narration from the website
-    assert "https://nas-bible-reader.pages.dev" in c.get("/devotionals").headers["Content-Security-Policy"].split("media-src")[1].split(";")[0]
+    assert 'src="https://gather-bible-media.nyc3.cdn.digitaloceanspaces.com/audio/devotionals/be-still/day-01.mp3"' in day   # narration from media storage
+    assert "https://gather-bible-media.nyc3.cdn.digitaloceanspaces.com" in c.get("/devotionals").headers["Content-Security-Policy"].split("media-src")[1].split(";")[0]
     # Kept in the data folder for offline use.
     saved = json.load(open(os.path.join(str(data_dir), "devotionals-cache", "index.json")))
     assert saved["devotionals"][0] == "be-still"

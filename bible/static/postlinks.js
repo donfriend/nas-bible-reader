@@ -1,11 +1,11 @@
 /* Community posts: links to the website and reactions (the same as the website's web/src/app/postlinks.js).
-   A link to nas-bible-reader.pages.dev inside a post or comment isn't shown as raw text: it becomes a
+   A link to gatherbible.app (or the earlier nas-bible-reader.pages.dev) inside a post or comment isn't shown as raw text: it becomes a
    small card saying what it points to (looked up by this app at /api/link-info), and tapping it opens
    the page here. Links to other sites stay as plain text. */
 (function () {
   "use strict";
-  var SITE = "https://nas-bible-reader.pages.dev";
-  var OWN = /https?:\/\/nas-bible-reader\.pages\.dev(\/[A-Za-z0-9\-._~\/?#=&%:+]*)?/g;
+  var SITE = "https://gatherbible.app";
+  var OWN = /https?:\/\/(?:www\.)?(?:gatherbible\.app|nas-bible-reader\.pages\.dev)(\/[A-Za-z0-9\-._~\/?#=&%:+]*)?/g;
   var ICON = { "devo-day": "☀", devo: "☀", devos: "☀", verse: "📖", community: "👥", page: "✦" };
   var cache = {};
 

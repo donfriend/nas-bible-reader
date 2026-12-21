@@ -8,8 +8,9 @@ import { el } from "./util.js";
 import * as data from "./data.js";
 import { withMentions } from "./mentions.js";
 
-export const SITE = "https://nas-bible-reader.pages.dev";
-const OWN = /https?:\/\/nas-bible-reader\.pages\.dev(\/[A-Za-z0-9\-._~/?#=&%:+]*)?/g;
+export const SITE = "https://gatherbible.app";
+// Links to the earlier address still count, so older posts keep their cards.
+const OWN = /https?:\/\/(?:www\.)?(?:gatherbible\.app|nas-bible-reader\.pages\.dev)(\/[A-Za-z0-9\-._~/?#=&%:+]*)?/g;
 
 // Pure: the text without our own links, and the paths they pointed to (in order, no repeats).
 export function splitLinks(text) {
@@ -60,7 +61,7 @@ export async function describe(path) {
     }
     if (k.kind === "community") return { title: "Community", sub: "Open in Gather Bible" };
   } catch (e) { /* fall through */ }
-  return { title: "Open in Gather Bible", sub: path === "/" ? "nas-bible-reader.pages.dev" : "" };
+  return { title: "Open in Gather Bible", sub: path === "/" ? "gatherbible.app" : "" };
 }
 
 export function linkCard(path, onRemove) {

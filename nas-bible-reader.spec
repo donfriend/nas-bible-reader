@@ -1,4 +1,4 @@
-# PyInstaller spec for the NAS Bible Reader desktop app.
+# PyInstaller spec for the Gather Bible desktop app.
 # Build:  python scripts/fetch_data.py --dest build/texts && pyinstaller nas-bible-reader.spec
 import os
 import sys
@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.abspath("."))
 from bible import __version__  # noqa: E402
 
-APP = "NAS Bible Reader"
+APP = "Gather Bible"
 TEXTS = os.path.join("build", "texts")
 
 datas = [
@@ -65,6 +65,7 @@ if coll and sys.platform == "darwin":
         version=__version__,
         info_plist={
             "CFBundleDisplayName": APP,
+            "CFBundleName": APP,
             "CFBundleShortVersionString": __version__,
             "CFBundleVersion": __version__,
             "NSHighResolutionCapable": True,

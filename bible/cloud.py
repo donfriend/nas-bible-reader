@@ -1,7 +1,7 @@
 """Accounts and sync for the desktop app.
 
 Sign-in is the same Friend Family Ministries account as the website (Supabase Auth), and
-syncing goes through the NAS Bible Reader API, so notes, highlights, bookmarks, plans, the
+syncing goes through the Gather Bible API, so notes, highlights, bookmarks, plans, the
 prayer list and reading days stay in step between this computer, the website and phones.
 
 Everything still lives in this app's own database first, so it works offline. Sync compares
@@ -30,8 +30,8 @@ from . import db
 
 SUPABASE_URL = "https://rkapitlyvpdyhltctrax.supabase.co"
 SUPABASE_KEY = "sb_publishable_3zDssgi6gl22xf5VkA79cA_89C2T0mj"   # public by design
-API = "https://nas-bible-api.channel-manager.workers.dev"
-WEBSITE = "https://nas-bible-reader.pages.dev"
+API = "https://gatherbible.app"        # the Gather Bible API lives at /v1 on the site
+WEBSITE = "https://gatherbible.app"
 TIMEOUT = 20
 COLLECTIONS = ("bookmarks", "highlights", "notes", "plans", "prayer", "reading_days", "devotionals")
 

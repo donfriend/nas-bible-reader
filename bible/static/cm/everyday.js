@@ -134,7 +134,7 @@ export function shareImage(start, bookTitle, translation, verseText) {
 // doesn't hide it.
 // The KJV has a recorded natural voice (Kokoro, "George"), hosted on its own Cloudflare Pages
 // site. Other translations, or chapters that aren't recorded yet, use the device's voices.
-export const AUDIO_BASE = "https://nas-bible-audio.pages.dev";
+export const AUDIO_BASE = ((globalThis.GATHER_CONFIG && GATHER_CONFIG.bibleAudio) || "https://nas-bible-audio.pages.dev").replace(/\/+$/, "");
 const NATURAL = "natural";
 
 export class Listener {

@@ -28,8 +28,8 @@ bp = Blueprint("devotionals", __name__)
 
 # The guided devotionals bundled with the app, in the order the hub shows them (the fallback list).
 DEVOS = ["the-turn", "overcoming-anxiety", "daily-light", "faiths-checkbook"]
-API_REMOTE = "https://nas-bible-api.channel-manager.workers.dev/v1/devotionals"   # Devotional Studio publishes here
-REMOTE = "https://nas-bible-reader.pages.dev/data/devotionals"                       # the website's copy, if the API is down
+API_REMOTE = "https://gatherbible.app/v1/devotionals"   # Devotional Studio publishes here
+REMOTE = "https://gatherbible.app/data/devotionals"                  # the website's copy, if the API is down
 SOURCES = (API_REMOTE, REMOTE)
 REFRESH_EVERY = 600          # seconds between checks of the website
 TIMEOUT = 3                  # seconds per request
@@ -464,12 +464,12 @@ def matches(t, query):
 
 
 def audio_src(d):
-    """A narration bundled with the app plays from here; one published since plays from the website."""
+    """A narration bundled with the app plays from here; one published since plays from the ministry's media storage."""
     a = d.get("audio")
     if not a:
         return None
     static = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", a.lstrip("/"))
-    return url_for("static", filename=a.lstrip("/")) if os.path.exists(static) else SITE + a
+    return url_for("static", filename=a.lstrip("/")) if os.path.exists(static) else MEDIA + "/" + a.lstrip("/")
 
 
 def turn():
@@ -527,7 +527,8 @@ def progress(uid, t=None):
 # ---------------------------------------------------------------- sharing
 # The same words as the website (web/src/app/devoshare.js). Links point at the public website so
 # they work for whoever receives them.
-SITE = "https://nas-bible-reader.pages.dev"
+SITE = "https://gatherbible.app"
+MEDIA = "https://gather-bible-media.nyc3.cdn.digitaloceanspaces.com"   # recordings published since a release
 
 
 def share_url(n=None, dv="the-turn"):

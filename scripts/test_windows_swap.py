@@ -33,8 +33,8 @@ assert open(dest).read() == "new", "exe not replaced"
 
 # portable folder
 p = os.path.join(root, "portable")
-dest = os.path.join(p, "NAS Bible Reader")
-new = os.path.join(p, "dl", "unzipped", "NAS Bible Reader")
+dest = os.path.join(p, "Gather Bible")
+new = os.path.join(p, "dl", "unzipped", "Gather Bible")
 os.makedirs(os.path.join(dest, "_internal"))
 os.makedirs(os.path.join(new, "_internal"))
 open(os.path.join(dest, "App.exe"), "w").write("old")

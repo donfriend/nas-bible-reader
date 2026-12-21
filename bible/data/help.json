@@ -1,6 +1,6 @@
 {
  "title": "How to use Gather Bible",
- "intro": "How to use Gather Bible by Friend Family Ministries, on the website at nas-bible-reader.pages.dev and in the desktop app for Mac and Windows. The website comes first; the desktop app works the same way, with the differences listed near the end.",
+ "intro": "How to use Gather Bible by Friend Family Ministries, on the website at gatherbible.app and in the desktop app for Mac and Windows. The website comes first; the desktop app works the same way, with the differences listed near the end.",
  "sections": [
   {
    "id": "getting-started",
@@ -8,7 +8,7 @@
    "blocks": [
     {
      "type": "p",
-     "text": "Go to **nas-bible-reader.pages.dev** in any browser. Reading, searching and listening work without an account."
+     "text": "Go to **gatherbible.app** in any browser. Reading, searching and listening work without an account."
     },
     {
      "type": "p",
@@ -286,7 +286,7 @@
       "**Display:** translation, text size, theme and layout. These are saved on each device.",
       "**Your account:** see which email you’re signed in with, or **Sign out**. Everything you’ve saved stays in your account.",
       "**Backup:** **Export backup** saves your study notes to a file. **Import** brings in a backup, including one from the desktop app.",
-      "**Privacy:** there are no ads and nothing is sold. To delete your account and everything in it, email support@friendfamilyministries.org. The full policy is at nas-bible-reader.pages.dev/privacy."
+      "**Privacy:** there are no ads and nothing is sold. To delete your account and everything in it, email support@friendfamilyministries.org. The full policy is at gatherbible.app/privacy."
      ]
     }
    ]

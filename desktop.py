@@ -1,4 +1,4 @@
-"""NAS Bible Reader desktop app for macOS and Windows.
+"""Gather Bible desktop app for macOS and Windows.
 
 Runs the reader's web server privately on this computer and shows it in a
 native window (WKWebView on macOS, Edge WebView2 on Windows). Study data is
@@ -20,7 +20,8 @@ import socket
 import sys
 import threading
 
-APP_NAME = "NAS Bible Reader"  # folder and update name; keep it so data and updates still work
+APP_NAME = "NAS Bible Reader"  # the data folder's name from before the rename; kept so study data stays put
+APP_TITLE = "Gather Bible"
 WINDOW_TITLE = "Gather Bible"
 PREFERRED_PORT = 47321  # fixed so settings and sign-in survive restarts
 
@@ -90,7 +91,7 @@ ERROR_PAGE = """<!doctype html><meta charset="utf-8"><title>{title}</title>
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=APP_NAME)
+    ap = argparse.ArgumentParser(description=APP_TITLE)
     ap.add_argument("--server-only", action="store_true")
     ap.add_argument("--data", default=None)
     args, _ = ap.parse_known_args(argv)  # ignore e.g. macOS -psn_ arguments
@@ -113,7 +114,7 @@ def main(argv=None):
     if args.server_only:
         if error:
             sys.exit(f"Startup failed: {error}")
-        print(f"{APP_NAME} running at {url}  (data: {data_dir})", flush=True)
+        print(f"{APP_TITLE} running at {url}  (data: {data_dir})", flush=True)
         try:
             threading.Event().wait()
         except KeyboardInterrupt:
@@ -137,6 +138,30 @@ def main(argv=None):
     webview.start(private_mode=False, storage_path=os.path.join(data_dir, "webview"))
     if server:
         server.close()
+    rename_mac_bundle_after_quit(log)
+
+
+def rename_mac_bundle_after_quit(log):
+    """A copy updated from a release before the rename still sits at "NAS Bible Reader.app".
+    Once this window closes, rename it to "Gather Bible.app" (only if nothing is there already)."""
+    if sys.platform != "darwin" or not getattr(sys, "frozen", False):
+        return
+    from bible import updater
+    if updater.state.get("phase") in ("downloading", "installing"):
+        return   # an update is replacing the app and gives it the new name itself
+    bundle = updater.mac_bundle_path()
+    if not bundle or os.path.basename(bundle) != updater.OLD_APP_NAME + ".app":
+        return
+    new = os.path.join(os.path.dirname(bundle), updater.APP_NAME + ".app")
+    if os.path.exists(new) or "/AppTranslocation/" in bundle or bundle.startswith("/Volumes/"):
+        return
+    import subprocess
+    script = 'for i in $(seq 1 100); do kill -0 "$1" 2>/dev/null || break; sleep 0.2; done; mv "$2" "$3"'
+    try:
+        subprocess.Popen(["/bin/bash", "-c", script, "rename", str(os.getpid()), bundle, new],
+                         start_new_session=True, close_fds=True)
+    except OSError:
+        log.exception("Couldn't rename the app to %s", new)
 
 
 if __name__ == "__main__":

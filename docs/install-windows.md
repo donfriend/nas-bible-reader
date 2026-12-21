@@ -1,4 +1,4 @@
-# Install NAS Bible Reader on Windows
+# Install Gather Bible on Windows
 
 Works on Windows 10 and 11 (64-bit). No administrator rights are needed.
 
@@ -12,7 +12,7 @@ Other options: [![Single .exe](https://img.shields.io/badge/Single%20.exe-2B5797
 |---|---|---|
 | **Recommended** | [**NAS-Bible-Reader-Windows-Setup.exe**](https://github.com/nfrienddeveloper/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Windows-Setup.exe) | Installer: adds a Start menu entry and an optional desktop shortcut |
 | Single file | [NAS-Bible-Reader-Windows.exe](https://github.com/nfrienddeveloper/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Windows.exe) | One program file, nothing to install; just double-click it. Starts a few seconds slower. |
-| Portable | [NAS-Bible-Reader-Windows-Portable.zip](https://github.com/nfrienddeveloper/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Windows-Portable.zip) | Unzip anywhere (e.g. a USB stick) and run `NAS Bible Reader.exe` |
+| Portable | [NAS-Bible-Reader-Windows-Portable.zip](https://github.com/nfrienddeveloper/nas-bible-reader-releases/releases/latest/download/NAS-Bible-Reader-Windows-Portable.zip) | Unzip anywhere (e.g. a USB stick) and run `Gather Bible.exe` |
 
 All downloads: [Releases page](https://github.com/nfrienddeveloper/nas-bible-reader-releases/releases/latest)
 
@@ -21,7 +21,7 @@ All downloads: [Releases page](https://github.com/nfrienddeveloper/nas-bible-rea
 1. Download **NAS-Bible-Reader-Windows-Setup.exe** and open it.
 2. If Windows shows **"Windows protected your PC"**, click **More info**, then **Run anyway**. This appears because the app isn't signed with a paid certificate; it's safe to continue.
 3. Click through the installer. Tick **Create a desktop shortcut** if you'd like one.
-4. Open **NAS Bible Reader** from the Start menu.
+4. Open **Gather Bible** from the Start menu.
 
 Using the single-file `.exe`? Steps 2 and 4 are the same. Some antivirus programs are wary of single-file apps like this one; if yours blocks it, use the installer instead.
 
@@ -43,7 +43,7 @@ Updating from 2.1 to 2.2 has to be done once by hand: download and run the newes
 
 ## Uninstalling
 
-**Settings → Apps → Installed apps → NAS Bible Reader → Uninstall.** To also remove your study data, delete the `%APPDATA%\NAS Bible Reader` folder.
+**Settings → Apps → Installed apps → Gather Bible → Uninstall.** To also remove your study data, delete the `%APPDATA%\NAS Bible Reader` folder.
 
 ## Troubleshooting
 

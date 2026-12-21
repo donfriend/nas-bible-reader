@@ -1,4 +1,4 @@
-# Install NAS Bible Reader on a Mac
+# Install Gather Bible on a Mac
 
 Works on Macs with Apple Silicon (M1, M2, M3, M4 or later). To check: **Apple menu → About This Mac**; the "Chip" line should say Apple. Intel Macs aren't supported by this download.
 
@@ -11,11 +11,11 @@ All downloads: [Releases page](https://github.com/nfrienddeveloper/nas-bible-rea
 ## Install
 
 1. Open the downloaded **NAS-Bible-Reader-Mac.dmg**.
-2. Drag **NAS Bible Reader** onto the **Applications** folder in that window.
-3. Open **Applications** and double-click **NAS Bible Reader**.
+2. Drag **Gather Bible** onto the **Applications** folder in that window.
+3. Open **Applications** and double-click **Gather Bible**.
 4. The first time, macOS says it can't check the app for malicious software, because the app isn't signed with a paid Apple developer certificate. Click **Done** (or **OK**), then:
    - open **System Settings → Privacy & Security**,
-   - scroll down to the message about **NAS Bible Reader**, and click **Open Anyway**,
+   - scroll down to the message about **Gather Bible**, and click **Open Anyway**,
    - confirm with your password or Touch ID, then click **Open**.
 
    You only need to do this once.
@@ -37,11 +37,11 @@ Updating from 2.1 to 2.2 has to be done once by hand: download the newest `.dmg`
 
 ## Uninstalling
 
-Drag **NAS Bible Reader** from Applications to the Trash. To also remove your study data, delete the folder `~/Library/Application Support/NAS Bible Reader` (in Finder, **Go → Go to Folder…** and paste that path).
+Drag **Gather Bible** from Applications to the Trash. To also remove your study data, delete the folder `~/Library/Application Support/NAS Bible Reader` (in Finder, **Go → Go to Folder…** and paste that path).
 
 ## Troubleshooting
 
-- **"NAS Bible Reader is damaged and can't be opened"**: this can happen with unsigned downloads. Open **Terminal** and run `xattr -dr com.apple.quarantine "/Applications/NAS Bible Reader.app"`, then open the app again.
+- **"Gather Bible is damaged and can't be opened"**: this can happen with unsigned downloads. Open **Terminal** and run `xattr -dr com.apple.quarantine "/Applications/Gather Bible.app"`, then open the app again.
 - **Something else went wrong:** the log is in `~/Library/Application Support/NAS Bible Reader/logs/app.log`.
 
 [← Back to the project](../README.md) · [Windows instructions](install-windows.md)
