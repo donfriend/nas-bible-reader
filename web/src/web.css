@@ -116,5 +116,5 @@ button[disabled][aria-disabled="true"] { cursor: not-allowed; }
   .top .notif-bell .notif-badge { box-shadow: 0 0 0 2px var(--panel); }
   body:has(.notif-bell:not([hidden])) main { padding-top: 66px; }
   .top .acct { margin-top: 8px; }
-  .get-desktop { margin-top: 4px; }
+  .get-desktop { margin-top: auto; }
 }
