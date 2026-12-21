@@ -98,6 +98,10 @@ export function composer(done, preset = {}) {
 }
 
 // ---------- the feed ----------
+const TRANSLATION_NAMES = { kjv: "King James Version", web: "World English Bible", asv: "American Standard Version" };
+export function translationName(d) {
+  return d.translation_name || TRANSLATION_NAMES[String(d.translation || "kjv").toLowerCase()] || String(d.translation || "KJV").toUpperCase();
+}
 function postAttachment(p) {
   const d = p.data || {};
   if (p.kind === "verse") {
@@ -105,7 +109,8 @@ function postAttachment(p) {
   }
   if (p.kind === "image" && BG) {
     const c = el("canvas.cm-image", { "aria-label": `Verse image: ${d.ref}` });
-    try { draw(c, d.text, d.ref, BG.list[d.style] || BG.list[0], d.square !== false, (d.translation || "kjv").toUpperCase()); } catch (e) { /* drawn on next view */ }
+    // Same settings and the same translation line as the poster's preview, so it's the same picture.
+    try { draw(c, d.text, d.ref, BG.list[d.style] || BG.list[0], d.square !== false, translationName(d)); } catch (e) { /* drawn on next view */ }
     return el("a.cm-image-link", { href: `/read/${d.book}/${d.chapter}#v${d.verse}` }, c);
   }
   return null;
