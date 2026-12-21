@@ -3,7 +3,8 @@
   "the-turn",
   "overcoming-anxiety",
   "daily-light",
-  "faiths-checkbook"
+  "faiths-checkbook",
+  "gratitude"
  ],
  "meta": {
   "the-turn": {
@@ -80,6 +81,25 @@
     "encouragement",
     "trust"
    ]
+  },
+  "gratitude": {
+   "title": "A Grateful Heart",
+   "subtitle": "Learning to give thanks in every thing.",
+   "tagline": "A 7-day journey",
+   "lede": "Seven days for anyone who wants a more thankful heart, in plenty and in want. Each day looks at a passage on thanksgiving and helps you practice it.",
+   "category": "Topics",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "gratitude",
+    "thankfulness",
+    "thanksgiving",
+    "contentment",
+    "praise",
+    "joy",
+    "generosity"
+   ],
+   "days": 7,
+   "terms": "In Every Thing Thanksgiving as a way of life, not a mood The One Who Returned The ten lepers, and the gift of coming back to say thank you Learning to Be Content Gratitude when you have little and when you have much Forget Not All His Benefits Remembering what God has done Yet I Will Rejoice Giving thanks when life is hard Freely Ye Have Received Gratitude that overflows in generosity Enter His Gates with Thanksgiving When gratitude becomes praise"
   }
  }
 }
