@@ -1,0 +1,637 @@
+"""Accounts and sync for the desktop app.
+
+Sign-in is the same Friend Family Ministries account as the website (Supabase Auth), and
+syncing goes through the NAS Bible Reader API, so notes, highlights, bookmarks, plans, the
+prayer list and reading days stay in step between this computer, the website and phones.
+
+Everything still lives in this app's own database first, so it works offline. Sync compares
+what's here with what was last synced (a fingerprint per item), sends what changed or was
+deleted, and applies what changed elsewhere. When the same item changed in two places, the
+newest change wins. Each local profile can be linked to its own account.
+"""
+import datetime
+import hashlib
+import json
+import sqlite3
+import threading
+import time
+import urllib.error
+import urllib.request
+import uuid
+
+from flask import (Blueprint, current_app, flash, g, redirect, render_template, request, url_for)
+
+from . import db
+
+SUPABASE_URL = "https://rkapitlyvpdyhltctrax.supabase.co"
+SUPABASE_KEY = "sb_publishable_3zDssgi6gl22xf5VkA79cA_89C2T0mj"   # public by design
+API = "https://nas-bible-api.channel-manager.workers.dev"
+WEBSITE = "https://nas-bible-reader.pages.dev"
+TIMEOUT = 20
+COLLECTIONS = ("bookmarks", "highlights", "notes", "plans", "prayer", "reading_days")
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS cloud_accounts (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    email TEXT NOT NULL,
+    access_token TEXT NOT NULL,
+    refresh_token TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    cursor INTEGER NOT NULL DEFAULT 0,
+    last_sync TEXT,
+    error TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS cloud_seen (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    collection TEXT NOT NULL,
+    rid TEXT NOT NULL,
+    hash TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, collection, rid)
+);
+"""
+
+bp = Blueprint("cloud", __name__)
+_db_path = None
+_locks = {}
+_locks_guard = threading.Lock()
+
+
+def init(path):
+    global _db_path
+    _db_path = path
+    con = sqlite3.connect(path, timeout=10)
+    try:
+        con.executescript(SCHEMA)
+        cols = {r[1] for r in con.execute("PRAGMA table_info(prayers)")}
+        if cols and "sync_id" not in cols:
+            con.execute("ALTER TABLE prayers ADD COLUMN sync_id TEXT")
+        if cols:
+            con.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_prayers_sync ON prayers(sync_id)")
+        con.commit()
+    finally:
+        con.close()
+
+
+def _connect():
+    con = sqlite3.connect(_db_path, timeout=10)
+    con.row_factory = sqlite3.Row
+    con.execute("PRAGMA foreign_keys=ON")
+    return con
+
+
+def _now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+
+
+# ---------------------------------------------------------------- HTTP
+
+class CloudError(Exception):
+    pass
+
+
+class Offline(CloudError):
+    pass
+
+
+def _http(method, url, body=None, headers=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method, headers={
+        "Content-Type": "application/json", "Accept": "application/json",
+        "User-Agent": "NAS-Bible-Reader-Desktop", **(headers or {})})
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            raw = r.read()
+            return r.status, (json.loads(raw) if raw else {})
+    except urllib.error.HTTPError as e:
+        try:
+            payload = json.loads(e.read() or b"{}")
+        except ValueError:
+            payload = {}
+        return e.code, payload
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        raise Offline("Can't reach the internet right now.") from e
+
+
+def _friendly(d):
+    m = ""
+    if isinstance(d, dict):
+        m = d.get("msg") or d.get("error_description") or d.get("message") or ""
+        if not m and isinstance(d.get("error"), dict):
+            m = d["error"].get("message", "")
+        elif not m:
+            m = d.get("error") or ""
+    low = str(m).lower()
+    if "invalid login" in low:
+        return "That email and password don't match. Check them, or use Forgot password."
+    if "already registered" in low:
+        return "There's already an account with that email. Sign in instead."
+    if "rate limit" in low or "too many" in low:
+        return "Too many tries just now. Please wait a few minutes and try again."
+    if "password" in low and any(w in low for w in ("least", "short", "weak")):
+        return "Please use a longer password (at least 8 characters)."
+    return str(m) or "Something went wrong. Please try again."
+
+
+def _auth(path, body, token=None):
+    headers = {"apikey": SUPABASE_KEY}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    status, d = _http("POST", f"{SUPABASE_URL}/auth/v1/{path}", body, headers)
+    if status >= 400:
+        raise CloudError(_friendly(d))
+    return d
+
+
+# ---------------------------------------------------------------- account
+
+def account(uid, con=None):
+    con = con or db.study()
+    return con.execute("SELECT * FROM cloud_accounts WHERE user_id=?", (uid,)).fetchone()
+
+
+def _save_session(con, uid, d, email=None):
+    exp = int(d.get("expires_at") or time.time() + int(d.get("expires_in") or 3600))
+    email = email or (d.get("user") or {}).get("email") or ""
+    con.execute("""INSERT INTO cloud_accounts (user_id, email, access_token, refresh_token, expires_at)
+                   VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET email=excluded.email,
+                   access_token=excluded.access_token, refresh_token=excluded.refresh_token,
+                   expires_at=excluded.expires_at, error=''""",
+                (uid, email, d["access_token"], d["refresh_token"], exp))
+    con.commit()
+
+
+def sign_in(uid, email, password):
+    d = _auth("token?grant_type=password", {"email": email, "password": password})
+    con = _connect()
+    try:
+        _save_session(con, uid, d, email)
+    finally:
+        con.close()
+
+
+def sign_up(uid, email, password):
+    d = _auth("signup", {"email": email, "password": password})
+    if not d.get("access_token"):
+        return "Check your email and open the link to finish creating your account, then sign in here."
+    con = _connect()
+    try:
+        _save_session(con, uid, d, email)
+    finally:
+        con.close()
+    return ""
+
+
+def forgot(email):
+    _auth("recover?redirect_to=" + urllib.request.quote(WEBSITE + "/reset-password", safe=""), {"email": email})
+
+
+def sign_out(uid):
+    con = _connect()
+    try:
+        row = account(uid, con)
+        if row:
+            try:
+                _auth("logout", {}, row["access_token"])
+            except CloudError:
+                pass
+        con.execute("DELETE FROM cloud_accounts WHERE user_id=?", (uid,))
+        con.execute("DELETE FROM cloud_seen WHERE user_id=?", (uid,))
+        con.commit()
+    finally:
+        con.close()
+
+
+def _token(con, uid):
+    row = account(uid, con)
+    if not row:
+        return None
+    if row["expires_at"] - 60 > time.time():
+        return row["access_token"]
+    try:
+        d = _auth("token?grant_type=refresh_token", {"refresh_token": row["refresh_token"]})
+    except CloudError:
+        con.execute("UPDATE cloud_accounts SET error=? WHERE user_id=?",
+                    ("Your sign-in expired. Please sign in again.", uid))
+        con.commit()
+        return None
+    _save_session(con, uid, d, row["email"])
+    return d["access_token"]
+
+
+# ---------------------------------------------------------------- local records
+
+def _rec(rid, updated, **fields):
+    return {"id": rid, "updated_at": updated, "deleted": False, **fields}
+
+
+def local_records(con, uid):
+    """Everything this profile has, in the same shape the website and API use."""
+    out = {c: {} for c in COLLECTIONS}
+    for r in con.execute("SELECT * FROM bookmarks WHERE user_id=?", (uid,)):
+        rid = f"bm-{r['book_id']}-{r['chapter']}-{r['verse']}"
+        out["bookmarks"][rid] = _rec(rid, None, book_id=r["book_id"], chapter=r["chapter"], verse=r["verse"])
+    for r in con.execute("SELECT * FROM highlights WHERE user_id=?", (uid,)):
+        rid = f"hl-{r['book_id']}-{r['chapter']}-{r['verse']}"
+        out["highlights"][rid] = _rec(rid, None, book_id=r["book_id"], chapter=r["chapter"], verse=r["verse"], color=r["color"])
+    for r in con.execute("SELECT * FROM notes WHERE user_id=?", (uid,)):
+        rid = f"nt-{r['book_id']}-{r['chapter']}-{r['verse']}"
+        out["notes"][rid] = _rec(rid, None, book_id=r["book_id"], chapter=r["chapter"], verse=r["verse"],
+                                 note=r["note"], tags=[t for t in (r["tags"] or "").split(",") if t])
+    for r in con.execute("SELECT * FROM plan_enrollments WHERE user_id=?", (uid,)):
+        days = [d[0] for d in con.execute("SELECT day FROM plan_days WHERE user_id=? AND plan_id=? ORDER BY day",
+                                          (uid, r["plan_id"]))]
+        rid = f"pl-{r['plan_id']}"
+        out["plans"][rid] = _rec(rid, None, plan_id=r["plan_id"], start_date=r["start_date"], days_done=days)
+    for r in con.execute("SELECT * FROM prayers WHERE user_id=?", (uid,)):
+        sid = r["sync_id"]
+        if not sid:
+            sid = str(uuid.uuid4())
+            con.execute("UPDATE prayers SET sync_id=? WHERE id=?", (sid, r["id"]))
+        out["prayer"][sid] = _rec(sid, None, title=r["title"], details=r["details"], verses=r["verses"],
+                                  tags=[t for t in (r["tags"] or "").split(",") if t],
+                                  answered_on=r["answered_on"], answer_note=r["answer_note"] or "")
+    for r in con.execute("SELECT * FROM reading_days WHERE user_id=?", (uid,)):
+        rid = f"rd-{r['day']}"
+        kind = (r["kinds"] or "read").split(",")[0] or "read"
+        out["reading_days"][rid] = _rec(rid, None, date=r["day"], kind=kind)
+    return out
+
+
+def _fingerprint(rec):
+    body = {k: v for k, v in rec.items() if k not in ("id", "updated_at", "deleted", "created_at")}
+    if "tags" in body:
+        body["tags"] = sorted(t for t in _tags(body["tags"]).split(",") if t)
+    return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()[:32]
+
+
+def _tags(v):
+    if isinstance(v, list):
+        v = ",".join(str(t) for t in v)
+    return ",".join(t.strip().lower() for t in str(v or "").split(",") if t.strip())[:500]
+
+
+def _int(v):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def _from_id(collection, rid):
+    """Fields implied by a shared id, for deletions that carry only the id."""
+    parts = rid.split("-")
+    if collection in ("bookmarks", "highlights", "notes") and len(parts) == 4 and all(p.isdigit() for p in parts[1:]):
+        return {"book_id": int(parts[1]), "chapter": int(parts[2]), "verse": int(parts[3])}
+    if collection == "plans" and rid.startswith("pl-"):
+        return {"plan_id": rid[3:]}
+    if collection == "reading_days" and rid.startswith("rd-"):
+        return {"date": rid[3:]}
+    return {}
+
+
+def apply_remote(con, uid, collection, rec):
+    """Make this profile match a record from the server (an addition, change or deletion)."""
+    gone = bool(rec.get("deleted"))
+    rec = {**_from_id(collection, str(rec.get("id") or "")), **{k: v for k, v in rec.items() if v is not None}}
+    b, c, v = _int(rec.get("book_id")), _int(rec.get("chapter")), _int(rec.get("verse"))
+    if collection in ("bookmarks", "highlights", "notes"):
+        if not (b and c and v):
+            return
+        table = collection
+        if gone:
+            con.execute(f"DELETE FROM {table} WHERE user_id=? AND book_id=? AND chapter=? AND verse=?", (uid, b, c, v))
+        elif collection == "bookmarks":
+            con.execute("INSERT OR IGNORE INTO bookmarks (user_id, book_id, chapter, verse) VALUES (?,?,?,?)", (uid, b, c, v))
+        elif collection == "highlights":
+            color = str(rec.get("color") or "yellow")[:20]
+            con.execute("""INSERT INTO highlights (user_id, book_id, chapter, verse, color) VALUES (?,?,?,?,?)
+                           ON CONFLICT(user_id, book_id, chapter, verse) DO UPDATE SET color=excluded.color""",
+                        (uid, b, c, v, color))
+        else:
+            note = str(rec.get("note") or "")[:20000]
+            if not note:
+                con.execute("DELETE FROM notes WHERE user_id=? AND book_id=? AND chapter=? AND verse=?", (uid, b, c, v))
+            else:
+                con.execute("""INSERT INTO notes (user_id, book_id, chapter, verse, note, tags) VALUES (?,?,?,?,?,?)
+                               ON CONFLICT(user_id, book_id, chapter, verse) DO UPDATE SET note=excluded.note,
+                               tags=excluded.tags, updated_at=CURRENT_TIMESTAMP""",
+                            (uid, b, c, v, note, _tags(rec.get("tags"))))
+    elif collection == "plans":
+        pid = str(rec.get("plan_id") or "")[:80]
+        if not pid:
+            return
+        con.execute("DELETE FROM plan_days WHERE user_id=? AND plan_id=?", (uid, pid))
+        con.execute("DELETE FROM plan_enrollments WHERE user_id=? AND plan_id=?", (uid, pid))
+        if not gone:
+            con.execute("INSERT INTO plan_enrollments (user_id, plan_id, start_date) VALUES (?,?,?)",
+                        (uid, pid, str(rec.get("start_date") or datetime.date.today().isoformat())[:10]))
+            for d in rec.get("days_done") or []:
+                if _int(d) is not None:
+                    con.execute("INSERT OR IGNORE INTO plan_days (user_id, plan_id, day) VALUES (?,?,?)", (uid, pid, int(d)))
+    elif collection == "prayer":
+        sid = str(rec.get("id"))
+        if gone:
+            con.execute("DELETE FROM prayers WHERE user_id=? AND sync_id=?", (uid, sid))
+            return
+        fields = (str(rec.get("title") or "").strip()[:200] or "Prayer request", str(rec.get("details") or "")[:5000],
+                  str(rec.get("verses") or "")[:500], _tags(rec.get("tags")),
+                  rec.get("answered_on") or None, str(rec.get("answer_note") or "")[:2000])
+        cur = con.execute("""UPDATE prayers SET title=?, details=?, verses=?, tags=?, answered_on=?, answer_note=?
+                             WHERE user_id=? AND sync_id=?""", (*fields, uid, sid))
+        if not cur.rowcount:
+            con.execute("""INSERT INTO prayers (user_id, title, details, verses, tags, answered_on, answer_note, sync_id)
+                           VALUES (?,?,?,?,?,?,?,?)""", (uid, *fields, sid))
+    elif collection == "reading_days":
+        day = str(rec.get("date") or "")[:10]
+        try:
+            datetime.date.fromisoformat(day)
+        except ValueError:
+            return
+        if gone:
+            con.execute("DELETE FROM reading_days WHERE user_id=? AND day=?", (uid, day))
+        else:
+            kind = str(rec.get("kind") or "read")
+            row = con.execute("SELECT kinds FROM reading_days WHERE user_id=? AND day=?", (uid, day)).fetchone()
+            kinds = [k for k in ((row["kinds"] if row else "") or "").split(",") if k]
+            if kind not in kinds:
+                kinds.append(kind)
+            con.execute("""INSERT INTO reading_days (user_id, day, kinds) VALUES (?,?,?)
+                           ON CONFLICT(user_id, day) DO UPDATE SET kinds=excluded.kinds""", (uid, day, ",".join(kinds)))
+
+
+def _remote_rid(collection, rec):
+    """The id this app uses for a record, so a website record made before ids were shared still lines up."""
+    if collection in ("bookmarks", "highlights", "notes"):
+        pre = {"bookmarks": "bm", "highlights": "hl", "notes": "nt"}[collection]
+        if all(_int(rec.get(k)) for k in ("book_id", "chapter", "verse")):
+            return f"{pre}-{int(rec['book_id'])}-{int(rec['chapter'])}-{int(rec['verse'])}"
+    if collection == "plans" and rec.get("plan_id"):
+        return f"pl-{rec['plan_id']}"
+    if collection == "reading_days" and rec.get("date"):
+        return f"rd-{rec['date']}"
+    return str(rec.get("id"))
+
+
+# ---------------------------------------------------------------- sync
+
+def _lock(uid):
+    with _locks_guard:
+        return _locks.setdefault(uid, threading.Lock())
+
+
+def sync(uid):
+    """One full sync for a profile. Returns a short status message."""
+    lock = _lock(uid)
+    if not lock.acquire(blocking=False):
+        return "Already syncing."
+    con = _connect()
+    try:
+        if not account(uid, con):
+            return "Not signed in."
+        token = _token(con, uid)
+        if not token:
+            return "Please sign in again."
+        if not con.execute("SELECT 1 FROM cloud_seen WHERE user_id=? LIMIT 1", (uid,)).fetchone():
+            _first_pull(con, uid, token)   # first link: take what's already in the account, then add what's here
+        mine = local_records(con, uid)
+        seen = {}
+        for r in con.execute("SELECT collection, rid, hash, updated_at FROM cloud_seen WHERE user_id=?", (uid,)):
+            seen[(r["collection"], r["rid"])] = (r["hash"], r["updated_at"])
+        now = _now()
+        changes, sent = {}, {}
+        for coll in COLLECTIONS:
+            for rid, rec in mine[coll].items():
+                fp = _fingerprint(rec)
+                if seen.get((coll, rid), (None,))[0] != fp:
+                    rec["updated_at"] = now
+                    changes.setdefault(coll, []).append(rec)
+                    sent[(coll, rid)] = fp
+            for (c2, rid), (fp, _) in seen.items():
+                if c2 == coll and rid not in mine[coll] and fp != "deleted":
+                    changes.setdefault(coll, []).append({"id": rid, "updated_at": now, "deleted": True})
+                    sent[(coll, rid)] = "deleted"
+        cursor = account(uid, con)["cursor"]
+        first, more, pages, applied = True, True, 0, {}
+        while more and pages < 50:
+            body = {"since": cursor, "changes": changes if first else {}}
+            status, d = _http("POST", API + "/v1/sync", body, {"Authorization": "Bearer " + token})
+            if status == 401:
+                con.execute("UPDATE cloud_accounts SET error=? WHERE user_id=?", ("Your sign-in expired. Please sign in again.", uid))
+                con.commit()
+                return "Please sign in again."
+            if status >= 400:
+                raise CloudError(_friendly(d))
+            if first:
+                for (coll, rid), fp in sent.items():
+                    con.execute("""INSERT INTO cloud_seen (user_id, collection, rid, hash, updated_at) VALUES (?,?,?,?,?)
+                                   ON CONFLICT(user_id, collection, rid) DO UPDATE SET hash=excluded.hash,
+                                   updated_at=excluded.updated_at""", (uid, coll, rid, fp, now))
+            for coll, rows in (d.get("changes") or {}).items():
+                if coll not in COLLECTIONS:
+                    continue
+                for rec in rows:
+                    rid = _remote_rid(coll, rec)
+                    mine_fp = sent.get((coll, rid))
+                    if mine_fp is not None and (rec.get("updated_at") or "") < now:
+                        continue   # our newer change is what the server kept
+                    apply_remote(con, uid, coll, rec)
+                    applied[(coll, rid)] = rec.get("updated_at") or now
+            cursor, more, first, pages = int(d.get("cursor") or cursor), bool(d.get("more")), False, pages + 1
+        _mark_seen(con, uid, applied)
+        con.execute("UPDATE cloud_accounts SET cursor=?, last_sync=?, error='' WHERE user_id=?", (cursor, now, uid))
+        con.commit()
+        return "Synced."
+    except Offline:
+        con.rollback()
+        return "Offline. Your changes will sync when you're back online."
+    except CloudError as e:
+        con.rollback()
+        con.execute("UPDATE cloud_accounts SET error=? WHERE user_id=?", (str(e)[:300], uid))
+        con.commit()
+        return str(e)
+    finally:
+        con.close()
+        lock.release()
+
+
+def _mark_seen(con, uid, applied):
+    """Remember items just taken from the server as they now look here, so they aren't sent back."""
+    if not applied:
+        return
+    now_local = local_records(con, uid)
+    for (coll, rid), updated in applied.items():
+        rec = now_local[coll].get(rid)
+        con.execute("""INSERT OR REPLACE INTO cloud_seen (user_id, collection, rid, hash, updated_at) VALUES (?,?,?,?,?)""",
+                    (uid, coll, rid, _fingerprint(rec) if rec else "deleted", updated))
+
+
+def _first_pull(con, uid, token):
+    cursor, more, pages, applied = 0, True, 0, {}
+    while more and pages < 50:
+        status, d = _http("POST", API + "/v1/sync", {"since": cursor, "changes": {}}, {"Authorization": "Bearer " + token})
+        if status >= 400:
+            raise CloudError(_friendly(d))
+        for coll, rows in (d.get("changes") or {}).items():
+            if coll not in COLLECTIONS:
+                continue
+            for rec in rows:
+                apply_remote(con, uid, coll, rec)
+                applied[(coll, _remote_rid(coll, rec))] = rec.get("updated_at") or _now()
+        cursor, more, pages = int(d.get("cursor") or cursor), bool(d.get("more")), pages + 1
+    _mark_seen(con, uid, applied)
+    con.execute("UPDATE cloud_accounts SET cursor=? WHERE user_id=?", (cursor, uid))
+
+
+def sync_soon(uid, delay=3.0):
+    """Sync in the background a moment after a change, so saving never waits on the network."""
+    if current_app.config.get("TESTING") or not account(uid):
+        return
+    t = threading.Timer(delay, sync, args=(uid,))
+    t.daemon = True
+    t.start()
+
+
+_loop_started = False
+
+
+def start_background(app):
+    """Every few minutes, sync every profile that's signed in."""
+    global _loop_started
+    if _loop_started or app.config.get("TESTING"):
+        return
+    _loop_started = True
+
+    def loop():
+        time.sleep(5)
+        while True:
+            try:
+                con = _connect()
+                uids = [r[0] for r in con.execute("SELECT user_id FROM cloud_accounts")]
+                con.close()
+                for uid in uids:
+                    sync(uid)
+            except Exception:   # never let the loop die
+                pass
+            time.sleep(300)
+    threading.Thread(target=loop, name="cloud-sync", daemon=True).start()
+
+
+# ---------------------------------------------------------------- first-run prompt
+
+def _dismissed(uid):
+    row = db.study().execute("SELECT value FROM app_settings WHERE key=?", (f"cloud_prompt_done:{uid}",)).fetchone()
+    return bool(row)
+
+
+def _dismiss(uid):
+    con = db.study()
+    con.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, '1')", (f"cloud_prompt_done:{uid}",))
+    con.commit()
+
+
+PROMPT_SKIP = {"cloud.page", "cloud.sign_in_post", "cloud.sign_up_post", "cloud.forgot_post", "cloud.skip",
+               "static", "main.profiles", "main.login", "main.create_profile", "main.unlock", "main.manifest",
+               "main.service_worker", "main.health", "main.offline"}
+
+
+def first_run_prompt():
+    """The first time a profile opens the app without an account, ask it to sign in (it can skip)."""
+    if request.method != "GET" or not g.get("user") or request.path.startswith("/api/"):
+        return None
+    if not current_app.config.get("CLOUD_PROMPT", not current_app.config.get("TESTING")):
+        return None
+    if (request.endpoint or "") in PROMPT_SKIP or "text/html" not in (request.headers.get("Accept") or "text/html"):
+        return None
+    uid = g.user["id"]
+    if account(uid) or _dismissed(uid):
+        return None
+    return redirect(url_for("cloud.page", first=1, next=request.full_path if request.path != "/" else None))
+
+
+# ---------------------------------------------------------------- pages
+
+def _safe_next(n):
+    return n if n and n.startswith("/") and not n.startswith("//") else url_for("main.index")
+
+
+@bp.route("/account")
+def page():
+    uid = g.user["id"]
+    acct = account(uid)
+    mode = request.args.get("mode", "in")
+    return render_template("account.html", acct=acct, mode=mode if mode in ("in", "up", "forgot") else "in",
+                           first=bool(request.args.get("first")), next=request.args.get("next") or "",
+                           website=WEBSITE)
+
+
+def _form():
+    return (request.form.get("email", "").strip()[:254], request.form.get("password", "")[:128],
+            _safe_next(request.form.get("next")))
+
+
+@bp.post("/account/sign-in")
+def sign_in_post():
+    email, pw, nxt = _form()
+    try:
+        sign_in(g.user["id"], email, pw)
+    except CloudError as e:
+        flash(str(e), "error")
+        return redirect(url_for("cloud.page", mode="in", next=request.form.get("next") or None))
+    _dismiss(g.user["id"])
+    msg = sync(g.user["id"])
+    flash("Signed in. " + ("Your notes are synced." if msg == "Synced." else msg))
+    return redirect(nxt)
+
+
+@bp.post("/account/sign-up")
+def sign_up_post():
+    email, pw, nxt = _form()
+    if len(pw) < 8:
+        flash("Please use a longer password (at least 8 characters).", "error")
+        return redirect(url_for("cloud.page", mode="up", next=request.form.get("next") or None))
+    if pw != request.form.get("password2", ""):
+        flash("The two passwords don't match.", "error")
+        return redirect(url_for("cloud.page", mode="up", next=request.form.get("next") or None))
+    try:
+        msg = sign_up(g.user["id"], email, pw)
+    except CloudError as e:
+        flash(str(e), "error")
+        return redirect(url_for("cloud.page", mode="up", next=request.form.get("next") or None))
+    _dismiss(g.user["id"])
+    if msg:
+        flash(msg)
+        return redirect(url_for("cloud.page", mode="in"))
+    sync(g.user["id"])
+    flash("Welcome! Your account is ready and your notes are synced.")
+    return redirect(nxt)
+
+
+@bp.post("/account/forgot")
+def forgot_post():
+    email = request.form.get("email", "").strip()[:254]
+    try:
+        forgot(email)
+        flash("If there's an account for that email, a reset link is on its way.")
+    except CloudError as e:
+        flash(str(e), "error")
+    return redirect(url_for("cloud.page", mode="in"))
+
+
+@bp.post("/account/skip")
+def skip():
+    _dismiss(g.user["id"])
+    return redirect(_safe_next(request.form.get("next")))
+
+
+@bp.post("/account/sync")
+def sync_now():
+    flash(sync(g.user["id"]))
+    return redirect(url_for("cloud.page"))
+
+
+@bp.post("/account/sign-out")
+def sign_out_post():
+    sign_out(g.user["id"])
+    flash("Signed out. Your notes stay on this computer.")
+    return redirect(url_for("cloud.page"))

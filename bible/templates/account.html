@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{% if acct %}Your account{% elif mode == 'up' %}Create your account{% elif mode == 'forgot' %}Reset your password{% else %}Sign in{% endif %}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+<section class="panel auth-card">
+  <img class="auth-logo" src="{{ url_for('static', filename='icon.svg') }}" alt="" width="44" height="44">
+{% if acct %}
+  <h1>Your account</h1>
+  <p class="auth-intro">Signed in as <strong>{{ acct.email }}</strong>{% if user %} on the {{ user.name }} profile{% endif %}.</p>
+  <p>Notes, highlights, bookmarks, plans, prayer list and reading days
+     {% if acct.last_sync %}last synced {{ acct.last_sync[:16].replace('T', ' ') }} UTC{% else %}haven't synced yet{% endif %}.
+     They also stay on this computer, so everything works offline.</p>
+  {% if acct.error %}<p class="auth-msg error">{{ acct.error }}</p>{% endif %}
+  <div class="btnrow">
+    <form method="post" action="{{ url_for('cloud.sync_now') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="primary">Sync now</button></form>
+    <form method="post" action="{{ url_for('cloud.sign_out_post') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Sign out</button></form>
+  </div>
+  <p class="auth-note">To change your password, use Forgot password on the sign-in page.</p>
+{% else %}
+  <h1>{% if mode == 'up' %}Create your account{% elif mode == 'forgot' %}Reset your password{% else %}Sign in{% endif %}</h1>
+  <p class="auth-intro">
+  {% if first %}Welcome! Sign in to keep your notes, highlights, plans and prayer list in step with the website and your other devices.
+  {% elif mode == 'up' %}It's free, always. Your notes, highlights, plans and prayer list will sync with the website and your other devices.
+  {% elif mode == 'forgot' %}Enter your account's email and we'll send you a link to choose a new password.
+  {% else %}Sign in to keep your notes, highlights, plans and prayer list in step on all your devices.{% endif %}</p>
+  <form method="post" class="auth-form" action="{{ url_for('cloud.' ~ {'in': 'sign_in_post', 'up': 'sign_up_post', 'forgot': 'forgot_post'}[mode]) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label class="auth-field"><span>Email</span><input type="email" name="email" autocomplete="email" required maxlength="254" autofocus></label>
+    {% if mode != 'forgot' %}
+    <label class="auth-field"><span>Password</span><input type="password" name="password" autocomplete="{{ 'current-password' if mode == 'in' else 'new-password' }}" required {% if mode == 'up' %}minlength="8"{% endif %} maxlength="128"></label>
+    {% endif %}
+    {% if mode == 'in' %}<p class="auth-aside"><a href="{{ url_for('cloud.page', mode='forgot') }}">Forgot password?</a></p>{% endif %}
+    {% if mode == 'up' %}
+    <label class="auth-field"><span>Confirm password</span><input type="password" name="password2" autocomplete="new-password" required minlength="8" maxlength="128"></label>
+    <p class="hint">At least 8 characters.</p>
+    {% endif %}
+    <button type="submit" class="primary auth-submit">{% if mode == 'up' %}Create account{% elif mode == 'forgot' %}Send reset link{% else %}Sign in{% endif %}</button>
+  </form>
+  {% if mode == 'in' %}<p class="auth-swap">New here? <a href="{{ url_for('cloud.page', mode='up', first=1 if first else None, next=next or None) }}">Create an account</a></p>
+  {% else %}<p class="auth-swap">{% if mode == 'up' %}Already have an account? {% endif %}<a href="{{ url_for('cloud.page', mode='in', first=1 if first else None, next=next or None) }}">{% if mode == 'up' %}Sign in{% else %}Back to sign in{% endif %}</a></p>{% endif %}
+  <form method="post" action="{{ url_for('cloud.skip') }}" class="auth-skip">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="linkbtn">{% if first %}Not now: use the app without an account{% else %}Continue without an account{% endif %}</button>
+  </form>
+  <p class="auth-note">Signing in is optional. Without an account, everything stays on this computer.</p>
+{% endif %}
+</section>
+</div>
+{% endblock %}
