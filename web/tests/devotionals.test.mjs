@@ -38,3 +38,15 @@ test("Overcoming Anxiety quotes Scripture word for word", () => {
     }
   }
 });
+
+test("the devotional index lists ids in hub order, each with its file", () => {
+  const idx = json("../public/data/devotionals/index.json");
+  assert.ok(Array.isArray(idx.devotionals) && idx.devotionals.length >= 2);
+  assert.equal(idx.devotionals[0], "the-turn");
+  for (const id of idx.devotionals) {
+    assert.match(id, /^[a-z0-9-]{2,60}$/);
+    const t = json(`../public/data/devotionals/${id}.json`);
+    assert.equal(t.id, id);
+    assert.ok(t.title && t.days.length);
+  }
+});
