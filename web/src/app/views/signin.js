@@ -1,4 +1,5 @@
 // Sign in, create an account, or reset a password: a normal login page of its own.
+import { afterSignIn } from "../welcome.js";
 import { el, clear, toast } from "../util.js";
 import { go } from "../main.js";
 import * as account from "../account.js";
@@ -39,10 +40,10 @@ export async function render(view, { mode = "in", q }) {
     if ((mode === "up" || mode === "reset") && pw.value !== pw2.value) { msg.className = "auth-msg error"; msg.textContent = "The two passwords don't match."; pw2.focus(); return; }
     submit.disabled = true; const label = submit.textContent; submit.textContent = "Please wait…";
     try {
-      if (mode === "in") { await account.signIn(email.value.trim(), pw.value); toast("Signed in. Your notes will sync."); go(next); return; }
+      if (mode === "in") { await account.signIn(email.value.trim(), pw.value); toast("Signed in. Your notes will sync."); go(await afterSignIn(next)); return; }
       if (mode === "up") {
         const r = await account.signUp(email.value.trim(), pw.value);
-        if (account.state().signedIn) { toast("Welcome! Your account is ready."); go(next); return; }
+        if (account.state().signedIn) { toast("Welcome! Your account is ready."); go(await afterSignIn(next)); return; }
         msg.textContent = r;
       }
       if (mode === "forgot") msg.textContent = await account.forgot(email.value.trim());
