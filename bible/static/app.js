@@ -120,8 +120,24 @@
     if (e.key === "ArrowLeft" && $("[data-key-prev]")) location.href = $("[data-key-prev]").href;
     if (e.key === "ArrowRight" && $("[data-key-next]")) location.href = $("[data-key-next]").href;
     if (e.key === "Escape") closeBar();
-    if (e.key === "/" && $(".goto input")) { e.preventDefault(); $(".goto input").focus(); }
+    if (e.key === "/") { e.preventDefault(); location.href = "/search"; }
   });
+  /* ---------- Bible | Community switch: "Bible" returns to the last page outside Community ---------- */
+  (function () {
+    var box = $("[data-modes]");
+    var skip = /^\/(community|account)(\/|$)/;
+    if (!skip.test(location.pathname)) { try { localStorage.setItem("nbr.lastBible", location.pathname + location.search); } catch (e) { /* storage off */ } }
+    if (!box) return;
+    var bible = box.querySelector('[data-mode="bible"]');
+    try { var last = localStorage.getItem("nbr.lastBible"); if (last && last.charAt(0) === "/" && last.charAt(1) !== "/") bible.setAttribute("href", last); } catch (e) { /* storage off */ }
+    box.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      var tabs = $$(".modes a.mode"), i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault(); tabs[(i + 1) % tabs.length].focus();
+    });
+  })();
+
   $$("form[data-confirm]").forEach(function (f) {
     f.addEventListener("submit", function (e) { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
   });

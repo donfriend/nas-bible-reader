@@ -24,9 +24,11 @@
     <img src="{{ url_for('static', filename='icon.svg') }}" alt="" width="28" height="28">
     <span class="brand-name">The Holy Bible</span>
   </a>
-  <form class="goto" action="{{ url_for('main.go') }}" method="get" role="search">
-    <input type="search" name="q" placeholder="John 3:16 or search…" aria-label="Go to a passage or search" value="{% block goto_value %}{% endblock %}" autocomplete="off">
-  </form>
+  {% if user %}{% set community_on = request.endpoint == 'cloud.community_page' %}
+  <div class="modes" role="tablist" aria-label="Switch between the Bible and Community" data-on="{{ 'community' if community_on else 'bible' }}" data-modes>
+    <a class="mode" role="tab" data-mode="bible" href="{{ url_for('main.index') }}" aria-selected="{{ 'false' if community_on else 'true' }}" {% if not community_on %}aria-current="page"{% endif %} tabindex="{{ '-1' if community_on else '0' }}">{{ icon(ICONS.read) }}<span class="mode-label">Bible</span></a>
+    <a class="mode" role="tab" data-mode="community" href="{{ url_for('cloud.community_page') }}" aria-selected="{{ 'true' if community_on else 'false' }}" {% if community_on %}aria-current="page"{% endif %} tabindex="{{ '0' if community_on else '-1' }}">{{ icon(ICONS.people) }}<span class="mode-label">Community</span></a>
+  </div>{% endif %}
   <nav class="mainnav" aria-label="Main">
     <a href="{{ url_for('main.index') }}" {% if request.endpoint == 'main.read' %}aria-current="page"{% endif %}>{{ icon(ICONS.read) }}<span>Read</span></a>
     <a href="{{ url_for('main.search') }}" {% if request.endpoint == 'main.search' %}aria-current="page"{% endif %}>{{ icon(ICONS.search) }}<span>Search</span></a>
@@ -34,7 +36,6 @@
     {% if signed_in %}<a href="{{ url_for('main.my_study') }}" {% if request.endpoint in ('main.my_study', 'everyday.prayer_list') %}aria-current="page"{% endif %}>{{ icon(ICONS.study) }}<span><span class="nav-long">My Study</span><span class="nav-short">Study</span></span></a>{% endif %}
     <a href="{{ url_for('main.devotional_page') }}" {% if request.endpoint == 'main.devotional_page' %}aria-current="page"{% endif %}>{{ icon(ICONS.devo) }}<span><span class="nav-long">Devotional</span><span class="nav-short">Daily</span></span></a>
     <a href="{{ url_for('main.topics_page') }}" {% if request.endpoint in ('main.topics_page','main.topic_page','main.doctrine_page','main.word_page') %}aria-current="page"{% endif %}>{{ icon(ICONS.topics) }}<span>Topics</span></a>
-    {% if signed_in %}<a href="{{ url_for('cloud.community_page') }}" {% if request.endpoint == 'cloud.community_page' %}aria-current="page"{% endif %}>{{ icon(ICONS.people) }}<span>Community</span></a>{% endif %}
     {% if signed_in %}<a href="{{ url_for('main.plan_list') }}" {% if request.endpoint in ('main.plan_list','main.plan_detail') %}aria-current="page"{% endif %}>{{ icon(ICONS.plans) }}<span>Plans</span></a>{% endif %}
     <a href="{{ url_for('main.settings') }}" {% if request.endpoint == 'main.settings' %}aria-current="page"{% endif %} title="Settings{% if user %} · {{ user.name }}{% endif %}">{{ icon(ICONS.me) }}<span>{% if user %}{{ user.name }}{% else %}Settings{% endif %}</span></a>
   </nav>
