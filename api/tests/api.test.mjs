@@ -249,3 +249,144 @@ test("friends and the post feed", async () => {
   [s] = await call(a, "DELETE", `/v1/posts/${friendPost}`);
   assert.equal(s, 200);
 });
+
+test("reactions: one per person, switching, and older apps' amen", async () => {
+  const id = () => "user-" + randomUUID();
+  const a = token(id()), b = token(id());
+  const call = (t, method, path, body) => get(path, { method, headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const tag = randomUUID().slice(0, 6);
+  await call(a, "POST", "/v1/profile", { handle: "ra_" + tag, name: "Ra" });
+  await call(b, "POST", "/v1/profile", { handle: "rb_" + tag, name: "Rb" });
+  let [, j] = await call(a, "POST", "/v1/posts", { kind: "text", body: "Thank you, Lord", visibility: "public" });
+  const pid = j.id;
+  [, j] = await call(b, "POST", `/v1/posts/${pid}/react`, { kind: "amen" });          // an older app
+  assert.equal(j.counts.amen, 1); assert.equal(j.reaction, "amen");
+  [, j] = await call(b, "POST", `/v1/posts/${pid}/react`, { kind: "love" });          // switches
+  assert.equal(j.counts.amen, 0); assert.equal(j.counts.love, 1); assert.equal(j.reaction, "love");
+  [, j] = await call(b, "POST", `/v1/posts/${pid}/react`, { kind: "prayed" });        // separate
+  assert.equal(j.counts.prayed, 1); assert.equal(j.reaction, "love");
+  [, j] = await call(a, "POST", `/v1/posts/${pid}/react`, { kind: "praise" });
+  [, j] = await call(b, "GET", "/v1/feed?scope=public");
+  const p = j.posts.find((x) => x.id === pid);
+  assert.deepEqual(p.counts, { amen: 0, love: 1, praise: 1, encouraged: 0, prayed: 1 });
+  assert.equal(p.reaction, "love"); assert.equal(p.amens, 0); assert.equal(p.comments, 0);
+  [, j] = await call(b, "POST", `/v1/posts/${pid}/react`, { kind: "love", on: false });
+  assert.equal(j.counts.love, 0); assert.equal(j.reaction, null);
+  [, j] = await call(b, "POST", `/v1/posts/${pid}/react`, { kind: "nonsense" });      // unknown kinds count as Amen
+  assert.equal(j.kind, "amen");
+});
+
+test("comments follow the post's visibility, blocks and ownership", async () => {
+  const id = () => "user-" + randomUUID();
+  const a = token(id()), b = token(id()), c = token(id());
+  const call = (t, method, path, body) => get(path, { method, headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const tag = randomUUID().slice(0, 6);
+  for (const [t, h] of [[a, "ca_"], [b, "cb_"], [c, "cc_"]]) await call(t, "POST", "/v1/profile", { handle: h + tag, name: h });
+  await call(a, "POST", "/v1/friends/request", { handle: "cb_" + tag });
+  await call(b, "POST", "/v1/friends/respond", { handle: "ca_" + tag, accept: true });
+  let [s, j] = await call(a, "POST", "/v1/posts", { kind: "text", body: "Friends only" });
+  const friendsPost = j.id;
+  [, j] = await call(a, "POST", "/v1/posts", { kind: "text", body: "For everyone", visibility: "public" });
+  const publicPost = j.id;
+
+  // Friends can comment on friends-only posts; strangers can't see or comment.
+  [s, j] = await call(b, "POST", `/v1/posts/${friendsPost}/comments`, { body: "Amen to this" });
+  assert.equal(s, 201); const bc = j.comment.id;
+  [s] = await call(c, "POST", `/v1/posts/${friendsPost}/comments`, { body: "hi" });
+  assert.equal(s, 404);
+  [s] = await call(c, "GET", `/v1/posts/${friendsPost}/comments`);
+  assert.equal(s, 404);
+  [s] = await call(b, "POST", `/v1/posts/${friendsPost}/comments`, { body: "   " });
+  assert.equal(s, 400);
+  [s] = await call(b, "POST", `/v1/posts/${friendsPost}/comments`, { body: "x".repeat(1001) });
+  assert.equal(s, 400);
+
+  // Anyone can comment on a public post; listing is oldest first, with the newest few on request.
+  for (const [t, words] of [[c, "one"], [b, "two"], [a, "three"], [c, "four"]]) await call(t, "POST", `/v1/posts/${publicPost}/comments`, { body: words });
+  [, j] = await call(a, "GET", `/v1/posts/${publicPost}/comments`);
+  assert.deepEqual(j.comments.map((x) => x.body), ["one", "two", "three", "four"]);
+  assert.equal(j.total, 4);
+  [, j] = await call(a, "GET", `/v1/posts/${publicPost}/comments?last=2`);
+  assert.deepEqual(j.comments.map((x) => x.body), ["three", "four"]);
+  // Delete is only for your own comment; the post's author gets "remove" on others'.
+  assert.deepEqual(j.comments.map((x) => [x.can_delete, x.can_moderate]), [[true, false], [false, true]]);
+  [, j] = await call(b, "GET", `/v1/posts/${publicPost}/comments`);
+  assert.ok(j.comments.every((x) => x.can_delete === x.mine && !x.can_moderate));
+  // A moderator never sees can_delete on someone else's post or comment, only can_moderate.
+  const mod = token(id(), { email: "nfriend.developer@gmail.com" });
+  await call(mod, "POST", "/v1/profile", { handle: "md_" + tag, name: "Mod" });
+  [, j] = await call(mod, "GET", "/v1/feed?scope=public");
+  const seen = j.posts.find((x) => x.id === publicPost);
+  assert.equal(seen.can_delete, false); assert.equal(seen.can_moderate, true);
+  [, j] = await call(mod, "GET", `/v1/posts/${publicPost}/comments`);
+  assert.ok(j.comments.every((x) => x.can_delete === false && x.can_moderate === true));
+  [, j] = await call(a, "GET", "/v1/feed?scope=public");
+  assert.equal(j.posts.find((x) => x.id === publicPost).can_moderate, false);   // your own post: Delete, not remove
+  [, j] = await call(b, "GET", "/v1/feed?scope=public");
+  assert.equal(j.posts.find((x) => x.id === publicPost).comments, 4);
+
+  // Writers delete their own; the post's author can delete any on their post; others can't.
+  [, j] = await call(b, "GET", `/v1/posts/${publicPost}/comments`);
+  const cOne = j.comments.find((x) => x.body === "one").id, cTwo = j.comments.find((x) => x.body === "two").id;
+  [s] = await call(b, "DELETE", `/v1/comments/${cOne}`);
+  assert.equal(s, 403);
+  [s] = await call(b, "DELETE", `/v1/comments/${cTwo}`);
+  assert.equal(s, 200);
+  [s] = await call(a, "DELETE", `/v1/comments/${cOne}`);
+  assert.equal(s, 200);
+  [, j] = await call(a, "GET", `/v1/posts/${publicPost}/comments`);
+  assert.deepEqual(j.comments.map((x) => x.body), ["three", "four"]);
+
+  // Blocking hides the blocked person's comments, and they can't comment on the blocker's posts.
+  await call(a, "POST", "/v1/blocks", { handle: "cc_" + tag });
+  [, j] = await call(a, "GET", `/v1/posts/${publicPost}/comments`);
+  assert.deepEqual(j.comments.map((x) => x.body), ["three"]);
+  [s] = await call(c, "POST", `/v1/posts/${publicPost}/comments`, { body: "again" });
+  assert.equal(s, 404);
+
+  // Deleting a post removes its comments.
+  [s] = await call(a, "DELETE", `/v1/posts/${friendsPost}`);
+  assert.equal(s, 200);
+  [s] = await call(b, "DELETE", `/v1/comments/${bc}`);
+  assert.equal(s, 404);
+});
+
+test("notifications: friend requests, acceptances, comments and reactions", async () => {
+  const id = () => "user-" + randomUUID();
+  const a = token(id()), b = token(id()), c = token(id());
+  const call = (t, method, path, body) => get(path, { method, headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const tag = randomUUID().slice(0, 6);
+  for (const [t, h] of [[a, "na_"], [b, "nb_"], [c, "nc_"]]) await call(t, "POST", "/v1/profile", { handle: h + tag, name: h });
+  let [, j] = await call(a, "GET", "/v1/notifications");
+  assert.equal(j.unread, 0); assert.deepEqual(j.items, []);
+
+  await call(b, "POST", "/v1/friends/request", { handle: "na_" + tag });
+  [, j] = await call(a, "GET", "/v1/notifications");
+  assert.equal(j.requests, 1); assert.equal(j.items[0].type, "friend_request"); assert.equal(j.items[0].from.handle, "nb_" + tag);
+  await call(a, "POST", "/v1/notifications/seen");
+  [, j] = await call(a, "GET", "/v1/notifications");
+  assert.equal(j.unread, 1);                                   // an unanswered request stays until answered
+  await call(a, "POST", "/v1/friends/respond", { handle: "nb_" + tag, accept: true });
+  [, j] = await call(b, "GET", "/v1/notifications");
+  assert.equal(j.items[0].type, "friend_accepted");
+
+  [, j] = await call(a, "POST", "/v1/posts", { kind: "text", body: "Thankful today", visibility: "public" });
+  const pid = j.id;
+  await call(b, "POST", `/v1/posts/${pid}/comments`, { body: "Me too!" });
+  await call(b, "POST", `/v1/posts/${pid}/react`, { kind: "praise" });
+  await call(c, "POST", `/v1/posts/${pid}/react`, { kind: "praise" });
+  await call(a, "POST", `/v1/posts/${pid}/comments`, { body: "my own comment" });   // not a notification
+  [, j] = await call(a, "GET", "/v1/notifications");
+  const types = j.items.map((x) => x.type);
+  assert.ok(types.includes("comment") && types.includes("reaction") && !types.includes("friend_request"));
+  assert.equal(j.items.find((x) => x.type === "reaction").count, 2);
+  assert.equal(j.items.filter((x) => x.type === "comment").length, 1);
+  assert.equal(j.unread, 2);
+  await call(a, "POST", "/v1/notifications/seen");
+  [, j] = await call(a, "GET", "/v1/notifications");
+  assert.equal(j.unread, 0); assert.ok(j.items.length >= 2);
+  // Blocked people don't show up.
+  await call(a, "POST", "/v1/blocks", { handle: "nc_" + tag });
+  [, j] = await call(a, "GET", "/v1/notifications");
+  assert.equal(j.items.find((x) => x.type === "reaction").count, 1);
+});
