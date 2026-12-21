@@ -1565,3 +1565,41 @@ def test_community_composer_starts_as_a_slim_row():
     assert 'el("button.cm-pill", { type: "button", "aria-expanded": "false", "aria-controls": "cm-compose"' in js
     assert 'form.hidden = true' in js and '"Cancel"' in js and "body.focus()" in js and "pill.focus()" in js
     assert ".cm-compose[hidden], .cm-start[hidden] { display: none; }" in css and "min-height: 44px" in css
+
+
+def test_overcoming_anxiety_devotional(tmp_path, cloudfake):
+    import html
+    verses = VERSES + [(19, 55, v, f"Psalm fifty-five verse {v}.") for v in range(1, 12)]
+    make_bible(tmp_path / "kjv.sqlite", verses)
+    app = create_app({"DATA_DIR": str(tmp_path), "TESTING": True, "SECRET_KEY": "test", "REQUIRE_ACCOUNT": True})
+    c = app.test_client()
+    assert "need=Devotionals" in c.get("/devotionals/overcoming-anxiety/day/1").headers["Location"]   # still needs an account
+    gate = c.get(c.get("/devotionals").headers["Location"]).get_data(as_text=True)
+    tok = re.search(r'name="csrf_token" value="([^"]+)"', gate).group(1)
+    c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
+
+    hub = html.unescape(c.get("/devotionals").get_data(as_text=True))
+    assert hub.index("The Turn") < hub.index("Overcoming Anxiety") < hub.index("Spurgeon")
+    assert 'href="/devotionals/overcoming-anxiety"' in hub and "All 7 days" in hub and "All 31 days" in hub
+    over = html.unescape(c.get("/devotionals/overcoming-anxiety").get_data(as_text=True))
+    assert over.count('href="/devotionals/overcoming-anxiety/day/') >= 7 and "Psalm 55:1–8" in over
+    assert "Why this journey" not in over and "After Day" not in over
+    assert c.get("/devotionals/overcoming-anxiety/begin").status_code == 404           # no introduction page
+    assert c.get("/devotionals/overcoming-anxiety/day/8").status_code == 404
+
+    d1 = html.unescape(c.get("/devotionals/overcoming-anxiety/day/1?step=1").get_data(as_text=True))
+    assert "Day 1 of 7" in d1 and "The Dread Before Anything Happens" in d1 and "tired of being afraid" in d1
+    assert "Listen to today" not in d1                                                  # no narration yet
+    assert 'data-url="https://nas-bible-reader.pages.dev/devotionals/overcoming-anxiety/day/1"' in d1
+    read = c.get("/devotionals/overcoming-anxiety/day/1?step=2").get_data(as_text=True)
+    assert "Psalm 55:1–8" in read and "verse 8." in read and "verse 9." not in read     # the passage only
+    last = html.unescape(c.get("/devotionals/overcoming-anxiety/day/7?step=6").get_data(as_text=True))
+    assert "Back to Overcoming Anxiety" in last and "Read the closing" not in last
+
+    tok = re.search(r'name="csrf-token" content="([^"]+)"', d1).group(1)
+    c.post("/devotionals/overcoming-anxiety/day/1", data={"csrf_token": tok, "step": "6", "done": "1"})
+    with sqlite3.connect(tmp_path / "study.sqlite") as con:
+        rows = con.execute("SELECT devotional, day, done FROM devotional_days").fetchall()
+    assert [tuple(r) for r in rows] == [("overcoming-anxiety", 1, 1)]                  # progress per devotional
+    assert "1 of 7 days complete" in c.get("/devotionals/overcoming-anxiety").get_data(as_text=True)
+    assert "0 of 31 days complete" in c.get("/devotionals/the-turn").get_data(as_text=True)
