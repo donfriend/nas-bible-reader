@@ -33,7 +33,7 @@ const markSeen = () => { try { localStorage.setItem(KEY, "1"); } catch (e) { /* 
 export function welcomeCard() {
   if (seen()) return null;
   const card = el("section.panel.welcome-card", { "aria-labelledby": "welcome-title" },
-    el("h2#welcome-title", "Welcome to The Holy Bible"),
+    el("h2#welcome-title", "Welcome to Gather Bible"),
     el("ul.welcome-list",
       el("li", el("strong", "Tap a verse"), " to highlight, bookmark, write a note or share it."),
       el("li", el("strong", "Listen"), " to any chapter read aloud."),

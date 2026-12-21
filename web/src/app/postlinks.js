@@ -55,11 +55,11 @@ export async function describe(path) {
     if (k.kind === "devos") return { title: "Devotionals", sub: "Guided journeys and daily readings" };
     if (k.kind === "verse") {
       if (!data.meta()) await data.loadMeta();
-      return { title: data.formatRef(k.book, k.chapter, k.verse), sub: "Read in The Holy Bible" };
+      return { title: data.formatRef(k.book, k.chapter, k.verse), sub: "Read in Gather Bible" };
     }
-    if (k.kind === "community") return { title: "Community", sub: "Open in The Holy Bible" };
+    if (k.kind === "community") return { title: "Community", sub: "Open in Gather Bible" };
   } catch (e) { /* fall through */ }
-  return { title: "Open in The Holy Bible", sub: path === "/" ? "nas-bible-reader.pages.dev" : "" };
+  return { title: "Open in Gather Bible", sub: path === "/" ? "nas-bible-reader.pages.dev" : "" };
 }
 
 export function linkCard(path, onRemove) {

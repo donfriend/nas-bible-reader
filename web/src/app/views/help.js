@@ -1,4 +1,4 @@
-// How to use The Holy Bible: the guide from data/help.json, with a table of contents.
+// How to use Gather Bible: the guide from data/help.json, with a table of contents.
 import { el, clear } from "../util.js";
 import * as data from "../data.js";
 import { block, inline } from "../help.js";

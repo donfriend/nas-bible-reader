@@ -8,7 +8,7 @@ export async function render(view, p, id, alive) {
   if (!alive()) return {};
   clear(view, el("article.panel.legal.terms-page",
     el("h1", t.title),
-    el("p.hint", "The Holy Bible, from Friend Family Ministries · Last updated " + t.updated),
+    el("p.hint", "Gather Bible, from Friend Family Ministries · Last updated " + t.updated),
     el("p", inline(t.intro)),
     t.sections.map((s) => el("section.help-sec", { id: s.id }, el("h2", s.title), s.blocks.map(block)))));
   return { title: t.title, handlesHash: true };

@@ -80,7 +80,7 @@ export async function render(view, p, id, alive) {
           el("button.more-item", { type: "button", "data-xrefs-toggle": true, "aria-pressed": "false" }, "Cross-references under each verse"),
           el("button.more-item", { type: "button", "data-history-open": true }, "History of this chapter"),
           el("button.more-item", { type: "button", "data-reading-toggle": true, "aria-pressed": "false" }, "Reading mode"),
-          el("a.more-item", { href: "/help" }, "How to use The Holy Bible"),
+          el("a.more-item", { href: "/help" }, "How to use Gather Bible"),
           videos ? el("button.more-item", { type: "button", onclick: () => overviewSheet(name, videos) }, `▷ Watch the ${name} overview (BibleProject)`) : null))));
 
   // ---------- the chapter ----------

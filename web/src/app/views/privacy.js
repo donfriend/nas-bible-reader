@@ -9,8 +9,8 @@ export async function render(view) {
   const li = (t) => el("li", t);
   clear(view, el("article.panel.legal",
     el("h1", "Privacy policy"),
-    el("p.hint", "The Holy Bible, from Friend Family Ministries · Last updated " + UPDATED),
-    p("The Holy Bible is free. There are no ads, and we never sell or share your information. Reading, listening and searching work without an account."),
+    el("p.hint", "Gather Bible, from Friend Family Ministries · Last updated " + UPDATED),
+    p("Gather Bible is free. There are no ads, and we never sell or share your information. Reading, listening and searching work without an account."),
     h("What we keep"),
     el("ul",
       li("Without an account: your settings, bookmarks and notes stay in your own browser or computer. We don't receive them."),
