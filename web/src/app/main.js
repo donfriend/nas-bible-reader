@@ -119,8 +119,6 @@ async function render() {
     if (id !== renderId) { if (res.cleanup) res.cleanup(); return; }
     cleanup = res.cleanup || null;
     setTitle(res.title || "");
-    const gotoInput = $(".goto input");
-    if (gotoInput && document.activeElement !== gotoInput) gotoInput.value = res.gotoValue || "";
     if (url.hash) {
       const target = document.getElementById(url.hash.slice(1));
       if (target && !res.handlesHash) target.scrollIntoView();
@@ -166,16 +164,6 @@ document.addEventListener("click", (e) => {
   go(u.href);
 });
 
-// "Go to" box: a reference opens the chapter, anything else searches.
-$(".goto").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const q = $(".goto input").value.trim();
-  if (!q) return;
-  const ref = data.parseReference(q);
-  if (ref) go(`/read/${ref.book}/${ref.chapter}${ref.verse ? `#v${ref.verse}${ref.verseEnd ? "-" + ref.verseEnd : ""}` : ""}`);
-  else go("/search?q=" + encodeURIComponent(q));
-  $(".goto input").blur();
-});
 
 // ---------- display preferences (Aa menu, cross-refs, reading mode) ----------
 const root = document.documentElement;

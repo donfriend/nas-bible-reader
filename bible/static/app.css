@@ -973,13 +973,9 @@ a.ch-chip { text-decoration: none; color: inherit; }
   .mode { flex-direction: column; gap: 4px; min-height: 54px; padding: 6px 4px; border-radius: 11px; font-size: 12.5px; }
   .mode .ico { width: 20px; height: 20px; }
 }
-/* phones: the open side shows its name, the other just its icon, so the search box keeps its room */
+/* phones: logo, the switch filling the middle of the header, then the account button */
 @media (max-width: 760px) {
-  .modes { display: inline-flex; }
-  .modes::before { display: none; }
-  .mode { min-height: 38px; padding: 0 11px; transition: color .25s, background-color .25s; }
-  .mode[aria-selected="true"] { background: #efe8dc; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
-  .mode:not([aria-selected="true"]) .mode-label { display: none; }
-  .goto { flex: 1 1 100px; min-width: 0; }
+  .modes { flex: 1 1 auto; max-width: 340px; margin-inline: auto; }
+  .mode { min-height: 40px; padding: 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .modes::before { transition: none; } }

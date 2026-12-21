@@ -303,7 +303,7 @@ export async function render(view, p, id, alive) {
     if (e.key === "ArrowLeft" && prev) go(`/read/${prev[0]}/${prev[1]}${qs(code, par)}`);
     if (e.key === "ArrowRight" && next) go(`/read/${next[0]}/${next[1]}${qs(code, par)}`);
     if (e.key === "Escape") closeBar();
-    if (e.key === "/") { e.preventDefault(); $(".goto input").focus(); }
+    if (e.key === "/") { e.preventDefault(); go("/search"); }
   };
   document.addEventListener("keydown", onKey);
 

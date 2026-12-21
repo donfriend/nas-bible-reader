@@ -40,6 +40,7 @@ export async function render(view, p, id, alive) {
   } }, input, scopeSel, bookSel, el("button.primary", { type: "submit" }, "Search"),
     el("details.search-more", { open: mode !== "all" }, el("summary", "More options"), el("label", "Match ", modeSel)));
 
+  if (!q) setTimeout(() => input.focus(), 0);   // the search box lives here now (no box in the header)
   const main = el("div.split-main");
   clear(view, el("h1.page-title", "Scripture search"),
     el("div.split",
