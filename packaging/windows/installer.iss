@@ -1,7 +1,7 @@
 ; Inno Setup script for the Gather Bible Windows installer.
 ; Installs for the current user only (no administrator rights needed).
 #ifndef AppVersion
-  #define AppVersion "2.20.0"
+  #define AppVersion "2.20.1"
 #endif
 
 [Setup]
