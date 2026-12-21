@@ -18,21 +18,23 @@
     <p class="hint">Guided journeys and daily readings to keep you in the Word.</p>
   </header>
   <div class="devos-grid">
-    <article class="panel devos-card featured">
+    {% for it in items %}{% set t = it.t %}{% set pr = it.pr %}{% set dv = t.id %}
+    <article class="panel devos-card{% if loop.first %} featured{% endif %}">
       <p class="devo-kicker">{{ t.tagline }}</p>
-      <h2><a href="{{ url_for('devotionals.overview') }}">{{ t.title }}</a></h2>
+      <h2><a href="{{ url_for('devotionals.overview', dv=dv) }}">{{ t.title }}</a></h2>
       <p class="devos-sub">{{ t.subtitle }}</p>
       <p>{{ t.lede }}</p>
       {% if pr.count %}{{ progressbar(pr) }}{% endif %}
       <p class="devos-actions">
-        {% if not pr.count %}<a class="btn primary" href="{{ url_for('devotionals.prose', which='begin') }}">Begin the journey</a>
-        {% elif pr.next %}<a class="btn primary" href="{{ url_for('devotionals.day', n=pr.next) }}">Continue: Day {{ pr.next }}</a>
-        {% else %}<a class="btn primary" href="{{ url_for('devotionals.prose', which='end') }}">Read the closing</a>{% endif %}
-        <a class="btn" href="{{ url_for('devotionals.overview') }}">All 31 days</a>
+        {% if not pr.count %}<a class="btn primary" href="{{ url_for('devotionals.prose', dv=dv, which='begin') if t.introduction else url_for('devotionals.day', dv=dv, n=1) }}">Begin the journey</a>
+        {% elif pr.next %}<a class="btn primary" href="{{ url_for('devotionals.day', dv=dv, n=pr.next) }}">Continue: Day {{ pr.next }}</a>
+        {% elif t.closing %}<a class="btn primary" href="{{ url_for('devotionals.prose', dv=dv, which='end') }}">Read the closing</a>{% endif %}
+        <a class="btn" href="{{ url_for('devotionals.overview', dv=dv) }}">All {{ t.days|length }} days</a>
       </p>
-      {{ sharerow(share, 'Share this devotional') }}
+      {{ sharerow(it.share, 'Share this devotional') }}
       <p class="hint devos-by">By {{ t.author }}</p>
     </article>
+    {% endfor %}
     <article class="panel devos-card">
       <p class="devo-kicker">Every morning and evening</p>
       <h2><a href="{{ url_for('main.devotional_page') }}">Spurgeon’s Morning and Evening</a></h2>
@@ -53,59 +55,59 @@
     <p class="hint">{{ t.source }}</p>
     {% if has_account() %}{{ progressbar(pr) }}{% endif %}
     <p class="devos-actions">
-      {% if not pr.count %}<a class="btn primary" href="{{ url_for('devotionals.prose', which='begin') }}">Begin here</a>
-      {% elif pr.next %}<a class="btn primary" href="{{ url_for('devotionals.day', n=pr.next) }}">Continue: Day {{ pr.next }}</a>
-      {% else %}<a class="btn primary" href="{{ url_for('devotionals.prose', which='end') }}">Read the closing</a>{% endif %}
-      <a class="btn" href="{{ url_for('devotionals.prose', which='begin') }}">{{ t.introduction.title }}</a>
+      {% if not pr.count %}<a class="btn primary" href="{{ url_for('devotionals.prose', dv=dv, which='begin') if t.introduction else url_for('devotionals.day', dv=dv, n=1) }}">Begin here</a>
+      {% elif pr.next %}<a class="btn primary" href="{{ url_for('devotionals.day', dv=dv, n=pr.next) }}">Continue: Day {{ pr.next }}</a>
+      {% elif t.closing %}<a class="btn primary" href="{{ url_for('devotionals.prose', dv=dv, which='end') }}">Read the closing</a>{% endif %}
+      {% if t.introduction %}<a class="btn" href="{{ url_for('devotionals.prose', dv=dv, which='begin') }}">{{ t.introduction.title }}</a>{% endif %}
     </p>
     {{ sharerow(share, 'Share this devotional') }}
     {% if has_account() and pr.count %}<div class="devo-share-progress"><span class="hint">Your progress</span>{{ sharerow(share_pr, 'Share my progress') }}</div>{% endif %}
     {% if not has_account() %}{{ join('your progress and notes') }}{% endif %}
   </header>
-  <section class="panel turn-why">
+  {% if t.why %}<section class="panel turn-why">
     <h2>Why this journey</h2>
     <p>{{ t.why.intro }}</p>
     <p>{{ t.why.call }}</p>
     <dl class="turn-pillars">{% for h, dd in t.why.pillars %}<div><dt>{{ h }}</dt><dd>{{ dd }}</dd></div>{% endfor %}</dl>
-  </section>
+  </section>{% endif %}
   <section class="turn-list">
     {% for label, start, days in parts %}
     <h2 class="turn-part">{{ label }}</h2>
     <ol class="turn-days" start="{{ start }}">
       {% for x in days %}
-      <li class="{% if x.day in pr.done %}is-done{% elif pr.count and pr.next == x.day %}is-next{% endif %}"><a href="{{ url_for('devotionals.day', n=x.day) }}">
+      <li class="{% if x.day in pr.done %}is-done{% elif pr.count and pr.next == x.day %}is-next{% endif %}"><a href="{{ url_for('devotionals.day', dv=dv, n=x.day) }}">
         <span class="turn-num" aria-hidden="true">{% if x.day in pr.done %}✓{% else %}{{ x.day }}{% endif %}</span>
         <span class="turn-dtext"><strong>{{ x.title }}</strong><span>{{ x.theme }}</span></span>
-        <span class="turn-ch">Proverbs {{ x.chapter }}</span></a></li>
+        <span class="turn-ch">{{ reading(x).label }}</span></a></li>
       {% endfor %}
     </ol>
     {% endfor %}
   </section>
-  <p class="turn-closing-link"><a class="btn" href="{{ url_for('devotionals.prose', which='end') }}">After Day 31: {{ t.closing.title }}</a></p>
+  {% if t.closing %}<p class="turn-closing-link"><a class="btn" href="{{ url_for('devotionals.prose', dv=dv, which='end') }}">After Day {{ t.days|length }}: {{ t.closing.title }}</a></p>{% endif %}
   <p class="hint turn-credit">Scripture quotations are from the King James Version.</p>
 </section>
 
 {% elif page == 'prose' %}
 <section class="turn turn-prose">
-  <p class="turn-crumbs"><a href="{{ url_for('devotionals.overview') }}">← {{ t.title }}</a></p>
+  <p class="turn-crumbs"><a href="{{ url_for('devotionals.overview', dv=dv) }}">← {{ t.title }}</a></p>
   <article class="panel turn-essay">
     <p class="devo-kicker">{{ t.title }}</p>
     <h1>{{ part.title }}</h1>
     {% for p in part.paragraphs %}<p>{{ p }}</p>{% endfor %}
     <p class="hint">— {{ t.author }}</p>
   </article>
-  <p class="devos-actions center">{% if which == 'begin' %}<a class="btn primary" href="{{ url_for('devotionals.day', n=1) }}">Begin Day 1 ›</a>{% else %}<a class="btn primary" href="{{ url_for('devotionals.overview') }}">Back to The Turn</a>{% endif %}</p>
+  <p class="devos-actions center">{% if which == 'begin' %}<a class="btn primary" href="{{ url_for('devotionals.day', dv=dv, n=1) }}">Begin Day 1 ›</a>{% else %}<a class="btn primary" href="{{ url_for('devotionals.overview', dv=dv) }}">Back to {{ t.title }}</a>{% endif %}</p>
 </section>
 
 {% else %}
 <section class="turn turn-day">
-  <p class="turn-crumbs"><a href="{{ url_for('devotionals.hub') }}">Devotionals</a> / <a href="{{ url_for('devotionals.overview') }}">{{ t.title }}</a></p>
+  <p class="turn-crumbs"><a href="{{ url_for('devotionals.hub') }}">Devotionals</a> / <a href="{{ url_for('devotionals.overview', dv=dv) }}">{{ t.title }}</a></p>
   <header class="turn-dayhead">
-    <p class="devo-kicker">Day {{ n }} of {{ t.days|length }} · {{ part }}</p>
+    <p class="devo-kicker">Day {{ n }} of {{ t.days|length }}{% if part %} · {{ part }}{% endif %}</p>
     <h1>{{ d.title }}</h1>
     <p class="turn-theme">{{ d.theme }}</p>
     <div class="turn-track">
-      <ol class="turn-dots" aria-label="The 31 days">{% for x in t.days %}<li><a href="{{ url_for('devotionals.day', n=x.day) }}" class="{% if x.day in pr.done %}done{% endif %}{% if x.day == n %} here{% endif %}" aria-label="Day {{ x.day }}{% if x.day in pr.done %}, complete{% endif %}" title="Day {{ x.day }}: {{ x.title }}"{% if x.day == n %} aria-current="page"{% endif %}></a></li>{% endfor %}</ol>
+      <ol class="turn-dots" aria-label="The {{ t.days|length }} days">{% for x in t.days %}<li><a href="{{ url_for('devotionals.day', dv=dv, n=x.day) }}" class="{% if x.day in pr.done %}done{% endif %}{% if x.day == n %} here{% endif %}" aria-label="Day {{ x.day }}{% if x.day in pr.done %}, complete{% endif %}" title="Day {{ x.day }}: {{ x.title }}"{% if x.day == n %} aria-current="page"{% endif %}></a></li>{% endfor %}</ol>
       <span class="hint">{{ pr.count }} of {{ pr.total }} days complete</span>
     </div>
   </header>
@@ -125,16 +127,16 @@
   <div class="panel turn-guide">
     <ol class="turn-stepper" aria-label="Steps for today">
       {% for k, long, short in steps %}
-      <li><a class="turn-stepbtn{% if loop.index <= rec.step %} seen{% endif %}" href="{{ url_for('devotionals.day', n=n, step=loop.index) }}"{% if loop.index == step %} aria-current="step"{% endif %}><span class="turn-snum">{{ loop.index }}</span><span class="turn-slong">{{ long }}</span><span class="turn-sshort">{{ short }}</span></a></li>
+      <li><a class="turn-stepbtn{% if loop.index <= rec.step %} seen{% endif %}" href="{{ url_for('devotionals.day', dv=dv, n=n, step=loop.index) }}"{% if loop.index == step %} aria-current="step"{% endif %}><span class="turn-snum">{{ loop.index }}</span><span class="turn-slong">{{ long }}</span><span class="turn-sshort">{{ short }}</span></a></li>
       {% endfor %}
     </ol>
     <div class="turn-step" id="step">
       <h2 class="turn-stitle"><span>Step {{ step }} of {{ steps|length }}</span>{{ steps[step - 1][1] }}</h2>
       {% if key == 'pray1' %}
-        <p class="turn-prayer">{{ t.openingPrayer }}</p>
+        <p class="turn-prayer">{{ d.openingPrayer or t.openingPrayer }}</p>
       {% elif key == 'read' %}
-        <div class="turn-readbar"><h2>Proverbs {{ d.chapter }}</h2></div>
-        <div class="verses turn-verses">{% for num, text in verses %}<span class="verse" data-v="{{ num }}" id="pv{{ num }}"><sup class="vn">{{ num }}</sup><span class="vtext">{{ text }}</span> </span>{% else %}<p>This chapter isn’t in this copy of the Bible text. <a href="{{ url_for('main.read', book=20, chapter=d.chapter) }}">Open it in the reader</a>.</p>{% endfor %}</div>
+        <div class="turn-readbar"><h2>{{ reading.label }}</h2></div>
+        <div class="verses turn-verses">{% for num, text in verses %}<span class="verse" data-v="{{ num }}" id="pv{{ num }}"><sup class="vn">{{ num }}</sup><span class="vtext">{{ text }}</span> </span>{% else %}<p>This passage isn’t in this copy of the Bible text. <a href="{{ url_for('main.read', book=reading.book, chapter=reading.chapter) }}">Open it in the reader</a>.</p>{% endfor %}</div>
       {% elif key == 'reflect' %}
         <div class="turn-reflection">{% for p in d.reflection %}<p>{{ p }}</p>{% endfor %}</div>
         <p class="hint">— {{ t.author }}</p>
@@ -164,18 +166,18 @@
           {% else %}{{ join('your progress') }}{% endif %}
         </div>
         {% if has_account() and rec.done %}<div class="devo-share-done"><span class="hint">Nice work. Want to tell someone?</span>{{ sharerow(share_done, 'Share my progress') }}</div>{% endif %}
-        <p class="devos-actions center">{% if next_day %}<a class="btn" href="{{ url_for('devotionals.day', n=n + 1) }}">Next: Day {{ n + 1 }}, {{ next_day.title }} ›</a>{% else %}<a class="btn" href="{{ url_for('devotionals.prose', which='end') }}">Read the closing: {{ t.closing.title }} ›</a>{% endif %}</p>
+        <p class="devos-actions center">{% if next_day %}<a class="btn" href="{{ url_for('devotionals.day', dv=dv, n=n + 1) }}">Next: Day {{ n + 1 }}, {{ next_day.title }} ›</a>{% elif t.closing %}<a class="btn" href="{{ url_for('devotionals.prose', dv=dv, which='end') }}">Read the closing: {{ t.closing.title }} ›</a>{% else %}<a class="btn" href="{{ url_for('devotionals.overview', dv=dv) }}">Back to {{ t.title }}</a>{% endif %}</p>
       {% endif %}
     </div>
     <div class="turn-stepnav">
-      {% if step > 1 %}<a class="btn" href="{{ url_for('devotionals.day', n=n, step=step - 1) }}#step">‹ Back</a>{% else %}<span></span>{% endif %}
-      {% if step < steps|length %}<a class="btn primary" href="{{ url_for('devotionals.day', n=n, step=step + 1) }}#step">Next ›</a>{% endif %}
+      {% if step > 1 %}<a class="btn" href="{{ url_for('devotionals.day', dv=dv, n=n, step=step - 1) }}#step">‹ Back</a>{% else %}<span></span>{% endif %}
+      {% if step < steps|length %}<a class="btn primary" href="{{ url_for('devotionals.day', dv=dv, n=n, step=step + 1) }}#step">Next ›</a>{% endif %}
     </div>
   </div>
   <nav class="turn-daynav" aria-label="Other days">
-    {% if n > 1 %}<a class="btn" href="{{ url_for('devotionals.day', n=n - 1) }}" rel="prev">‹ Day {{ n - 1 }}</a>{% else %}<a class="btn" href="{{ url_for('devotionals.prose', which='begin') }}">‹ {{ t.introduction.title }}</a>{% endif %}
-    <a class="btn" href="{{ url_for('devotionals.overview') }}">All days</a>
-    {% if next_day %}<a class="btn" href="{{ url_for('devotionals.day', n=n + 1) }}" rel="next">Day {{ n + 1 }} ›</a>{% else %}<a class="btn" href="{{ url_for('devotionals.prose', which='end') }}">{{ t.closing.title }} ›</a>{% endif %}
+    {% if n > 1 %}<a class="btn" href="{{ url_for('devotionals.day', dv=dv, n=n - 1) }}" rel="prev">‹ Day {{ n - 1 }}</a>{% elif t.introduction %}<a class="btn" href="{{ url_for('devotionals.prose', dv=dv, which='begin') }}">‹ {{ t.introduction.title }}</a>{% else %}<span></span>{% endif %}
+    <a class="btn" href="{{ url_for('devotionals.overview', dv=dv) }}">All days</a>
+    {% if next_day %}<a class="btn" href="{{ url_for('devotionals.day', dv=dv, n=n + 1) }}" rel="next">Day {{ n + 1 }} ›</a>{% elif t.closing %}<a class="btn" href="{{ url_for('devotionals.prose', dv=dv, which='end') }}">{{ t.closing.title }} ›</a>{% endif %}
   </nav>
   {{ sharerow(share, 'Share this day') }}
   <p class="hint turn-credit">Scripture quotations are from the King James Version.</p>

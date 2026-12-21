@@ -1,8 +1,8 @@
-"""Devotionals: a hub, and "The Turn", a 31-day guided journey through Proverbs by Nathan,
-Friend Family Ministries.
+"""Devotionals: a hub, and guided journeys by Nathan, Friend Family Ministries: "The Turn"
+(31 days in Proverbs) and "Overcoming Anxiety" (7 days).
 
-The words ship in bible/data/devotionals/the-turn.json (the website uses the same file); the
-chapter itself is read from this app's own KJV text. Reading is open to everyone. Progress and
+The words ship in bible/data/devotionals/<id>.json (the website uses the same files); each day's
+reading is read from this app's own KJV text. Reading is open to everyone. Progress and
 what the reader writes are kept per profile in study.sqlite and sync as the "devotionals"
 collection, with the same ids as the website (dv-the-turn-5).
 """
@@ -18,9 +18,11 @@ from .refs import parse_reference
 
 bp = Blueprint("devotionals", __name__)
 
-DV = "the-turn"
+# The guided devotionals, in the order the hub shows them.
+DEVOS = ["the-turn", "overcoming-anxiety"]
 PROVERBS = 20
-DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "devotionals", "the-turn.json")
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "devotionals")
+DATA_FILE = os.path.join(DATA_DIR, "the-turn.json")
 MAX_TEXT = 20000
 # The guided steps of a day; today's verse and Jesus' words sit above them.
 STEPS = [("pray1", "Begin with prayer", "Pray"), ("read", "Read the chapter", "Read"),
@@ -53,15 +55,28 @@ def init(path):
         con.close()
 
 
-def available():
-    return os.path.exists(DATA_FILE)
+def _file(dv):
+    return os.path.join(DATA_DIR, f"{dv}.json")
+
+
+def available(dv="the-turn"):
+    return dv in DEVOS and os.path.exists(_file(dv))
+
+
+def load(dv):
+    if dv not in _cache:
+        with open(_file(dv), encoding="utf-8") as f:
+            _cache[dv] = json.load(f)
+    return _cache[dv]
 
 
 def turn():
-    if "turn" not in _cache:
-        with open(DATA_FILE, encoding="utf-8") as f:
-            _cache["turn"] = json.load(f)
-    return _cache["turn"]
+    return load("the-turn")
+
+
+def reading(d):
+    """A day reads a passage ({label, book, chapter, from, to}) or, in The Turn, a chapter of Proverbs."""
+    return d.get("reading") or {"label": f"Proverbs {d['chapter']}", "book": PROVERBS, "chapter": d["chapter"]}
 
 
 # ---------------------------------------------------------------- progress (also used by cloud sync)
@@ -97,10 +112,10 @@ def save_day(con, uid, dv, day, fields):
                 (uid, dv, day, cur["done"], cur["did"], cur["step"], cur["journal"], cur["turn_note"]))
 
 
-def progress(uid):
-    t = turn()
+def progress(uid, t=None):
+    t = t or turn()
     done = {r[0] for r in db.study().execute(
-        "SELECT day FROM devotional_days WHERE user_id=? AND devotional=? AND done=1", (uid, DV))}
+        "SELECT day FROM devotional_days WHERE user_id=? AND devotional=? AND done=1", (uid, t["id"]))}
     nxt = next((d["day"] for d in t["days"] if d["day"] not in done), None)
     total = len(t["days"])
     return {"done": done, "count": len(done), "total": total, "next": nxt,
@@ -113,19 +128,19 @@ def progress(uid):
 SITE = "https://nas-bible-reader.pages.dev"
 
 
-def share_url(n=None):
-    return f"{SITE}/devotionals/the-turn" + (f"/day/{n}" if n else "")
+def share_url(n=None, dv="the-turn"):
+    return f"{SITE}/devotionals/{dv}" + (f"/day/{n}" if n else "")
 
 
 def share_journey(t):
-    return {"title": t["title"], "text": f"{t['title']}: {t['tagline']}. {t['subtitle']} By {t['author']}.", "url": share_url()}
+    return {"title": t["title"], "text": f"{t['title']}: {t['tagline']}. {t['subtitle']} By {t['author']}.", "url": share_url(None, t["id"])}
 
 
 def share_progress(t, count):
     total = len(t["days"])
     what = f"all {total} days" if count >= total else f"{count} of {total} days"
     verb = "I finished" if count >= total else "I’ve finished"
-    return {"title": t["title"], "text": f"{verb} {what} of {t['title']}, {t['tagline'].lower()}.", "url": share_url()}
+    return {"title": t["title"], "text": f"{verb} {what} of {t['title']}, {t['tagline'].lower()}.", "url": share_url(None, t["id"])}
 
 
 def share_day(t, d, done):
@@ -133,7 +148,7 @@ def share_day(t, d, done):
     lead = (f"I just finished Day {d['day']} of {total} in {t['title']}" if done
             else f"I’m on Day {d['day']} of {total} in {t['title']}")
     return {"title": f"{t['title']}: Day {d['day']}",
-            "text": f"{lead}: “{d['title']}” (Proverbs {d['chapter']}). Today’s turn: {d['turn']}", "url": share_url(d["day"])}
+            "text": f"{lead}: “{d['title']}” ({reading(d)['label']}). Today’s turn: {d['turn']}", "url": share_url(d["day"], t["id"])}
 
 
 # ---------------------------------------------------------------- pages
@@ -148,72 +163,82 @@ def _ref(text):
 
 def _part(t, n):
     name = ""
-    for start, label in t["parts"].items():
+    for start, label in (t.get("parts") or {}).items():
         if n >= int(start):
             name = label
     return name
 
 
-def _need():
-    if not available():
+def _need(dv):
+    if not available(dv):
         abort(404)
-    return turn()
+    return load(dv)
 
 
 @bp.route("/devotionals")
 def hub():
-    t = _need()
-    pr = progress(auth.uid())
-    return render_template("devotionals.html", page="hub", t=t, pr=pr, share=share_journey(t))
+    uid = auth.uid()
+    items = [{"t": t, "pr": progress(uid, t), "share": share_journey(t)} for t in (load(x) for x in DEVOS if available(x))]
+    if not items:
+        abort(404)
+    return render_template("devotionals.html", page="hub", items=items)
 
 
-@bp.route("/devotionals/the-turn")
-def overview():
-    t = _need()
-    keys = [int(k) for k in t["parts"]]
+@bp.route("/devotionals/<any('the-turn', 'overcoming-anxiety'):dv>")
+def overview(dv):
+    t = _need(dv)
+    src = t.get("parts") or {"1": "The days"}
+    keys = [int(k) for k in src]
     parts = []
     for i, start in enumerate(keys):
         end = keys[i + 1] - 1 if i + 1 < len(keys) else len(t["days"])
-        parts.append((t["parts"][str(start)], start, [d for d in t["days"] if start <= d["day"] <= end]))
-    pr = progress(auth.uid())
-    return render_template("devotionals.html", page="turn", t=t, parts=parts, pr=pr,
+        parts.append((src[str(start)], start, [d for d in t["days"] if start <= d["day"] <= end]))
+    pr = progress(auth.uid(), t)
+    return render_template("devotionals.html", page="turn", t=t, dv=dv, parts=parts, pr=pr, reading=reading,
                            share=share_journey(t), share_pr=share_progress(t, pr["count"]))
 
 
-@bp.route("/devotionals/the-turn/<any(begin, end):which>")
-def prose(which):
-    t = _need()
-    part = t["introduction"] if which == "begin" else t["closing"]
-    return render_template("devotionals.html", page="prose", t=t, part=part, which=which)
+@bp.route("/devotionals/<any('the-turn', 'overcoming-anxiety'):dv>/<any(begin, end):which>")
+def prose(dv, which):
+    t = _need(dv)
+    part = t.get("introduction") if which == "begin" else t.get("closing")
+    if not part:
+        abort(404)
+    return render_template("devotionals.html", page="prose", t=t, dv=dv, part=part, which=which)
 
 
-@bp.route("/devotionals/the-turn/day/<int:n>")
-def day(n):
-    t = _need()
+@bp.route("/devotionals/<any('the-turn', 'overcoming-anxiety'):dv>/day/<int:n>")
+def day(dv, n):
+    t = _need(dv)
     if not 1 <= n <= len(t["days"]):
         abort(404)
     d = t["days"][n - 1]
-    rec = get_day(auth.uid(), DV, n)
+    rec = get_day(auth.uid(), dv, n)
     try:
         step = int(request.args.get("step") or 0)
     except ValueError:
         step = 0
     if not 1 <= step <= len(STEPS):
         step = min(max(rec["step"], 1), len(STEPS))
+    r = reading(d)
     verses = []
     if STEPS[step - 1][0] == "read":
+        lo, hi = r.get("from") or 1, r.get("to") or 999
+        if not r.get("from"):
+            lo, hi = 1, 999
         verses = db.bible("kjv").execute(
-            "SELECT number, text FROM verses WHERE book_id=? AND chapter=? ORDER BY number", (PROVERBS, d["chapter"])).fetchall()
-    return render_template("devotionals.html", page="day", t=t, d=d, n=n, rec=rec, step=step, steps=STEPS,
-                           key=STEPS[step - 1][0], verses=verses, part=_part(t, n), pr=progress(auth.uid()),
+            "SELECT number, text FROM verses WHERE book_id=? AND chapter=? AND number BETWEEN ? AND ? ORDER BY number",
+            (r["book"], r["chapter"], lo, hi)).fetchall()
+    return render_template("devotionals.html", page="day", t=t, dv=dv, d=d, n=n, rec=rec, step=step, steps=STEPS,
+                           key=STEPS[step - 1][0], verses=verses, reading=r, part=_part(t, n), pr=progress(auth.uid(), t),
                            key_ref=_ref(d["keyVerse"]["ref"]), jesus_ref=_ref(d["jesus"]["ref"]),
                            next_day=t["days"][n] if n < len(t["days"]) else None,
                            share=share_day(t, d, bool(rec["done"])), share_done=share_day(t, d, True))
 
 
-@bp.route("/devotionals/the-turn/day/<int:n>", methods=["POST"])
-def day_save(n):
-    t = _need()
+@bp.route("/devotionals/<any('the-turn', 'overcoming-anxiety'):dv>/day/<int:n>", methods=["POST"])
+def day_save(dv, n):
+    t = _need(dv)
     if not 1 <= n <= len(t["days"]):
         abort(404)
     f = request.form
@@ -230,9 +255,9 @@ def day_save(n):
     except ValueError:
         step = 1
     con = db.study()
-    prev = get_day(auth.uid(), DV, n)
+    prev = get_day(auth.uid(), dv, n)
     fields["step"] = max(prev["step"], step)
-    save_day(con, auth.uid(), DV, n, fields)
+    save_day(con, auth.uid(), dv, n, fields)
     con.commit()
     if fields.get("done") and not prev["done"]:
         from .everyday import record
@@ -242,4 +267,4 @@ def day_save(n):
         flash(f"Day {n} marked as not complete." if not fields["done"] else f"Day {n} complete.")
     else:
         flash("Saved.")
-    return redirect(url_for("devotionals.day", n=n, step=step))
+    return redirect(url_for("devotionals.day", dv=dv, n=n, step=step))
