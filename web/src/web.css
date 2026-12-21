@@ -165,7 +165,7 @@ button[disabled][aria-disabled="true"] { cursor: not-allowed; }
 .cm-comment-head .cm-more-menu { bottom: auto; top: calc(100% + 4px); }
 
 /* Devotional Studio (/studio, administrators only) */
-.studio { max-width: 980px; margin: 0 auto; }
+.studio { max-width: 980px; margin: 0; }
 .st-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin: 0 0 16px; }
 .st-tabs a { padding: 10px 14px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
 .st-tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--brand); font-weight: 600; }
