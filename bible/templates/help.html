@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}How to use{% endblock %}
+{% macro inline(text) %}{% for part in text.split('**') %}{% if loop.index0 % 2 %}<strong>{{ part }}</strong>{% else %}{{ part }}{% endif %}{% endfor %}{% endmacro %}
+{% block content %}
+<article class="panel legal help-page">
+  <h1>{{ h.title }}</h1>
+  <p>{{ inline(h.intro) }}</p>
+  <nav class="help-toc" aria-label="Contents"><h2>Contents</h2>
+    <ol>{% for s in h.sections %}<li><a href="#{{ s.id }}">{{ s.title }}</a></li>{% endfor %}</ol>
+  </nav>
+  {% for s in h.sections %}
+  <section class="help-sec" id="{{ s.id }}">
+    <h2>{{ s.title }}</h2>
+    {% for b in s.blocks %}
+      {% if b.type == 'p' %}<p>{{ inline(b.text) }}</p>
+      {% elif b.type in ('ul', 'ol') %}<{{ b.type }}>{% for x in b['items'] %}<li>{{ inline(x) }}</li>{% endfor %}</{{ b.type }}>
+      {% elif b.type == 'table' %}<div class="help-table"><table>
+        <thead><tr>{% for c in b.head %}<th scope="col">{{ inline(c) }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for r in b.rows %}<tr>{% for c in r %}<td>{{ inline(c) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table></div>{% endif %}
+    {% endfor %}
+    <p class="help-top"><a href="#main">Back to top</a></p>
+  </section>
+  {% endfor %}
+</article>
+{% endblock %}

@@ -1738,3 +1738,33 @@ def test_devotional_search_matching_and_hub_filters(turn_dir):
         assert f'data-section="{name}" aria-pressed' in hub
     assert 'data-section="Featured" data-words="overcoming overcom anxiety' in hub and " worry " in hub
     assert 'data-section="Classics" data-words="daily light on the path' in hub
+
+
+# ---------------------------------------------------------------- how to use, and the welcome card
+
+def test_help_page_shows_the_guide_safely(client):
+    page = client.get("/help").get_data(as_text=True)
+    assert "How to use The Holy Bible" in page and 'href="#verse-tools"' in page and 'id="troubleshooting"' in page
+    assert "<strong>Sign in</strong>" in page and "**" not in page           # bold marks become <strong>
+    assert "<table>" in page and "Posting only" in page
+    with open(os.path.join(ROOT, "bible", "data", "help.json"), encoding="utf-8") as f:
+        assert len(json.load(f)["sections"]) >= 10
+    assert 'href="/help"' in client.get("/settings").get_data(as_text=True)
+    read = client.get("/read/43/3").get_data(as_text=True)
+    assert read.count('href="/help"') >= 2                                  # ⋯ menu and the side menu
+
+
+def test_welcome_card_shows_once_per_profile(client):
+    page = client.get("/read/43/3").get_data(as_text=True)
+    assert "Welcome to The Holy Bible" in page and "Take the quick tour" in page
+    tok = re.search(r'name="csrf_token" value="([^"]+)"', page).group(1)
+    r = client.post("/welcome/dismiss", data={"csrf_token": tok, "next": "/read/43/3"})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/read/43/3")
+    assert "Welcome to The Holy Bible" not in client.get("/read/43/3").get_data(as_text=True)
+    assert client.post("/welcome/dismiss", data={"csrf_token": tok, "next": "//evil.example"}).headers["Location"] == "/"
+
+
+def test_taking_the_tour_also_dismisses_the_welcome(client):
+    assert "Welcome to The Holy Bible" in client.get("/read/43/3").get_data(as_text=True)
+    assert client.get("/help?from=welcome").status_code == 200
+    assert "Welcome to The Holy Bible" not in client.get("/read/43/3").get_data(as_text=True)
