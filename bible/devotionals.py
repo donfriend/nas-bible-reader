@@ -2,8 +2,9 @@
 (31 days in Proverbs) and "Overcoming Anxiety" (7 days).
 
 The words ship in bible/data/devotionals/<id>.json (the website uses the same files). New and
-updated devotionals published with Devotional Studio come from the public website
-(data/devotionals/index.json and <id>.json): fetched in the background at most every 10 minutes,
+updated devotionals published with Devotional Studio come from the API (v1/devotionals/index.json
+and <id>.json, live the moment they're published), or from the public website's copy when the API
+can't be reached: fetched in the background at most every 10 minutes,
 kept in the data folder for offline use, and checked before use; the bundled files are the
 fallback. Each day's reading is read from this app's own KJV text. Reading is open to everyone. Progress and
 what the reader writes are kept per profile in study.sqlite and sync as the "devotionals"
@@ -27,7 +28,9 @@ bp = Blueprint("devotionals", __name__)
 
 # The guided devotionals bundled with the app, in the order the hub shows them (the fallback list).
 DEVOS = ["the-turn", "overcoming-anxiety", "daily-light", "faiths-checkbook"]
-REMOTE = "https://nas-bible-reader.pages.dev/data/devotionals"
+API_REMOTE = "https://nas-bible-api.channel-manager.workers.dev/v1/devotionals"   # Devotional Studio publishes here
+REMOTE = "https://nas-bible-reader.pages.dev/data/devotionals"                       # the website's copy, if the API is down
+SOURCES = (API_REMOTE, REMOTE)
 REFRESH_EVERY = 600          # seconds between checks of the website
 TIMEOUT = 3                  # seconds per request
 ID = re.compile(r"^[a-z0-9-]{2,60}$")
@@ -208,20 +211,37 @@ def _write_disk(order, items):
         pass
 
 
+def _fetch_any(name, sources=SOURCES):
+    """The first good answer from the API, then the website."""
+    err = None
+    for base in sources:
+        try:
+            return _fetch(f"{base}/{name}"), base
+        except Exception as e:   # offline, an error, or not there
+            err = e
+    raise err or OSError("no source")
+
+
 def refresh_now():
-    """Fetch the list and each devotional from the website. Keeps the previous copy of anything that fails."""
-    try:
-        idx = _fetch(f"{REMOTE}/index.json")
+    """Fetch the list and each devotional (API first, then the website). Keeps the previous copy of anything that fails."""
+    order = []
+    for base in SOURCES:
+        try:
+            idx = _fetch(f"{base}/index.json")
+        except Exception:
+            continue
         order = [x for x in (idx.get("devotionals") if isinstance(idx, dict) else None) or [] if isinstance(x, str) and ID.fullmatch(x)]
-    except Exception:
-        return False
+        if order:
+            break
     if not order:
         return False
+    # Each one from where the list came from; from the API, fall back to the website only if the API fails.
+    sources = SOURCES[SOURCES.index(base):]
     with _lock:
         items = dict(_remote["items"])
     for dv in order:
         try:
-            t = _fetch(f"{REMOTE}/{dv}.json")
+            t, _ = _fetch_any(f"{dv}.json", sources)
         except Exception:
             continue
         if valid(t, dv):
@@ -309,7 +329,7 @@ def daily_month(dv, mm):
             m = None
     if m is None and _remote_on():
         try:
-            m = _fetch(f"{REMOTE}/{dv}/{mm}.json")
+            m, _ = _fetch_any(f"{dv}/{mm}.json")
         except Exception:
             m = None
         if valid_month(m) and _remote["dir"]:
