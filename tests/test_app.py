@@ -1193,3 +1193,16 @@ def test_study_tools_need_an_account_but_reading_does_not(data_dir, cloudfake):
     assert 'href="/study"' in html and 'data-act="bookmark"' in html
     assert c.get("/study").status_code == 200
     assert post_json(c, "/api/bookmark", {"book": 43, "chapter": 3, "verse": 16}, tok).status_code == 200
+
+
+def test_reader_bar_more_menu_and_overview_video(client):
+    html = client.get("/read/43/3").get_data(as_text=True)
+    assert 'id="more-menu"' in html and "Compare with" in html
+    assert "youtube-nocookie.com" not in html                       # the player is only built when asked for
+    assert "data-overview=" in html and "RUfh_wOsauk" in html      # John overview, part 2
+    csp = client.get("/read/43/3").headers["Content-Security-Policy"]
+    assert "frame-src https://www.youtube-nocookie.com" in csp
+    js = client.get("/static/everyday.js").get_data(as_text=True)
+    assert "BibleProject is the author" not in js                   # credit comes from the data file
+    assert "tts-gear" in js
+    assert "MutationObserver" in client.get("/static/prefs.js").get_data(as_text=True)

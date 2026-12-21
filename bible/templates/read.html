@@ -14,18 +14,14 @@
     </select>
     <noscript><button type="submit">Go</button></noscript>
   </form>
-  <div class="tools" role="toolbar" aria-label="Reading options">
-    <form method="get" class="transform">
-      <label class="sr" for="t">Translation</label>
-      <select id="t" name="t" data-autosubmit aria-label="Translation">
-        {% for k, v in translations.items() %}<option value="{{ k }}" {% if k == code %}selected{% endif %}>{{ v[1] }}</option>{% endfor %}
-      </select>
-      <label class="sr" for="p">Compare with</label>
-      <select id="p" name="p" data-autosubmit aria-label="Compare with">
-        <option value="">No comparison</option>
-        {% for k, v in translations.items() if k != code %}<option value="{{ k }}" {% if k == par %}selected{% endif %}>Compare {{ v[1] }}</option>{% endfor %}
-      </select>
-    </form>
+  <form method="get" class="transform">
+    <label class="sr" for="t">Translation</label>
+    <select id="t" name="t" data-autosubmit aria-label="Translation">
+      {% for k, v in translations.items() %}<option value="{{ k }}" {% if k == code %}selected{% endif %}>{{ v[1] }}</option>{% endfor %}
+    </select>
+    {% if par %}<input type="hidden" name="p" value="{{ par }}">{% endif %}
+  </form>
+  <div class="tools rb-actions" role="toolbar" aria-label="Reading options">
     <div class="aa">
       <button type="button" class="aa-btn" data-aa-toggle aria-expanded="false" aria-controls="aa-menu" title="Text size, theme and layout"><span aria-hidden="true">Aa</span><span class="sr">Display options</span></button>
       <div class="aa-menu" id="aa-menu" role="dialog" aria-label="Display options" hidden>
@@ -37,10 +33,24 @@
           <div class="seg"><button type="button" data-layout-set="verse">Verses</button><button type="button" data-layout-set="para">Paragraph</button></div></div>
       </div>
     </div>
-    <button type="button" data-xrefs-toggle aria-pressed="false" title="Show related verses under each verse">Cross-refs</button>
-    <button type="button" data-history-open title="Historical background and archaeology for this chapter">History</button>
-    <button type="button" data-reading-toggle aria-pressed="false">Reading mode</button>
-    <button type="button" data-listen hidden title="Read this chapter aloud">▶ Listen</button>
+    <button type="button" data-listen hidden title="Read this chapter aloud">▶<span class="rb-label"> Listen</span></button>
+    <div class="aa more">
+      <button type="button" class="more-btn" data-aa-toggle aria-expanded="false" aria-controls="more-menu" title="More reading options"><span aria-hidden="true">⋯</span><span class="sr">More reading options</span></button>
+      <div class="aa-menu more-menu" id="more-menu" role="dialog" aria-label="More reading options" hidden>
+        <form method="get" class="more-row">
+          <input type="hidden" name="t" value="{{ code }}">
+          <label for="p">Compare with</label>
+          <select id="p" name="p" data-autosubmit aria-label="Compare with">
+            <option value="">No comparison</option>
+            {% for k, v in translations.items() if k != code %}<option value="{{ k }}" {% if k == par %}selected{% endif %}>{{ v[0] }}</option>{% endfor %}
+          </select>
+        </form>
+        <button type="button" class="more-item" data-xrefs-toggle aria-pressed="false" title="Show related verses under each verse">Cross-references under each verse</button>
+        <button type="button" class="more-item" data-history-open title="Historical background and archaeology for this chapter">History of this chapter</button>
+        <button type="button" class="more-item" data-reading-toggle aria-pressed="false">Reading mode</button>
+        {% if videos %}<button type="button" class="more-item" data-overview="{{ videos|tojson|forceescape }}" data-book-name="{{ book_name }}">▷ Watch the {{ book_name }} overview (BibleProject)</button>{% endif %}
+      </div>
+    </div>
   </div>
 </div>
 
