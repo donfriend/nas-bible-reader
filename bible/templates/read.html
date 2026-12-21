@@ -11,7 +11,7 @@
 <div class="reader">
 <div class="reader-main">
 {% if welcome %}<section class="panel welcome-card" aria-labelledby="welcome-title">
-  <h2 id="welcome-title">Welcome to The Holy Bible</h2>
+  <h2 id="welcome-title">Welcome to Gather Bible</h2>
   <ul class="welcome-list">
     <li><strong>Tap a verse</strong> to highlight, bookmark, write a note or share it.</li>
     <li><strong>Listen</strong> to any chapter read aloud.</li>
@@ -70,7 +70,7 @@
         <button type="button" class="more-item" data-xrefs-toggle aria-pressed="false" title="Show related verses under each verse">Cross-references under each verse</button>
         <button type="button" class="more-item" data-history-open title="Historical background and archaeology for this chapter">History of this chapter</button>
         <button type="button" class="more-item" data-reading-toggle aria-pressed="false">Reading mode</button>
-        <a class="more-item" href="{{ url_for('main.help_page') }}">How to use The Holy Bible</a>
+        <a class="more-item" href="{{ url_for('main.help_page') }}">How to use Gather Bible</a>
         {% if videos %}<button type="button" class="more-item" data-overview="{{ videos|tojson|forceescape }}" data-book-name="{{ book_name }}">▷ Watch the {{ book_name }} overview (BibleProject)</button>{% endif %}
       </div>
     </div>

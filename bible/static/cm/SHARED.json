@@ -12,11 +12,11 @@
     "web": "web/src/app/notify.js"
   },
   "postlinks.js": {
-    "sha256": "d6f70be62b8e79f5c074451fced15159ef1d638bc2d30ef63c2e57842421855a",
+    "sha256": "17a461c275f0eeddca56b17fa25bd94591fc08eea09bd4e608e72c3a48b6720d",
     "web": "web/src/app/postlinks.js"
   },
   "util.js": {
-    "sha256": "5c8eafbd80f72e085b155cc16ae51f91d174bf10df1f60bdec1af16c0d680642",
+    "sha256": "6b1af4bbc103ac1754f9e1be61896d9d787dd4e52ed4a1e4d777f26f32ffd241",
     "web": "web/src/app/util.js"
   },
   "views/community.js": {
@@ -24,7 +24,7 @@
     "web": "web/src/app/views/community.js"
   },
   "welcome.js": {
-    "sha256": "fd7ba846e3f8e3117faed5f58168c71d50c9fb069643dabd8072cd12fdfa6ab4",
+    "sha256": "070e0f537ecdf28215bf6d27d7ec65a557bd34748b390d261ad69a002877656f",
     "web": "web/src/app/welcome.js"
   }
 }

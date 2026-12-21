@@ -31,8 +31,8 @@
   }
   function info(path) {
     if (!cache[path]) cache[path] = fetch("/api/link-info?path=" + encodeURIComponent(path), { credentials: "same-origin", headers: { Accept: "application/json" } })
-      .then(function (r) { return r.ok ? r.json() : { title: "Open in The Holy Bible", sub: "" }; })
-      .catch(function () { return { title: "Open in The Holy Bible", sub: "" }; });
+      .then(function (r) { return r.ok ? r.json() : { title: "Open in Gather Bible", sub: "" }; })
+      .catch(function () { return { title: "Open in Gather Bible", sub: "" }; });
     return cache[path];
   }
   function mk(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }

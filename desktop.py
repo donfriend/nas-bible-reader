@@ -21,7 +21,7 @@ import sys
 import threading
 
 APP_NAME = "NAS Bible Reader"  # folder and update name; keep it so data and updates still work
-WINDOW_TITLE = "The Holy Bible"
+WINDOW_TITLE = "Gather Bible"
 PREFERRED_PORT = 47321  # fixed so settings and sign-in survive restarts
 
 HERE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))

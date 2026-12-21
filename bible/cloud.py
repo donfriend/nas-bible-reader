@@ -722,7 +722,7 @@ def google_done(state):
         st = _google.get(state)
     if not st or st["done"] or time.time() - st["at"] > GOOGLE_TTL:
         return _google_page("That sign-in link has expired",
-                            "Go back to The Holy Bible app and choose Continue with Google again.", False), 400
+                            "Go back to Gather Bible app and choose Continue with Google again.", False), 400
     err = request.args.get("error_description") or request.args.get("error")
     code = request.args.get("code", "")
     try:
@@ -747,7 +747,7 @@ def google_done(state):
         return _google_page("Google sign-in didn't work", f"{e} Go back to the app and try again.", False), 400
     with _google_lock:
         st.update(done=True, error="")
-    return _google_page("You're signed in", "You can close this tab and go back to The Holy Bible app.", True)
+    return _google_page("You're signed in", "You can close this tab and go back to Gather Bible app.", True)
 
 
 # ---------------------------------------------------------------- joining the Community
@@ -1085,10 +1085,10 @@ def link_info(path):
     if m and 1 <= int(m.group(1)) <= 66:
         v = re.match(r"^v([0-9]{1,3})", frag)
         ref = f"{BOOKS[int(m.group(1)) - 1]} {int(m.group(2))}" + (f":{int(v.group(1))}" if v else "")
-        return {"kind": "verse", "title": ref, "sub": "Read in The Holy Bible"}
+        return {"kind": "verse", "title": ref, "sub": "Read in Gather Bible"}
     if p.startswith("/community"):
-        return {"kind": "community", "title": "Community", "sub": "Open in The Holy Bible"}
-    return {"kind": "page", "title": "Open in The Holy Bible", "sub": ""}
+        return {"kind": "community", "title": "Community", "sub": "Open in Gather Bible"}
+    return {"kind": "page", "title": "Open in Gather Bible", "sub": ""}
 
 
 @bp.route("/api/link-info")

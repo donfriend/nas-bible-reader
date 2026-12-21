@@ -117,7 +117,7 @@ function welcomeCard(view, st, next, name0, handle0) {
     el("p.auth-note", el("a", { href: "/help" }, "See how the app works")));
   return el("div.auth-wrap.cm-welcome", el("section.panel.auth-card",
     el("img.auth-logo", { src: "/static/icon.svg", alt: "", width: 44, height: 44 }),
-    el("h1", "Welcome to The Holy Bible"),
+    el("h1", "Welcome to Gather Bible"),
     el("p.auth-intro", "You're signed in, and your notes, highlights and progress now follow you to every device."),
     el("div.cm-welcome-box",
       el("h2", "Join the Community"),

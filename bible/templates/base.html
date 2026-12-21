@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="theme-color" content="#493923">
-{% if false %}{% block title %}{% endblock %}{% endif %}<title>{% set page_title = self.title()|trim %}{% if page_title and page_title != "The Holy Bible" %}{{ page_title }} · {% endif %}The Holy Bible</title>
+{% if false %}{% block title %}{% endblock %}{% endif %}<title>{% set page_title = self.title()|trim %}{% if page_title and page_title != "Gather Bible" %}{{ page_title }} · {% endif %}Gather Bible</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
@@ -25,7 +25,7 @@
 <header class="top">
   <a class="brand" href="{{ url_for('main.index') }}" aria-label="Home">
     <img src="{{ url_for('static', filename='icon.svg') }}" alt="" width="28" height="28">
-    <span class="brand-name">The Holy Bible</span>
+    <span class="brand-name">Gather Bible</span>
   </a>
   {% if user %}{% set community_on = request.endpoint == 'cloud.community_page' or (request.endpoint == 'cloud.page' and (request.args.get('next') or '').startswith('/community')) %}
   <div class="modes" role="tablist" aria-label="Switch between the Bible and Community" data-on="{{ 'community' if community_on else 'bible' }}" data-modes>
@@ -48,7 +48,7 @@
     {% if acct %}<span class="acct-badge" aria-hidden="true">{{ acct.email[:1]|upper }}</span><span class="acct-text">{{ acct.email }}</span>
     {% else %}{{ icon(ICONS.me) }}<span class="acct-text">Sign in</span>{% endif %}</a>
   {% endif %}
-  <a class="side-help" href="{{ url_for('main.help_page') }}">How to use The Holy Bible</a>
+  <a class="side-help" href="{{ url_for('main.help_page') }}">How to use Gather Bible</a>
 </header>
 {% if desktop %}
 <div class="update-bar" id="update-bar" hidden role="status">
@@ -98,7 +98,7 @@
 <footer class="foot">
   <p>Scripture: KJV, ASV and WEB are in the public domain (via midvash/bible-data).
   {% if has_strongs %}Strong's dictionaries © Open Scriptures, CC BY-SA.{% endif %}</p>
-  <p>The Holy Bible {{ version }} · from Friend Family Ministries · <a href="{{ url_for('main.help_page') }}">How to use</a> · <a href="{{ url_for('main.terms_page') }}">Terms</a> · <a href="https://nas-bible-reader.pages.dev/privacy" target="_blank" rel="noopener">Privacy</a></p>
+  <p>Gather Bible {{ version }} · from Friend Family Ministries · <a href="{{ url_for('main.help_page') }}">How to use</a> · <a href="{{ url_for('main.terms_page') }}">Terms</a> · <a href="https://nas-bible-reader.pages.dev/privacy" target="_blank" rel="noopener">Privacy</a></p>
 </footer>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>

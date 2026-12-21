@@ -1,13 +1,13 @@
 {
  "title": "Terms and disclosures",
  "updated": "December 21, 2026",
- "intro": "The Holy Bible is a free Bible app from **Friend Family Ministries**, on the website and in the desktop app for Mac and Windows. By using it, you agree to these terms. They are written to be read, not skimmed past.",
+ "intro": "Gather Bible is a free Bible app from **Friend Family Ministries**, on the website and in the desktop app for Mac and Windows. By using it, you agree to these terms. They are written to be read, not skimmed past.",
  "sections": [
   {
    "id": "who",
    "title": "Who we are",
    "blocks": [
-    {"type": "p", "text": "The Holy Bible is made and run by Friend Family Ministries. Questions, problems or requests: **support@friendfamilyministries.org**."},
+    {"type": "p", "text": "Gather Bible is made and run by Friend Family Ministries. Questions, problems or requests: **support@friendfamilyministries.org**."},
     {"type": "links", "items": [{"text": "Email support@friendfamilyministries.org", "href": "mailto:support@friendfamilyministries.org"}]}
    ]
   },
@@ -15,7 +15,7 @@
    "id": "free",
    "title": "Free, with no ads",
    "blocks": [
-    {"type": "p", "text": "The Holy Bible is free to use. There are no ads, and we never sell or rent your information. Our privacy policy explains what we keep and why."},
+    {"type": "p", "text": "Gather Bible is free to use. There are no ads, and we never sell or rent your information. Our privacy policy explains what we keep and why."},
     {"type": "links", "items": [{"text": "Privacy policy", "href": "https://nas-bible-reader.pages.dev/privacy"}]}
    ]
   },

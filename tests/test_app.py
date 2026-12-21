@@ -1288,10 +1288,10 @@ def test_community_needs_an_account_and_passes_calls_through(data_dir, cloudfake
 def test_tab_title_says_the_holy_bible(client):
     import re
     home = client.get("/", follow_redirects=True).get_data(as_text=True)
-    assert re.search(r"<title>(.*?)</title>", home).group(1).endswith("The Holy Bible")
+    assert re.search(r"<title>(.*?)</title>", home).group(1).endswith("Gather Bible")
     assert "NAS Bible Reader" not in re.search(r"<title>(.*?)</title>", home).group(1)
     finds = client.get("/finds").get_data(as_text=True)
-    assert "<title>Archaeology · The Holy Bible</title>" in finds or "· The Holy Bible</title>" in finds
+    assert "<title>Archaeology · Gather Bible</title>" in finds or "· Gather Bible</title>" in finds
 
 
 def test_expired_sign_in_goes_back_to_sign_in(client, app, monkeypatch):
@@ -1801,7 +1801,7 @@ def test_first_sign_in_without_a_profile_offers_the_community(data_dir, monkeypa
     tok, r = _sign_in(c)
     assert r.status_code == 302 and "/welcome?next=" in r.headers["Location"]
     page = html.unescape(c.get(r.headers["Location"]).get_data(as_text=True))
-    assert "Welcome to The Holy Bible" in page and "Join the Community" in page and "Not now" in page
+    assert "Welcome to Gather Bible" in page and "Join the Community" in page and "Not now" in page
     assert "Nathan Friend" in page and "@nathanfriend" in page and "See how the app works" in page
     # One tap: the suggested @handle is taken, so a number goes on the end.
     r = c.post("/welcome/join", data={"csrf_token": tok, "name": "Nathan Friend", "handle": "nathanfriend",
@@ -1856,7 +1856,7 @@ def test_not_now_and_the_occasional_reminder(data_dir, monkeypatch):
 
 def test_help_page_shows_the_guide_safely(client):
     page = client.get("/help").get_data(as_text=True)
-    assert "How to use The Holy Bible" in page and 'href="#verse-tools"' in page and 'id="troubleshooting"' in page
+    assert "How to use Gather Bible" in page and 'href="#verse-tools"' in page and 'id="troubleshooting"' in page
     assert "<strong>Sign in</strong>" in page and "**" not in page           # bold marks become <strong>
     assert "<table>" in page and "Posting only" in page
     with open(os.path.join(ROOT, "bible", "data", "help.json"), encoding="utf-8") as f:
@@ -1868,18 +1868,18 @@ def test_help_page_shows_the_guide_safely(client):
 
 def test_welcome_card_shows_once_per_profile(client):
     page = client.get("/read/43/3").get_data(as_text=True)
-    assert "Welcome to The Holy Bible" in page and "Take the quick tour" in page
+    assert "Welcome to Gather Bible" in page and "Take the quick tour" in page
     tok = re.search(r'name="csrf_token" value="([^"]+)"', page).group(1)
     r = client.post("/welcome/dismiss", data={"csrf_token": tok, "next": "/read/43/3"})
     assert r.status_code == 302 and r.headers["Location"].endswith("/read/43/3")
-    assert "Welcome to The Holy Bible" not in client.get("/read/43/3").get_data(as_text=True)
+    assert "Welcome to Gather Bible" not in client.get("/read/43/3").get_data(as_text=True)
     assert client.post("/welcome/dismiss", data={"csrf_token": tok, "next": "//evil.example"}).headers["Location"] == "/"
 
 
 def test_taking_the_tour_also_dismisses_the_welcome(client):
-    assert "Welcome to The Holy Bible" in client.get("/read/43/3").get_data(as_text=True)
+    assert "Welcome to Gather Bible" in client.get("/read/43/3").get_data(as_text=True)
     assert client.get("/help?from=welcome").status_code == 200
-    assert "Welcome to The Holy Bible" not in client.get("/read/43/3").get_data(as_text=True)
+    assert "Welcome to Gather Bible" not in client.get("/read/43/3").get_data(as_text=True)
 def test_verse_image_posts_draw_the_same_picture(client):
     """The image sheet carries the translation name and account flag, can post the image, and Community
     redraws a posted image from the same settings (not a plain quote)."""
@@ -1948,8 +1948,8 @@ def test_community_comments_reactions_and_link_cards(data_dir, cloudfake):
     assert info("/devotionals/the-turn")["title"] == "The Turn"
     assert info("/read/43/3#v16")["title"] == "John 3:16"
     assert info("/devotionals")["title"] == "Devotionals"
-    assert info("/somewhere")["title"] == "Open in The Holy Bible"
-    assert info("/devotionals/no-such-one/day/1")["title"] == "Open in The Holy Bible"
+    assert info("/somewhere")["title"] == "Open in Gather Bible"
+    assert info("/devotionals/no-such-one/day/1")["title"] == "Open in Gather Bible"
     # The shared link cards (bible/static/cm/data.js) read titles and book names from this app.
     d = c.get("/api/devotional-info/the-turn").get_json()
     assert d["title"] == "The Turn" and d["days"][2]["day"] == 3 and d["days"][2]["title"]
