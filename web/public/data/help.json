@@ -1,0 +1,372 @@
+{
+ "title": "How to use The Holy Bible",
+ "intro": "How to use The Holy Bible by Friend Family Ministries, on the website at nas-bible-reader.pages.dev and in the desktop app for Mac and Windows. The website comes first; the desktop app works the same way, with the differences listed near the end.",
+ "sections": [
+  {
+   "id": "getting-started",
+   "title": "Getting started",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Go to **nas-bible-reader.pages.dev** in any browser. Reading, searching and listening work without an account."
+    },
+    {
+     "type": "p",
+     "text": "**Put it on your phone’s home screen** so it opens like an app:"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "iPhone: in Safari, tap the Share button, then **Add to Home Screen**.",
+      "Android: in Chrome, tap the ⋮ menu, then **Add to Home screen** or **Install app**."
+     ]
+    },
+    {
+     "type": "p",
+     "text": "**Create a free account** to keep bookmarks, highlights, notes, reading plans, your prayer list, devotionals and Community. Your account works on the website and the desktop app, and everything stays in sync between them."
+    },
+    {
+     "type": "ol",
+     "items": [
+      "Tap **Sign in** at the top.",
+      "Choose **Continue with Google**, or enter your email and a password (at least 8 characters).",
+      "If you signed up with email, open the confirmation email and tap its link."
+     ]
+    },
+    {
+     "type": "p",
+     "text": "If your sign-in runs out, the app takes you back to the sign-in page. Your notes are safe and sync again once you’re back in."
+    },
+    {
+     "type": "p",
+     "text": "**Find your way around:** the top switch moves between **Bible** and **Community**. The menu (left side on a computer, bottom bar on a phone) has Read, Search, My Study, Devotional, Topics, Plans and Settings. My Study, Plans and Devotional appear once you’re signed in."
+    }
+   ]
+  },
+  {
+   "id": "reading",
+   "title": "Reading the Bible",
+   "blocks": [
+    {
+     "type": "ol",
+     "items": [
+      "Tap **Read**. Pick a book and chapter from the two boxes at the top.",
+      "Move between chapters with the buttons at the bottom of the chapter. On a keyboard, the left and right arrow keys do the same.",
+      "To change translation, use the translation box (for example KJV). **Compare with** in the reading options shows a second translation under each verse."
+     ]
+    },
+    {
+     "type": "p",
+     "text": "**Text size, theme and layout:** tap **Aa**. Make the text larger or smaller, choose a light or dark theme, and switch between verse-by-verse and paragraph layout. You can also turn cross-references under each verse on or off."
+    },
+    {
+     "type": "p",
+     "text": "**Listen:** tap **Listen** to hear the chapter read aloud, with each verse highlighted as it’s read. To start partway through, tap a verse and choose **Listen** in the verse tools."
+    },
+    {
+     "type": "p",
+     "text": "**Reading mode:** in the ⋯ menu, choose **Reading mode** for just the text, with no tools or markers. Choose **Exit reading mode** at the top to bring them back. Verse tools don’t open while reading mode is on."
+    },
+    {
+     "type": "p",
+     "text": "**Chapter extras:** when a chapter has them, cards at the top offer the book’s animated overview video from BibleProject and the archaeology finds connected to the chapter."
+    }
+   ]
+  },
+  {
+   "id": "verse-tools",
+   "title": "Verse tools",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Tap any verse to open its tools. On a phone they appear in a bar at the bottom; on a wide screen, in the Study panel on the right. Tap the verse again, or **close**, to put them away."
+    },
+    {
+     "type": "table",
+     "head": [
+      "Tool",
+      "What it does",
+      "Account needed"
+     ],
+     "rows": [
+      [
+       "Highlight",
+       "Colours the verse; choose a colour, or remove it",
+       "Yes"
+      ],
+      [
+       "Bookmark",
+       "Saves the verse to My Study",
+       "Yes"
+      ],
+      [
+       "Note",
+       "Write a note and add tags; a verse reference like “Rom 8:28” becomes a link",
+       "Yes"
+      ],
+      [
+       "Share",
+       "Share the verse, share it as a picture, or post it to friends in Community",
+       "Posting only"
+      ],
+      [
+       "Copy",
+       "Copies the verse and its reference",
+       "No"
+      ],
+      [
+       "Listen",
+       "Reads aloud from this verse on",
+       "No"
+      ],
+      [
+       "Related",
+       "Verses that connect to this one",
+       "No"
+      ],
+      [
+       "Words",
+       "The Hebrew, Aramaic or Greek words behind the verse, with meanings",
+       "No"
+      ],
+      [
+       "Topics",
+       "Topics and doctrines that include this verse",
+       "No"
+      ],
+      [
+       "Link",
+       "Copies a link straight to this verse",
+       "No"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Signed out, the bar shows only the tools that need no account. Sign in and Highlight, Bookmark and Note appear."
+    }
+   ]
+  },
+  {
+   "id": "study-panel",
+   "title": "The Study panel",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "On a computer or a wide tablet, the Study panel sits beside the text. On a phone, the same things open as sheets from the bottom."
+    },
+    {
+     "type": "ul",
+     "items": [
+      "**Cross-references:** tap a small reference under a verse to read it without leaving the chapter. Some come with a short note on why they connect.",
+      "**History:** tap **History of** the chapter for its background: who wrote it, when, and what was happening.",
+      "**Archaeology:** a 🏛 marker beside a verse means a discovery sheds light on it. Tap it to read about the find. **All archaeology** lists every find by book.",
+      "**Overview video:** BibleProject’s animated overview of the book, when one exists.",
+      "**Topics:** the Topics page in the menu browses Nave’s Topical Bible and the major doctrines, each with its key verses."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "search",
+   "title": "Search",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Tap **Search** (or press / on a keyboard) and type a word, phrase or reference."
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Typing a reference such as “John 3:16” or “Ps 23” goes straight to it.",
+      "Choose how words match: **All of these words, any form**, **Any of these words**, or **Exact phrase**.",
+      "Narrow it to the Old or New Testament or one book, then tap a result to open it in context.",
+      "No results? Try fewer words, or **Any of these words**."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "devotionals",
+   "title": "Devotionals",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Devotionals need a free account. Once you’re signed in, tap **Devotional** (“Daily” on a phone)."
+    },
+    {
+     "type": "p",
+     "text": "**Find one.** The library is grouped into Featured, Topics, Seasons, Bible journeys and Classics. Type in the search box to filter as you go: “worry” finds Overcoming Anxiety, “Christmas” finds Advent. The buttons above show one group at a time. Around Christmas, Easter and the New Year, an **In season** strip at the top points to the right one."
+    },
+    {
+     "type": "p",
+     "text": "**Do a guided journey** (The Turn, Overcoming Anxiety, and the Topics, Seasons and Bible journeys):"
+    },
+    {
+     "type": "ol",
+     "items": [
+      "Open it and tap **Begin**, or **Continue: Day 5** to pick up where you left off.",
+      "Each day shows today’s verse and the words of Jesus, then six short steps: Begin with prayer, Read (the passage itself, with a Listen button), Reflection, Think and write, Today’s turn, and Pray.",
+      "What you write in Think and write is saved as you type, and only you can see it.",
+      "On the last step, tap **Mark day complete**. Your progress dots fill in, and it counts toward your reading streak."
+     ]
+    },
+    {
+     "type": "p",
+     "text": "**Listen:** The Turn has every day read aloud by Nathan. Tap **Listen to today’s devotional** near the top of the day."
+    },
+    {
+     "type": "p",
+     "text": "**Share:** use Share on a devotional, on a day, or after you finish a day to send it from your phone or post it to Community. Anyone who opens the link is asked to sign in or create a free account first."
+    },
+    {
+     "type": "p",
+     "text": "**Classics:** Daily Light on the Daily Path (morning and evening) and Spurgeon’s Faith’s Checkbook open on today’s date. Use the arrows or the date picker to move between days. Spurgeon’s Morning and Evening works the same way."
+    }
+   ]
+  },
+  {
+   "id": "my-study",
+   "title": "My Study, plans and prayer",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "**My Study** gathers your bookmarks, highlights and notes in one place. Filter highlights by colour, search your notes, or tap a tag to see every note that has it. Tap any item to jump to the verse."
+    },
+    {
+     "type": "p",
+     "text": "**Reading plans:** tap **Plans**, choose one and tap **Start**. Each day lists its readings; tick them off as you go and **Continue** picks up where you left off. You can stop a plan at any time."
+    },
+    {
+     "type": "p",
+     "text": "**Prayer list** (in My Study): tap **New prayer request**, write it, and add a verse if you like. When God answers, tap **Mark answered** and write how He answered. Answered prayers are kept so you can look back on them."
+    },
+    {
+     "type": "p",
+     "text": "**Reading streak:** each day you read a chapter, finish a plan day or complete a devotional day counts toward your streak."
+    }
+   ]
+  },
+  {
+   "id": "community",
+   "title": "Community",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Community is where you share encouragement with friends. Tap **Community** in the switch at the top; tap **Bible** to go back to where you were reading."
+    },
+    {
+     "type": "ol",
+     "items": [
+      "**Join:** the first time, choose your name and an @handle.",
+      "**Find friends:** search by name or @handle and tap **Add friend**, or **Copy an invite link** and send it. Accept or decline requests under Friend requests.",
+      "**Post:** tap the “Share something encouraging…” bar at the top of the feed. Choose the kind of post (a thought, a verse, a prayer request) and who sees it: **Friends** or **Everyone**. Tap **Post**.",
+      "**From anywhere:** a verse’s Share tool and a devotional’s Share both offer to post to Community, with the text filled in."
+     ]
+    },
+    {
+     "type": "p",
+     "text": "You can delete your own posts, and **Block** anyone you don’t want to hear from."
+    }
+   ]
+  },
+  {
+   "id": "settings",
+   "title": "Settings and your account",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Tap **Settings** in the menu."
+    },
+    {
+     "type": "ul",
+     "items": [
+      "**Display:** translation, text size, theme and layout. These are saved on each device.",
+      "**Your account:** see which email you’re signed in with, or **Sign out**. Everything you’ve saved stays in your account.",
+      "**Backup:** **Export backup** saves your study notes to a file. **Import** brings in a backup, including one from the desktop app.",
+      "**Privacy:** there are no ads and nothing is sold. To delete your account and everything in it, email nathan@dynappsolutions.com. The full policy is at nas-bible-reader.pages.dev/privacy."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "desktop",
+   "title": "The desktop app",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "The desktop app is the same Bible, with the same account, in its own window on Mac and Windows."
+    },
+    {
+     "type": "p",
+     "text": "**Install it:** download the latest version from the project’s GitHub releases page: **NAS-Bible-Reader-Mac.dmg** for Mac, or **NAS-Bible-Reader-Windows-Setup.exe** for Windows. On a Mac, open the .dmg and drag the app to Applications. The first time, right-click the app and choose **Open**."
+    },
+    {
+     "type": "p",
+     "text": "**Updates:** when a new version is out, a bar at the top offers to install it. New devotionals arrive by themselves, without an update."
+    },
+    {
+     "type": "p",
+     "text": "**What’s different from the website:**"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "**Works offline.** The Bible, study tools and devotionals you’ve opened keep working without internet. Your notes sync when you’re back online.",
+      "**Sign in with Google** opens Google in your normal browser. Pick your account, then come back to the app, which moves on by itself.",
+      "**Profiles:** more than one person can use the same computer, each with a separate profile and account.",
+      "**On your home network:** the app can also be opened from other devices in the house, through a browser.",
+      "Everything else (reading, verse tools, Search, Devotionals, My Study, Plans, Community) works the same as on the website."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "troubleshooting",
+   "title": "Troubleshooting",
+   "blocks": [
+    {
+     "type": "table",
+     "head": [
+      "Problem",
+      "Fix"
+     ],
+     "rows": [
+      [
+       "Something new isn’t showing on the website",
+       "Reload the page twice. The first reload fetches the update, the second shows it."
+      ],
+      [
+       "No Highlight, Bookmark or Note when you tap a verse",
+       "You’re signed out. Sign in and they appear."
+      ],
+      [
+       "Tapping a verse does nothing",
+       "Reading mode is on. Choose **Exit reading mode** at the top."
+      ],
+      [
+       "No Devotional, My Study or Plans in the menu",
+       "These need an account. Sign in."
+      ],
+      [
+       "“Your sign-in expired”",
+       "Sign in again. Nothing you saved is lost."
+      ],
+      [
+       "A devotional day has no Listen button",
+       "Only The Turn is narrated so far."
+      ],
+      [
+       "The Mac won’t open the app the first time",
+       "Right-click it and choose **Open**."
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Still stuck? Email nathan@dynappsolutions.com."
+    }
+   ]
+  }
+ ]
+}

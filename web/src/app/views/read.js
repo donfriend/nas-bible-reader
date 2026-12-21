@@ -1,4 +1,5 @@
 // The reader: one chapter, with verse tools, cross-references, History, original words and topics.
+import { welcomeCard } from "../help.js";
 import { signedIn } from "../account.js";
 import { $, $$, el, clear, toast, prefs, icon } from "../util.js";
 import * as data from "../data.js";
@@ -79,6 +80,7 @@ export async function render(view, p, id, alive) {
           el("button.more-item", { type: "button", "data-xrefs-toggle": true, "aria-pressed": "false" }, "Cross-references under each verse"),
           el("button.more-item", { type: "button", "data-history-open": true }, "History of this chapter"),
           el("button.more-item", { type: "button", "data-reading-toggle": true, "aria-pressed": "false" }, "Reading mode"),
+          el("a.more-item", { href: "/help" }, "How to use The Holy Bible"),
           videos ? el("button.more-item", { type: "button", onclick: () => overviewSheet(name, videos) }, `▷ Watch the ${name} overview (BibleProject)`) : null))));
 
   // ---------- the chapter ----------
@@ -193,7 +195,7 @@ export async function render(view, p, id, alive) {
 
   const sheets = studySheet();      // #hmodal (History) and #smodal (original words, topics)
 
-  clear(view, el("div.reader", el("div.reader-main", readbar, await votdCard(true), article, pager), panel), bar, sheets.history.node, sheets.study.node);
+  clear(view, el("div.reader", el("div.reader-main", welcomeCard(), readbar, await votdCard(true), article, pager), panel), bar, sheets.history.node, sheets.study.node);
   document.body.className = "page-read";
   for (const id of ["actionbar", "xmodal", "hmodal", "smodal"]) { const n = document.getElementById(id); if (n) panel.appendChild(n); }
   syncDisplay();
