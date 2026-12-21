@@ -9,6 +9,8 @@ export async function render(view, p, id, alive) {
   clear(view, el("article.panel.legal.help-page",
     el("h1", h.title),
     el("p", inline(h.intro)),
+    el("p.help-tour", el("button.primary", { type: "button", "data-tour-start": "" }, "Take the tour"), " ",
+      el("a", { href: "/terms" }, "Terms and disclosures")),
     el("nav.help-toc", { "aria-label": "Contents" }, el("h2", "Contents"),
       el("ol", h.sections.map((s) => el("li", el("a", { href: `#${s.id}` }, s.title))))),
     h.sections.map((s) => el("section.help-sec", { id: s.id },
