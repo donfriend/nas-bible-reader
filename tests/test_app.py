@@ -1018,3 +1018,155 @@ def test_update_check_reuses_notes_from_latest(data_dir, monkeypatch):
     updater.state.update(checked_at=0, phase="idle")
     updater.check("1.0.0", force=True)
     assert updater.release_notes("9.1.0")["body"] == "- new" and len(calls) == 1
+
+
+def test_listen_uses_recorded_voice_for_kjv(client):
+    """Read-aloud plays the recorded KJV voice from the ministry's audio site; the security policy allows exactly that host."""
+    resp = client.get("/read/1/1")
+    csp = resp.headers["Content-Security-Policy"]
+    assert "media-src 'self' https://nas-bible-audio.pages.dev" in csp
+    assert "connect-src 'self' https://nas-bible-audio.pages.dev" in csp
+    js = client.get("/static/everyday.js").get_data(as_text=True)
+    assert "https://nas-bible-audio.pages.dev" in js and "Natural voice (George)" in js
+    assert 'data-code="kjv"' in resp.get_data(as_text=True)
+
+
+# ---------------------------------------------------------------- accounts and sync
+
+class FakeCloud:
+    """Stands in for Supabase sign-in and the API's /v1/sync, with the same newest-wins rule."""
+    def __init__(self):
+        self.records, self.seq, self.calls = {}, 0, []
+
+    def __call__(self, method, url, body=None, headers=None):
+        self.calls.append(url)
+        if "/auth/v1/token" in url and "password" in url:
+            if body["password"] != "right-password":
+                return 400, {"error_description": "Invalid login credentials"}
+            return 200, {"access_token": "tok", "refresh_token": "ref", "expires_in": 3600, "user": {"email": body["email"]}}
+        if "/auth/v1/logout" in url:
+            return 204, {}
+        if url.endswith("/v1/sync"):
+            for coll, rows in (body.get("changes") or {}).items():
+                for r in rows:
+                    cur = self.records.get((coll, r["id"]))
+                    if not cur or r["updated_at"] > cur[1]["updated_at"]:
+                        self.seq += 1
+                        self.records[(coll, r["id"])] = (self.seq, r)
+            out = {}
+            for (coll, _), (seq, r) in sorted(self.records.items(), key=lambda x: x[1][0]):
+                if seq > body["since"]:
+                    out.setdefault(coll, []).append(r)
+            return 200, {"cursor": self.seq, "changes": out, "more": False}
+        raise AssertionError("unexpected call " + url)
+
+
+@pytest.fixture
+def cloudfake(monkeypatch):
+    from bible import cloud
+    fake = FakeCloud()
+    monkeypatch.setattr(cloud, "_http", fake)
+    return fake
+
+
+def test_first_run_asks_to_sign_in_and_can_be_skipped(data_dir):
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "test", "CLOUD_PROMPT": True})
+    c = app.test_client()
+    r = c.get("/read/43/3")
+    assert r.status_code == 302 and "/account?first=1" in r.headers["Location"]
+    page = c.get(r.headers["Location"]).get_data(as_text=True)
+    assert "Welcome! Sign in" in page and "Not now" in page and "Create an account" in page
+    tok = re.search(r'name="csrf_token" value="([^"]+)"', page).group(1)
+    r = c.post("/account/skip", data={"csrf_token": tok, "next": "/read/43/3"})
+    assert r.headers["Location"].endswith("/read/43/3")
+    assert c.get("/read/43/3").status_code == 200          # asked once, not again
+    assert "Sign in" in c.get("/read/43/3").get_data(as_text=True)   # the header button stays
+
+
+def test_sign_in_and_two_way_sync(client, cloudfake):
+    from bible import cloud
+    tok = csrf(client)
+    post_json(client, "/api/bookmark", {"book": 43, "chapter": 3, "verse": 16}, tok)
+    r = client.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "wrong"})
+    assert "/account" in r.headers["Location"]
+    assert "match. Check them" in client.get("/account").get_data(as_text=True)
+    r = client.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
+    assert r.status_code == 302
+    assert ("bookmarks", "bm-43-3-16") in cloudfake.records       # this computer's bookmark went up
+    page = client.get("/account").get_data(as_text=True)
+    assert "Signed in as <strong>me@example.org</strong>" in page
+
+    # Another device adds a note and removes the bookmark; this computer picks both up.
+    later = cloud._now()   # changed on the phone just now
+    cloudfake.seq += 1
+    cloudfake.records[("notes", "nt-43-3-17")] = (cloudfake.seq, {"id": "nt-43-3-17", "updated_at": later, "deleted": False,
+                                                               "book_id": 43, "chapter": 3, "verse": 17, "note": "From my phone", "tags": ["love"]})
+    cloudfake.seq += 1
+    cloudfake.records[("bookmarks", "bm-43-3-16")] = (cloudfake.seq, {"id": "bm-43-3-16", "updated_at": later, "deleted": True})
+    uid = cloud._connect().execute("SELECT user_id FROM cloud_accounts").fetchone()[0]
+    assert cloud.sync(uid) == "Synced."
+    con = cloud._connect()
+    assert con.execute("SELECT note FROM notes WHERE verse=17").fetchone()[0] == "From my phone"
+    assert con.execute("SELECT count(*) FROM bookmarks").fetchone()[0] == 0
+
+    # Nothing changed here, so the next sync sends nothing back.
+    before = dict(cloudfake.records)
+    assert cloud.sync(uid) == "Synced."
+    assert cloudfake.records == before
+
+    # A local edit and a local delete both go up.
+    post_json(client, "/api/note", {"book": 43, "chapter": 3, "verse": 17, "note": "Edited here", "tags": "love"}, tok)
+    assert cloud.sync(uid) == "Synced."
+    assert cloudfake.records[("notes", "nt-43-3-17")][1]["note"] == "Edited here"
+    post_json(client, "/api/note", {"book": 43, "chapter": 3, "verse": 17, "note": "", "tags": ""}, tok)
+    cloud.sync(uid)
+    assert cloudfake.records[("notes", "nt-43-3-17")][1]["deleted"] is True
+
+    r = client.post("/account/sign-out", data={"csrf_token": tok})
+    assert cloud._connect().execute("SELECT count(*) FROM cloud_accounts").fetchone()[0] == 0
+
+
+def test_sync_offline_keeps_changes_for_later(client, cloudfake, monkeypatch):
+    from bible import cloud
+    tok = csrf(client)
+    client.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
+    uid = cloud._connect().execute("SELECT user_id FROM cloud_accounts").fetchone()[0]
+    post_json(client, "/api/bookmark", {"book": 1, "chapter": 1, "verse": 1}, tok)
+
+    def offline(*a, **k):
+        raise cloud.Offline("no network")
+    monkeypatch.setattr(cloud, "_http", offline)
+    assert cloud.sync(uid).startswith("Offline")
+    monkeypatch.setattr(cloud, "_http", cloudfake)
+    assert cloud.sync(uid) == "Synced."
+    assert ("bookmarks", "bm-1-1-1") in cloudfake.records
+
+
+def test_sync_calls_use_the_bundled_certificates(monkeypatch):
+    """Frozen apps have no system CA store; every sync request must pass the certifi-based context."""
+    from bible import cloud, updater
+    seen = {}
+
+    class Resp:
+        status = 200
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b'{"ok": true}'
+
+    def fake_urlopen(req, timeout=None, context=None):
+        seen["context"] = context
+        return Resp()
+    monkeypatch.setattr(cloud.urllib.request, "urlopen", fake_urlopen)
+    sentinel = object()
+    monkeypatch.setattr(updater, "_ssl_context", lambda: sentinel)
+    assert cloud._http("GET", "https://example.org") == (200, {"ok": True})
+    assert seen["context"] is sentinel
+
+
+def test_share_image_backgrounds_and_no_double_tap_zoom(client):
+    js = client.get("/static/backgrounds.js").get_data(as_text=True)
+    assert "NBRBackgrounds" in js and "picker" in js and "randomIndex" in js
+    html = client.get("/read/43/3").get_data(as_text=True)
+    assert html.index("backgrounds.js") < html.index("everyday.js")
+    assert "maximum-scale=1" in html
+    assert "touch-action: manipulation" in client.get("/static/app.css").get_data(as_text=True)

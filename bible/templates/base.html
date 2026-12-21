@@ -4,7 +4,7 @@
 <html lang="en"{% if desktop %} data-desktop="1"{% endif %}>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="theme-color" content="#493923">
 <title>{% block title %}The Holy Bible{% endblock %} · NAS Bible Reader</title>
@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v=version) }}">
 <script src="{{ url_for('static', filename='prefs.js', v=version) }}"></script>
 <script src="{{ url_for('static', filename='app.js', v=version) }}" defer></script>
+<script src="{{ url_for('static', filename='backgrounds.js', v=version) }}" defer></script>
 <script src="{{ url_for('static', filename='everyday.js', v=version) }}" defer></script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -35,6 +36,12 @@
     <a href="{{ url_for('main.plan_list') }}" {% if request.endpoint in ('main.plan_list','main.plan_detail') %}aria-current="page"{% endif %}>{{ icon(ICONS.plans) }}<span>Plans</span></a>
     <a href="{{ url_for('main.settings') }}" {% if request.endpoint == 'main.settings' %}aria-current="page"{% endif %} title="Settings{% if user %} · {{ user.name }}{% endif %}">{{ icon(ICONS.me) }}<span>{% if user %}{{ user.name }}{% else %}Settings{% endif %}</span></a>
   </nav>
+  {% if user %}{% set acct = cloud_account() %}
+  <a class="acct" href="{{ url_for('cloud.page') }}" {% if request.endpoint == 'cloud.page' %}aria-current="page"{% endif %}
+     title="{% if acct %}Signed in as {{ acct.email }}{% else %}Sign in to sync your notes{% endif %}">
+    {% if acct %}<span class="acct-badge" aria-hidden="true">{{ acct.email[:1]|upper }}</span><span class="acct-text">{{ acct.email }}</span>
+    {% else %}{{ icon(ICONS.me) }}<span class="acct-text">Sign in</span>{% endif %}</a>
+  {% endif %}
 </header>
 {% if desktop %}
 <div class="update-bar" id="update-bar" hidden role="status">
@@ -47,8 +54,8 @@
 </div>
 {% endif %}
 <main id="main">
-{% with msgs = get_flashed_messages() %}{% if msgs %}
-  <div class="flash" role="status">{% for m in msgs %}<p>{{ m }}</p>{% endfor %}</div>
+{% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}
+  <div class="flash" role="status">{% for cat, m in msgs %}<p{% if cat == 'error' %} class="warn"{% endif %}>{{ m }}</p>{% endfor %}</div>
 {% endif %}{% endwith %}
 {% block content %}{% endblock %}
 {% if desktop %}
