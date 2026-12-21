@@ -1,0 +1,31 @@
+name: D1 export (one-off, for the move to gatherbible.app)
+on:
+  push:
+    branches: [d1-export]
+permissions: { contents: read }
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: api } }
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || 'd52f55b97657b4e056477dc89ee6126f' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: api/package-lock.json }
+      - run: npm ci
+      - name: Export every table except the Bible text
+        run: |
+          id=$(npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).find(x=>x.name==="nas-bible").uuid))')
+          sed -i "s/00000000-0000-0000-0000-000000000000/$id/" wrangler.toml
+          mkdir -p ../export
+          tables=$(npx wrangler d1 execute nas-bible --remote --json --command "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'd1_%' AND name NOT LIKE 'verses%' AND name <> 'settings'" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s)[0].results.map(r=>r.name).join(" ")))')
+          echo "tables: $tables"
+          for t in $tables; do
+            npx wrangler d1 execute nas-bible --remote --json --command "SELECT * FROM \"$t\"" > "../export/$t.json"
+            echo "$t: $(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1]))[0].results.length)' "../export/$t.json") rows"
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: d1-export, path: export, retention-days: 1 }
