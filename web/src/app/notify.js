@@ -1,0 +1,110 @@
+// Notifications: a bell in the top bar with an unread count. It lists friend requests (answer them
+// right there), comments and reactions on your posts, and friends who accepted your request. It
+// checks every minute while the page is in view. A dot on the Community switch means something's new.
+import { $, el, clear, icon, toast } from "./util.js";
+import { api, signedIn } from "./account.js";
+
+const EVERY = 60 * 1000;
+const ONE = { amen: "said Amen 🙏 to", love: "loved ❤️", praise: "praised God 🙌 for", encouraged: "was encouraged 💪 by", prayed: "prayed for" };
+const MANY = { ...ONE, encouraged: "were encouraged 💪 by" };
+
+const KIND_ICON = { amen: "🙏", prayed: "🙏", love: "❤️", praise: "🙌", encouraged: "💪" };
+
+// Pure: the words for one notification.
+export function describe(n) {
+  const who = n.from ? n.from.name : n.last_name || "Someone";
+  if (n.type === "friend_request") return `${who} wants to be friends`;
+  if (n.type === "friend_accepted") return `${who} accepted your friend request`;
+  if (n.type === "comment") return `${who} commented: “${n.text}”`;
+  if (n.type === "reaction") {
+    const others = (n.count || 1) - 1;
+    if (!others) return `${who} ${ONE[n.kind] || "reacted to"} your post`;
+    return `${who} and ${others} other${others === 1 ? "" : "s"} ${MANY[n.kind] || "reacted to"} your post`;
+  }
+  return "Something new in Community";
+}
+export function hrefFor(n) {
+  if (n.type === "comment") return `/community?tab=mine&post=${n.post}&open=comments`;
+  if (n.type === "reaction") return `/community?tab=mine&post=${n.post}`;
+  return "/community?tab=people";
+}
+
+let timer = null, last = null, bell = null, badge = null;
+
+function paint(d) {
+  last = d;
+  const n = d ? d.unread : 0;
+  if (bell) {
+    bell.hidden = !d;
+    badge.hidden = !n; badge.textContent = n > 9 ? "9+" : String(n);
+    bell.setAttribute("aria-label", n ? `Notifications, ${n} new` : "Notifications");
+  }
+  const mode = document.querySelector('.modes a[data-mode="community"]');
+  if (mode) mode.classList.toggle("has-dot", !!n);
+}
+
+async function check() {
+  if (!signedIn() || document.visibilityState === "hidden") return;
+  try { paint(await api("/v1/notifications")); }
+  catch (e) { if (e.code === "profile_required" || e.status === 401) paint(null); }
+}
+
+function ago(iso) {
+  const s = (Date.now() - Date.parse(iso)) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)}m`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h`;
+  return `${Math.floor(s / 86400)}d`;
+}
+
+async function openPanel() {
+  const { sheet } = await import("./everyday.js");
+  const box = sheet("Notifications");
+  const list = el("ul.notif-list");
+  const markAll = el("button", { type: "button", onclick: async () => { await seen(); draw(); } }, "Mark all read");
+  box.body.appendChild(list);
+  box.foot.appendChild(markAll);
+  async function seen() { try { await api("/v1/notifications/seen", { method: "POST", body: {} }); } catch (e) { /* ignore */ } await check(); }
+  function row(n) {
+    const text = el("span.notif-text", describe(n));
+    const meta = el("span.notif-meta", ago(n.at));
+    if (n.type === "friend_request") {
+      const answer = (accept) => async () => {
+        try { await api("/v1/friends/respond", { method: "POST", body: { handle: n.from.handle, accept } }); toast(accept ? `You and ${n.from.name} are friends` : "Request declined"); await check(); draw(); }
+        catch (e) { toast(e.message); }
+      };
+      return el(n.unread ? "li.notif.is-request.unread" : "li.notif.is-request", el("span.acct-badge", { "aria-hidden": "true" }, (n.from.name || "?")[0].toUpperCase()),
+        el("div.notif-main", text, el("span.cm-handle", "@" + n.from.handle), el("div.notif-actions",
+          el("button.primary", { type: "button", onclick: answer(true) }, "Accept"), el("button", { type: "button", onclick: answer(false) }, "Decline"))));
+    }
+    return el(n.unread ? "li.notif.unread" : "li.notif",
+      el("a.notif-link", { href: hrefFor(n), onclick: () => box.close() }, el("span.notif-icon", { "aria-hidden": "true" },
+        n.type === "comment" ? "💬" : n.type === "reaction" ? (KIND_ICON[n.kind] || "🙏") : "👥"), el("div.notif-main", text, meta)));
+  }
+  function draw() {
+    if (!last) { clear(list, el("li.notif-empty", "Join the Community to get notifications.")); return; }
+    if (!last.items.length) { clear(list, el("li.notif-empty", "Nothing new yet. Friend requests, comments and reactions on your posts show up here.")); return; }
+    clear(list, last.items.map(row));
+    markAll.hidden = !last.items.some((n) => n.unread && n.type !== "friend_request");
+  }
+  clear(list, el("li.notif-empty", "Loading…"));
+  await check(); draw();
+  // Opening the list counts as seeing it (friend requests stay until they're answered).
+  if (last && last.unread) setTimeout(seen, 1500);
+}
+
+export function start() {
+  if (!bell) {
+    badge = el("span.notif-badge", { hidden: true });
+    bell = el("button.notif-bell", { type: "button", hidden: true, "aria-label": "Notifications", title: "Notifications", onclick: openPanel }, icon("bell"), badge);
+    const acct = $("[data-acct]");
+    if (acct) acct.before(bell);
+  }
+  if (!signedIn()) { paint(null); clearInterval(timer); timer = null; return; }
+  check();
+  if (!timer) {
+    timer = setInterval(check, EVERY);
+    if (!start.watching) { start.watching = true; document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); }); }
+  }
+}
+export const refresh = check;
