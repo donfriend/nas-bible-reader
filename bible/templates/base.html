@@ -32,7 +32,7 @@
     <a href="{{ url_for('main.search') }}" {% if request.endpoint == 'main.search' %}aria-current="page"{% endif %}>{{ icon(ICONS.search) }}<span>Search</span></a>
     {% set signed_in = has_account() %}
     {% if signed_in %}<a href="{{ url_for('main.my_study') }}" {% if request.endpoint in ('main.my_study', 'everyday.prayer_list') %}aria-current="page"{% endif %}>{{ icon(ICONS.study) }}<span><span class="nav-long">My Study</span><span class="nav-short">Study</span></span></a>{% endif %}
-    <a href="{{ url_for('main.devotional_page') }}" {% if request.endpoint == 'main.devotional_page' %}aria-current="page"{% endif %}>{{ icon(ICONS.devo) }}<span><span class="nav-long">Devotional</span><span class="nav-short">Daily</span></span></a>
+    <a href="{{ url_for('devotionals.hub') }}" {% if request.endpoint == 'main.devotional_page' or (request.endpoint or '').startswith('devotionals.') %}aria-current="page"{% endif %}>{{ icon(ICONS.devo) }}<span><span class="nav-long">Devotional</span><span class="nav-short">Daily</span></span></a>
     <a href="{{ url_for('main.topics_page') }}" {% if request.endpoint in ('main.topics_page','main.topic_page','main.doctrine_page','main.word_page') %}aria-current="page"{% endif %}>{{ icon(ICONS.topics) }}<span>Topics</span></a>
     {% if signed_in %}<a href="{{ url_for('cloud.community_page') }}" {% if request.endpoint == 'cloud.community_page' %}aria-current="page"{% endif %}>{{ icon(ICONS.people) }}<span>Community</span></a>{% endif %}
     {% if signed_in %}<a href="{{ url_for('main.plan_list') }}" {% if request.endpoint in ('main.plan_list','main.plan_detail') %}aria-current="page"{% endif %}>{{ icon(ICONS.plans) }}<span>Plans</span></a>{% endif %}

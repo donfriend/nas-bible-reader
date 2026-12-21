@@ -654,7 +654,8 @@ def test_devotional_page(client):
     assert 'id="morning"' in html and 'id="evening"' in html
     assert 'href="/read/6/5#v12"' in html and 'data-ref="6/5/12"' in html
     assert "Morning and Evening (1865), public domain" in html
-    assert 'href="/devotional"' in client.get("/read/43/3").get_data(as_text=True)  # in the top menu
+    assert 'href="/devotionals"' in client.get("/read/43/3").get_data(as_text=True)  # the top menu opens the Devotionals hub
+    assert 'href="/devotionals"' in html                                             # and this page links back to it
 
 
 def test_devotional_leap_day_and_wrapping(client):
@@ -1338,3 +1339,73 @@ def test_offline_refresh_keeps_you_signed_in(client, app, monkeypatch):
         assert cloud.account(uid, con) is not None
         assert not cloud.expired(uid)
         con.close()
+
+
+# ---------------------------------------------------------------- devotionals: The Turn
+
+def test_the_turn_data_has_31_days():
+    with open(os.path.join(ROOT, "bible", "data", "devotionals", "the-turn.json"), encoding="utf-8") as f:
+        t = json.load(f)
+    assert t["id"] == "the-turn" and len(t["days"]) == 31
+    for i, d in enumerate(t["days"], 1):
+        assert d["day"] == i and d["chapter"] == i
+        for k in ("title", "theme", "question", "turn", "todo", "prayer"):
+            assert d[k].strip(), (i, k)
+        assert d["keyVerse"]["ref"].startswith(f"Proverbs {i}:") and d["keyVerse"]["text"] and d["jesus"]["text"]
+        assert len(d["reflection"]) >= 3
+    assert t["introduction"]["paragraphs"] and t["closing"]["paragraphs"] and len(t["why"]["pillars"]) == 5
+
+
+@pytest.fixture
+def turn_dir(tmp_path):
+    verses = VERSES + [(20, 3, 5, "Trust in the LORD with all thine heart; and lean not unto thine own understanding."),
+                       (20, 3, 6, "In all thy ways acknowledge him, and he shall direct thy paths.")]
+    make_bible(tmp_path / "kjv.sqlite", verses)
+    return tmp_path
+
+
+def test_devotionals_hub_and_the_turn_are_open_but_saving_needs_an_account(turn_dir, cloudfake):
+    from bible import cloud
+    app = create_app({"DATA_DIR": str(turn_dir), "TESTING": True, "SECRET_KEY": "test", "REQUIRE_ACCOUNT": True})
+    c = app.test_client()
+    hub = c.get("/devotionals").get_data(as_text=True)
+    assert "The Turn" in hub and "Spurgeon’s Morning and Evening" in hub and 'href="/devotionals"' in hub
+    assert c.get("/devotional").status_code == 200                       # Spurgeon keeps its address
+    over = c.get("/devotionals/the-turn").get_data(as_text=True)
+    assert over.count('href="/devotionals/the-turn/day/') >= 31 and "Wisdom calls" in over
+    assert "A hard place to start" in c.get("/devotionals/the-turn/begin").get_data(as_text=True)
+    assert "Turn, and build" in c.get("/devotionals/the-turn/end").get_data(as_text=True)
+    day = c.get("/devotionals/the-turn/day/3?step=2").get_data(as_text=True)
+    assert "Lean Not" in day and "lean not unto thine own understanding" in day and "The words of Jesus" in day
+    assert "Proverbs 3:5" in day and 'aria-current="step"' in day
+    assert c.get("/devotionals/the-turn/day/32").status_code == 404
+    tok = re.search(r'name="csrf_token" value="([^"]+)"', c.get("/devotionals/the-turn/day/3?step=4").get_data(as_text=True)).group(1)
+    r = c.post("/devotionals/the-turn/day/3", data={"csrf_token": tok, "step": "4", "journal": "Lord, teach me."})
+    assert r.status_code == 302 and "/account?mode=up" in r.headers["Location"]
+
+    # Signed in: what you write and finishing the day are kept, and count for the streak.
+    c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
+    r = c.post("/devotionals/the-turn/day/3", data={"csrf_token": tok, "step": "4", "journal": "Lord, teach me."})
+    assert r.headers["Location"].endswith("/devotionals/the-turn/day/3?step=4")
+    assert "Lord, teach me." in c.get("/devotionals/the-turn/day/3?step=4").get_data(as_text=True)
+    c.post("/devotionals/the-turn/day/3", data={"csrf_token": tok, "step": "5", "did_form": "1", "did": "1", "turn_note": "Trust Him"})
+    c.post("/devotionals/the-turn/day/3", data={"csrf_token": tok, "step": "6", "done": "1"})
+    assert "1 of 31 days complete" in c.get("/devotionals/the-turn").get_data(as_text=True)
+    assert "Continue: Day 1" in c.get("/devotionals").get_data(as_text=True)
+    con = cloud._connect()
+    uid = con.execute("SELECT user_id FROM cloud_accounts").fetchone()[0]
+    row = con.execute("SELECT * FROM devotional_days WHERE user_id=?", (uid,)).fetchone()
+    assert (row["day"], row["done"], row["did"], row["step"], row["journal"], row["turn_note"]) == (3, 1, 1, 6, "Lord, teach me.", "Trust Him")
+    assert "devotional" in con.execute("SELECT kinds FROM reading_days WHERE user_id=?", (uid,)).fetchone()[0]
+
+    # It syncs with the website under the same id, both ways.
+    assert cloud.sync(uid) == "Synced."
+    sent = cloudfake.records[("devotionals", "dv-the-turn-3")][1]
+    assert sent["done"] is True and sent["journal"] == "Lord, teach me." and sent["devotional"] == "the-turn"
+    cloudfake.seq += 1
+    cloudfake.records[("devotionals", "dv-the-turn-4")] = (cloudfake.seq, {
+        "id": "dv-the-turn-4", "updated_at": cloud._now(), "deleted": False, "devotional": "the-turn", "day": 4,
+        "done": True, "did": False, "step": 6, "journal": "From the website", "turn_note": ""})
+    assert cloud.sync(uid) == "Synced."
+    assert cloud._connect().execute("SELECT journal FROM devotional_days WHERE day=4").fetchone()[0] == "From the website"
+    assert "2 of 31 days complete" in c.get("/devotionals/the-turn").get_data(as_text=True)

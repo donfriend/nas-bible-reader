@@ -2,6 +2,7 @@
 {% block title %}Morning and Evening · {{ label }}{% endblock %}
 {% block content %}
 <section class="devotional" data-devo-key="{{ key }}"{% if explicit %} data-devo-explicit="1"{% endif %}>
+  <p class="turn-crumbs"><a href="{{ url_for('devotionals.hub') }}">← Devotionals</a></p>
   <header class="devo-head">
     <p class="devo-kicker">Spurgeon’s Morning and Evening</p>
     <h1>{{ label }}</h1>
