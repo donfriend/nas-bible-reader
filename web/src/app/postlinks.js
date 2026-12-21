@@ -6,6 +6,7 @@
 // as plain text. The address stays in the post's text, so older posts and older apps still work.
 import { el } from "./util.js";
 import * as data from "./data.js";
+import { withMentions } from "./mentions.js";
 
 export const SITE = "https://nas-bible-reader.pages.dev";
 const OWN = /https?:\/\/nas-bible-reader\.pages\.dev(\/[A-Za-z0-9\-._~/?#=&%:+]*)?/g;
@@ -74,7 +75,7 @@ export function linkCard(path, onRemove) {
 // A post or comment's text with our links tidied away, and their cards.
 export function tidy(text, paraTag = "p.cm-body") {
   const { text: t, links } = splitLinks(text);
-  return [t ? el(paraTag, t) : null, links.length ? el("div.cm-links", links.map((p) => linkCard(p))) : null];
+  return [t ? el(paraTag, withMentions(t)) : null, links.length ? el("div.cm-links", links.map((p) => linkCard(p))) : null];
 }
 
 // Reactions: one of these per person per post (choosing another switches it). "I prayed" is
