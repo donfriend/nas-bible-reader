@@ -610,8 +610,8 @@ def first_run_prompt():
 
 # ---------------------------------------------------------------- what needs an account
 
-# Reading, search, listening, cross-references, history, original words, topics, the devotional
-# and sharing are open to everyone. Personal study tools need a free account, so they're backed
+# Reading, search, listening, cross-references, history, original words and topics
+# are open to everyone. Devotionals and personal study tools need a free account, so they're backed
 # up and the same on every device.
 GATED = {
     "main.my_study": "My Study", "main.bookmarks_legacy": "My Study",
@@ -643,6 +643,8 @@ def require_account():
     what = GATED.get(endpoint)
     if endpoint == "everyday.api_streak" and request.method == "POST":
         what = "Your reading streak"
+    if endpoint.startswith("devotionals.") or endpoint == "main.devotional_page":
+        what = "Devotionals"
     if not what or not g.get("user") or has_account():
         return None
     msg = f"{what}: create a free account or sign in to use this."
