@@ -27,7 +27,7 @@ self.addEventListener("fetch", (e) => {
 
   // Devotionals change between releases (new text, audio): network first, saved copy when offline.
   if (url.pathname.startsWith("/data/devotionals/")) {
-    e.respondWith(fetch(req).then((res) => {
+    e.respondWith(fetch(req, { cache: "no-cache" }).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(DATA).then((c) => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { cacheName: DATA }).then((hit) => hit || Response.error())));
