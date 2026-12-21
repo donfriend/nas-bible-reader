@@ -155,6 +155,13 @@ test("sync between two devices, newest change wins, deletes sync, users are sepa
   const [, y] = await post("/v1/sync", { since: 0 }, you);
   assert.deepEqual(y.changes, {});
 
+  // Devotional progress (website and desktop share ids like dv-the-turn-5).
+  [s, a] = await post("/v1/sync", { since: b.cursor, changes: { devotionals: [{ id: "dv-the-turn-5", updated_at: new Date().toISOString(), devotional: "the-turn", day: 5, done: true, journal: "Lord, teach me." }] } }, me);
+  assert.equal(s, 200);
+  [, b] = await post("/v1/sync", { since: 0 }, me);
+  assert.equal(b.changes.devotionals[0].id, "dv-the-turn-5");
+  assert.equal(b.changes.devotionals[0].journal, "Lord, teach me.");
+
   // Bad input is refused.
   [s] = await post("/v1/sync", { changes: { passwords: [] } }, me);
   assert.equal(s, 400);

@@ -10,7 +10,7 @@
 
 import { fail, int } from "./http.js";
 
-export const COLLECTIONS = ["bookmarks", "highlights", "notes", "plans", "prayer", "reading_days", "settings"];
+export const COLLECTIONS = ["bookmarks", "highlights", "notes", "plans", "prayer", "reading_days", "settings", "devotionals"];
 const MAX_CHANGES = 2000, MAX_RECORD = 64 * 1024, PAGE = 1000;
 const ID = /^[A-Za-z0-9_.:-]{1,80}$/;
 const ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,6})?(Z|[+-]\d\d:\d\d)$/;

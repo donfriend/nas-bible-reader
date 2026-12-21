@@ -43,7 +43,7 @@ POST /v1/sync
 Keep the returned `cursor` and send it as `since` next time. If `more` is true, call again
 straight away. When two devices changed the same item, the newer `updated_at` wins; deletions
 are items with `deleted: true`. Collections: bookmarks, highlights, notes, plans, prayer,
-reading_days, settings.
+reading_days, settings, devotionals.
 
 ## Working on it
 
