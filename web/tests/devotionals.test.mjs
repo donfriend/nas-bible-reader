@@ -102,3 +102,22 @@ test("the classics have a reading for all 366 days", () => {
     assert.equal(days, 366, id);
   }
 });
+
+test("searching devotionals: words, stems, accents, tags, days and categories", async () => {
+  const { matches, filterLibrary, stem, fold } = await import("../src/app/devolib.js");
+  const anx = { id: "overcoming-anxiety", title: "Overcoming Anxiety", tags: ["anxiety", "worry", "fear"],
+    days: [{ title: "The Dread Before Anything Happens", theme: "Naming the fear honestly" }] };
+  const adv = { id: "advent", title: "Advent", category: "Seasons", tags: ["christmas", "nativity"] };
+  const psa = { id: "psalms-30-days", title: "30 Days in the Psalms", category: "Bible journeys", terms: "The Shepherd Psalm Comfort in the valley" };
+  for (const q of ["worry", "worried", "worrying", "WORRIES", "anx", "dread", "honest"]) assert.ok(matches(anx, q), q);
+  assert.ok(matches(adv, "Christmas") && matches(adv, "Chrïstmas") && matches(adv, "nativity seasons"));
+  assert.ok(!matches(adv, "worry") && !matches(anx, "christmas"));
+  assert.ok(matches(psa, "shepherd") && matches(psa, "valley"));     // from the index's day titles
+  assert.ok(matches(anx, "") && matches(anx, "   "));
+  assert.equal(stem("praying"), "pray"); assert.equal(fold("Nathan’s Café"), "nathans cafe");
+  const list = [anx, adv, psa];
+  assert.deepEqual(filterLibrary(list, "", "Seasons").map((t) => t.id), ["advent"]);
+  assert.deepEqual(filterLibrary(list, "", "Featured").map((t) => t.id), ["overcoming-anxiety"]);
+  assert.deepEqual(filterLibrary(list, "fear").map((t) => t.id), ["overcoming-anxiety"]);
+  assert.deepEqual(filterLibrary(list, "fear", "Seasons"), []);
+});

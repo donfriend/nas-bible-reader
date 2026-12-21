@@ -9,7 +9,7 @@ import * as store from "../store.js";
 import { countReadingDay, refLink } from "../common.js";
 import { Listener } from "../everyday.js";
 import { shareRow, journeyText, progressText, dayText } from "../devoshare.js";
-import { groupLibrary, inSeason, todayKey, validKey, stepKey, keyLabel, monthName, defaultPart } from "../devolib.js";
+import { groupLibrary, filterLibrary, SECTIONS, inSeason, todayKey, validKey, stepKey, keyLabel, monthName, defaultPart } from "../devolib.js";
 
 // The guided devotionals, in the order the hub shows them, come from data/devotionals/index.json
 // (written by Devotional Studio), so a new devotional needs no code change. This list is the fallback.
@@ -157,30 +157,57 @@ function spurgeonCard() {
     el("p.devos-mini-sub", "A short reading to begin and end each day."),
     el("p.devos-mini-foot", el("span.hint", "Charles H. Spurgeon, 1865"), el("a.btn.small", { href: "/devotional" }, "Today’s reading")));
 }
+// Spurgeon's Morning and Evening has its own page; for search it's one more classic.
+const SPURGEON = { id: "spurgeon", category: "Classics", title: "Spurgeon’s Morning and Evening", tagline: "Every morning and evening",
+  author: "Charles H. Spurgeon", tags: ["daily", "classic", "morning and evening", "spurgeon"], lede: "A short reading to begin and end each day." };
 function hub(view, list) {
-  const sections = groupLibrary(list);
-  if (!sections.some((s) => s.name === "Classics")) sections.push({ name: "Classics", items: [] });
   const season = list.filter((t) => inSeason(t));
-  const blocks = sections.map((sec) => {
-    if (sec.name === "Featured") {
-      const [first, ...rest] = sec.items;
-      return el("section.devos-section", { "aria-label": "Featured" },
-        el("div.devos-grid", first ? (first.id === "the-turn" || !rest.length ? bigCard(first) : miniCard(first)) : null,
-          rest.length ? el("div.devos-stack", rest.map(miniCard)) : null));
+  const results = el("div.devos-results", { "aria-live": "polite" });
+  let query = "", section = "All";
+  const chips = el("div.devos-chips", { role: "group", "aria-label": "Show" }, ["All", ...SECTIONS].map((name) =>
+    el("button.devos-chip", { type: "button", "aria-pressed": String(name === "All"), "data-section": name, onclick: () => {
+      section = name;
+      chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.section === name)));
+      paint();
+    } }, name)));
+  const box = el("input.devos-search", { type: "search", placeholder: "Search devotionals: worry, grief, Christmas, Psalms…", "aria-label": "Search devotionals",
+    autocomplete: "off", oninput: () => { query = box.value; paint(); } });
+  const card = (t) => (t.id === "spurgeon" ? spurgeonCard() : miniCard(t));
+  function grouped() {
+    const sections = groupLibrary(list);
+    if (!sections.some((s) => s.name === "Classics")) sections.push({ name: "Classics", items: [] });
+    return sections.map((sec) => {
+      if (sec.name === "Featured") {
+        const [first, ...rest] = sec.items;
+        return el("section.devos-section", { "aria-label": "Featured" },
+          el("div.devos-grid", first ? (first.id === "the-turn" || !rest.length ? bigCard(first) : miniCard(first)) : null,
+            rest.length ? el("div.devos-stack", rest.map(miniCard)) : null));
+      }
+      const items = sec.items.map(miniCard);
+      if (sec.name === "Classics") items.push(spurgeonCard());
+      return el("section.devos-section", el("h2.devos-sechead", sec.name), el("div.devos-minis", items));
+    });
+  }
+  function paint() {
+    if (!query.trim() && section === "All") { clear(results, grouped()); return; }
+    const found = filterLibrary([...list, SPURGEON], query, section);
+    if (!found.length) {
+      clear(results, el("div.panel.devos-none", el("p", "No devotionals match", query.trim() ? ` “${query.trim()}”` : "", "."),
+        el("button", { type: "button", onclick: () => { box.value = ""; query = ""; section = "All";
+          chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.section === "All"))); paint(); box.focus(); } }, "Clear search")));
+      return;
     }
-    const items = sec.items.map(miniCard);
-    if (sec.name === "Classics") items.push(spurgeonCard());
-    return el("section.devos-section",
-      el("h2.devos-sechead", sec.name),
-      el("div.devos-minis", items));
-  });
+    clear(results, el("p.hint.devos-count", `${found.length} devotional${found.length === 1 ? "" : "s"}`), el("div.devos-minis", found.map(card)));
+  }
   clear(view, el("section.devos",
     el("header.devos-head",
       el("h1", "Devotionals"),
       el("p.hint", "Guided journeys and daily readings to keep you in the Word.")),
+    el("div.devos-find", box, chips),
     season.length ? el("div.devos-season", el("span.devo-kicker", "In season"),
       season.map((t) => el("a.btn", { href: `/devotionals/${t.id}` }, t.title))) : null,
-    blocks));
+    results));
+  paint();
   return { title: "Devotionals" };
 }
 

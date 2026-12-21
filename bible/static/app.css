@@ -503,6 +503,13 @@ mark { background: var(--hl-yellow); color: inherit; padding: 0 1px; border-radi
 .devos-actions.center { justify-content: center; margin: 18px 0; }
 .devos-by { margin: auto 0 0; padding-top: 14px; }
 /* the library: sections of compact cards; classic daily readings */
+.devos-find { display: grid; gap: 10px; margin: 0 0 18px; }
+.devos-search { width: 100%; font-size: 17px; padding: 12px 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); }
+.devos-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.devos-chip { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); font-weight: 600; font-size: 14px; min-height: 0; }
+.devos-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.devos-count { margin: 0 0 10px; }
+.panel.devos-none { text-align: center; }
 .devos-section { margin: 0 0 26px; }
 .devos-sechead { font-size: 21px; margin: 8px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .devos-minis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
@@ -525,7 +532,7 @@ mark { background: var(--hl-yellow); color: inherit; padding: 0 1px; border-radi
 .daily-pick { display: flex; justify-content: center; gap: 6px; margin: 0 0 10px; }
 .daily-tabs { display: flex; justify-content: center; gap: 6px; margin: 4px 0 14px; }
 .daily-tab { padding: 8px 18px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink); text-decoration: none; font-weight: 600; }
-.daily-tab[aria-selected="true"] { background: var(--ink); color: var(--bg, #fff); border-color: var(--ink); }
+.daily-tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .daily-entry > p { font: 18px/1.75 var(--serif); margin: 0 0 14px; }
 .daily-entry h2 { margin: 0 0 12px; }
 .daily-passages p { font: 18px/1.7 var(--serif); margin: 0 0 12px; }

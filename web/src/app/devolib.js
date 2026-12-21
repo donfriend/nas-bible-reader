@@ -59,3 +59,38 @@ export const keyLabel = (k) => { const [m, d] = k.split("-").map(Number); return
 export const monthName = (m) => MONTHS[m - 1];
 // Morning until 5 p.m., then evening, when the reading has both.
 export const defaultPart = (parts, now = new Date()) => (parts && parts.includes("evening") && now.getHours() >= 17 ? "evening" : (parts && parts[0]) || null);
+
+// ---------------------------------------------------------------- search
+// Case- and accent-insensitive, with simple stems, so "worry", "worried" and "worrying" all find the same
+// devotionals. Every word typed must match the start of some word in the devotional (so partial words work).
+export function fold(s) {
+  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+}
+export function stem(w) {
+  if (w.length > 4 && /(ies|ied)$/.test(w)) return w.slice(0, -3) + "y";
+  if (w.length > 5 && w.endsWith("ying")) return w.slice(0, -3);
+  if (w.length > 5 && w.endsWith("ing")) return w.slice(0, -3).replace(/(.)\1$/, "$1");
+  if (w.length > 4 && w.endsWith("ed")) return w.slice(0, -2).replace(/(.)\1$/, "$1");
+  if (w.length > 4 && /(sh|ch|x|ss)es$/.test(w)) return w.slice(0, -2);
+  if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us")) return w.slice(0, -1);
+  return w;
+}
+const words = (s) => fold(s).split(" ").filter(Boolean);
+// The words a devotional can be found by: its titles and descriptions, tags, category, author, and its days.
+export function searchWords(t) {
+  const days = Array.isArray(t.days) ? t.days.map((d) => `${d.title || ""} ${d.theme || ""}`).join(" ") : (t.terms || "");
+  const all = [t.title, t.subtitle, t.tagline, t.lede, t.category, t.author, (t.tags || []).join(" "), days].join(" ");
+  const out = new Set();
+  for (const w of words(all)) { out.add(w); out.add(stem(w)); }
+  return out;
+}
+export function matches(t, query, cache) {
+  const q = words(query);
+  if (!q.length) return true;
+  const have = cache ? (cache.get(t) || cache.set(t, [...searchWords(t)]).get(t)) : [...searchWords(t)];
+  return q.every((w) => { const s = stem(w); return have.some((h) => h.startsWith(w) || h.startsWith(s) || stem(h) === s); });
+}
+export function filterLibrary(list, query, section = "All") {
+  const cache = new Map();
+  return list.filter((t) => (section === "All" || sectionOf(t) === section) && matches(t, query, cache));
+}
