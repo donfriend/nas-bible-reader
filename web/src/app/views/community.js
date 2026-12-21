@@ -1,5 +1,6 @@
 // Community: a feed of posts from friends (and, if you like, everyone), your friends list and
 // finding people. Posts can be plain text, a verse with a note, a verse image or a prayer request.
+import { siteLinks } from "../devoshare.js";
 import { $$, el, clear, toast, prefs } from "../util.js";
 import { api } from "../account.js";
 import { draw } from "../everyday.js";
@@ -124,7 +125,7 @@ function postCard(p, refresh) {
     el("header.cm-post-head", el("span.acct-badge", initial(p.author.name)),
       el("div", el("strong", p.author.name), " ", el("span.cm-handle", "@" + p.author.handle),
         el("div.cm-meta", ago(p.created_at), " · ", p.visibility === "public" ? "Everyone" : "Friends", p.kind === "prayer" ? " · Prayer request" : ""))),
-    p.body ? el("p.cm-body", p.body) : null,
+    p.body ? el("p.cm-body", siteLinks(p.body)) : null,
     postAttachment(p),
     el("footer.cm-actions",
       p.kind === "prayer" ? reactBtn("prayed", "🙏 I prayed") : reactBtn("amen", "Amen"),

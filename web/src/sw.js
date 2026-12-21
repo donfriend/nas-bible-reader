@@ -22,6 +22,8 @@ async function trim(cache) {
 self.addEventListener("fetch", (e) => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return;
+  // Narrations stream straight from the network (range requests; not kept offline).
+  if (url.pathname.startsWith("/audio/")) return;
 
   // Bible data never changes within a release: cache first, then the network (and keep a copy).
   // The big search files (all.json) are kept too, so search works offline after the first search.
