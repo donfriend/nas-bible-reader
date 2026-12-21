@@ -25,6 +25,14 @@ self.addEventListener("fetch", (e) => {
   // Narrations stream straight from the network (range requests; not kept offline).
   if (url.pathname.startsWith("/audio/")) return;
 
+  // Devotionals change between releases (new text, audio): network first, saved copy when offline.
+  if (url.pathname.startsWith("/data/devotionals/")) {
+    e.respondWith(fetch(req).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(DATA).then((c) => c.put(req, copy)); }
+      return res;
+    }).catch(() => caches.match(req, { cacheName: DATA }).then((hit) => hit || Response.error())));
+    return;
+  }
   // Bible data never changes within a release: cache first, then the network (and keep a copy).
   // The big search files (all.json) are kept too, so search works offline after the first search.
   if (url.pathname.startsWith("/data/")) {
