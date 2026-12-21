@@ -48,6 +48,7 @@ function index(url) {
       "POST /v1/posts, DELETE /v1/posts/{id}, POST /v1/posts/{id}/react|report": "Write, delete, react to or report a post",
       "POST /v1/posts/{id}/react {kind: amen|love|praise|encouraged|prayed, on}": "React: one of 🙏 ❤️ 🙌 💪 per person (another switches it), and \"I prayed\" separately",
       "GET|POST /v1/posts/{id}/comments?last=&after=, DELETE /v1/comments/{id}": "Comments on a post",
+      "GET /v1/notifications, POST /v1/notifications/seen": "Friend requests, and comments and reactions on your posts",
     },
     collections: COLLECTIONS,
   };
@@ -100,6 +101,8 @@ async function route(request, env, url) {
   if (p === "/v1/blocks" && (m === "POST" || m === "DELETE")) { const u = await requireUser(env, request); return json(await community.block(env, u, await readJson(request, 4096), m === "POST"), 200, NO_STORE); }
   if (p === "/v1/feed" && m === "GET") return json(await community.feed(env, await requireUser(env, request), url), 200, NO_STORE);
   if (p === "/v1/posts" && m === "POST") { const u = await requireUser(env, request); return json(await community.createPost(env, u, await readJson(request, 16384)), 201, NO_STORE); }
+  if (p === "/v1/notifications" && m === "GET") return json(await community.notifications(env, await requireUser(env, request)), 200, NO_STORE);
+  if (p === "/v1/notifications/seen" && m === "POST") return json(await community.markNotificationsSeen(env, await requireUser(env, request)), 200, NO_STORE);
   mm = /^\/v1\/posts\/(\d+)\/comments$/.exec(p);
   if (mm) {
     const u = await requireUser(env, request);

@@ -23,3 +23,10 @@ CREATE TABLE reactions_new (
 INSERT INTO reactions_new (post_id, user_id, kind, created_at) SELECT post_id, user_id, kind, created_at FROM reactions;
 DROP TABLE reactions;
 ALTER TABLE reactions_new RENAME TO reactions;
+
+-- Notifications: when each person last opened their notifications, and when a friendship was accepted.
+CREATE TABLE IF NOT EXISTS notif_seen (
+  user_id TEXT PRIMARY KEY,
+  seen_at TEXT NOT NULL
+);
+ALTER TABLE friendships ADD COLUMN accepted_at TEXT;

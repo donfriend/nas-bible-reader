@@ -337,3 +337,43 @@ test("comments follow the post's visibility, blocks and ownership", async () => 
   [s] = await call(b, "DELETE", `/v1/comments/${bc}`);
   assert.equal(s, 404);
 });
+
+test("notifications: friend requests, acceptances, comments and reactions", async () => {
+  const id = () => "user-" + randomUUID();
+  const a = token(id()), b = token(id()), c = token(id());
+  const call = (t, method, path, body) => get(path, { method, headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const tag = randomUUID().slice(0, 6);
+  for (const [t, h] of [[a, "na_"], [b, "nb_"], [c, "nc_"]]) await call(t, "POST", "/v1/profile", { handle: h + tag, name: h });
+  let [, j] = await call(a, "GET", "/v1/notifications");
+  assert.equal(j.unread, 0); assert.deepEqual(j.items, []);
+
+  await call(b, "POST", "/v1/friends/request", { handle: "na_" + tag });
+  [, j] = await call(a, "GET", "/v1/notifications");
+  assert.equal(j.requests, 1); assert.equal(j.items[0].type, "friend_request"); assert.equal(j.items[0].from.handle, "nb_" + tag);
+  await call(a, "POST", "/v1/notifications/seen");
+  [, j] = await call(a, "GET", "/v1/notifications");
+  assert.equal(j.unread, 1);                                   // an unanswered request stays until answered
+  await call(a, "POST", "/v1/friends/respond", { handle: "nb_" + tag, accept: true });
+  [, j] = await call(b, "GET", "/v1/notifications");
+  assert.equal(j.items[0].type, "friend_accepted");
+
+  [, j] = await call(a, "POST", "/v1/posts", { kind: "text", body: "Thankful today", visibility: "public" });
+  const pid = j.id;
+  await call(b, "POST", `/v1/posts/${pid}/comments`, { body: "Me too!" });
+  await call(b, "POST", `/v1/posts/${pid}/react`, { kind: "praise" });
+  await call(c, "POST", `/v1/posts/${pid}/react`, { kind: "praise" });
+  await call(a, "POST", `/v1/posts/${pid}/comments`, { body: "my own comment" });   // not a notification
+  [, j] = await call(a, "GET", "/v1/notifications");
+  const types = j.items.map((x) => x.type);
+  assert.ok(types.includes("comment") && types.includes("reaction") && !types.includes("friend_request"));
+  assert.equal(j.items.find((x) => x.type === "reaction").count, 2);
+  assert.equal(j.items.filter((x) => x.type === "comment").length, 1);
+  assert.equal(j.unread, 2);
+  await call(a, "POST", "/v1/notifications/seen");
+  [, j] = await call(a, "GET", "/v1/notifications");
+  assert.equal(j.unread, 0); assert.ok(j.items.length >= 2);
+  // Blocked people don't show up.
+  await call(a, "POST", "/v1/blocks", { handle: "nc_" + tag });
+  [, j] = await call(a, "GET", "/v1/notifications");
+  assert.equal(j.items.find((x) => x.type === "reaction").count, 1);
+});

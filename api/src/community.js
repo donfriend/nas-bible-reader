@@ -107,7 +107,7 @@ export async function requestFriend(env, user, body) {
   if (await blockedEither(env, user.id, them.user_id)) fail(404, "no_such_user", "You can't add that person.");
   const back = await env.DB.prepare("SELECT status FROM friendships WHERE requester = ?1 AND addressee = ?2").bind(them.user_id, user.id).first();
   if (back) {   // they already asked: this accepts
-    await env.DB.prepare("UPDATE friendships SET status = 'accepted' WHERE requester = ?1 AND addressee = ?2").bind(them.user_id, user.id).run();
+    await env.DB.prepare("UPDATE friendships SET status = 'accepted', accepted_at = ?3 WHERE requester = ?1 AND addressee = ?2").bind(them.user_id, user.id, now()).run();
     return { status: "friends" };
   }
   const pending = await env.DB.prepare("SELECT count(*) AS n FROM friendships WHERE requester = ?1 AND status = 'pending'").bind(user.id).first();
@@ -121,8 +121,8 @@ export async function respondFriend(env, user, body) {
   await needProfile(env, user);
   const them = await byHandle(env, body.handle);
   if (body.accept) {
-    const r = await env.DB.prepare("UPDATE friendships SET status = 'accepted' WHERE requester = ?1 AND addressee = ?2 AND status = 'pending'")
-      .bind(them.user_id, user.id).run();
+    const r = await env.DB.prepare("UPDATE friendships SET status = 'accepted', accepted_at = ?3 WHERE requester = ?1 AND addressee = ?2 AND status = 'pending'")
+      .bind(them.user_id, user.id, now()).run();
     if (!r.meta.changes) fail(404, "no_request", "There's no request from that person.");
     return { status: "friends" };
   }
@@ -349,4 +349,47 @@ export async function deleteComment(env, user, id) {
   if (c.user_id !== user.id && c.post_user !== user.id && !isAdmin(env, user)) fail(403, "not_yours", "You can only delete your own comments, or comments on your own posts.");
   await env.DB.prepare("UPDATE comments SET deleted = 1 WHERE id = ?1").bind(cid).run();
   return { deleted: true };
+}
+
+// ---------- notifications ----------
+// Worked out from what's already stored (friend requests, comments and reactions on your posts),
+// newest first, plus when you last opened them. Friend requests waiting for an answer always count.
+const NOTIF_DAYS = 30, NOTIF_MAX = 40;
+
+export async function notifications(env, user) {
+  await needProfile(env, user);
+  const seen = (await env.DB.prepare("SELECT seen_at FROM notif_seen WHERE user_id = ?1").bind(user.id).first())?.seen_at || "";
+  const since = new Date(Date.now() - NOTIF_DAYS * 86400000).toISOString();
+  const notBlocked = (col) => `${col} NOT IN (SELECT blocked FROM blocks WHERE blocker = ?1) AND ${col} NOT IN (SELECT blocker FROM blocks WHERE blocked = ?1)`;
+  const [reqs, accepted, comments, reacts] = await env.DB.batch([
+    env.DB.prepare(`SELECT p.handle, p.name, f.created_at FROM friendships f JOIN profiles p ON p.user_id = f.requester
+      WHERE f.addressee = ?1 AND f.status = 'pending' AND ${notBlocked("f.requester")} ORDER BY f.created_at DESC LIMIT 20`).bind(user.id),
+    env.DB.prepare(`SELECT p.handle, p.name, f.accepted_at AS at FROM friendships f JOIN profiles p ON p.user_id = f.addressee
+      WHERE f.requester = ?1 AND f.status = 'accepted' AND f.accepted_at > ?2 ORDER BY f.accepted_at DESC LIMIT 20`).bind(user.id, since),
+    env.DB.prepare(`SELECT c.id, c.post_id, c.body, c.created_at, pr.handle, pr.name FROM comments c JOIN posts po ON po.id = c.post_id
+      JOIN profiles pr ON pr.user_id = c.user_id
+      WHERE po.user_id = ?1 AND c.user_id != ?1 AND c.deleted = 0 AND c.created_at > ?2 AND ${notBlocked("c.user_id")}
+      ORDER BY c.id DESC LIMIT ${NOTIF_MAX}`).bind(user.id, since),
+    env.DB.prepare(`SELECT r.post_id, r.kind, count(*) AS n, max(r.created_at) AS at,
+        (SELECT pr.name FROM reactions r2 JOIN profiles pr ON pr.user_id = r2.user_id WHERE r2.post_id = r.post_id AND r2.kind = r.kind AND r2.user_id != ?1
+           ORDER BY r2.created_at DESC LIMIT 1) AS last_name
+      FROM reactions r JOIN posts po ON po.id = r.post_id
+      WHERE po.user_id = ?1 AND r.user_id != ?1 AND r.created_at > ?2 AND ${notBlocked("r.user_id")}
+      GROUP BY r.post_id, r.kind ORDER BY at DESC LIMIT ${NOTIF_MAX}`).bind(user.id, since),
+  ]);
+  const items = [];
+  for (const r of reqs.results) items.push({ type: "friend_request", at: r.created_at, from: { handle: r.handle, name: r.name } });
+  for (const r of accepted.results) items.push({ type: "friend_accepted", at: r.at, from: { handle: r.handle, name: r.name } });
+  for (const r of comments.results) items.push({ type: "comment", at: r.created_at, post: r.post_id, comment: r.id, from: { handle: r.handle, name: r.name }, text: String(r.body).slice(0, 140) });
+  for (const r of reacts.results) items.push({ type: "reaction", at: r.at, post: r.post_id, kind: r.kind, count: r.n, last_name: r.last_name });
+  items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+  for (const it of items) it.unread = it.type === "friend_request" || it.at > seen;
+  return { seen_at: seen || null, unread: items.filter((x) => x.unread).length, requests: reqs.results.length, items: items.slice(0, NOTIF_MAX) };
+}
+
+export async function markNotificationsSeen(env, user) {
+  await needProfile(env, user);
+  const at = now();
+  await env.DB.prepare("INSERT INTO notif_seen (user_id, seen_at) VALUES (?1, ?2) ON CONFLICT (user_id) DO UPDATE SET seen_at = ?2").bind(user.id, at).run();
+  return { seen_at: at };
 }
