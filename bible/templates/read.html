@@ -73,7 +73,9 @@
 <aside class="studypanel" id="studypanel" aria-label="Study panel">
   <div class="sp-empty">
     <h2>Study</h2>
-    <p>Tap a verse to bookmark it, highlight it, write a note or see related verses. Cross-references and History open here, beside the text.</p>
+    {% if has_account() %}<p>Tap a verse to bookmark it, highlight it, write a note or see related verses. Cross-references and History open here, beside the text.</p>
+    {% else %}<p>Tap a verse to see related verses, original words and topics, or to copy and share it. Cross-references and History open here, beside the text.</p>
+    <p class="hint"><a href="{{ url_for('cloud.page', mode='up', need='Bookmarks, highlights and notes', next=request.path) }}">Create a free account</a> to bookmark, highlight, take notes and follow reading plans on all your devices.</p>{% endif %}
     <p><button type="button" data-history-open>History of {{ book_name }} {{ chapter }}</button></p>
   </div>
 </aside>
@@ -82,12 +84,16 @@
 <div class="actionbar" id="actionbar" hidden role="dialog" aria-label="Study tools">
   <div class="ab-head"><strong id="ab-ref"></strong><button type="button" class="ab-close" data-ab-close aria-label="Close">✕</button></div>
   <div class="ab-row">
+    {% if has_account() %}
     <button type="button" data-act="bookmark" id="ab-bm">☆ Bookmark</button>
     <span class="swatches" role="group" aria-label="Highlight">
       {% for c in colors %}<button type="button" class="sw sw-{{ c }}" data-act="hl" data-color="{{ c }}" aria-label="Highlight {{ c }}"></button>{% endfor %}
       <button type="button" class="sw sw-none" data-act="hl" data-color="" aria-label="Remove highlight">⌀</button>
     </span>
     <button type="button" data-act="note">✎ Note</button>
+    {% else %}
+    <a class="btn primary ab-signin" href="{{ url_for('cloud.page', mode='up', need='Bookmarks, highlights and notes', next=request.path) }}">☆ Bookmark, highlight or add a note: create a free account</a>
+    {% endif %}
     {% if has_words %}<button type="button" data-act="original" title="Hebrew, Aramaic or Greek words of this verse">Original words</button>{% endif %}
     {% if has_topics %}<button type="button" data-act="topics" title="Topics and doctrines that include this verse">Topics</button>{% endif %}
     {% if has_strongs %}<button type="button" data-act="words" id="ab-words">KJV Strong's</button>{% endif %}
