@@ -1,1 +1,46 @@
-{"devotionals": ["the-turn", "overcoming-anxiety"]}
+{
+ "devotionals": [
+  "the-turn",
+  "overcoming-anxiety",
+  "daily-light",
+  "faiths-checkbook"
+ ],
+ "meta": {
+  "the-turn": {
+   "title": "The Turn",
+   "subtitle": "From foolishness to wisdom.",
+   "tagline": "A 31-day journey in Proverbs",
+   "lede": "One chapter of Proverbs a day, read beside the words of Jesus. A call for the church, and for each of us, to turn and renew our wisdom.",
+   "author": "Nathan, Friend Family Ministries",
+   "days": 31
+  },
+  "overcoming-anxiety": {
+   "title": "Overcoming Anxiety",
+   "subtitle": "Trusting God with your future.",
+   "tagline": "A 7-day journey",
+   "lede": "Seven days for anyone who lives with a quiet sense that something bad is coming, and finds it hard to trust the Lord with the future. Written from Nathan’s own experience, one honest friend to another.",
+   "author": "Nathan, Friend Family Ministries",
+   "days": 7
+  },
+  "daily-light": {
+   "title": "Daily Light on the Daily Path",
+   "subtitle": "Scripture alone, morning and evening.",
+   "tagline": "Every morning and evening",
+   "lede": "A beloved classic woven entirely from Scripture: a theme verse for each morning and evening, followed by passages from across the Bible that speak to it.",
+   "category": "Classics",
+   "author": "Samuel Bagster & Sons",
+   "year": 1875,
+   "type": "daily"
+  },
+  "faiths-checkbook": {
+   "title": "Faith’s Checkbook",
+   "subtitle": "A promise of God for every day of the year.",
+   "tagline": "A promise a day",
+   "lede": "Spurgeon likened each promise of God to a check made out to the believer. Each day takes one promise from Scripture and shows how to cash it by faith.",
+   "category": "Classics",
+   "author": "Charles H. Spurgeon",
+   "year": 1888,
+   "type": "daily"
+  }
+ }
+}
