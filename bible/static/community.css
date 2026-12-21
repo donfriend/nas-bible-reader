@@ -39,3 +39,8 @@
 .cm-person-name { display: grid; flex: 1; min-width: 0; }
 .cm-person-actions { display: flex; gap: 6px; }
 .cm-people input[type="search"] { width: 100%; margin: 4px 0 8px; }
+
+/* A posted verse image, drawn from the same settings the poster previewed. */
+.cm-image-link { display: block; margin: 6px 0 10px; }
+.cm-image { display: block; width: 100%; max-width: 420px; height: auto; border-radius: 12px; box-shadow: var(--shadow-1); }
+.sheet .cm-compose .cm-image { margin: 0 auto 10px; max-width: 280px; }
