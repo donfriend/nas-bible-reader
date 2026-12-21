@@ -100,9 +100,24 @@ export async function render(view, p, id, alive) {
     if (marks.notes.has(n)) fillNote(nv, marks.notes.get(n));
     list.appendChild(nv);
   }
+  // Things worth knowing about this chapter, right under its title: the book's overview video,
+  // and history notes with any archaeological finds.
+  let hist = null;
+  try { hist = await data.history(book); } catch (e) { /* offline: no strip */ }
+  if (!alive()) return {};
+  const chNote = hist && hist.chapters && hist.chapters[String(chapter)];
+  const finds = chNote && chNote.finds ? chNote.finds.length : 0;
+  const extras = el("div.ch-extras",
+    videos ? el("button.ch-chip.ch-video", { type: "button", onclick: () => overviewSheet(name, videos) },
+      el("span.ch-chip-icon", "▶"), el("span", el("strong", `Watch: ${name} overview`), el("small", "Animated video · BibleProject"))) : null,
+    finds ? el("button.ch-chip.ch-dig", { type: "button", "data-history-open": true },
+      el("span.ch-chip-icon", "🏛"), el("span", el("strong", `${finds} archaeological find${finds === 1 ? "" : "s"}`), el("small", chNote.title || "From this chapter's world")))
+      : chNote ? el("button.ch-chip.ch-dig", { type: "button", "data-history-open": true },
+        el("span.ch-chip-icon", "📜"), el("span", el("strong", "History"), el("small", chNote.title || "Background to this chapter"))) : null);
   const article = el("article.scripture", { dataset: { book: String(book), chapter: String(chapter), code } },
     el("h1", title),
     el("p.trans-label", meta.translations[code][0] + (par ? " · compared with " + meta.translations[par][0] : "")),
+    extras.children.length ? extras : null,
     list);
 
   // ---------- pager ----------

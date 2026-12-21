@@ -49,6 +49,8 @@ export async function render(view, p, id, alive) {
   clear(view,
     el("section.panel.topics-head", el("h1", "Topics"),
       el("p.hint", `${idx.length.toLocaleString()} Bible topics from Torrey's and Nave's topical Bibles, and overviews of major doctrines.`),
+      el("a.ch-chip.ch-dig.topics-finds", { href: "/finds" }, el("span.ch-chip-icon", "🏛"),
+        el("span", el("strong", "Archaeology"), el("small", "Discoveries that shed light on the Bible, by book"))),
       el("form.topic-search", { role: "search", onsubmit: (e) => {
         e.preventDefault();
         const s = new URLSearchParams(); if (input.value.trim()) s.set("q", input.value.trim()); if (srcSel.value) s.set("source", srcSel.value);
