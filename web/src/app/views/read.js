@@ -196,6 +196,7 @@ export async function render(view, p, id, alive) {
   const sheets = studySheet();      // #hmodal (History) and #smodal (original words, topics)
 
   clear(view, el("div.reader", el("div.reader-main", welcomeCard(), readbar, await votdCard(true), article, pager), panel), bar, sheets.history.node, sheets.study.node);
+  if (window.HolyTour) window.HolyTour.resume();
   document.body.className = "page-read";
   for (const id of ["actionbar", "xmodal", "hmodal", "smodal"]) { const n = document.getElementById(id); if (n) panel.appendChild(n); }
   syncDisplay();

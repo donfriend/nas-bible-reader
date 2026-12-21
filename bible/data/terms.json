@@ -1,0 +1,101 @@
+{
+ "title": "Terms and disclosures",
+ "updated": "December 21, 2026",
+ "intro": "The Holy Bible is a free Bible app from **Friend Family Ministries**, on the website and in the desktop app for Mac and Windows. By using it, you agree to these terms. They are written to be read, not skimmed past.",
+ "sections": [
+  {
+   "id": "who",
+   "title": "Who we are",
+   "blocks": [
+    {"type": "p", "text": "The Holy Bible is made and run by Friend Family Ministries. Questions, problems or requests: **support@friendfamilyministries.org**."},
+    {"type": "links", "items": [{"text": "Email support@friendfamilyministries.org", "href": "mailto:support@friendfamilyministries.org"}]}
+   ]
+  },
+  {
+   "id": "free",
+   "title": "Free, with no ads",
+   "blocks": [
+    {"type": "p", "text": "The Holy Bible is free to use. There are no ads, and we never sell or rent your information. Our privacy policy explains what we keep and why."},
+    {"type": "links", "items": [{"text": "Privacy policy", "href": "https://nas-bible-reader.pages.dev/privacy"}]}
+   ]
+  },
+  {
+   "id": "study-aids",
+   "title": "Study aids, not authority",
+   "blocks": [
+    {"type": "p", "text": "Study notes, history and archaeology notes, cross-reference notes, topical and doctrine summaries, and devotionals are prepared for this app or compiled from published sources. They are study aids and devotional reflections, not authoritative teaching or doctrine."},
+    {"type": "p", "text": "Where Christians differ, we try to say so. Please test everything against Scripture itself, and talk with your pastor or church about questions of faith and practice."}
+   ]
+  },
+  {
+   "id": "sources",
+   "title": "Scripture and sources",
+   "blocks": [
+    {"type": "ul", "items": [
+     "**Scripture:** the King James Version, American Standard Version and World English Bible are in the public domain (via midvash/bible-data).",
+     "**Original words:** Hebrew, Aramaic and Greek words, glosses, grammar and lexicons from STEP Bible (Tyndale House Cambridge), CC BY 4.0.",
+     "**Topics:** Torrey's New Topical Textbook (1897) and Nave's Topical Bible (1896), public domain, via the NEUU Bible Topics Dataset (CC BY 4.0).",
+     "**Classic devotionals:** Charles H. Spurgeon's Morning and Evening (1865) and Faith's Checkbook (1888), and Samuel Bagster's Daily Light on the Daily Path (1875), all public domain.",
+     "**Videos:** BibleProject overview videos are embedded from YouTube and are subject to BibleProject's and YouTube's own terms.",
+     "**Cross-references and history notes:** prepared for this app, with sources listed on each history note."
+    ]},
+    {"type": "links", "items": [
+     {"text": "STEP Bible", "href": "https://www.STEPBible.org"},
+     {"text": "NEUU Bible Topics Dataset", "href": "https://github.com/neuu-org/bible-topics-dataset"},
+     {"text": "CC BY 4.0 license", "href": "https://creativecommons.org/licenses/by/4.0/"}
+    ]}
+   ]
+  },
+  {
+   "id": "advice",
+   "title": "Not professional advice",
+   "blocks": [
+    {"type": "p", "text": "Nothing in the app is medical, mental-health, legal or financial advice. Devotionals that talk about anxiety, grief or hard seasons are meant for encouragement, not treatment. Please see a doctor, counselor or other qualified professional for those needs."},
+    {"type": "p", "text": "**If you are in crisis** in the United States, call or text **988** (the Suicide and Crisis Lifeline). In an emergency, call **911**."}
+   ]
+  },
+  {
+   "id": "community",
+   "title": "Community rules",
+   "blocks": [
+    {"type": "p", "text": "Community is for sharing encouragement, Scripture and prayer with friends. When you post:"},
+    {"type": "ul", "items": [
+     "Be kind. No harassment, bullying, threats or hate.",
+     "No sexual content, spam, scams, impersonation or anything illegal.",
+     "You are responsible for what you post. Only share what you have the right to share.",
+     "You choose who sees each post: your friends, or everyone.",
+     "You can block anyone, and report posts that break these rules.",
+     "We may remove posts, and suspend or close accounts, that break these rules."
+    ]}
+   ]
+  },
+  {
+   "id": "age",
+   "title": "Age",
+   "blocks": [
+    {"type": "p", "text": "You must be at least 13 to create an account. If you are under 18, please use the app with a parent's or guardian's permission."}
+   ]
+  },
+  {
+   "id": "account",
+   "title": "Your account and data",
+   "blocks": [
+    {"type": "p", "text": "Reading, listening and searching work without an account. With an account, your study items sync between your devices. You can export a backup from Settings, and you can ask us to delete your account and everything synced with it by emailing **support@friendfamilyministries.org**."}
+   ]
+  },
+  {
+   "id": "as-is",
+   "title": "Provided as is",
+   "blocks": [
+    {"type": "p", "text": "We work hard to keep the app accurate and available, but it is provided \u201cas is\u201d, without warranties of any kind. To the extent the law allows, Friend Family Ministries is not liable for indirect, incidental or consequential damages from using the app."}
+   ]
+  },
+  {
+   "id": "changes",
+   "title": "Changes to these terms",
+   "blocks": [
+    {"type": "p", "text": "We may update these terms as the app grows. The date at the top shows when they last changed. Continuing to use the app after a change means you accept the updated terms."}
+   ]
+  }
+ ]
+}

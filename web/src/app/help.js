@@ -18,6 +18,10 @@ export function block(b) {
       el("thead", el("tr", b.head.map((h) => el("th", { scope: "col" }, inline(h))))),
       el("tbody", b.rows.map((r) => el("tr", r.map((c) => el("td", inline(c))))))));
   }
+  if (b.type === "links") {
+    const safe = (h) => /^(https?:|mailto:|\/)/i.test(h) ? h : "#";
+    return el("ul.help-links", b.items.map((x) => el("li", el("a", { href: safe(x.href), ...(/^https?:/i.test(x.href) ? { target: "_blank", rel: "noopener" } : {}) }, x.text))));
+  }
   return null;
 }
 
@@ -36,7 +40,8 @@ export function welcomeCard() {
       el("li", el("strong", "Devotionals"), " guide you through Scripture a day at a time."),
       el("li", el("strong", "Community"), " lets you share encouragement and prayer with friends.")),
     el("p.welcome-actions",
-      el("a.btn.primary", { href: "/help", onclick: () => markSeen() }, "Take the quick tour"),
-      el("button", { type: "button", onclick: () => { markSeen(); card.remove(); } }, "Got it")));
+      el("button.primary", { type: "button", onclick: () => { markSeen(); card.remove(); if (window.HolyTour) window.HolyTour.start(); } }, "Take the quick tour"),
+      el("button", { type: "button", onclick: () => { markSeen(); card.remove(); } }, "Got it"),
+      el("a.welcome-guide", { href: "/help", onclick: () => markSeen() }, "How to use")));
   return card;
 }
