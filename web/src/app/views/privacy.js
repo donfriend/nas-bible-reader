@@ -30,6 +30,6 @@ export async function render(view) {
       li("To delete your account and everything synced with it, email us and we will remove it."),
       li("Reported Community posts may be reviewed and removed.")),
     h("Contact"),
-    el("p", "Questions or requests: ", el("a", { href: "mailto:nathan@dynappsolutions.com" }, "nathan@dynappsolutions.com"), ".")));
+    el("p", "Questions or requests: ", el("a", { href: "mailto:support@friendfamilyministries.org" }, "support@friendfamilyministries.org"), ".")));
   return { title: "Privacy policy" };
 }
