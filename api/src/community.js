@@ -6,11 +6,18 @@
 // friends only (the default) or public. Friends can say "Amen" or "I prayed". Anyone can report a
 // public post; three reports hide it until someone looks at it. Blocking someone hides them both
 // ways and ends the friendship.
+//
+// Reactions: each person picks one of 🙏 Amen, ❤️ Love, 🙌 Praise God or 💪 Encouraged per post
+// (choosing another switches it), and can separately say "I prayed". Anyone who can see a post can
+// comment on it; comments are plain text and follow the post's visibility and blocks.
 
 import { fail, int } from "./http.js";
 
 const HANDLE = /^[a-z0-9_]{3,20}$/;
 const REPORTS_TO_HIDE = 3, POSTS_PER_DAY = 40, PAGE = 20;
+const COMMENTS_PER_DAY = 200, COMMENT_MAX = 1000, COMMENTS_PAGE = 50;
+export const REACTIONS = ["amen", "love", "praise", "encouraged"];   // one per person per post
+const ALL_REACTIONS = [...REACTIONS, "prayed"];                        // "I prayed" is separate
 const now = () => new Date().toISOString();
 
 function admins(env) {
@@ -194,6 +201,7 @@ export async function deletePost(env, user, id) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM posts WHERE id = ?1").bind(pid),
     env.DB.prepare("DELETE FROM reactions WHERE post_id = ?1").bind(pid),
+    env.DB.prepare("DELETE FROM comments WHERE post_id = ?1").bind(pid),
     env.DB.prepare("DELETE FROM reports WHERE post_id = ?1").bind(pid),
   ]);
   return { deleted: true };
@@ -214,17 +222,28 @@ export async function feed(env, user, url) {
     `SELECT p.id, p.kind, p.visibility, p.body, p.data, p.created_at, p.user_id, pr.handle, pr.name,
        (SELECT count(*) FROM reactions r WHERE r.post_id = p.id AND r.kind = 'amen') AS amens,
        (SELECT count(*) FROM reactions r WHERE r.post_id = p.id AND r.kind = 'prayed') AS prayed,
+       (SELECT count(*) FROM reactions r WHERE r.post_id = p.id AND r.kind = 'love') AS loves,
+       (SELECT count(*) FROM reactions r WHERE r.post_id = p.id AND r.kind = 'praise') AS praises,
+       (SELECT count(*) FROM reactions r WHERE r.post_id = p.id AND r.kind = 'encouraged') AS encouraged,
+       (SELECT count(*) FROM comments c WHERE c.post_id = p.id AND c.deleted = 0
+          AND c.user_id NOT IN (SELECT blocked FROM blocks WHERE blocker = ?1) AND c.user_id NOT IN (SELECT blocker FROM blocks WHERE blocked = ?1)) AS comments,
        (SELECT group_concat(kind) FROM reactions r WHERE r.post_id = p.id AND r.user_id = ?1) AS mine
      FROM posts p JOIN profiles pr ON pr.user_id = p.user_id
      WHERE p.id < ?2 AND ${where} ORDER BY p.id DESC LIMIT ${PAGE + 1}`
   ).bind(user.id, before).all();
   const more = results.length > PAGE;
   const admin = isAdmin(env, user);
-  const posts = results.slice(0, PAGE).map((r) => ({
-    id: r.id, kind: r.kind, visibility: r.visibility, body: r.body, data: JSON.parse(r.data || "{}"), created_at: r.created_at,
-    author: { handle: r.handle, name: r.name }, mine: r.user_id === user.id, can_delete: r.user_id === user.id || admin,
-    amens: r.amens, prayed: r.prayed, reacted: String(r.mine || "").split(",").filter(Boolean),
-  }));
+  const posts = results.slice(0, PAGE).map((r) => {
+    const reacted = String(r.mine || "").split(",").filter(Boolean);
+    return {
+      id: r.id, kind: r.kind, visibility: r.visibility, body: r.body, data: JSON.parse(r.data || "{}"), created_at: r.created_at,
+      author: { handle: r.handle, name: r.name }, mine: r.user_id === user.id, can_delete: r.user_id === user.id || admin,
+      amens: r.amens, prayed: r.prayed, reacted,   // kept for older desktop apps
+      counts: { amen: r.amens, love: r.loves, praise: r.praises, encouraged: r.encouraged, prayed: r.prayed },
+      reaction: reacted.find((k) => REACTIONS.includes(k)) || null,
+      comments: r.comments,
+    };
+  });
   return { scope, posts, next: more ? posts[posts.length - 1].id : null };
 }
 
@@ -245,12 +264,23 @@ export async function react(env, user, id, body) {
   await needProfile(env, user);
   const pid = int(id, { min: 1 });
   if (!pid || Number.isNaN(pid)) fail(400, "bad_id", "Unknown post.");
-  const kind = body.kind === "prayed" ? "prayed" : "amen";
+  const kind = ALL_REACTIONS.includes(body.kind) ? body.kind : "amen";   // older apps send amen/prayed
   await visiblePost(env, user, pid);
-  if (body.on === false) await env.DB.prepare("DELETE FROM reactions WHERE post_id = ?1 AND user_id = ?2 AND kind = ?3").bind(pid, user.id, kind).run();
-  else await env.DB.prepare("INSERT OR IGNORE INTO reactions (post_id, user_id, kind, created_at) VALUES (?1, ?2, ?3, ?4)").bind(pid, user.id, kind, now()).run();
-  const c = await env.DB.prepare("SELECT count(*) AS n FROM reactions WHERE post_id = ?1 AND kind = ?2").bind(pid, kind).first();
-  return { kind, on: body.on !== false, count: c.n };
+  if (body.on === false) {
+    await env.DB.prepare("DELETE FROM reactions WHERE post_id = ?1 AND user_id = ?2 AND kind = ?3").bind(pid, user.id, kind).run();
+  } else if (REACTIONS.includes(kind)) {   // one reaction per person: choosing another switches it
+    await env.DB.batch([
+      env.DB.prepare(`DELETE FROM reactions WHERE post_id = ?1 AND user_id = ?2 AND kind IN (${REACTIONS.map((k) => `'${k}'`).join(",")}) AND kind != ?3`).bind(pid, user.id, kind),
+      env.DB.prepare("INSERT OR IGNORE INTO reactions (post_id, user_id, kind, created_at) VALUES (?1, ?2, ?3, ?4)").bind(pid, user.id, kind, now()),
+    ]);
+  } else {
+    await env.DB.prepare("INSERT OR IGNORE INTO reactions (post_id, user_id, kind, created_at) VALUES (?1, ?2, ?3, ?4)").bind(pid, user.id, kind, now()).run();
+  }
+  const { results } = await env.DB.prepare("SELECT kind, count(*) AS n FROM reactions WHERE post_id = ?1 GROUP BY kind").bind(pid).all();
+  const counts = Object.fromEntries(ALL_REACTIONS.map((k) => [k, 0]));
+  for (const r of results) counts[r.kind] = r.n;
+  const mine = await env.DB.prepare(`SELECT kind FROM reactions WHERE post_id = ?1 AND user_id = ?2 AND kind IN (${REACTIONS.map((k) => `'${k}'`).join(",")})`).bind(pid, user.id).first();
+  return { kind, on: body.on !== false, count: counts[kind], counts, reaction: mine ? mine.kind : null };
 }
 
 export async function report(env, user, id, body) {
@@ -264,4 +294,59 @@ export async function report(env, user, id, body) {
   const n = (await env.DB.prepare("SELECT count(*) AS n FROM reports WHERE post_id = ?1").bind(pid).first()).n;
   if (n >= REPORTS_TO_HIDE || isAdmin(env, user)) await env.DB.prepare("UPDATE posts SET hidden = 1 WHERE id = ?1").bind(pid).run();
   return { reported: true };
+}
+
+// ---------- comments ----------
+const postId = (id) => { const n = int(id, { min: 1 }); if (!n || Number.isNaN(n)) fail(400, "bad_id", "Unknown post."); return n; };
+
+export async function listComments(env, user, id, url) {
+  await needProfile(env, user);
+  const pid = postId(id);
+  const post = await visiblePost(env, user, pid);
+  const admin = isAdmin(env, user);
+  const notBlocked = "c.user_id NOT IN (SELECT blocked FROM blocks WHERE blocker = ?2) AND c.user_id NOT IN (SELECT blocker FROM blocks WHERE blocked = ?2)";
+  const base = `FROM comments c JOIN profiles pr ON pr.user_id = c.user_id WHERE c.post_id = ?1 AND c.deleted = 0 AND ${notBlocked}`;
+  const total = (await env.DB.prepare(`SELECT count(*) AS n ${base}`).bind(pid, user.id).first()).n;
+  const last = int(url.searchParams.get("last"), { min: 1, max: COMMENTS_PAGE, fallback: 0 });
+  const after = int(url.searchParams.get("after"), { min: 0, fallback: 0 });
+  if (Number.isNaN(last) || Number.isNaN(after)) fail(400, "bad_cursor", "Bad page.");
+  const cols = "SELECT c.id, c.body, c.created_at, c.user_id, pr.handle, pr.name";
+  let rows;
+  if (last) {   // the newest few, shown oldest first
+    rows = (await env.DB.prepare(`${cols} ${base} ORDER BY c.id DESC LIMIT ${last}`).bind(pid, user.id).all()).results.reverse();
+  } else {
+    rows = (await env.DB.prepare(`${cols} ${base} AND c.id > ?3 ORDER BY c.id LIMIT ${COMMENTS_PAGE + 1}`).bind(pid, user.id, after).all()).results;
+  }
+  const more = !last && rows.length > COMMENTS_PAGE;
+  const comments = rows.slice(0, COMMENTS_PAGE).map((r) => ({
+    id: r.id, body: r.body, created_at: r.created_at, author: { handle: r.handle, name: r.name },
+    mine: r.user_id === user.id, can_delete: r.user_id === user.id || post.user_id === user.id || admin,
+  }));
+  return { post: pid, total, comments, next: more ? comments[comments.length - 1].id : null };
+}
+
+export async function addComment(env, user, id, body) {
+  const me = await needProfile(env, user);
+  const pid = postId(id);
+  const post = await visiblePost(env, user, pid);
+  const text = String(body.body || "").replace(/\r/g, "").replace(/[ \t]+\n/g, "\n").trim();
+  if (!text) fail(400, "empty", "Write something first.");
+  if (text.length > COMMENT_MAX) fail(400, "too_long", `Comments can be up to ${COMMENT_MAX} characters.`);
+  const day = new Date(Date.now() - 86400000).toISOString();
+  const recent = await env.DB.prepare("SELECT count(*) AS n FROM comments WHERE user_id = ?1 AND created_at > ?2").bind(user.id, day).first();
+  if (recent.n >= COMMENTS_PER_DAY) fail(429, "too_many", "That's a lot of comments today. Try again tomorrow.");
+  const created = now();
+  const r = await env.DB.prepare("INSERT INTO comments (post_id, user_id, body, created_at) VALUES (?1, ?2, ?3, ?4) RETURNING id")
+    .bind(pid, user.id, text, created).first();
+  return { comment: { id: r.id, body: text, created_at: created, author: pub(me), mine: true, can_delete: true }, post_author: post.user_id === user.id };
+}
+
+export async function deleteComment(env, user, id) {
+  const cid = int(id, { min: 1 });
+  if (!cid || Number.isNaN(cid)) fail(400, "bad_id", "Unknown comment.");
+  const c = await env.DB.prepare("SELECT c.user_id, p.user_id AS post_user FROM comments c JOIN posts p ON p.id = c.post_id WHERE c.id = ?1 AND c.deleted = 0").bind(cid).first();
+  if (!c) fail(404, "not_found", "That comment is gone.");
+  if (c.user_id !== user.id && c.post_user !== user.id && !isAdmin(env, user)) fail(403, "not_yours", "You can only delete your own comments, or comments on your own posts.");
+  await env.DB.prepare("UPDATE comments SET deleted = 1 WHERE id = ?1").bind(cid).run();
+  return { deleted: true };
 }
