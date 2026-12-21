@@ -1888,3 +1888,27 @@ def test_verse_image_posts_draw_the_same_picture(client):
     assert 'p.kind === "image"' in cm and "NBRDrawVerseImage" in cm and "canvas.cm-image" in cm
     css = open(os.path.join(ROOT, "bible", "static", "community.css"), encoding="utf-8").read()
     assert ".cm-image {" in css
+
+
+def test_quick_tour_is_wired_on_desktop(client):
+    import html as _h
+    read = _h.unescape(client.get("/read/43/3").get_data(as_text=True))
+    assert "tour.js" in read and "data-tour-start" in read and "Take the quick tour" in read
+    assert 'class="welcome-guide"' in read                                    # the full guide stays one tap away
+    assert "data-tour-start" in client.get("/help").get_data(as_text=True)
+    assert "data-tour-start" in client.get("/settings").get_data(as_text=True)
+    src = client.get("/static/tour.js")
+    body = src.get_data(as_text=True); src.close()
+    assert "Skip tour" in body and "Bible and Community" in body and '"Escape"' in body
+
+
+def test_terms_page(client):
+    import html as _h
+    page = _h.unescape(client.get("/terms").get_data(as_text=True))
+    assert "Terms and disclosures" in page and "December 21, 2026" in page
+    for s in ("Community rules", "Not professional advice", "988", "support@friendfamilyministries.org", "at least 13", "as is"):
+        assert s in page, s
+    body = page.split("<article", 1)[1].split("</article>", 1)[0]
+    assert not re.search(r"\b(AI|artificial intelligence|Claude|Anthropic|OpenAI|GPT)\b", body)
+    assert 'href="/terms"' in client.get("/help").get_data(as_text=True)
+    assert 'href="/terms"' in client.get("/settings").get_data(as_text=True)

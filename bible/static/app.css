@@ -1238,3 +1238,25 @@ a.ch-chip { text-decoration: none; color: inherit; }
 .cm-remind-text span { color: var(--muted); font-size: 14.5px; }
 .cm-remind-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 @media (max-width: 600px) { .cm-remind-actions { width: 100%; } .cm-remind-actions > * { flex: 1; } .cm-remind-actions .linkbtn { flex: none; } }
+
+/* ---------- the quick tour: a dimmed page with a cut-out around one button, and a small card ---------- */
+.tour { position: fixed; inset: 0; z-index: 200; }
+.tour-spot { position: fixed; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(12, 9, 6, .62); outline: 2px solid var(--gold, #b8862b); outline-offset: 2px;
+  transition: top .25s ease, left .25s ease, width .25s ease, height .25s ease; pointer-events: none; }
+.tour-card { position: fixed; background: var(--panel, #fff); color: var(--ink); border-radius: 14px; padding: 16px 18px 14px; box-shadow: var(--shadow-3, 0 12px 40px rgba(0, 0, 0, .3));
+  transition: top .25s ease, left .25s ease; max-width: calc(100vw - 24px); }
+.tour-card:focus { outline: none; }
+.tour-count { margin: 0 0 2px; font-size: 12.5px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; font-weight: 600; }
+.tour-card h2 { margin: 0 0 6px; font-size: 19px; }
+.tour-card p#tour-text { margin: 0 0 12px; font-size: 15.5px; line-height: 1.5; }
+.tour-dots { display: flex; gap: 6px; list-style: none; margin: 0 0 12px; padding: 0; }
+.tour-dots li { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong, #cfc7b8); }
+.tour-dots li.on { background: var(--gold, #b8862b); }
+.tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tour-nav { display: flex; gap: 8px; }
+.tour-skip { background: transparent; border-color: transparent; color: var(--muted); padding-left: 0; }
+@media (prefers-reduced-motion: reduce) { .tour-spot, .tour-card { transition: none; } }
+@media print { .tour { display: none !important; } }
+.help-tour { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.help-links { list-style: none; padding-left: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.welcome-actions .welcome-guide { align-self: center; margin-left: 4px; }

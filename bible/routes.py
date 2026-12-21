@@ -733,6 +733,21 @@ def help_page():
     return render_template("help.html", h=help_data())
 
 
+_TERMS = {"data": None}
+
+
+def terms_data():
+    if _TERMS["data"] is None:
+        with open(os.path.join(os.path.dirname(__file__), "data", "terms.json"), encoding="utf-8") as f:
+            _TERMS["data"] = json.load(f)
+    return _TERMS["data"]
+
+
+@bp.route("/terms")
+def terms_page():
+    return render_template("terms.html", t=terms_data())
+
+
 @bp.post("/welcome/dismiss")
 def welcome_dismiss():
     _mark_welcomed()

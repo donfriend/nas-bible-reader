@@ -5,6 +5,7 @@
 <article class="panel legal help-page">
   <h1>{{ h.title }}</h1>
   <p>{{ inline(h.intro) }}</p>
+  <p class="help-tour"><button type="button" class="primary" data-tour-start>Take the tour</button> <a href="{{ url_for('main.terms_page') }}">Terms and disclosures</a></p>
   <nav class="help-toc" aria-label="Contents"><h2>Contents</h2>
     <ol>{% for s in h.sections %}<li><a href="#{{ s.id }}">{{ s.title }}</a></li>{% endfor %}</ol>
   </nav>
