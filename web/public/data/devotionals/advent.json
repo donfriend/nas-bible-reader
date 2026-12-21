@@ -1,0 +1,846 @@
+{
+ "id": "advent",
+ "title": "Advent: The Coming King",
+ "subtitle": "Waiting for Christ, from the first promise to the manger.",
+ "tagline": "25 days to Christmas",
+ "lede": "Twenty-five days for December 1 through Christmas Day. Trace God’s promise of a Savior from the garden to Bethlehem, and prepare your heart to welcome the King.",
+ "source": "Each day: a Scripture reading, the words of Jesus, a reflection, a question, one small turn and a prayer. About ten minutes.",
+ "author": "Friend Family Ministries",
+ "category": "Seasons",
+ "tags": [
+  "advent",
+  "christmas",
+  "nativity",
+  "prophecy",
+  "december",
+  "jesus' birth",
+  "season"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "title": "The First Promise",
+   "theme": "December 1: hope spoken in the garden",
+   "reading": {
+    "label": "Genesis 3:8–15",
+    "book": 1,
+    "chapter": 3,
+    "from": 8,
+    "to": 15
+   },
+   "keyVerse": {
+    "ref": "Genesis 3:15",
+    "text": "And I will put enmity between thee and the woman, and between thy seed and her seed; it shall bruise thy head, and thou shalt bruise his heel."
+   },
+   "jesus": {
+    "ref": "Luke 19:10",
+    "text": "For the Son of man is come to seek and to save that which was lost."
+   },
+   "openingPrayer": "Lord, as Advent begins, quiet my heart. Let me wait for Christ with hope. Amen.",
+   "reflection": [
+    "Advent means ‘coming.’ For the next twenty-five days we will trace the long story of God’s promise to send a Savior, and we start at the very beginning, in a garden where everything had just gone wrong.",
+    "Adam and Eve had disobeyed God. When they heard Him walking in the garden, they hid. “And the Lord God called unto Adam, and said unto him, Where art thou?” (Genesis 3:9) It is the first question God asks in the Bible, and it is not the question of an angry judge looking for a criminal. It is the call of a Father looking for His children.",
+    "Then, in the middle of the judgment that follows, God speaks a promise to the serpent: “And I will put enmity between thee and the woman, and between thy seed and her seed; it shall bruise thy head, and thou shalt bruise his heel.” (Genesis 3:15) One day a child would be born, the seed of the woman, who would crush the serpent’s head. He would be wounded in the battle, but He would win.",
+    "Christians have long called this the first gospel. Before there was a nation of Israel, before there was a temple or a law or a prophet, God promised a Rescuer. Christmas did not begin in Bethlehem. It began here, the moment sin entered the world.",
+    "Jesus described His mission in words that echo God’s first question: “For the Son of man is come to seek and to save that which was lost.” (Luke 19:10) The God who called ‘Where art thou?’ in the garden came Himself to find us. That is what Advent celebrates.",
+    "Wherever you are hiding today, from guilt, from shame, from God Himself, hear Him calling your name. He is not calling to condemn you. He has come to seek and to save."
+   ],
+   "question": "Where have you been hiding from God? What would it look like to answer when He calls?",
+   "turn": "Turn from hiding from God to answering His call.",
+   "todo": "Light a candle or turn on a small light this evening, and read Genesis 3:15 aloud as a promise of the Light who is coming.",
+   "prayer": "Father, from the very beginning You promised a Savior. Thank You for seeking me when I hid. As Advent begins, prepare my heart to welcome Jesus, the Seed of the woman who has crushed the serpent’s head. In Jesus’ name, Amen."
+  },
+  {
+   "day": 2,
+   "title": "A Blessing for All Nations",
+   "theme": "December 2: the promise to Abraham",
+   "reading": {
+    "label": "Genesis 12:1–7",
+    "book": 1,
+    "chapter": 12,
+    "from": 1,
+    "to": 7
+   },
+   "keyVerse": {
+    "ref": "Genesis 12:3",
+    "text": "And I will bless them that bless thee, and curse him that curseth thee: and in thee shall all families of the earth be blessed."
+   },
+   "jesus": {
+    "ref": "John 8:56",
+    "text": "Your father Abraham rejoiced to see my day: and he saw it, and was glad."
+   },
+   "openingPrayer": "Lord, help me see how big Your plan is, bigger than my life and bigger than my world. Amen.",
+   "reflection": [
+    "After the garden, the world grew darker. By Genesis 11 people were building a tower to make a name for themselves. Then God did something surprising. He chose one man, an old man with no children, and made him a promise.",
+    "“Now the Lord had said unto Abram, Get thee out of thy country, and from thy kindred, and from thy father's house, unto a land that I will shew thee:” (Genesis 12:1) Abram had to leave everything familiar. No map, no guarantee, only the word of God. And with that word came a promise: “And I will make of thee a great nation, and I will bless thee, and make thy name great; and thou shalt be a blessing” (Genesis 12:2)",
+    "Then the promise widened to include the whole earth: “And I will bless them that bless thee, and curse him that curseth thee: and in thee shall all families of the earth be blessed.” (Genesis 12:3) God chose one family in order to bless every family. The Savior promised in the garden would come through Abraham’s line, and through Him the blessing would reach every nation.",
+    "Abraham waited twenty-five years for the son God promised, and he never saw the whole fulfillment. But Jesus said something remarkable about him: “Your father Abraham rejoiced to see my day: and he saw it, and was glad.” (John 8:56) Somehow, by faith, Abraham looked ahead to Christ and was glad.",
+    "That is what Advent invites us to do: to look ahead by faith. Paul later wrote that the promise to Abraham was really the gospel preached ahead of time, the good news that God would bless the nations through faith in Christ.",
+    "You are part of this story. If you belong to Christ, you are one of the families of the earth who has been blessed. And like Abraham, you are called to be a blessing. Who could you bless this Advent?"
+   ],
+   "question": "Abraham had to leave what was familiar to follow God. What is God asking you to trust Him with?",
+   "turn": "Turn from a small faith focused on yourself to God’s big plan to bless the nations.",
+   "todo": "Pray for one nation or people group by name today, asking God to bless them through the gospel of Jesus.",
+   "prayer": "God of Abraham, You keep Your promises across generations. Thank You that in Jesus all the families of the earth are blessed. Make me a blessing this Advent, and give me Abraham’s glad faith. In Jesus’ name, Amen."
+  },
+  {
+   "day": 3,
+   "title": "A King Forever",
+   "theme": "December 3: the promise to David",
+   "reading": {
+    "label": "2 Samuel 7:8–16",
+    "book": 10,
+    "chapter": 7,
+    "from": 8,
+    "to": 16
+   },
+   "keyVerse": {
+    "ref": "2 Samuel 7:16",
+    "text": "And thine house and thy kingdom shall be established for ever before thee: thy throne shall be established for ever."
+   },
+   "jesus": {
+    "ref": "Matthew 22:42",
+    "text": "What think ye of Christ? whose son is he?"
+   },
+   "openingPrayer": "Lord, You promised David a King who would reign forever. Teach me to bow to that King. Amen.",
+   "reflection": [
+    "King David had a good idea. He lived in a house of cedar, but the ark of God was still in a tent. So David decided to build God a house. That night God sent the prophet Nathan with a message that turned David’s plan upside down.",
+    "God reminded David where he had come from: “I took thee from the sheepcote, from following the sheep, to be ruler over my people, over Israel” (2 Samuel 7:8) David was not going to build God a house. God was going to build David a house, a dynasty.",
+    "Then came the promise: “And thine house and thy kingdom shall be established for ever before thee: thy throne shall be established for ever.” (2 Samuel 7:16) Forever is a long time. Kings come and go, and so do dynasties. David’s own line seemed to end when Babylon conquered Jerusalem. Yet God had said forever, and God does not lie.",
+    "Centuries later, an angel told a young woman named Mary that her Son would receive “the throne of his father David” and “of his kingdom there shall be no end.” The forever King had come.",
+    "Jesus once asked the religious leaders, “Saying, What think ye of Christ? whose son is he? They say unto him, The son of David.” (Matthew 22:42) They answered, ‘The son of David.’ They were right, but only partly. He was David’s Son, and He was also David’s Lord. The promised King was God Himself.",
+    "This Advent, remember that Jesus is not only a baby in a manger. He is the King whose kingdom will never end. Every other kingdom will fall. His will not. Bow to Him today."
+   ],
+   "question": "Like David, have you been trying to do something for God rather than receive what He wants to do for you?",
+   "turn": "Turn from building your own kingdom to bowing to the King who reigns forever.",
+   "todo": "Write down one area of your life where you have been acting as your own king. Pray and hand it over to Jesus.",
+   "prayer": "Lord God, You promised David a King whose throne would last forever, and You kept Your word in Jesus. I bow to Him as my King. Build Your house in my life, and reign over every part of me. In Jesus’ name, Amen."
+  },
+  {
+   "day": 4,
+   "title": "God With Us",
+   "theme": "December 4: the sign of Immanuel",
+   "reading": {
+    "label": "Isaiah 7:10–16",
+    "book": 23,
+    "chapter": 7,
+    "from": 10,
+    "to": 16
+   },
+   "keyVerse": {
+    "ref": "Isaiah 7:14",
+    "text": "Therefore the Lord himself shall give you a sign; Behold, a virgin shall conceive, and bear a son, and shall call his name Immanuel."
+   },
+   "jesus": {
+    "ref": "Matthew 28:20",
+    "text": "lo, I am with you always, even unto the end of the world."
+   },
+   "openingPrayer": "Lord, today I want to remember that You are not far away. You are with us. Amen.",
+   "reflection": [
+    "King Ahaz of Judah was afraid. Two armies were marching against him, and “his heart was moved, and the heart of his people, as the trees of the wood are moved with the wind” (Isaiah 7:2) So God sent Isaiah with a message: do not be afraid. God even offered Ahaz a sign, anything he wanted.",
+    "But Ahaz refused. He had already decided to trust in an alliance with Assyria rather than in God. He hid his unbelief behind pious-sounding words: “I will not ask, neither will I tempt the Lord” (Isaiah 7:12)",
+    "So God gave a sign anyway, not just for Ahaz but for all of history: “Therefore the Lord himself shall give you a sign; Behold, a virgin shall conceive, and bear a son, and shall call his name Immanuel.” (Isaiah 7:14) Immanuel means ‘God with us.’ Matthew tells us this sign was finally and fully fulfilled when Jesus was born of the virgin Mary.",
+    "Think about what that name means. God did not stay far off, sending instructions from heaven. He came near. He took on our flesh, lived in our neighborhoods, ate at our tables, wept at our graves. The God who made the stars became a baby who needed to be held.",
+    "And He is still with us. The last words Jesus spoke in Matthew’s Gospel were these: “Teaching them to observe all things whatsoever I have commanded you: and, lo, I am with you always, even unto the end of the world. Amen.” (Matthew 28:20) Immanuel is not only a Christmas name. It is His promise for every ordinary Tuesday, every hospital waiting room, every lonely night.",
+    "Ahaz trusted the wrong thing when he was afraid. What do you reach for when fear comes? This Advent, let the name Immanuel steady your heart. God is with us."
+   ],
+   "question": "When you are afraid, what do you tend to trust instead of God?",
+   "turn": "Turn from trusting what you can see to trusting Immanuel, God with us.",
+   "todo": "Each time you feel anxious today, stop and say quietly, ‘Immanuel. God is with me.’",
+   "prayer": "Lord Jesus, You are Immanuel, God with us. Thank You for coming near. Forgive me for trusting other things when I am afraid. Let me rest in Your presence today and every day, even to the end of the world. In Jesus’ name, Amen."
+  },
+  {
+   "day": 5,
+   "title": "Unto Us a Child Is Born",
+   "theme": "December 5: light in the darkness",
+   "reading": {
+    "label": "Isaiah 9:1–7",
+    "book": 23,
+    "chapter": 9,
+    "from": 1,
+    "to": 7
+   },
+   "keyVerse": {
+    "ref": "Isaiah 9:6",
+    "text": "For unto us a child is born, unto us a son is given: and the government shall be upon his shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father, The Prince of Peace."
+   },
+   "jesus": {
+    "ref": "John 14:27",
+    "text": "Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid."
+   },
+   "openingPrayer": "Lord, shine Your light into the dark places of my life and of this world. Amen.",
+   "reflection": [
+    "Isaiah wrote to people walking through dark times. War, invasion, and exile hung over them. Into that darkness he spoke one of the most beautiful promises in the Bible: “The people that walked in darkness have seen a great light: they that dwell in the land of the shadow of death, upon them hath the light shined.” (Isaiah 9:2)",
+    "Where would that light come from? Not from an army or a clever king, but from a child. “For unto us a child is born, unto us a son is given: and the government shall be upon his shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father, The Prince of Peace.” (Isaiah 9:6) Each name tells us something about who Jesus is.",
+    "He is Wonderful, Counsellor: the One who knows exactly what we need and gives perfect wisdom. He is the mighty God: not merely a good teacher, but God Himself in human flesh. He is the everlasting Father: tender, caring, and never leaving. And He is the Prince of Peace.",
+    "Isaiah goes on: “Of the increase of his government and peace there shall be no end” (Isaiah 9:7) His kingdom keeps growing. His peace keeps spreading. And how will it happen? Isaiah tells us: “The zeal of the Lord of hosts will perform this.” (Isaiah 9:7) God Himself guarantees it.",
+    "Jesus offers that peace to us now: “Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid.” (John 14:27) The world’s peace depends on everything going well. His peace holds even when things go badly, because it rests on who He is.",
+    "Is there darkness in your life this Advent? Grief, worry, a broken relationship, a weary heart? The people who walked in darkness have seen a great light. His name is Wonderful, Counsellor, the mighty God, the everlasting Father, the Prince of Peace."
+   ],
+   "question": "Which of the names in Isaiah 9:6 do you most need Jesus to be for you right now?",
+   "turn": "Turn from the world’s fragile peace to the peace of the Prince of Peace.",
+   "todo": "Write the five names from Isaiah 9:6 on a card. Next to each, write one way Jesus has been that for you.",
+   "prayer": "Lord Jesus, You are Wonderful, Counsellor, the mighty God, the everlasting Father, the Prince of Peace. Shine into my darkness. Give me Your peace, not as the world gives. Let Your kingdom grow in my heart. In Jesus’ name, Amen."
+  },
+  {
+   "day": 6,
+   "title": "O Little Town",
+   "theme": "December 6: Bethlehem, small and chosen",
+   "reading": {
+    "label": "Micah 5:1–5",
+    "book": 33,
+    "chapter": 5,
+    "from": 1,
+    "to": 5
+   },
+   "keyVerse": {
+    "ref": "Micah 5:2",
+    "text": "But thou, Bethlehem Ephratah, though thou be little among the thousands of Judah, yet out of thee shall he come forth unto me that is to be ruler in Israel; whose goings forth have been from of old, from everlasting."
+   },
+   "jesus": {
+    "ref": "John 8:58",
+    "text": "Before Abraham was, I am."
+   },
+   "openingPrayer": "Lord, You love to work through small things. Help me not to despise the small places in my life. Amen.",
+   "reflection": [
+    "If you were choosing a birthplace for the King of the universe, you would probably not choose Bethlehem. It was a small farming town a few miles from Jerusalem, important only because King David had been born there long ago.",
+    "But God chose it, and He announced it seven hundred years ahead through the prophet Micah: “But thou, Bethlehem Ephratah, though thou be little among the thousands of Judah, yet out of thee shall he come forth unto me that is to be ruler in Israel; whose goings forth have been from of old, from everlasting.” (Micah 5:2) Little among the thousands. Easy to overlook. And yet out of it would come the Ruler of Israel.",
+    "Look closely at the end of that verse: “whose goings forth have been from of old, from everlasting” (Micah 5:2) The child born in Bethlehem would not begin there. His life had no beginning at all. He existed from everlasting.",
+    "Jesus said this plainly to people who could not believe it: “Jesus said unto them, Verily, verily, I say unto you, Before Abraham was, I am.” (John 8:58) He used the very name God had given Moses at the burning bush. The baby of Bethlehem was the eternal God.",
+    "Micah also tells us what kind of ruler He would be: “And he shall stand and feed in the strength of the Lord, in the majesty of the name of the Lord his God” (Micah 5:4) He rules like a shepherd, feeding and protecting His flock. And Micah adds simply, “And this man shall be the peace” (Micah 5:5)",
+    "God still loves to do great things in small places. Your home, your job, your little town may feel unimportant. But the God who chose Bethlehem can do eternal things right where you are."
+   ],
+   "question": "Where in your life do you feel small or overlooked? How might God want to work there?",
+   "turn": "Turn from despising small places to trusting the God who chose Bethlehem.",
+   "todo": "Pray today for your own town or neighborhood by name, asking God to do something eternal there.",
+   "prayer": "Lord Jesus, You came from everlasting and were born in little Bethlehem. Thank You for choosing small places and ordinary people. Be my Shepherd and my peace, and do eternal things right where I am. In Jesus’ name, Amen."
+  },
+  {
+   "day": 7,
+   "title": "A Shoot From a Stump",
+   "theme": "December 7: hope when everything is cut down",
+   "reading": {
+    "label": "Isaiah 11:1–10",
+    "book": 23,
+    "chapter": 11,
+    "from": 1,
+    "to": 10
+   },
+   "keyVerse": {
+    "ref": "Isaiah 11:1",
+    "text": "And there shall come forth a rod out of the stem of Jesse, and a Branch shall grow out of his roots:"
+   },
+   "jesus": {
+    "ref": "Revelation 22:16",
+    "text": "I am the root and the offspring of David, and the bright and morning star."
+   },
+   "openingPrayer": "Lord, when hope seems cut down, remind me that You make new life grow. Amen.",
+   "reflection": [
+    "Isaiah describes a sad picture: a tree cut down to a stump. That was David’s royal family. By the time the promise was fulfilled, the line of kings had been chopped down by Babylon. No throne, no crown, just a stump.",
+    "But look: “And there shall come forth a rod out of the stem of Jesse, and a Branch shall grow out of his roots:” (Isaiah 11:1) Out of what looked dead, a tiny green shoot appears. Jesse was David’s father, a simple shepherd from Bethlehem. God would bring the promised King out of a family that the world had written off.",
+    "Isaiah describes this coming King: “And the spirit of the Lord shall rest upon him, the spirit of wisdom and understanding, the spirit of counsel and might, the spirit of knowledge and of the fear of the Lord;” (Isaiah 11:2) He would not rule by appearances. “he shall not judge after the sight of his eyes, neither reprove after the hearing of his ears” (Isaiah 11:3) He would see the heart, defend the poor, and bring justice.",
+    "And His reign would heal the world itself: “The wolf also shall dwell with the lamb, and the leopard shall lie down with the kid; and the calf and the young lion and the fatling together; and a little child shall lead them.” (Isaiah 11:6) Enemies at peace. Danger gone. A little child leading the way. It is a picture of creation restored, of what Jesus will finish when He comes again.",
+    "Jesus Himself took up this language at the end of the Bible: “I Jesus have sent mine angel to testify unto you these things in the churches. I am the root and the offspring of David, and the bright and morning star.” (Revelation 22:16) He is the shoot from David’s line, and He is also David’s root, the source of David’s life. He is the morning star that rises after the longest night.",
+    "Maybe something in your life feels like a stump: a dream cut down, a family broken, a hope that seems dead. The God who brought a Savior out of Jesse’s stump specializes in new life. Watch for the green shoot."
+   ],
+   "question": "What in your life feels like a stump right now? What would it mean to hope for new growth there?",
+   "turn": "Turn from hopelessness over what has been cut down to hope in the God who brings new life.",
+   "todo": "Find a picture of a tree stump with a new shoot, or simply draw one, and write Isaiah 11:1 beside it. Keep it where you will see it this week.",
+   "prayer": "Lord Jesus, You are the Branch from Jesse’s stump and the bright and morning star. Where my hopes have been cut down, bring new life. Rule my heart with Your wisdom and justice. In Jesus’ name, Amen."
+  },
+  {
+   "day": 8,
+   "title": "The Servant Who Suffers",
+   "theme": "December 8: why the Child came",
+   "reading": {
+    "label": "Isaiah 53:1–6",
+    "book": 23,
+    "chapter": 53,
+    "from": 1,
+    "to": 6
+   },
+   "keyVerse": {
+    "ref": "Isaiah 53:6",
+    "text": "All we like sheep have gone astray; we have turned every one to his own way; and the Lord hath laid on him the iniquity of us all."
+   },
+   "jesus": {
+    "ref": "Mark 10:45",
+    "text": "For even the Son of man came not to be ministered unto, but to minister, and to give his life a ransom for many."
+   },
+   "openingPrayer": "Lord, as I look forward to the manger, help me also see the cross. Amen.",
+   "reflection": [
+    "It might seem strange to read about suffering in the middle of Advent. But we cannot understand why Jesus was born unless we understand why He came. The manger was always pointing toward the cross.",
+    "Isaiah describes a Servant of God who would not look like a king at all: “he hath no form nor comeliness; and when we shall see him, there is no beauty that we should desire him” (Isaiah 53:2) He would be ordinary, even unimpressive. And He would be rejected: “He is despised and rejected of men; a man of sorrows, and acquainted with grief” (Isaiah 53:3)",
+    "Why would He suffer? Isaiah answers: “Surely he hath borne our griefs, and carried our sorrows” (Isaiah 53:4) and “he was wounded for our transgressions, he was bruised for our iniquities” (Isaiah 53:5) He suffered in our place.",
+    "Then comes the verse that describes all of us: “All we like sheep have gone astray; we have turned every one to his own way; and the Lord hath laid on him the iniquity of us all.” (Isaiah 53:6) Every one of us has wandered. And the Lord laid every bit of that wandering on His Servant.",
+    "Jesus explained His own coming the same way: “For even the Son of man came not to be ministered unto, but to minister, and to give his life a ransom for many.” (Mark 10:45) The Child in Bethlehem was born to give His life as a ransom. Christmas and Good Friday belong together.",
+    "That is why Christmas is such good news. The baby who was born for us was born to die for us, and to rise again. Let this Advent fill you with gratitude, not just for a beautiful story, but for a Savior who carried your sorrows."
+   ],
+   "question": "How does remembering the cross change the way you celebrate Christmas?",
+   "turn": "Turn from a sentimental Christmas to a grateful one, centered on the Savior who gave His life.",
+   "todo": "Hang or place a small cross somewhere near your Christmas decorations as a reminder of why Jesus came.",
+   "prayer": "Lord Jesus, You came not to be served but to serve, and to give Your life as a ransom. I have gone astray like a sheep, and You carried my sin. Thank You. Let my Christmas be full of gratitude for You. In Jesus’ name, Amen."
+  },
+  {
+   "day": 9,
+   "title": "Comfort Ye My People",
+   "theme": "December 9: a voice in the wilderness",
+   "reading": {
+    "label": "Isaiah 40:1–11",
+    "book": 23,
+    "chapter": 40,
+    "from": 1,
+    "to": 11
+   },
+   "keyVerse": {
+    "ref": "Isaiah 40:1",
+    "text": "Comfort ye, comfort ye my people, saith your God."
+   },
+   "jesus": {
+    "ref": "Matthew 5:4",
+    "text": "Blessed are they that mourn: for they shall be comforted."
+   },
+   "openingPrayer": "Lord, speak comfort to my heart today. I need to hear Your tender voice. Amen.",
+   "reflection": [
+    "Isaiah 40 begins with some of the tenderest words in the Old Testament: “Comfort ye, comfort ye my people, saith your God.” (Isaiah 40:1) God’s people had been through judgment. They had lost their land and their temple. Now God speaks, and His first word is comfort.",
+    "“Speak ye comfortably to Jerusalem, and cry unto her, that her warfare is accomplished, that her iniquity is pardoned” (Isaiah 40:2) The war is over. The sin is forgiven. That is what comfort means in the Bible: not just a soft feeling, but a real change in our situation before God.",
+    "Then a voice calls out: “The voice of him that crieth in the wilderness, Prepare ye the way of the Lord, make straight in the desert a highway for our God.” (Isaiah 40:3) Centuries later, John the Baptist would say, ‘That voice is me.’ He came to prepare the way for Jesus. Valleys lifted, mountains brought low: nothing would stand in the way of God coming to His people.",
+    "Isaiah reminds us how fragile we are: “The grass withereth, the flower fadeth: but the word of our God shall stand for ever.” (Isaiah 40:8) Our lives fade like grass, but God’s word stands. That is why His comfort is trustworthy. It is not based on our feelings, but on His unchanging promise.",
+    "And look at how God comes: “He shall feed his flock like a shepherd: he shall gather the lambs with his arm, and carry them in his bosom, and shall gently lead those that are with young.” (Isaiah 40:11) The mighty God comes as a gentle Shepherd who carries the lambs close to His heart. Jesus said, “Blessed are they that mourn: for they shall be comforted.” (Matthew 5:4) Those who know their need are the ones who receive His comfort.",
+    "Christmas can be a hard season for many people. If you are grieving or weary, hear God’s first word to you today: comfort. Your warfare is accomplished in Christ. Your Shepherd is carrying you."
+   ],
+   "question": "Where do you most need God’s comfort this Advent?",
+   "turn": "Turn from carrying your burdens alone to resting in the arms of the Good Shepherd.",
+   "todo": "Think of someone who may find this season hard. Reach out to them today with a call, a note, or a visit.",
+   "prayer": "Comforting God, You speak tenderly to Your people. Thank You that in Christ my warfare is accomplished and my sin is pardoned. Carry me close to Your heart like a lamb. Make me a voice of comfort to others this season. In Jesus’ name, Amen."
+  },
+  {
+   "day": 10,
+   "title": "Prepare the Way",
+   "theme": "December 10: the messenger before the King",
+   "reading": {
+    "label": "Malachi 3:1–4",
+    "book": 39,
+    "chapter": 3,
+    "from": 1,
+    "to": 4
+   },
+   "keyVerse": {
+    "ref": "Malachi 3:1",
+    "text": "Behold, I will send my messenger, and he shall prepare the way before me: and the Lord, whom ye seek, shall suddenly come to his temple, even the messenger of the covenant, whom ye delight in: behold, he shall come, saith the Lord of hosts."
+   },
+   "jesus": {
+    "ref": "Matthew 11:10",
+    "text": "For this is he, of whom it is written, Behold, I send my messenger before thy face, which shall prepare thy way before thee."
+   },
+   "openingPrayer": "Lord, prepare my heart for You. Clear away whatever stands in the way. Amen.",
+   "reflection": [
+    "The last book of the Old Testament ends with a promise and then four hundred years of silence. Malachi spoke of a messenger who would come first, and then the Lord Himself: “Behold, I will send my messenger, and he shall prepare the way before me: and the Lord, whom ye seek, shall suddenly come to his temple, even the messenger of the covenant, whom ye delight in: behold, he shall come, saith the Lord of hosts.” (Malachi 3:1)",
+    "In those days, when a king traveled, a messenger went ahead to prepare the road. Potholes were filled, rocks were cleared, and the people were told to get ready. God would send such a messenger before His own coming.",
+    "But Malachi gave a warning too: “But who may abide the day of his coming? and who shall stand when he appeareth? for he is like a refiner's fire, and like fullers' soap:” (Malachi 3:2) The coming of the Lord is good news, but it is not tame news. He comes to make things right, and that includes us. “he shall sit as a refiner and purifier of silver” (Malachi 3:3)",
+    "A refiner heats silver until the impurities rise to the surface and can be removed. It is said that the refiner knows the work is done when he can see his own reflection in the silver. That is what God is doing in us: removing what is false until we reflect Him.",
+    "Jesus told the crowds who the messenger was: “For this is he, of whom it is written, Behold, I send my messenger before thy face, which shall prepare thy way before thee.” (Matthew 11:10) It was John the Baptist, who called people to repent and get ready. The King was coming.",
+    "Advent is a season of preparation. Not only decorations and gifts, but hearts. What needs to be cleared from your road so that Jesus can come in? Let the refiner do His good work."
+   ],
+   "question": "What ‘rocks’ in your heart need to be cleared away to prepare for Jesus this Christmas?",
+   "turn": "Turn from a busy Advent to a prepared heart.",
+   "todo": "Set aside fifteen quiet minutes today to ask God to show you one thing to confess, and confess it to Him.",
+   "prayer": "Lord, You are the refiner and purifier. Prepare the way in my heart. Remove what is false and impure, and make me reflect Jesus more and more. I want to be ready to welcome Him. In Jesus’ name, Amen."
+  },
+  {
+   "day": 11,
+   "title": "Your Prayer Is Heard",
+   "theme": "December 11: Zacharias in the temple",
+   "reading": {
+    "label": "Luke 1:5–17",
+    "book": 42,
+    "chapter": 1,
+    "from": 5,
+    "to": 17
+   },
+   "keyVerse": {
+    "ref": "Luke 1:13",
+    "text": "But the angel said unto him, Fear not, Zacharias: for thy prayer is heard; and thy wife Elisabeth shall bear thee a son, and thou shalt call his name John."
+   },
+   "jesus": {
+    "ref": "Matthew 7:7",
+    "text": "Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you:"
+   },
+   "openingPrayer": "Lord, You hear the prayers I have prayed for years. Help me keep trusting You. Amen.",
+   "reflection": [
+    "After four hundred years of silence, God spoke again, and He chose an ordinary priest doing his ordinary job. Zacharias and his wife Elisabeth “were both righteous before God, walking in all the commandments and ordinances of the Lord blameless” (Luke 1:6)",
+    "But they carried a quiet sorrow: “And they had no child, because that Elisabeth was barren, and they both were now well stricken in years.” (Luke 1:7) In their culture, childlessness often brought shame. They had probably prayed for a child for decades, and now they were old. The prayer seemed to have gone unanswered.",
+    "One day Zacharias was chosen by lot to burn incense in the temple, perhaps the only time in his life. As the people prayed outside, an angel appeared beside the altar: “But the angel said unto him, Fear not, Zacharias: for thy prayer is heard; and thy wife Elisabeth shall bear thee a son, and thou shalt call his name John.” (Luke 1:13)",
+    "Your prayer is heard. Maybe Zacharias had stopped praying that prayer long ago. But God had not forgotten it. God’s timing was not late. He was waiting to answer in a way that would fit into His great plan: their son would prepare the way for the Messiah.",
+    "Jesus taught us to keep praying: “Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you:” (Matthew 7:7) Asking, seeking, knocking: these are words of persistence. God hears every prayer. Sometimes the answer is yes, sometimes no, sometimes wait. But no prayer of His children goes unheard.",
+    "Is there a prayer you have stopped praying because the answer seemed too slow? Bring it to God again this Advent. Your prayer is heard."
+   ],
+   "question": "What long-standing prayer have you grown tired of praying? What would it mean to bring it to God again?",
+   "turn": "Turn from giving up on prayer to trusting that God hears.",
+   "todo": "Write down a prayer you have prayed for a long time. Pray it again today, and add, ‘Your will be done.’",
+   "prayer": "Father, You heard Zacharias and Elisabeth when they had nearly given up. You hear me too. I bring You again the prayer I have carried so long. Give me patience and faith to keep asking, seeking, and knocking. In Jesus’ name, Amen."
+  },
+  {
+   "day": 12,
+   "title": "When We Struggle to Believe",
+   "theme": "December 12: Zacharias silenced",
+   "reading": {
+    "label": "Luke 1:18–25",
+    "book": 42,
+    "chapter": 1,
+    "from": 18,
+    "to": 25
+   },
+   "keyVerse": {
+    "ref": "Luke 1:25",
+    "text": "Thus hath the Lord dealt with me in the days wherein he looked on me, to take away my reproach among men."
+   },
+   "jesus": {
+    "ref": "Mark 9:23",
+    "text": "If thou canst believe, all things are possible to him that believeth."
+   },
+   "openingPrayer": "Lord, I believe. Help my unbelief, the way You helped Zacharias. Amen.",
+   "reflection": [
+    "You would think Zacharias would rejoice when the angel brought such good news. Instead he asked, “Whereby shall I know this? for I am an old man, and my wife well stricken in years.” (Luke 1:18) He wanted proof.",
+    "The angel answered, “I am Gabriel, that stand in the presence of God” (Luke 1:19) Then Zacharias received a sign he did not want: “And, behold, thou shalt be dumb, and not able to speak, until the day that these things shall be performed, because thou believest not my words, which shall be fulfilled in their season.” (Luke 1:20) For nine months he could not speak a word.",
+    "That might sound harsh, but it was mercy. Zacharias’ silence was a constant reminder of God’s promise. Every day he could not speak, he was watching that promise grow. Sometimes God quiets us so that we can finally listen.",
+    "And God kept His word, even though Zacharias doubted. Elisabeth conceived, and she said, “Thus hath the Lord dealt with me in the days wherein he looked on me, to take away my reproach among men.” (Luke 1:25) Our faithfulness does not hold God’s promises together. His faithfulness does.",
+    "Jesus once spoke to a father who struggled to believe: “Jesus said unto him, If thou canst believe, all things are possible to him that believeth.” (Mark 9:23) The man cried out, ‘Lord, I believe; help thou mine unbelief.’ That is an honest prayer, and Jesus answered it. You do not need perfect faith. You need a faithful God.",
+    "If you struggle to believe God’s promises this season, be honest with Him. Like Zacharias, you may find that the quiet seasons are where your faith grows strongest."
+   ],
+   "question": "Where are you struggling to believe God right now? Have you told Him honestly?",
+   "turn": "Turn from demanding proof to trusting the faithful God.",
+   "todo": "Spend ten minutes in silence today, with no phone or music. Ask God to grow your faith as you listen.",
+   "prayer": "Faithful God, You kept Your word to Zacharias even when he doubted. I believe; help my unbelief. Use the quiet seasons to grow my faith, and teach me to trust You before I see. In Jesus’ name, Amen."
+  },
+  {
+   "day": 13,
+   "title": "Be It Unto Me",
+   "theme": "December 13: Mary says yes",
+   "reading": {
+    "label": "Luke 1:26–38",
+    "book": 42,
+    "chapter": 1,
+    "from": 26,
+    "to": 38
+   },
+   "keyVerse": {
+    "ref": "Luke 1:38",
+    "text": "And Mary said, Behold the handmaid of the Lord; be it unto me according to thy word. And the angel departed from her."
+   },
+   "jesus": {
+    "ref": "Luke 11:28",
+    "text": "Yea rather, blessed are they that hear the word of God, and keep it."
+   },
+   "openingPrayer": "Lord, give me a heart like Mary’s, ready to say yes to You. Amen.",
+   "reflection": [
+    "Six months after he visited Zacharias, the angel Gabriel was sent to a small town called Nazareth, to “a virgin espoused to a man whose name was Joseph, of the house of David; and the virgin’s name was Mary” (Luke 1:27)",
+    "Mary was probably a teenager, from a town nobody respected. Yet the angel greeted her: “Hail, thou that art highly favoured, the Lord is with thee: blessed art thou among women.” (Luke 1:28) Mary was troubled, wondering what this could mean.",
+    "Then came the news: “And, behold, thou shalt conceive in thy womb, and bring forth a son, and shalt call his name Jesus. He shall be great, and shall be called the Son of the Highest: and the Lord God shall give unto him the throne of his father David:” (Luke 1:31–32) Mary asked a sincere question: how could this happen, since she was a virgin? The angel answered that the Holy Spirit would come upon her, and “For with God nothing shall be impossible.” (Luke 1:37)",
+    "Then Mary gave one of the greatest answers anyone has ever given God: “And Mary said, Behold the handmaid of the Lord; be it unto me according to thy word. And the angel departed from her.” (Luke 1:38) She did not know how Joseph would respond, what her family would say, or what the village would whisper. She simply trusted God and said yes.",
+    "Jesus later said, “But he said, Yea rather, blessed are they that hear the word of God, and keep it.” (Luke 11:28) Mary was blessed not only because she carried Jesus, but because she heard God’s word and kept it.",
+    "God may not send an angel to you, but He does speak through His word. What is He asking of you this Advent? Maybe it is forgiveness, or generosity, or a step of faith. Can you say with Mary, ‘Be it unto me according to thy word’?"
+   ],
+   "question": "What might God be asking you to say yes to, even if you cannot see how it will work out?",
+   "turn": "Turn from holding back to saying yes to God’s word.",
+   "todo": "Pray Mary’s words, ‘Be it unto me according to thy word,’ over one specific decision or situation in your life today.",
+   "prayer": "Lord, nothing is impossible with You. Like Mary, I want to be Your servant. Be it unto me according to Your word. Give me courage to trust You when I cannot see the whole path. In Jesus’ name, Amen."
+  },
+  {
+   "day": 14,
+   "title": "Blessed Is She That Believed",
+   "theme": "December 14: Mary visits Elisabeth",
+   "reading": {
+    "label": "Luke 1:39–45",
+    "book": 42,
+    "chapter": 1,
+    "from": 39,
+    "to": 45
+   },
+   "keyVerse": {
+    "ref": "Luke 1:45",
+    "text": "And blessed is she that believed: for there shall be a performance of those things which were told her from the Lord."
+   },
+   "jesus": {
+    "ref": "John 20:29",
+    "text": "blessed are they that have not seen, and yet have believed."
+   },
+   "openingPrayer": "Lord, thank You for the people You give me to share my faith with. Amen.",
+   "reflection": [
+    "After the angel left, Mary did not stay alone with her news. She “arose in those days, and went into the hill country with haste” (Luke 1:39) to visit her relative Elisabeth. Perhaps she needed someone who would understand.",
+    "The moment Mary walked in and greeted her, something extraordinary happened: “And it came to pass, that, when Elisabeth heard the salutation of Mary, the babe leaped in her womb; and Elisabeth was filled with the Holy Ghost:” (Luke 1:41) The baby who would become John the Baptist leaped for joy, even before he was born. He was already preparing the way.",
+    "Elisabeth, filled with the Spirit, cried out, “Blessed art thou among women, and blessed is the fruit of thy womb.” (Luke 1:42) Then she asked in wonder, “And whence is this to me, that the mother of my Lord should come to me?” (Luke 1:43) She called the unborn child in Mary’s womb ‘my Lord.’",
+    "Finally Elisabeth blessed Mary’s faith: “And blessed is she that believed: for there shall be a performance of those things which were told her from the Lord.” (Luke 1:45) Mary’s blessing was not only what God was doing in her, but that she believed Him.",
+    "Jesus spoke a similar blessing over all of us who believe without seeing Him with our eyes: “Jesus saith unto him, Thomas, because thou hast seen me, thou hast believed: blessed are they that have not seen, and yet have believed.” (John 20:29) That includes you.",
+    "Notice how much this meeting meant to both women. Two unlikely mothers, one old and one young, encouraged each other in faith. God does not mean for us to carry His promises alone. Who could you share your faith with this week?"
+   ],
+   "question": "Who encourages your faith? Whose faith could you encourage this week?",
+   "turn": "Turn from walking alone to sharing faith with others.",
+   "todo": "Contact one believer today, especially someone older or younger than you, and tell them one way God has been faithful to you this year.",
+   "prayer": "Lord, thank You for Elisabeth and Mary, and for the friends You give me in faith. Make me an encourager. Thank You for blessing those who believe without seeing. Fill me with the joy that made John leap. In Jesus’ name, Amen."
+  },
+  {
+   "day": 15,
+   "title": "My Soul Doth Magnify the Lord",
+   "theme": "December 15: Mary’s song",
+   "reading": {
+    "label": "Luke 1:46–55",
+    "book": 42,
+    "chapter": 1,
+    "from": 46,
+    "to": 55
+   },
+   "keyVerse": {
+    "ref": "Luke 1:46–47",
+    "text": "And Mary said, My soul doth magnify the Lord, And my spirit hath rejoiced in God my Saviour."
+   },
+   "jesus": {
+    "ref": "Luke 14:11",
+    "text": "For whosoever exalteth himself shall be abased; and he that humbleth himself shall be exalted."
+   },
+   "openingPrayer": "Lord, fill my heart with praise today. I want to magnify You. Amen.",
+   "reflection": [
+    "Mary’s response to Elisabeth was a song. It is sometimes called the Magnificat, from its first word in Latin. “And Mary said, My soul doth magnify the Lord, And my spirit hath rejoiced in God my Saviour.” (Luke 1:46–47) To magnify means to make big. Mary’s whole life was turned toward making God look as great as He is.",
+    "She was amazed that God would notice her: “For he hath regarded the low estate of his handmaiden: for, behold, from henceforth all generations shall call me blessed.” (Luke 1:48) God looks for the lowly. He does not choose people because they are impressive. He chooses them and then does great things through them.",
+    "Then Mary sang about the kind of God He is: “He hath shewed strength with his arm; he hath scattered the proud in the imagination of their hearts. He hath put down the mighty from their seats, and exalted them of low degree.” (Luke 1:51–52) The proud are scattered. The mighty fall. The humble are lifted. “He hath filled the hungry with good things; and the rich he hath sent empty away.” (Luke 1:53) This is the upside-down kingdom that Jesus would bring.",
+    "Jesus taught the same thing again and again: “For whosoever exalteth himself shall be abased; and he that humbleth himself shall be exalted.” (Luke 14:11) The way up in God’s kingdom is down. The proud cannot receive because their hands are full. The hungry are the ones God fills.",
+    "Mary ends her song remembering God’s promises: “He hath helped his servant Israel, in remembrance of his mercy; As he spake to our fathers, to Abraham, and to his seed for ever.” (Luke 1:54–55) She saw that her baby was the fulfillment of everything God had promised since Abraham.",
+    "What would it look like for your life to magnify the Lord? It begins with humility, seeing God as great and ourselves as needy. And it ends in a song."
+   ],
+   "question": "Is there any pride in your heart that keeps you from receiving from God?",
+   "turn": "Turn from exalting yourself to magnifying the Lord.",
+   "todo": "Write your own short ‘Magnificat’: three or four lines thanking God for what He has done for you this year.",
+   "prayer": "My soul magnifies You, Lord, and my spirit rejoices in God my Saviour. Thank You for noticing the lowly and filling the hungry. Humble my heart so I can receive all You want to give. Let my life make You look great. In Jesus’ name, Amen."
+  },
+  {
+   "day": 16,
+   "title": "His Name Is John",
+   "theme": "December 16: the forerunner is born",
+   "reading": {
+    "label": "Luke 1:57–66",
+    "book": 42,
+    "chapter": 1,
+    "from": 57,
+    "to": 66
+   },
+   "keyVerse": {
+    "ref": "Luke 1:66",
+    "text": "And all they that heard them laid them up in their hearts, saying, What manner of child shall this be! And the hand of the Lord was with him."
+   },
+   "jesus": {
+    "ref": "Matthew 11:11",
+    "text": "Verily I say unto you, Among them that are born of women there hath not risen a greater than John the Baptist:"
+   },
+   "openingPrayer": "Lord, help me obey You even when it goes against what others expect. Amen.",
+   "reflection": [
+    "At last Elisabeth’s time came, “and she brought forth a son” (Luke 1:57) Her neighbors and relatives heard how the Lord had shown great mercy to her, “and they rejoiced with her” (Luke 1:58) An old woman’s long sorrow had turned to joy.",
+    "On the eighth day, at the baby’s circumcision, everyone assumed he would be named Zacharias after his father. But Elisabeth said, “Not so; but he shall be called John.” (Luke 1:60) The relatives objected: no one in the family had that name. So they turned to Zacharias.",
+    "Zacharias, still unable to speak, asked for a writing tablet and wrote, “His name is John” (Luke 1:63) It was a small act of obedience, but it mattered. The angel had told him the name, and this time he did not doubt.",
+    "Immediately, “And his mouth was opened immediately, and his tongue loosed, and he spake, and praised God.” (Luke 1:64) Nine months of silence ended in praise. The first words out of his mouth were not complaints but worship.",
+    "Everyone who heard wondered, “And all they that heard them laid them up in their hearts, saying, What manner of child shall this be! And the hand of the Lord was with him.” (Luke 1:66) Jesus later said of him: “Verily I say unto you, Among them that are born of women there hath not risen a greater than John the Baptist: notwithstanding he that is least in the kingdom of heaven is greater than he.” (Matthew 11:11) John was great because he pointed away from himself to Jesus.",
+    "Sometimes obeying God means going against family traditions or the expectations of people around us. Zacharias chose obedience, and his mouth was opened in praise. Is there a step of obedience God is asking of you?"
+   ],
+   "question": "Is there a step of obedience God has been asking of you, even if others might not understand?",
+   "turn": "Turn from following expectations to obeying God’s word.",
+   "todo": "Do one thing today that you know God has asked of you, even if it is small, and thank Him afterward.",
+   "prayer": "Lord, You turned Zacharias’ silence into praise when he obeyed. Give me the courage to obey You even when others expect something different. Let my life, like John’s, point people to Jesus. In Jesus’ name, Amen."
+  },
+  {
+   "day": 17,
+   "title": "The Dayspring From on High",
+   "theme": "December 17: Zacharias sings",
+   "reading": {
+    "label": "Luke 1:67–79",
+    "book": 42,
+    "chapter": 1,
+    "from": 67,
+    "to": 79
+   },
+   "keyVerse": {
+    "ref": "Luke 1:78–79",
+    "text": "Through the tender mercy of our God; whereby the dayspring from on high hath visited us, To give light to them that sit in darkness and in the shadow of death, to guide our feet into the way of peace."
+   },
+   "jesus": {
+    "ref": "John 8:12",
+    "text": "I am the light of the world: he that followeth me shall not walk in darkness, but shall have the light of life."
+   },
+   "openingPrayer": "Lord, shine on me today like the sunrise. Guide my feet into the way of peace. Amen.",
+   "reflection": [
+    "When Zacharias could finally speak, he was “filled with the Holy Ghost, and prophesied” (Luke 1:67) His song is called the Benedictus. It overflows with praise for what God was about to do.",
+    "“Blessed be the Lord God of Israel; for he hath visited and redeemed his people,” (Luke 1:68) Notice that Zacharias speaks as if it has already happened. Jesus had not yet been born, but Zacharias was so sure of God’s promise that he sang about it in the past tense. That is faith.",
+    "He sang about God’s covenant with Abraham, and about the purpose of salvation: that we might serve God “In holiness and righteousness before him, all the days of our life” (Luke 1:75) Salvation is not only rescue from something. It is rescue for something: a life of walking with God.",
+    "Then he turned to his own baby son: “And thou, child, shalt be called the prophet of the Highest: for thou shalt go before the face of the Lord to prepare his ways;” (Luke 1:76) John would prepare the way. But the greatest lines were about Jesus: “Through the tender mercy of our God; whereby the dayspring from on high hath visited us, To give light to them that sit in darkness and in the shadow of death, to guide our feet into the way of peace.” (Luke 1:78–79)",
+    "The dayspring is the sunrise. Jesus is the sunrise breaking over a world that has been sitting in darkness. He said it Himself: “Then spake Jesus again unto them, saying, I am the light of the world: he that followeth me shall not walk in darkness, but shall have the light of life.” (John 8:12)",
+    "Have you ever watched the sun come up after a long, sleepless night? The darkness slowly gives way. Colors return. Warmth comes. That is what Jesus does for a soul. Let His light rise on you today."
+   ],
+   "question": "Where do you need the ‘dayspring from on high’ to rise in your life?",
+   "turn": "Turn from sitting in darkness to following the Light of the world.",
+   "todo": "If you can, watch a sunrise this week. As the light grows, pray Luke 1:78–79 back to God.",
+   "prayer": "Lord Jesus, You are the dayspring from on high. Shine on me where I sit in darkness, and guide my feet into the way of peace. Let me serve You in holiness and righteousness all the days of my life. In Jesus’ name, Amen."
+  },
+  {
+   "day": 18,
+   "title": "Joseph, the Just Man",
+   "theme": "December 18: obedience in the dark",
+   "reading": {
+    "label": "Matthew 1:18–25",
+    "book": 40,
+    "chapter": 1,
+    "from": 18,
+    "to": 25
+   },
+   "keyVerse": {
+    "ref": "Matthew 1:21",
+    "text": "And she shall bring forth a son, and thou shalt call his name Jesus: for he shall save his people from their sins."
+   },
+   "jesus": {
+    "ref": "John 14:15",
+    "text": "If ye love me, keep my commandments."
+   },
+   "openingPrayer": "Lord, when Your plan doesn’t make sense to me, give me Joseph’s quiet obedience. Amen.",
+   "reflection": [
+    "We hear a lot about Mary at Christmas, but not much about Joseph. He does not speak a single word in the Gospels. Yet his quiet faithfulness was essential to God’s plan.",
+    "Imagine Joseph’s heartbreak. He was engaged to Mary, and then “she was found with child of the Holy Ghost” (Matthew 1:18) Joseph did not yet know the second part. All he knew was that his bride-to-be was pregnant, and he was not the father.",
+    "What would he do? Matthew tells us: “Then Joseph her husband, being a just man, and not willing to make her a public example, was minded to put her away privily.” (Matthew 1:19) Even in his pain, he wanted to protect Mary. He was just, and he was kind.",
+    "Then God spoke to him in a dream: “fear not to take unto thee Mary thy wife: for that which is conceived in her is of the Holy Ghost” (Matthew 1:20) And the angel told him what to name the child: “And she shall bring forth a son, and thou shalt call his name Jesus: for he shall save his people from their sins.” (Matthew 1:21) Jesus means ‘the Lord saves.’",
+    "Joseph’s response was simple: “Then Joseph being raised from sleep did as the angel of the Lord had bidden him” (Matthew 1:24) No speeches. No arguments. Just obedience. He took Mary as his wife, endured the gossip, and raised Jesus as his own.",
+    "Jesus said, “If ye love me, keep my commandments.” (John 14:15) Sometimes love for God looks like quiet, faithful obedience that no one notices. Joseph shows us that God can do great things through people who simply do what He says."
+   ],
+   "question": "Where is God asking you to obey quietly, even if no one notices?",
+   "turn": "Turn from needing everything to make sense to quietly doing what God says.",
+   "todo": "Do one act of faithfulness today that no one will see or thank you for, and offer it to God.",
+   "prayer": "Lord, thank You for Joseph, a just man who obeyed You in the dark. Give me his quiet faithfulness. When Your plans surprise me, help me trust You and do what You say. Thank You that Jesus saves His people from their sins. In Jesus’ name, Amen."
+  },
+  {
+   "day": 19,
+   "title": "A Family Tree Full of Grace",
+   "theme": "December 19: the genealogy of Jesus",
+   "reading": {
+    "label": "Matthew 1:1–6",
+    "book": 40,
+    "chapter": 1,
+    "from": 1,
+    "to": 6
+   },
+   "keyVerse": {
+    "ref": "Matthew 1:1",
+    "text": "The book of the generation of Jesus Christ, the son of David, the son of Abraham."
+   },
+   "jesus": {
+    "ref": "Matthew 9:13",
+    "text": "for I am not come to call the righteous, but sinners to repentance."
+   },
+   "openingPrayer": "Lord, thank You that You write broken people into Your story. Amen.",
+   "reflection": [
+    "Most of us skip genealogies. Long lists of hard-to-pronounce names do not seem very inspiring. But Matthew begins his Gospel with one on purpose: “The book of the generation of Jesus Christ, the son of David, the son of Abraham.” (Matthew 1:1)",
+    "Look closely at the names, and you will find surprises. In a culture where genealogies usually listed only men, Matthew includes four women before Mary. And they are not the ones you would expect.",
+    "There is Tamar, whose story in Genesis 38 is full of deception and scandal. There is Rachab, a Canaanite prostitute from Jericho who hid the spies. There is Ruth, a Moabite, a foreigner from a nation God’s people were told to keep away from. And there is ‘her that had been the wife of Urias,’ Bathsheba, whose story includes David’s adultery and murder.",
+    "Why would Matthew highlight these stories? Because they show what kind of Savior Jesus is. His family tree is full of foreigners, sinners, and broken people. God did not hide them. He wrote them into the line of the Messiah.",
+    "Jesus said it plainly: “But go ye and learn what that meaneth, I will have mercy, and not sacrifice: for I am not come to call the righteous, but sinners to repentance.” (Matthew 9:13) He did not come for people who think they have it all together. He came for people who know they need grace.",
+    "Your story may have chapters you are ashamed of. But Jesus is not ashamed to call you family. The same grace that wrote Rahab and Ruth into His family tree can write your name into His book of life."
+   ],
+   "question": "Is there a part of your story you think disqualifies you from God’s grace? How does this genealogy speak to it?",
+   "turn": "Turn from shame over your story to grace that writes you into God’s family.",
+   "todo": "Read the story of Ruth (it is only four chapters) sometime this week, and thank God for grace that welcomes outsiders.",
+   "prayer": "Lord Jesus, Your family tree is full of grace. Thank You for coming to call sinners, not the righteous. I bring You the parts of my story I am ashamed of. Thank You for making me part of Your family. In Jesus’ name, Amen."
+  },
+  {
+   "day": 20,
+   "title": "The Fulness of Time",
+   "theme": "December 20: the road to Bethlehem",
+   "reading": {
+    "label": "Luke 2:1–7",
+    "book": 42,
+    "chapter": 2,
+    "from": 1,
+    "to": 7
+   },
+   "keyVerse": {
+    "ref": "Galatians 4:4",
+    "text": "But when the fulness of the time was come, God sent forth his Son, made of a woman, made under the law,"
+   },
+   "jesus": {
+    "ref": "John 10:10",
+    "text": "I am come that they might have life, and that they might have it more abundantly."
+   },
+   "openingPrayer": "Lord, You are at work even in the decisions of rulers and the details of my days. Amen.",
+   "reflection": [
+    "Luke sets the birth of Jesus in real history: “And it came to pass in those days, that there went out a decree from Caesar Augustus that all the world should be taxed.” (Luke 2:1) The most powerful man in the world gave an order, and he had no idea he was serving God’s plan.",
+    "Because of that decree, Joseph had to travel to his ancestral town. “Joseph also went up from Galilee, out of the city of Nazareth, into Judaea, unto the city of David, which is called Bethlehem” (Luke 2:4) It was a hard journey of several days, with Mary very near to giving birth.",
+    "Remember Micah’s prophecy that the Ruler would come from Bethlehem. Mary and Joseph lived in Nazareth. How would the prophecy be fulfilled? Through a tax decree from Rome. God used an emperor’s paperwork to bring His Son to the right town at the right time.",
+    "Paul wrote, “But when the fulness of the time was come, God sent forth his Son, made of a woman, made under the law,” (Galatians 4:4) Jesus did not come too early or too late. History had been moving toward that moment for centuries, and God was guiding it all.",
+    "Jesus told us why He came: “The thief cometh not, but for to steal, and to kill, and to destroy: I am come that they might have life, and that they might have it more abundantly.” (John 10:10) The emperor’s decree was about collecting money. God’s purpose was about giving life.",
+    "Maybe circumstances outside your control are pushing you somewhere you did not plan to go. A job change, a move, a diagnosis, a decision someone else made. The God who used Caesar’s decree is still working in the details of your life. He is never late."
+   ],
+   "question": "What circumstances in your life feel out of your control? How might God be working through them?",
+   "turn": "Turn from fearing circumstances you cannot control to trusting the God of the fulness of time.",
+   "todo": "Write down one situation that feels out of your hands. Next to it, write Galatians 4:4 and pray, ‘Lord, Your timing is perfect.’",
+   "prayer": "Sovereign Lord, You sent Your Son in the fulness of time, and You guided even the decree of Caesar. I trust You with the circumstances I cannot control. Give me abundant life in Jesus, and patience to wait for Your perfect timing. In Jesus’ name, Amen."
+  },
+  {
+   "day": 21,
+   "title": "No Room",
+   "theme": "December 21: the humility of Christ",
+   "reading": {
+    "label": "Philippians 2:5–11",
+    "book": 50,
+    "chapter": 2,
+    "from": 5,
+    "to": 11
+   },
+   "keyVerse": {
+    "ref": "Philippians 2:7",
+    "text": "But made himself of no reputation, and took upon him the form of a servant, and was made in the likeness of men:"
+   },
+   "jesus": {
+    "ref": "Matthew 8:20",
+    "text": "The foxes have holes, and the birds of the air have nests; but the Son of man hath not where to lay his head."
+   },
+   "openingPrayer": "Lord, as I think about the manger, teach me Your humility. Amen.",
+   "reflection": [
+    "Luke tells us that when Jesus was born, Mary “laid him in a manger; because there was no room for them in the inn” (Luke 2:7) The King of the universe began His earthly life in a feeding trough for animals.",
+    "Paul helps us understand how far Jesus came down: “Who, being in the form of God, thought it not robbery to be equal with God: But made himself of no reputation, and took upon him the form of a servant, and was made in the likeness of men:” (Philippians 2:6–7) He did not stop being God. But He laid aside His glory and took on our weakness. The Creator became a creature. The One who fed the world became a baby who needed to be fed.",
+    "And He kept going down: “And being found in fashion as a man, he humbled himself, and became obedient unto death, even the death of the cross.” (Philippians 2:8) From the manger to the cross, His whole life was a downward journey of love.",
+    "Jesus described His earthly life this way: “And Jesus saith unto him, The foxes have holes, and the birds of the air have nests; but the Son of man hath not where to lay his head.” (Matthew 8:20) No room at His birth, no home during His ministry, and a borrowed tomb at His death.",
+    "Paul does not tell this story just so we will admire it. He begins with a command: “Let this mind be in you, which was also in Christ Jesus:” (Philippians 2:5) We are called to have the same humble, serving heart. To make room for others. To set aside our rights for their good.",
+    "And Paul ends with glory: “That at the name of Jesus every knee should bow, of things in heaven, and things in earth, and things under the earth; And that every tongue should confess that Jesus Christ is Lord, to the glory of God the Father.” (Philippians 2:10–11) The baby with no room will one day fill the universe with His praise. Make room for Him in your heart today."
+   ],
+   "question": "Where in your life is there ‘no room’ for Jesus? What would it look like to make room?",
+   "turn": "Turn from crowding Jesus out to making room for Him and for others.",
+   "todo": "Make room for someone this week: invite someone to a meal, give your time to someone lonely, or give to someone in need.",
+   "prayer": "Lord Jesus, You emptied Yourself and were laid in a manger because there was no room. Forgive me for crowding You out. Make room in my heart for You, and give me Your humble mind toward others. Every knee will bow to You. In Jesus’ name, Amen."
+  },
+  {
+   "day": 22,
+   "title": "Good Tidings of Great Joy",
+   "theme": "December 22: the angels and the shepherds",
+   "reading": {
+    "label": "Luke 2:8–14",
+    "book": 42,
+    "chapter": 2,
+    "from": 8,
+    "to": 14
+   },
+   "keyVerse": {
+    "ref": "Luke 2:10–11",
+    "text": "And the angel said unto them, Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people. For unto you is born this day in the city of David a Saviour, which is Christ the Lord."
+   },
+   "jesus": {
+    "ref": "John 10:11",
+    "text": "I am the good shepherd: the good shepherd giveth his life for the sheep."
+   },
+   "openingPrayer": "Lord, let the joy the angels announced fill my heart today. Amen.",
+   "reflection": [
+    "The first people to hear the news of Jesus’ birth were not kings or priests. They were shepherds, working the night shift. “And there were in the same country shepherds abiding in the field, keeping watch over their flock by night.” (Luke 2:8) Shepherds were often looked down on, considered unreliable and unclean. Yet God sent His angels to them first.",
+    "“And, lo, the angel of the Lord came upon them, and the glory of the Lord shone round about them: and they were sore afraid.” (Luke 2:9) Fear is the natural response when heaven breaks into earth. But the angel said, “And the angel said unto them, Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people. For unto you is born this day in the city of David a Saviour, which is Christ the Lord.” (Luke 2:10–11)",
+    "Good tidings of great joy. Not just good news, but news so good it brings great joy. And it is for all people, including shepherds, including you.",
+    "Then the sky filled with angels: “And suddenly there was with the angel a multitude of the heavenly host praising God, and saying, Glory to God in the highest, and on earth peace, good will toward men.” (Luke 2:13–14) Glory to God, peace to people. That is what Jesus came to bring.",
+    "How fitting that shepherds heard first. The baby they would find was the Good Shepherd Himself. Jesus said, “I am the good shepherd: the good shepherd giveth his life for the sheep.” (John 10:11) The shepherds watched over their flocks. Jesus would lay down His life for His.",
+    "Maybe you feel like an outsider this Christmas, like the good news is for other people. The angels went to outsiders first. The good tidings of great joy are for you. Unto you is born a Saviour."
+   ],
+   "question": "Do you ever feel like the good news is for other people but not for you? How does the shepherds’ story speak to that?",
+   "turn": "Turn from fear to the great joy of the good news.",
+   "todo": "Sing or listen to a Christmas carol today that tells the shepherds’ story, and pay attention to the words.",
+   "prayer": "Lord, thank You for sending good tidings of great joy to shepherds, and to me. Glory to You in the highest. Fill my heart with the peace and joy of Christmas. Thank You, Jesus, for being my Good Shepherd. In Jesus’ name, Amen."
+  },
+  {
+   "day": 23,
+   "title": "Come and See",
+   "theme": "December 23: the shepherds go to Bethlehem",
+   "reading": {
+    "label": "Luke 2:15–20",
+    "book": 42,
+    "chapter": 2,
+    "from": 15,
+    "to": 20
+   },
+   "keyVerse": {
+    "ref": "Luke 2:19",
+    "text": "But Mary kept all these things, and pondered them in her heart."
+   },
+   "jesus": {
+    "ref": "Matthew 5:8",
+    "text": "Blessed are the pure in heart: for they shall see God."
+   },
+   "openingPrayer": "Lord, I want to come and see You, and then tell others what I’ve seen. Amen.",
+   "reflection": [
+    "When the angels left, the shepherds did not sit around debating what they had seen. “Let us now go even unto Bethlehem, and see this thing which is come to pass, which the Lord hath made known unto us.” (Luke 2:15)",
+    "“And they came with haste, and found Mary, and Joseph, and the babe lying in a manger.” (Luke 2:16) They came with haste. They found everything just as the angel said. The sign was true: a baby, wrapped in cloths, lying in a manger. God keeps His word in the smallest details.",
+    "Then they became the first evangelists: “And when they had seen it, they made known abroad the saying which was told them concerning this child.” (Luke 2:17) They did not have training or degrees. They simply told what they had seen and heard. “And all they that heard it wondered at those things which were told them by the shepherds.” (Luke 2:18)",
+    "Meanwhile, Mary did something different: “But Mary kept all these things, and pondered them in her heart.” (Luke 2:19) She did not rush to explain it all. She treasured it and pondered it, turning it over in her heart like a precious stone.",
+    "We need both responses this Christmas: the shepherds’ joyful telling and Mary’s quiet treasuring. And the shepherds went back to their fields changed: “And the shepherds returned, glorifying and praising God for all the things that they had heard and seen” (Luke 2:20)",
+    "Jesus said, “Blessed are the pure in heart: for they shall see God.” (Matthew 5:8) This Christmas, come and see Him with a pure and eager heart. Treasure what you see, and then tell someone about it."
+   ],
+   "question": "Are you more like the shepherds, eager to tell, or like Mary, quietly pondering? Which do you need more of this week?",
+   "turn": "Turn from hearing about Jesus to coming to see Him for yourself.",
+   "todo": "Take some quiet time today to treasure one thing God has done this year, then tell one person about it.",
+   "prayer": "Lord Jesus, like the shepherds I want to come and see You. Like Mary I want to treasure what You have done. Give me a pure heart to see You and joyful words to tell others. In Jesus’ name, Amen."
+  },
+  {
+   "day": 24,
+   "title": "Mine Eyes Have Seen",
+   "theme": "December 24: Simeon and Anna",
+   "reading": {
+    "label": "Luke 2:25–38",
+    "book": 42,
+    "chapter": 2,
+    "from": 25,
+    "to": 38
+   },
+   "keyVerse": {
+    "ref": "Luke 2:30",
+    "text": "For mine eyes have seen thy salvation,"
+   },
+   "jesus": {
+    "ref": "John 17:3",
+    "text": "And this is life eternal, that they might know thee the only true God, and Jesus Christ, whom thou hast sent."
+   },
+   "openingPrayer": "Lord, on this Christmas Eve, I want to wait for You with the faith of Simeon and Anna. Amen.",
+   "reflection": [
+    "On Christmas Eve, we meet two old saints who had spent their lives waiting. Simeon was “just and devout, waiting for the consolation of Israel: and the Holy Ghost was upon him” (Luke 2:25) God had promised him that he would not die until he had seen the Lord’s Christ.",
+    "When Mary and Joseph brought the baby Jesus to the temple, Simeon took Him in his arms and blessed God: “Lord, now lettest thou thy servant depart in peace, according to thy word: For mine eyes have seen thy salvation,” (Luke 2:29–30) He had waited his whole life, and now he held the promise in his arms.",
+    "Simeon saw more than many others did. Jesus would be “A light to lighten the Gentiles, and the glory of thy people Israel” (Luke 2:32) Salvation for all nations, just as God promised Abraham. But Simeon also warned Mary that a sword would pierce her own soul. The joy of Christmas would one day lead to the sorrow of the cross.",
+    "Then Anna appeared, a widow of about eighty-four, who “departed not from the temple, but served God with fastings and prayers night and day” (Luke 2:37) For decades she had prayed. Now she gave thanks and “spake of him to all them that looked for redemption in Jerusalem” (Luke 2:38)",
+    "Simeon and Anna show us what faithful waiting looks like: devotion, prayer, worship, and readiness. They were not idle. They were watching.",
+    "Jesus said eternal life is knowing God: “And this is life eternal, that they might know thee the only true God, and Jesus Christ, whom thou hast sent.” (John 17:3) Simeon held Jesus and was ready to depart in peace. Tonight, as Christmas arrives, hold Jesus by faith. He is the salvation your eyes have longed to see."
+   ],
+   "question": "What would it look like for you to wait for Jesus’ second coming with the faith and readiness of Simeon and Anna?",
+   "turn": "Turn from impatient waiting to faithful watching.",
+   "todo": "Tonight, before you go to bed, read Simeon’s prayer (Luke 2:29–32) slowly, and thank God that your eyes, by faith, have seen His salvation.",
+   "prayer": "Lord, now I can rest in peace, because my eyes have seen Your salvation. Thank You for Simeon and Anna, who waited faithfully. Teach me to watch and pray and worship until Jesus comes again. In Jesus’ name, Amen."
+  },
+  {
+   "day": 25,
+   "title": "The Word Was Made Flesh",
+   "theme": "Christmas Day: God has come",
+   "reading": {
+    "label": "John 1:1–14",
+    "book": 43,
+    "chapter": 1,
+    "from": 1,
+    "to": 14
+   },
+   "keyVerse": {
+    "ref": "John 1:14",
+    "text": "And the Word was made flesh, and dwelt among us, (and we beheld his glory, the glory as of the only begotten of the Father,) full of grace and truth."
+   },
+   "jesus": {
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."
+   },
+   "openingPrayer": "Lord Jesus, Merry Christmas! Today I worship You, the Word made flesh. Amen.",
+   "reflection": [
+    "Merry Christmas! Today the waiting is over. For twenty-five days we have traced God’s promises from the garden to the manger. Now we stand with John and look at the wonder of what happened in Bethlehem.",
+    "John does not begin his Gospel with shepherds or angels. He begins before creation: “In the beginning was the Word, and the Word was with God, and the Word was God.” (John 1:1) The Word is Jesus, God’s perfect self-expression. He was with God, and He was God. “All things were made by him; and without him was not any thing made that was made.” (John 1:3)",
+    "Then John says the most astonishing sentence in all of history: “And the Word was made flesh, and dwelt among us, (and we beheld his glory, the glory as of the only begotten of the Father,) full of grace and truth.” (John 1:14) The eternal Word became a baby. The Creator moved into the neighborhood of His creation. We beheld His glory, the glory of grace and truth.",
+    "John is honest that not everyone welcomed Him: “He came unto his own, and his own received him not.” (John 1:11) But for those who did, everything changed: “But as many as received him, to them gave he power to become the sons of God, even to them that believe on his name:” (John 1:12) Christmas is God making a way for us to become His children.",
+    "Jesus explained it Himself: “For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.” (John 3:16) This is the gift beneath every other gift. Not wrapped in paper, but in swaddling clothes. Not bought with money, but given in love.",
+    "Whatever today looks like for you, a full house or a quiet one, joy or grief, this is true: God has come. The light shines in the darkness, and the darkness cannot overcome it. Receive Him today, and worship. Merry Christmas."
+   ],
+   "question": "Looking back over this Advent, which promise of God spoke to you most? How will you receive Jesus today?",
+   "turn": "Turn from celebrating Christmas to worshiping Christ.",
+   "todo": "Before opening gifts or sitting down to eat, read John 1:14 and John 3:16 aloud with whoever you are with, and pray a simple prayer of thanks.",
+   "prayer": "Lord Jesus, You are the Word made flesh, full of grace and truth. Thank You for coming. Thank You for the greatest gift of all, Yourself. I receive You today as my Savior and my King. Glory to God in the highest. In Jesus’ name, Amen."
+  }
+ ]
+}

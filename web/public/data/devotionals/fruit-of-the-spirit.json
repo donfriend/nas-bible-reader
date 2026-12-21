@@ -1,0 +1,321 @@
+{
+ "id": "fruit-of-the-spirit",
+ "title": "The Fruit of the Spirit",
+ "subtitle": "Nine days with what the Holy Spirit grows in us.",
+ "tagline": "A 9-day journey",
+ "lede": "One day for each fruit in Galatians 5:22–23, from love to self-control. Discover what the Spirit grows in a life connected to Jesus, and how to stay close to the vine.",
+ "source": "Each day: a Scripture reading, the words of Jesus, a reflection, a question, one small turn and a prayer. About ten minutes.",
+ "author": "Friend Family Ministries",
+ "category": "Bible journeys",
+ "tags": [
+  "fruit of the spirit",
+  "galatians",
+  "character",
+  "holy spirit",
+  "love",
+  "joy",
+  "peace",
+  "patience",
+  "self-control"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "title": "Love",
+   "theme": "The first fruit, and the root of all the rest",
+   "reading": {
+    "label": "1 Corinthians 13:1–13",
+    "book": 46,
+    "chapter": 13,
+    "from": 1,
+    "to": 13
+   },
+   "keyVerse": {
+    "ref": "Galatians 5:22-23",
+    "text": "But the fruit of the Spirit is love, joy, peace, longsuffering, gentleness, goodness, faith, Meekness, temperance: against such there is no law."
+   },
+   "jesus": {
+    "ref": "John 13:34-35",
+    "text": "A new commandment I give unto you, That ye love one another; as I have loved you, that ye also love one another. By this shall all men know that ye are my disciples, if ye have love one to another."
+   },
+   "openingPrayer": "Holy Spirit, grow Your fruit in me, starting with love. Amen.",
+   "reflection": [
+    "Paul lists nine qualities in one breath: “But the fruit of the Spirit is love, joy, peace, longsuffering, gentleness, goodness, faith, Meekness, temperance: against such there is no law” (Galatians 5:22–23). Notice he says fruit, not fruits. It’s one harvest with nine flavors, all growing from the same life.",
+    "Fruit isn’t manufactured. Nobody stands in an orchard straining to make apples. Fruit grows when a branch stays connected to its source. These nine qualities aren’t a self-improvement checklist. They’re what the Holy Spirit grows in someone who belongs to Jesus.",
+    "Love comes first, and 1 Corinthians 13 shows us what it looks like. “Charity suffereth long, and is kind; charity envieth not; charity vaunteth not itself, is not puffed up” (1 Corinthians 13:4). The old word ‘charity’ means self-giving love, the kind that puts the other person first.",
+    "Read that list slowly and it quickly stops being sentimental. Love “seeketh not her own, is not easily provoked, thinketh no evil” (verse 5). That’s love on a Tuesday morning in traffic, in a tense meeting, at a messy kitchen table.",
+    "Jesus made this love the mark of His people. “A new commandment I give unto you, That ye love one another; as I have loved you, that ye also love one another. By this shall all men know that ye are my disciples, if ye have love one to another” (John 13:34–35). The measure is “as I have loved you.” That’s a standard only the Spirit can grow in us.",
+    "Paul ends the chapter with a promise: “Charity never faileth” (verse 8). Gifts fade. Knowledge is partial. But love lasts into eternity. Over these nine days, ask the Spirit to grow His fruit in you, and start by asking Him for love."
+   ],
+   "question": "Read 1 Corinthians 13:4–7 and put your own name in place of ‘charity.’ Which line is hardest to say honestly?",
+   "turn": "Turn from trying to produce love on your own to asking the Spirit to grow it in you.",
+   "todo": "Choose one person who is hard for you to love. Do one specific, kind thing for them today without telling anyone.",
+   "prayer": "Holy Spirit, I can’t manufacture love, but You can grow it in me. Make me patient and kind. Keep me from envy and pride. Help me love others the way Jesus has loved me. In Jesus’ name, Amen."
+  },
+  {
+   "day": 2,
+   "title": "Joy",
+   "theme": "A gladness that circumstances can’t take",
+   "reading": {
+    "label": "John 15:1–11",
+    "book": 43,
+    "chapter": 15,
+    "from": 1,
+    "to": 11
+   },
+   "keyVerse": {
+    "ref": "Nehemiah 8:10",
+    "text": "for the joy of the Lord is your strength."
+   },
+   "jesus": {
+    "ref": "John 15:11",
+    "text": "These things have I spoken unto you, that my joy might remain in you, and that your joy might be full."
+   },
+   "openingPrayer": "Lord, fill me with Your joy today, not just a good mood. Amen.",
+   "reflection": [
+    "Joy is the second fruit, and it’s different from happiness. Happiness depends on what happens. Joy depends on Who we belong to. That’s why Christians can have joy even on sad days.",
+    "In our reading, Jesus explains where joy comes from. It grows from abiding. “As the Father hath loved me, so have I loved you: continue ye in my love” (John 15:9). Joy is the fruit of staying close to the One who loves us.",
+    "Then He tells us why He said all this: “These things have I spoken unto you, that my joy might remain in you, and that your joy might be full” (verse 11). Not a borrowed joy, or a little of it. His own joy, filling us.",
+    "Nehemiah’s people learned the same thing. After hearing God’s word read, they wept over their sins. But Nehemiah told them not to grieve, “for the joy of the Lord is your strength” (Nehemiah 8:10). Joy isn’t a luxury for the Christian life. It’s fuel.",
+    "This doesn’t mean pretending. Jesus Himself wept. Joy can live alongside tears. Paul described himself as “sorrowful, yet alway rejoicing” (2 Corinthians 6:10). Deep down, beneath the sorrow, there’s a settled gladness that God is good and we are His.",
+    "If your joy has run dry, don’t try to fake it. Go back to the vine. Abide in His love. Spend time in His word. Joy grows where we stay connected.",
+    "Jesus also tied joy to obedience: “If ye keep my commandments, ye shall abide in my love” (verse 10). That isn’t a burden. It’s the way home. The closer we walk with Him, the more His joy has room to grow, until it spills over to the people around us."
+   ],
+   "question": "Where have you been looking for happiness instead of joy? What does ‘abiding’ in Jesus look like in your ordinary day?",
+   "turn": "Turn from chasing happiness in circumstances to finding joy in Christ.",
+   "todo": "Write down three reasons for joy that have nothing to do with your circumstances. Thank God for each one out loud.",
+   "prayer": "Lord Jesus, I want Your joy, not just a good mood. Help me abide in Your love. Let Your joy remain in me and be full. Let the joy of the Lord be my strength today. In Jesus’ name, Amen."
+  },
+  {
+   "day": 3,
+   "title": "Peace",
+   "theme": "A guarded heart in an anxious world",
+   "reading": {
+    "label": "Philippians 4:4–9",
+    "book": 50,
+    "chapter": 4,
+    "from": 4,
+    "to": 9
+   },
+   "keyVerse": {
+    "ref": "Isaiah 26:3",
+    "text": "Thou wilt keep him in perfect peace, whose mind is stayed on thee: because he trusteth in thee."
+   },
+   "jesus": {
+    "ref": "John 14:27",
+    "text": "Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid."
+   },
+   "openingPrayer": "Lord, guard my heart with Your peace today. Amen.",
+   "reflection": [
+    "Peace is the third fruit, and it may be the one our world craves most. Anxiety is everywhere. News, notifications and worries crowd in from every direction.",
+    "Paul wrote Philippians from prison, and yet he says, “Rejoice in the Lord always: and again I say, Rejoice” (Philippians 4:4). Then he gives a path to peace: “Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God” (verse 6).",
+    "Notice the swap. Instead of carrying worry, we carry requests to God, with thanksgiving. And the result: “the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus” (verse 7). God’s peace stands guard like a soldier at the door of your heart.",
+    "Isaiah says the same thing in one sentence. “Thou wilt keep him in perfect peace, whose mind is stayed on thee: because he trusteth in thee” (Isaiah 26:3). Peace follows focus. Where our minds rest determines whether our hearts rest.",
+    "Jesus gave His disciples this peace the night before He died. “Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid” (John 14:27). The world’s peace needs everything to go right. His peace holds when things go wrong.",
+    "Paul finishes with what to think about: whatever is true, honest, just, pure, lovely and of good report. “Think on these things” (verse 8). Peace grows when we feed our minds on what is good."
+   ],
+   "question": "What’s been stealing your peace lately? What would it look like to turn that worry into a request with thanksgiving?",
+   "turn": "Turn from carrying worry to praying with thanksgiving and letting God’s peace guard you.",
+   "todo": "Write down your top three worries. Next to each, write a short prayer request and one thing you’re thankful for.",
+   "prayer": "Lord, I give You my worries. I make my requests known to You with thanksgiving. Guard my heart and mind with Your peace that passes understanding. Keep my mind stayed on You. In Jesus’ name, Amen."
+  },
+  {
+   "day": 4,
+   "title": "Longsuffering",
+   "theme": "Patience that keeps loving",
+   "reading": {
+    "label": "Colossians 3:12–17",
+    "book": 51,
+    "chapter": 3,
+    "from": 12,
+    "to": 17
+   },
+   "keyVerse": {
+    "ref": "2 Peter 3:9",
+    "text": "The Lord is not slack concerning his promise, as some men count slackness; but is longsuffering to us-ward, not willing that any should perish, but that all should come to repentance."
+   },
+   "jesus": {
+    "ref": "Matthew 18:22",
+    "text": "I say not unto thee, Until seven times: but, Until seventy times seven."
+   },
+   "openingPrayer": "Lord, make me patient with others, as You are patient with me. Amen.",
+   "reflection": [
+    "The fourth fruit has an old, wonderful word: longsuffering. It means having a long fuse. It’s patience with people, not just with circumstances.",
+    "Paul tells us to wear it like clothing. “Put on therefore, as the elect of God, holy and beloved, bowels of mercies, kindness, humbleness of mind, meekness, longsuffering” (Colossians 3:12). We get dressed in it every morning.",
+    "Then he shows what it looks like in practice: “Forbearing one another, and forgiving one another, if any man have a quarrel against any: even as Christ forgave you, so also do ye” (verse 13). Forbearing means putting up with people’s quirks and failures. Forgiving means letting go of their offenses.",
+    "Our patience is meant to mirror God’s. Peter writes that the Lord “is longsuffering to us-ward, not willing that any should perish, but that all should come to repentance” (2 Peter 3:9). God has been patient with each of us far longer than we deserve.",
+    "When Peter asked Jesus how many times he had to forgive, Jesus said, “I say not unto thee, Until seven times: but, Until seventy times seven” (Matthew 18:22). He wasn’t setting a number to count to. He was saying: stop counting.",
+    "Longsuffering doesn’t mean pretending wrong is right or staying in danger. It means refusing to let irritation have the last word. It means remembering how patient God has been with you, and passing that patience on."
+   ],
+   "question": "Who tests your patience most right now? How has God been patient with you in a similar way?",
+   "turn": "Turn from a short fuse to the long patience God has shown you.",
+   "todo": "The next time someone irritates you today, pause for a slow breath and silently pray, ‘Lord, You’ve been patient with me.’",
+   "prayer": "Lord, You have been longsuffering toward me. Clothe me with patience, kindness and humility today. Help me forbear and forgive as Christ forgave me. Teach me to stop counting. In Jesus’ name, Amen."
+  },
+  {
+   "day": 5,
+   "title": "Gentleness",
+   "theme": "Strength under control",
+   "reading": {
+    "label": "2 Timothy 2:22–26",
+    "book": 55,
+    "chapter": 2,
+    "from": 22,
+    "to": 26
+   },
+   "keyVerse": {
+    "ref": "Proverbs 15:1",
+    "text": "A soft answer turneth away wrath: but grievous words stir up anger."
+   },
+   "jesus": {
+    "ref": "Matthew 11:29",
+    "text": "Take my yoke upon you, and learn of me; for I am meek and lowly in heart: and ye shall find rest unto your souls."
+   },
+   "openingPrayer": "Lord, make my words and ways gentle today. Amen.",
+   "reflection": [
+    "Gentleness is the fifth fruit, and it’s often misunderstood. Gentleness isn’t weakness. It’s strength that knows how to be careful, like a strong hand holding a newborn.",
+    "Paul told young Timothy how a servant of God should handle conflict: “And the servant of the Lord must not strive; but be gentle unto all men, apt to teach, patient, In meekness instructing those that oppose themselves” (2 Timothy 2:24–25). Even with people who oppose us, gentleness is the way.",
+    "That’s countercultural. Our world rewards the sharp comeback and the angry post. But Proverbs says, “A soft answer turneth away wrath: but grievous words stir up anger” (Proverbs 15:1). Harsh words feel strong in the moment. Gentle words actually change things.",
+    "Paul’s goal for gentleness is beautiful: “if God peradventure will give them repentance to the acknowledging of the truth” (verse 25). We’re gentle because we hope people will come to God, and harshness rarely helps anyone take a step toward Him.",
+    "Jesus described Himself this way. “Take my yoke upon you, and learn of me; for I am meek and lowly in heart: and ye shall find rest unto your souls” (Matthew 11:29). The most powerful person who ever lived was gentle with the weak, the sinful and the hurting.",
+    "Gentleness starts at home: in the tone we use with family, in how we answer a frustrated coworker, in what we type online. Ask the Spirit to soften your words today."
+   ],
+   "question": "Where do your words tend to get sharp: at home, at work, online? What would a ‘soft answer’ sound like there?",
+   "turn": "Turn from harsh words to a gentle answer.",
+   "todo": "Before you send any message or reply today, read it once more and ask, ‘Is this gentle?’ Edit it if it isn’t.",
+   "prayer": "Lord Jesus, You are meek and lowly in heart. Teach me Your gentleness. Help me give soft answers that turn away wrath, and handle people with care. Make my strength gentle. In Jesus’ name, Amen."
+  },
+  {
+   "day": 6,
+   "title": "Goodness",
+   "theme": "Kindness that crosses the road",
+   "reading": {
+    "label": "Luke 10:25–37",
+    "book": 42,
+    "chapter": 10,
+    "from": 25,
+    "to": 37
+   },
+   "keyVerse": {
+    "ref": "Galatians 6:10",
+    "text": "As we have therefore opportunity, let us do good unto all men, especially unto them who are of the household of faith."
+   },
+   "jesus": {
+    "ref": "Luke 6:35",
+    "text": "But love ye your enemies, and do good, and lend, hoping for nothing again; and your reward shall be great, and ye shall be the children of the Highest: for he is kind unto the unthankful and to the evil."
+   },
+   "openingPrayer": "Lord, open my eyes to the people You want me to help today. Amen.",
+   "reflection": [
+    "Goodness is the sixth fruit. It’s not just being nice. It’s goodness in action, the kind that does something for someone else.",
+    "Jesus told a story about it. A man was robbed and left half dead. A priest saw him and passed by on the other side. So did a Levite. Then a Samaritan, someone the listeners looked down on, stopped. “But a certain Samaritan, as he journeyed, came where he was: and when he saw him, he had compassion on him” (Luke 10:33).",
+    "His goodness was practical. He “bound up his wounds, pouring in oil and wine, and set him on his own beast, and brought him to an inn, and took care of him” (verse 34). It cost him time, money and convenience. Real goodness usually does.",
+    "Jesus ended the story with a command: “Go, and do thou likewise” (verse 37). The question isn’t ‘Who is my neighbor?’ It’s ‘Will I be a neighbor?’",
+    "Paul urges us not to give up: “As we have therefore opportunity, let us do good unto all men, especially unto them who are of the household of faith” (Galatians 6:10). Opportunities for goodness come to us every day, often disguised as interruptions.",
+    "And Jesus calls us to a goodness that reaches even enemies. “But love ye your enemies, and do good, and lend, hoping for nothing again; and your reward shall be great, and ye shall be the children of the Highest: for he is kind unto the unthankful and to the evil” (Luke 6:35). That’s what our Father is like, and the Spirit wants to make us like Him."
+   ],
+   "question": "When have you ‘passed by on the other side’? Who might God be putting in your path this week?",
+   "turn": "Turn from passing by on the other side to stopping and doing good.",
+   "todo": "Watch for one ‘interruption’ today and treat it as an opportunity to do good. Write down what happened tonight.",
+   "prayer": "Father, You are kind to the unthankful and the evil, and You have been so good to me. Give me eyes to see people in need and a heart to stop. Make me a neighbor like the Samaritan. In Jesus’ name, Amen."
+  },
+  {
+   "day": 7,
+   "title": "Faith",
+   "theme": "Faithfulness that trusts and keeps going",
+   "reading": {
+    "label": "Hebrews 11:1–10",
+    "book": 58,
+    "chapter": 11,
+    "from": 1,
+    "to": 10
+   },
+   "keyVerse": {
+    "ref": "Hebrews 11:6",
+    "text": "But without faith it is impossible to please him: for he that cometh to God must believe that he is, and that he is a rewarder of them that diligently seek him."
+   },
+   "jesus": {
+    "ref": "Mark 9:23",
+    "text": "If thou canst believe, all things are possible to him that believeth."
+   },
+   "openingPrayer": "Lord, strengthen my faith, and make me faithful. Amen.",
+   "reflection": [
+    "The seventh fruit is faith, and here it carries the sense of faithfulness: trusting God and being trustworthy ourselves. The Spirit grows in us a steady, dependable trust.",
+    "Hebrews 11 opens with a definition: “Now faith is the substance of things hoped for, the evidence of things not seen” (Hebrews 11:1). Faith is confidence in what God has promised, even before we see it.",
+    "Then it gives examples. Noah built an ark before a drop of rain fell. Abraham left home “not knowing whither he went” (verse 8). Faith often means taking the next step without seeing the whole staircase.",
+    "Hebrews also tells us why faith matters so much: “But without faith it is impossible to please him: for he that cometh to God must believe that he is, and that he is a rewarder of them that diligently seek him” (verse 6). God isn’t pleased by our performance. He’s pleased by our trust.",
+    "Jesus spoke to a desperate father whose son was suffering: “If thou canst believe, all things are possible to him that believeth” (Mark 9:23). The father’s answer is one of the most honest prayers in the Bible: “Lord, I believe; help thou mine unbelief” (Mark 9:24). Faith doesn’t mean having no doubts. It means bringing them to Jesus.",
+    "Faithfulness grows the same way. It looks like showing up, keeping your word, staying loyal when it would be easier to leave. Small, daily faithfulness is how great faith is built."
+   ],
+   "question": "Where is God asking you to take a step without seeing the whole path? Where do you need to pray, ‘Help thou mine unbelief’?",
+   "turn": "Turn from needing to see everything first to trusting God for the next step.",
+   "todo": "Keep one small promise today that you’ve been putting off. Let it be an act of faithfulness.",
+   "prayer": "Lord, I believe; help my unbelief. Give me faith that pleases You and believes You reward those who seek You. Make me faithful in small things, and lead me one step at a time. In Jesus’ name, Amen."
+  },
+  {
+   "day": 8,
+   "title": "Meekness",
+   "theme": "Humble strength that trusts God",
+   "reading": {
+    "label": "Psalm 37:7–11",
+    "book": 19,
+    "chapter": 37,
+    "from": 7,
+    "to": 11
+   },
+   "keyVerse": {
+    "ref": "Numbers 12:3",
+    "text": "Now the man Moses was very meek, above all the men which were upon the face of the earth."
+   },
+   "jesus": {
+    "ref": "Matthew 5:5",
+    "text": "Blessed are the meek: for they shall inherit the earth."
+   },
+   "openingPrayer": "Lord, humble me, and teach me to trust You instead of fighting for myself. Amen.",
+   "reflection": [
+    "The eighth fruit is meekness, and few words are more misunderstood. Meek doesn’t mean weak or timid. The Bible calls Moses meek: “Now the man Moses was very meek, above all the men which were upon the face of the earth” (Numbers 12:3). The man who confronted Pharaoh was meek.",
+    "Meekness is strength that has been surrendered to God. It’s the quality of someone who doesn’t have to fight for their own way, because they trust God to take care of them.",
+    "Our reading shows it in action. “Rest in the Lord, and wait patiently for him: fret not thyself because of him who prospereth in his way” (Psalm 37:7). The meek don’t fret or scheme. They rest and wait.",
+    "It goes on: “Cease from anger, and forsake wrath: fret not thyself in any wise to do evil” (verse 8). Meekness lets go of the need to retaliate. It hands the score-settling to God.",
+    "Then comes the promise Jesus later repeated: “But the meek shall inherit the earth; and shall delight themselves in the abundance of peace” (verse 11). In the Sermon on the Mount, He said, “Blessed are the meek: for they shall inherit the earth” (Matthew 5:5). The people who grab end up with less. The people who trust end up with everything.",
+    "Meekness is beautiful because it looks like Jesus. He had all power, yet He washed feet, kept silent before His accusers and entrusted Himself to His Father. Ask the Spirit to grow that same quiet strength in you."
+   ],
+   "question": "Where are you fighting for your own way right now? What would it look like to rest in the Lord and let Him defend you?",
+   "turn": "Turn from fighting for your own way to resting in the Lord with meekness.",
+   "todo": "Think of one situation where you’ve wanted to get even or prove you’re right. Pray about it, and choose to leave it in God’s hands.",
+   "prayer": "Lord, make me meek like Jesus: strong, but surrendered to You. Help me rest and wait instead of fretting. Take away my need to get even. Thank You that the meek shall inherit the earth. In Jesus’ name, Amen."
+  },
+  {
+   "day": 9,
+   "title": "Temperance",
+   "theme": "Self-control that runs to win",
+   "reading": {
+    "label": "1 Corinthians 9:24–27",
+    "book": 46,
+    "chapter": 9,
+    "from": 24,
+    "to": 27
+   },
+   "keyVerse": {
+    "ref": "Proverbs 25:28",
+    "text": "He that hath no rule over his own spirit is like a city that is broken down, and without walls."
+   },
+   "jesus": {
+    "ref": "Matthew 26:41",
+    "text": "Watch and pray, that ye enter not into temptation: the spirit indeed is willing, but the flesh is weak."
+   },
+   "openingPrayer": "Lord, give me self-control by Your Spirit today. Amen.",
+   "reflection": [
+    "The last fruit in Paul’s list is temperance, which means self-control. It’s fitting that it comes last. Self-control helps protect all the other fruit.",
+    "Proverbs paints a vivid picture of life without it: “He that hath no rule over his own spirit is like a city that is broken down, and without walls” (Proverbs 25:28). A city without walls is open to every attack. A life without self-control is open to every impulse.",
+    "Paul compares the Christian life to an athlete in training. “And every man that striveth for the mastery is temperate in all things” (1 Corinthians 9:25). Athletes say no to many good things to say yes to the prize. Paul says our prize is far greater: “they do it to obtain a corruptible crown; but we an incorruptible.”",
+    "So Paul runs with purpose: “I therefore so run, not as uncertainly” (verse 26). Self-control isn’t about rules for their own sake. It’s about aiming your whole life at what matters most.",
+    "Jesus knew how weak we are. In the garden He told His sleepy disciples, “Watch and pray, that ye enter not into temptation: the spirit indeed is willing, but the flesh is weak” (Matthew 26:41). Self-control starts with watching and praying, not with willpower alone.",
+    "Over these nine days, you’ve seen the fruit of the Spirit: love, joy, peace, longsuffering, gentleness, goodness, faith, meekness and temperance. Remember, fruit grows from connection. Stay close to Jesus. Keep in step with His Spirit. And trust Him to grow His harvest in you, season by season."
+   ],
+   "question": "Where in your life do you most need self-control right now? What would ‘watching and praying’ look like there?",
+   "turn": "Turn from living by impulse to watching, praying and running with purpose.",
+   "todo": "Choose one area where you’ll practice self-control today: food, spending, screens or words. Set one simple limit and ask the Spirit to help you keep it.",
+   "prayer": "Holy Spirit, grow in me love, joy, peace, longsuffering, gentleness, goodness, faith, meekness and temperance. I can’t produce this fruit, but You can. Help me watch and pray, and run my race with purpose. In Jesus’ name, Amen."
+  }
+ ]
+}

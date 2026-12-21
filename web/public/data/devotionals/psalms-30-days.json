@@ -1,0 +1,1011 @@
+{
+ "id": "psalms-30-days",
+ "title": "30 Days in the Psalms",
+ "subtitle": "Learning to pray from Israel’s songbook.",
+ "tagline": "A 30-day journey",
+ "lede": "Thirty well-loved psalms for every season of the heart: joy, fear, confession, waiting and praise. Read one a day and let the Psalms teach you to bring your whole self to God.",
+ "source": "Each day: a Scripture reading, the words of Jesus, a reflection, a question, one small turn and a prayer. About ten minutes.",
+ "author": "Friend Family Ministries",
+ "category": "Bible journeys",
+ "tags": [
+  "psalms",
+  "worship",
+  "praise",
+  "lament",
+  "poetry",
+  "bible study",
+  "comfort"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "title": "Two Roads",
+   "theme": "The blessed life is rooted in God’s word",
+   "reading": {
+    "label": "Psalm 1:1–6",
+    "book": 19,
+    "chapter": 1,
+    "from": 1,
+    "to": 6
+   },
+   "keyVerse": {
+    "ref": "Psalm 1:3",
+    "text": "And he shall be like a tree planted by the rivers of water, that bringeth forth his fruit in his season; his leaf also shall not wither; and whatsoever he doeth shall prosper."
+   },
+   "jesus": {
+    "ref": "John 15:5",
+    "text": "I am the vine, ye are the branches: He that abideth in me, and I in him, the same bringeth forth much fruit: for without me ye can do nothing."
+   },
+   "openingPrayer": "Lord, plant me by Your streams today. Let Your word take root in me. Amen.",
+   "reflection": [
+    "The book of Psalms opens with a picture of two roads. One belongs to the person who is “blessed,” the other to the ungodly. Before the Psalms teach us to pray, they show us where to stand.",
+    "Notice the slow drift in the first verse: walking, then standing, then sitting. The blessed man “walketh not in the counsel of the ungodly, nor standeth in the way of sinners, nor sitteth in the seat of the scornful” (Psalm 1:1). Most of us don’t leap into the wrong life. We drift into it, one comfortable step at a time.",
+    "The alternative isn’t white-knuckled effort. It’s delight. “But his delight is in the law of the Lord; and in his law doth he meditate day and night” (verse 2). To meditate is to turn a word over slowly, the way you’d savor something good rather than gulp it down.",
+    "Then comes the promise: “he shall be like a tree planted by the rivers of water, that bringeth forth his fruit in his season” (verse 3). A tree doesn’t strain to bear fruit. It simply stays near the water. Fruit comes in its season, not all at once and not on demand.",
+    "Jesus used the same picture. “I am the vine, ye are the branches” (John 15:5). The fruitful life is a connected life. Without Him, He said, we can do nothing. With Him, roots go deep enough to survive the dry seasons.",
+    "The ungodly, by contrast, “are like the chaff which the wind driveth away” (verse 4). Chaff is light, rootless, gone with the first breeze. Over the next thirty days, we’ll sit with the Psalms long enough to put down roots. Start here: choose the river."
+   ],
+   "question": "Which way have you been drifting lately: toward walking, standing or sitting with voices that pull you from God? What would delighting in His word look like this week?",
+   "turn": "Turn from drifting with the crowd to planting yourself by God’s word.",
+   "todo": "Pick one verse from Psalm 1 and read it morning, noon and night today. Each time, ask: what is this showing me about God?",
+   "prayer": "Father, I want to be planted, not blown about. Give me a delight in Your word that grows deeper every day. Keep me near the river, and bear Your fruit in me in its season. In Jesus’ name, Amen."
+  },
+  {
+   "day": 2,
+   "title": "What Is Man?",
+   "theme": "Wonder at the God who remembers us",
+   "reading": {
+    "label": "Psalm 8:1–9",
+    "book": 19,
+    "chapter": 8,
+    "from": 1,
+    "to": 9
+   },
+   "keyVerse": {
+    "ref": "Psalm 8:4",
+    "text": "What is man, that thou art mindful of him? and the son of man, that thou visitest him?"
+   },
+   "jesus": {
+    "ref": "Matthew 10:30-31",
+    "text": "But the very hairs of your head are all numbered. Fear ye not therefore, ye are of more value than many sparrows."
+   },
+   "openingPrayer": "Lord, open my eyes to Your glory, and to how much You care for me. Amen.",
+   "reflection": [
+    "Psalm 8 begins and ends with the same line: “O Lord our Lord, how excellent is thy name in all the earth!” (Psalm 8:1). Everything in between sits inside that praise, like a picture inside a frame.",
+    "David looks up at the night sky. “When I consider thy heavens, the work of thy fingers, the moon and the stars, which thou hast ordained” (verse 3). He doesn’t say the work of God’s arms or His back. The stars are finger-work to God. That’s how great He is.",
+    "Then the question that has stopped people in their tracks for three thousand years: “What is man, that thou art mindful of him? and the son of man, that thou visitest him?” (verse 4). Next to the galaxies, we feel small. And we are. But the wonder of the psalm is not that we’re small. It’s that the God of the stars remembers us anyway.",
+    "More than remembering, He honors us. “For thou hast made him a little lower than the angels, and hast crowned him with glory and honour” (verse 5). Every person you meet today carries that crown, even when it’s hard to see.",
+    "Jesus brought the same truth down to the smallest detail. “But the very hairs of your head are all numbered. Fear ye not therefore, ye are of more value than many sparrows” (Matthew 10:30–31). The God who names the stars also counts what you’ve never bothered to count.",
+    "If you feel overlooked, Psalm 8 is for you. Go outside tonight if you can. Look up. Then remember: the One who made all of that is mindful of you."
+   ],
+   "question": "Where do you feel small or forgotten right now? What changes when you remember that God is mindful of you?",
+   "turn": "Turn from feeling forgotten to wondering at the God who remembers you.",
+   "todo": "Step outside tonight and look at the sky for two minutes. Then read Psalm 8 out loud.",
+   "prayer": "O Lord, our Lord, how excellent is Your name in all the earth. I’m amazed that You’re mindful of me. Thank You for numbering every hair on my head. Help me see Your crown of glory on every person I meet today. In Jesus’ name, Amen."
+  },
+  {
+   "day": 3,
+   "title": "How Long?",
+   "theme": "Honest prayer in the waiting",
+   "reading": {
+    "label": "Psalm 13:1–6",
+    "book": 19,
+    "chapter": 13,
+    "from": 1,
+    "to": 6
+   },
+   "keyVerse": {
+    "ref": "Psalm 13:5",
+    "text": "But I have trusted in thy mercy; my heart shall rejoice in thy salvation."
+   },
+   "jesus": {
+    "ref": "Matthew 11:28",
+    "text": "Come unto me, all ye that labour and are heavy laden, and I will give you rest."
+   },
+   "openingPrayer": "Lord, You know how I really feel. Hear my honest prayer today. Amen.",
+   "reflection": [
+    "Some prayers are polished. Psalm 13 isn’t. David asks the same question four times: “How long wilt thou forget me, O Lord? for ever? how long wilt thou hide thy face from me?” (Psalm 13:1).",
+    "It’s startling that this is in the Bible. God gave us words for our worst days, not just our best ones. If you’ve ever felt forgotten by God, you’re not the first, and you’re not faithless for feeling it. David was a man after God’s own heart, and he prayed this way.",
+    "Notice where the honesty goes. David doesn’t complain about God to others. He takes his complaint to God. “Consider and hear me, O Lord my God” (verse 3). Lament is still prayer. It’s faith that refuses to stop talking to God, even when God seems silent.",
+    "Then, with no change in circumstances, the psalm turns. “But I have trusted in thy mercy; my heart shall rejoice in thy salvation” (verse 5). Nothing outside has changed yet. What changed is where David put his weight.",
+    "Jesus invites the same honest coming. “Come unto me, all ye that labour and are heavy laden, and I will give you rest” (Matthew 11:28). He doesn’t ask you to clean up your feelings first. He asks you to come.",
+    "The psalm ends with a song: “I will sing unto the Lord, because he hath dealt bountifully with me” (verse 6). Sometimes we sing because things are good. Sometimes we sing because we remember that He has been good before, and He will be again."
+   ],
+   "question": "What ‘how long’ question are you carrying right now? Have you said it honestly to God, or only to yourself?",
+   "turn": "Turn from silent frustration to honest prayer that ends in trust.",
+   "todo": "Write your own ‘How long’ prayer in four lines. Then finish it with Psalm 13:5, word for word.",
+   "prayer": "Lord, You know how long I’ve been waiting. I won’t pretend it doesn’t hurt. But I have trusted in Your mercy, and I choose to trust it today. Give me rest as I come to You. In Jesus’ name, Amen."
+  },
+  {
+   "day": 4,
+   "title": "Fullness of Joy",
+   "theme": "Finding our portion in God",
+   "reading": {
+    "label": "Psalm 16:1–11",
+    "book": 19,
+    "chapter": 16,
+    "from": 1,
+    "to": 11
+   },
+   "keyVerse": {
+    "ref": "Psalm 16:11",
+    "text": "Thou wilt shew me the path of life: in thy presence is fulness of joy; at thy right hand there are pleasures for evermore."
+   },
+   "jesus": {
+    "ref": "John 15:11",
+    "text": "These things have I spoken unto you, that my joy might remain in you, and that your joy might be full."
+   },
+   "openingPrayer": "Lord, be my portion today. Show me the path of life. Amen.",
+   "reflection": [
+    "Psalm 16 is a song of contentment. “The Lord is the portion of mine inheritance and of my cup: thou maintainest my lot” (Psalm 16:5). A portion is your share, what’s been given to you. David says his share is God Himself.",
+    "That’s a radical thing to say. Most of us measure our lot by what we have: the house, the job, the bank balance, the people around us. David measures his by Whom he has. “The lines are fallen unto me in pleasant places; yea, I have a goodly heritage” (verse 6).",
+    "He also knows where joy goes wrong. “Their sorrows shall be multiplied that hasten after another god” (verse 4). Every substitute we chase in place of God ends up multiplying sorrow, not joy.",
+    "Peace comes from keeping God close. “I have set the Lord always before me: because he is at my right hand, I shall not be moved” (verse 8). Always before me. That’s a habit, a turning of attention, again and again through the day.",
+    "The psalm ends with one of the most beautiful lines in Scripture: “Thou wilt shew me the path of life: in thy presence is fulness of joy; at thy right hand there are pleasures for evermore” (verse 11). Fullness, not a sample. Pleasures forevermore, not for a weekend.",
+    "Jesus wants that joy for you. “These things have I spoken unto you, that my joy might remain in you, and that your joy might be full” (John 15:11). The joy you’re looking for isn’t found on the far side of getting what you want. It’s found in His presence, right now."
+   ],
+   "question": "What have you been treating as your ‘portion,’ the thing that makes life feel secure? What would it mean to say, ‘The Lord is my portion’?",
+   "turn": "Turn from chasing joy in other things to finding fullness of joy in His presence.",
+   "todo": "Set three reminders on your phone today. Each time one goes off, pause and say, ‘I have set the Lord always before me.’",
+   "prayer": "Father, You are my portion and my cup. Forgive me for hastening after other things to fill me. Set Yourself before me all day long, and fill me with the joy of Your presence. In Jesus’ name, Amen."
+  },
+  {
+   "day": 5,
+   "title": "The Heavens Declare",
+   "theme": "God speaks in creation and in His word",
+   "reading": {
+    "label": "Psalm 19:1–14",
+    "book": 19,
+    "chapter": 19,
+    "from": 1,
+    "to": 14
+   },
+   "keyVerse": {
+    "ref": "Psalm 19:14",
+    "text": "Let the words of my mouth, and the meditation of my heart, be acceptable in thy sight, O Lord, my strength, and my redeemer."
+   },
+   "jesus": {
+    "ref": "Matthew 4:4",
+    "text": "Man shall not live by bread alone, but by every word that proceedeth out of the mouth of God."
+   },
+   "openingPrayer": "Lord, speak to me today, through Your world and through Your word. Amen.",
+   "reflection": [
+    "C. S. Lewis called Psalm 19 the greatest poem in the Psalter. It begins with the sky: “The heavens declare the glory of God; and the firmament sheweth his handywork” (Psalm 19:1). Every sunrise is a sermon without words.",
+    "“Day unto day uttereth speech, and night unto night sheweth knowledge” (verse 2). Creation never stops talking about its Maker. But creation can only say so much. It tells us God is powerful and glorious. It can’t tell us how to know Him.",
+    "So the psalm turns from the sun to the Scriptures. “The law of the Lord is perfect, converting the soul” (verse 7). The sky shows God’s glory. The word shows God’s heart, and changes ours.",
+    "David piles up the gifts of God’s word: it makes wise the simple, rejoices the heart, enlightens the eyes. Then he values it: “More to be desired are they than gold, yea, than much fine gold: sweeter also than honey and the honeycomb” (verse 10). Would you describe your Bible reading that way? Sometimes we need to ask God for an appetite.",
+    "Jesus lived on that word. When He was tempted in the wilderness, He answered, “Man shall not live by bread alone, but by every word that proceedeth out of the mouth of God” (Matthew 4:4). Scripture wasn’t an accessory to His life. It was His food.",
+    "The psalm ends in a prayer many of us know by heart: “Let the words of my mouth, and the meditation of my heart, be acceptable in thy sight, O Lord, my strength, and my redeemer” (verse 14). The God who speaks in sky and Scripture wants to shape what we speak too."
+   ],
+   "question": "When did creation last stop you in wonder? How hungry are you for God’s word right now, honestly?",
+   "turn": "Turn from hurried reading to treasuring God’s word like gold and honey.",
+   "todo": "Pray Psalm 19:14 before you speak in your first conversation today, and again before bed.",
+   "prayer": "Lord, the heavens declare Your glory, and Your word converts my soul. Give me a hunger for it sweeter than honey. Let the words of my mouth and the meditation of my heart be acceptable in Your sight, O Lord, my strength, and my redeemer. In Jesus’ name, Amen."
+  },
+  {
+   "day": 6,
+   "title": "The Lord Is My Shepherd",
+   "theme": "Led, fed and kept by the Good Shepherd",
+   "reading": {
+    "label": "Psalm 23:1–6",
+    "book": 19,
+    "chapter": 23,
+    "from": 1,
+    "to": 6
+   },
+   "keyVerse": {
+    "ref": "Psalm 23:1",
+    "text": "The Lord is my shepherd; I shall not want."
+   },
+   "jesus": {
+    "ref": "John 10:11",
+    "text": "I am the good shepherd: the good shepherd giveth his life for the sheep."
+   },
+   "openingPrayer": "Good Shepherd, lead me today. I want to follow Your voice. Amen.",
+   "reflection": [
+    "Psalm 23 may be the most loved words ever written. We read it at funerals and hospital beds. But it was written for ordinary Tuesdays too. “The Lord is my shepherd; I shall not want” (Psalm 23:1).",
+    "Look at that little word “my.” Not a shepherd, or the shepherd of other people. My shepherd. David, a shepherd himself, knew exactly what that meant: provision, guidance, protection, and someone who would not abandon the flock.",
+    "The Shepherd leads to rest. “He maketh me to lie down in green pastures: he leadeth me beside the still waters. He restoreth my soul” (verses 2–3). Sometimes He has to make us lie down. Rest isn’t laziness for the sheep. It’s trust.",
+    "Then the valley. “Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me” (verse 4). Notice the change: David stops talking about God and starts talking to Him. In the valley, the Shepherd isn’t a topic. He’s a presence.",
+    "Jesus claimed this psalm as His own. “I am the good shepherd: the good shepherd giveth his life for the sheep” (John 10:11). David’s shepherd protected the sheep from danger. Jesus took the danger on Himself.",
+    "And the ending is home. “Surely goodness and mercy shall follow me all the days of my life: and I will dwell in the house of the Lord for ever” (verse 6). Goodness and mercy aren’t just ahead of you. They’re following you, every day, all the way home."
+   ],
+   "question": "Which line of Psalm 23 do you need most today: rest, restoring, the valley, or goodness and mercy following you? Why that one?",
+   "turn": "Turn from fending for yourself to following your Shepherd.",
+   "todo": "Read Psalm 23 slowly, replacing ‘my’ and ‘me’ with your own name. Then pray it back to God.",
+   "prayer": "Lord, You are my Shepherd, and I shall not want. Lead me beside still waters and restore my soul. When I walk through the valley, let me know You’re with me. Thank You for laying down Your life for me. In Jesus’ name, Amen."
+  },
+  {
+   "day": 7,
+   "title": "Whom Shall I Fear?",
+   "theme": "Courage that comes from seeking God’s face",
+   "reading": {
+    "label": "Psalm 27:1–14",
+    "book": 19,
+    "chapter": 27,
+    "from": 1,
+    "to": 14
+   },
+   "keyVerse": {
+    "ref": "Psalm 27:1",
+    "text": "The Lord is my light and my salvation; whom shall I fear? the Lord is the strength of my life; of whom shall I be afraid?"
+   },
+   "jesus": {
+    "ref": "John 8:12",
+    "text": "I am the light of the world: he that followeth me shall not walk in darkness, but shall have the light of life."
+   },
+   "openingPrayer": "Lord, You are my light. Drive out my fear today. Amen.",
+   "reflection": [
+    "Psalm 27 opens with two bold questions: “The Lord is my light and my salvation; whom shall I fear? the Lord is the strength of my life; of whom shall I be afraid?” (Psalm 27:1). They’re not really questions. They’re declarations of confidence.",
+    "David isn’t naive. He mentions enemies, armies and war. Fear has real reasons. But fear shrinks when it’s measured against the size of God. When the Lord is your light, darkness loses its hold.",
+    "Then the heart of the psalm: “One thing have I desired of the Lord, that will I seek after; that I may dwell in the house of the Lord all the days of my life, to behold the beauty of the Lord” (verse 4). One thing. Not a long list. In a fearful season, David narrowed his desires down to God Himself.",
+    "God answered with an invitation. “When thou saidst, Seek ye my face; my heart said unto thee, Thy face, Lord, will I seek” (verse 8). Courage grows in the presence of the One we seek.",
+    "Jesus is that light in person. “I am the light of the world: he that followeth me shall not walk in darkness, but shall have the light of life” (John 8:12). You don’t have to generate your own courage. You follow the Light.",
+    "And the psalm ends with patient strength: “Wait on the Lord: be of good courage, and he shall strengthen thine heart: wait, I say, on the Lord” (verse 14). Courage, it turns out, often looks like waiting well."
+   ],
+   "question": "What fear is loudest in your life right now? What would it look like to narrow your desire to ‘one thing’ this week?",
+   "turn": "Turn from fear’s many voices to seeking the one thing: God’s face.",
+   "todo": "Write Psalm 27:1 on a card and put it where you’ll see it when you’re most anxious.",
+   "prayer": "Lord, You are my light and my salvation. Whom shall I fear? Teach me to seek Your face as the one thing I desire. Strengthen my heart while I wait on You. In Jesus’ name, Amen."
+  },
+  {
+   "day": 8,
+   "title": "Joy Cometh in the Morning",
+   "theme": "From mourning to dancing",
+   "reading": {
+    "label": "Psalm 30:1–12",
+    "book": 19,
+    "chapter": 30,
+    "from": 1,
+    "to": 12
+   },
+   "keyVerse": {
+    "ref": "Psalm 30:5",
+    "text": "For his anger endureth but a moment; in his favour is life: weeping may endure for a night, but joy cometh in the morning."
+   },
+   "jesus": {
+    "ref": "John 16:22",
+    "text": "And ye now therefore have sorrow: but I will see you again, and your heart shall rejoice, and your joy no man taketh from you."
+   },
+   "openingPrayer": "Lord, meet me in whatever night I’m in, and bring the morning. Amen.",
+   "reflection": [
+    "Psalm 30 is a song from the other side of trouble. David had been close to death, and God lifted him up. “O Lord my God, I cried unto thee, and thou hast healed me” (Psalm 30:2).",
+    "In the middle comes a verse many people cling to in hard seasons: “weeping may endure for a night, but joy cometh in the morning” (verse 5). Notice that the psalm doesn’t deny the night. Weeping is real, and it may stay a while. But it’s a guest, not a resident.",
+    "David also admits how he’d drifted when things were easy. “And in my prosperity I said, I shall never be moved” (verse 6). Comfortable seasons can make us forget how much we depend on God. Sometimes the hard times are where we remember.",
+    "Then the great reversal: “Thou hast turned for me my mourning into dancing: thou hast put off my sackcloth, and girded me with gladness” (verse 11). God doesn’t just stop the sorrow. He replaces it with joy.",
+    "Jesus promised the same morning to His disciples on the night before the cross. “And ye now therefore have sorrow: but I will see you again, and your heart shall rejoice, and your joy no man taketh from you” (John 16:22). The resurrection is the great morning, and every other morning borrows its light.",
+    "If you’re in the night right now, this psalm doesn’t ask you to pretend it’s morning. It asks you to believe morning is coming. And if you’re in the morning, it asks you to say thank you, out loud."
+   ],
+   "question": "Are you in a night season or a morning season right now? What would it mean to trust God in the one you’re in?",
+   "turn": "Turn from despair in the night to hope that morning is coming.",
+   "todo": "Write down one time God turned your mourning into dancing. Thank Him for it by name today.",
+   "prayer": "Lord, You have healed me before, and You will again. Hold me through the night, and bring the morning in Your time. Turn my mourning into dancing, so I can give thanks to You forever. In Jesus’ name, Amen."
+  },
+  {
+   "day": 9,
+   "title": "The Relief of Confession",
+   "theme": "Coming clean before God",
+   "reading": {
+    "label": "Psalm 32:1–11",
+    "book": 19,
+    "chapter": 32,
+    "from": 1,
+    "to": 11
+   },
+   "keyVerse": {
+    "ref": "Psalm 32:5",
+    "text": "I acknowledge my sin unto thee, and mine iniquity have I not hid. I said, I will confess my transgressions unto the Lord; and thou forgavest the iniquity of my sin."
+   },
+   "jesus": {
+    "ref": "Luke 15:7",
+    "text": "I say unto you, that likewise joy shall be in heaven over one sinner that repenteth, more than over ninety and nine just persons, which need no repentance."
+   },
+   "openingPrayer": "Lord, search me today, and lead me to honest confession. Amen.",
+   "reflection": [
+    "Psalm 32 opens with a word of happiness: “Blessed is he whose transgression is forgiven, whose sin is covered” (Psalm 32:1). This is the joy of someone who has been carrying a heavy secret and has finally set it down.",
+    "David describes what hiding sin felt like. “When I kept silence, my bones waxed old through my roaring all the day long” (verse 3). Unconfessed sin doesn’t stay quiet. It shows up in our bodies, our sleep, our tempers and our prayers.",
+    "Then the turn. “I acknowledge my sin unto thee, and mine iniquity have I not hid. I said, I will confess my transgressions unto the Lord; and thou forgavest the iniquity of my sin” (verse 5). Notice how quickly forgiveness comes. David says, ‘I will confess,’ and God is already forgiving.",
+    "Confession isn’t informing God of something He didn’t know. It’s agreeing with Him about what He already sees, and letting Him carry it. That’s why it brings such relief.",
+    "Jesus told us how heaven responds. “I say unto you, that likewise joy shall be in heaven over one sinner that repenteth” (Luke 15:7). Your confession doesn’t make God frown. It makes heaven rejoice.",
+    "Afterward, God promises guidance: “I will instruct thee and teach thee in the way which thou shalt go: I will guide thee with mine eye” (verse 8). A forgiven heart is a teachable heart. Once we stop hiding, we can finally be led."
+   ],
+   "question": "Is there something you’ve been keeping silent about before God? What has that silence been costing you?",
+   "turn": "Turn from hiding your sin to confessing it and receiving God’s forgiveness.",
+   "todo": "Find a quiet moment and name one specific sin to God, out loud. Then read Psalm 32:1 and thank Him that it’s covered.",
+   "prayer": "Father, I don’t want to keep silent anymore. I acknowledge my sin to You, and I don’t hide it. Thank You for forgiving the iniquity of my sin. Guide me with Your eye, and keep my heart honest before You. In Jesus’ name, Amen."
+  },
+  {
+   "day": 10,
+   "title": "Taste and See",
+   "theme": "God’s goodness in hard places",
+   "reading": {
+    "label": "Psalm 34:1–10",
+    "book": 19,
+    "chapter": 34,
+    "from": 1,
+    "to": 10
+   },
+   "keyVerse": {
+    "ref": "Psalm 34:8",
+    "text": "O taste and see that the Lord is good: blessed is the man that trusteth in him."
+   },
+   "jesus": {
+    "ref": "John 6:35",
+    "text": "I am the bread of life: he that cometh to me shall never hunger; and he that believeth on me shall never thirst."
+   },
+   "openingPrayer": "Lord, let me taste Your goodness today, right where I am. Amen.",
+   "reflection": [
+    "Psalm 34 was written at one of the lowest points in David’s life. He was on the run, pretending to be insane to escape a foreign king. And yet the psalm begins, “I will bless the Lord at all times: his praise shall continually be in my mouth” (Psalm 34:1).",
+    "At all times. Not only when things go well. David had learned that praise isn’t a reaction to good circumstances. It’s a response to a good God.",
+    "He tells his story simply. “I sought the Lord, and he heard me, and delivered me from all my fears” (verse 4). Not just from his enemies. From his fears. Sometimes God changes our situation. Sometimes He changes what’s happening inside us first.",
+    "Then the invitation: “O taste and see that the Lord is good: blessed is the man that trusteth in him” (verse 8). You can’t taste for someone else. You can describe a meal all day, but you only know it’s good when you eat it. Faith works the same way. You discover God’s goodness by trusting Him.",
+    "Jesus offered Himself as that food. “I am the bread of life: he that cometh to me shall never hunger; and he that believeth on me shall never thirst” (John 6:35). The goodness David tasted in a cave is the goodness we receive in Christ.",
+    "And the promise to the hungry: “they that seek the Lord shall not want any good thing” (verse 10). Not every thing. Every good thing. God knows the difference, even when we don’t."
+   ],
+   "question": "Where do you need to ‘taste and see’ God’s goodness this week, not just believe it in theory?",
+   "turn": "Turn from praising God only in good times to blessing Him at all times.",
+   "todo": "Make a list of five specific ways you have tasted God’s goodness this past month. Read it aloud as a prayer of thanks.",
+   "prayer": "Lord, I will bless You at all times. Deliver me from my fears. Let me taste and see that You are good, and feed me with the Bread of life, so I never hunger for lesser things. In Jesus’ name, Amen."
+  },
+  {
+   "day": 11,
+   "title": "Fret Not",
+   "theme": "Trusting God when the wicked seem to win",
+   "reading": {
+    "label": "Psalm 37:1–11",
+    "book": 19,
+    "chapter": 37,
+    "from": 1,
+    "to": 11
+   },
+   "keyVerse": {
+    "ref": "Psalm 37:4",
+    "text": "Delight thyself also in the Lord: and he shall give thee the desires of thine heart."
+   },
+   "jesus": {
+    "ref": "Matthew 6:33",
+    "text": "But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you."
+   },
+   "openingPrayer": "Lord, quiet my fretting heart, and teach me to delight in You. Amen.",
+   "reflection": [
+    "Psalm 37 begins with a command we need more than ever: “Fret not thyself because of evildoers, neither be thou envious against the workers of iniquity” (Psalm 37:1). To fret is to stew, to replay, to let anger simmer until it eats at us.",
+    "We fret about the news, about people who cheat and seem to get ahead, about injustice we can’t fix. David says the wicked “shall soon be cut down like the grass, and wither as the green herb” (verse 2). What looks permanent today is grass tomorrow.",
+    "Instead of fretting, the psalm gives us four verbs. Trust: “Trust in the Lord, and do good” (verse 3). Delight: “Delight thyself also in the Lord” (verse 4). Commit: “Commit thy way unto the Lord” (verse 5). Rest: “Rest in the Lord, and wait patiently for him” (verse 7).",
+    "The promise in verse 4 is often misunderstood. “Delight thyself also in the Lord: and he shall give thee the desires of thine heart.” It isn’t a trick for getting what we want. When God is our delight, our desires begin to change. He gives us the desires, and then He fulfills them.",
+    "Jesus said the same thing in His own words. “But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you” (Matthew 6:33). Put God first, and the rest finds its place.",
+    "And the psalm ends with a promise Jesus repeated in the Beatitudes: “But the meek shall inherit the earth; and shall delight themselves in the abundance of peace” (verse 11). Fretting never inherited anything. Trust does."
+   ],
+   "question": "What have you been fretting about lately? Which of the four verbs, trust, delight, commit or rest, do you need most?",
+   "turn": "Turn from fretting over what you can’t control to delighting in the Lord.",
+   "todo": "Each time you catch yourself fretting today, say, ‘Fret not,’ and name one reason to delight in God.",
+   "prayer": "Lord, I confess I’ve been fretting. I commit my way to You. Teach me to trust You and do good, to rest and wait patiently, and to delight in You above all. In Jesus’ name, Amen."
+  },
+  {
+   "day": 12,
+   "title": "Out of the Pit",
+   "theme": "God hears the patient cry",
+   "reading": {
+    "label": "Psalm 40:1–10",
+    "book": 19,
+    "chapter": 40,
+    "from": 1,
+    "to": 10
+   },
+   "keyVerse": {
+    "ref": "Psalm 40:1",
+    "text": "I waited patiently for the Lord; and he inclined unto me, and heard my cry."
+   },
+   "jesus": {
+    "ref": "Matthew 7:7",
+    "text": "Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you."
+   },
+   "openingPrayer": "Lord, hear my cry today, and set my feet on the rock. Amen.",
+   "reflection": [
+    "Psalm 40 begins with waiting. “I waited patiently for the Lord; and he inclined unto me, and heard my cry” (Psalm 40:1). The word ‘inclined’ is tender. It pictures God bending down, leaning toward someone to listen.",
+    "David describes where he’d been. “He brought me up also out of an horrible pit, out of the miry clay, and set my feet upon a rock, and established my goings” (verse 2). A pit with miry clay is a place where the harder you struggle, the deeper you sink. Some situations can’t be climbed out of. They have to be lifted out of.",
+    "Then God gives something unexpected: “And he hath put a new song in my mouth, even praise unto our God: many shall see it, and fear, and shall trust in the Lord” (verse 3). Your rescue isn’t only for you. Others will see what God has done and find hope for their own pit.",
+    "David also learned what God really wants. Not just religious activity, but a willing heart. “I delight to do thy will, O my God: yea, thy law is within my heart” (verse 8).",
+    "Jesus invites us to keep crying out. “Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you” (Matthew 7:7). Patient waiting isn’t passive. It keeps asking, seeking and knocking until the door opens.",
+    "If you’re in the pit right now, wait for the One who bends down. And if you’ve been lifted out, sing the new song. Somebody needs to hear it."
+   ],
+   "question": "Is there a ‘pit’ in your life where struggling harder only makes it worse? What would patient waiting on God look like there?",
+   "turn": "Turn from struggling alone in the pit to waiting on the God who lifts you out.",
+   "todo": "Tell one person today about a time God lifted you out of a hard place. Let your new song be heard.",
+   "prayer": "Lord, I wait patiently for You. Incline Your ear to me and hear my cry. Lift me out of the miry clay and set my feet on the rock. Put a new song in my mouth, so that others may trust You too. In Jesus’ name, Amen."
+  },
+  {
+   "day": 13,
+   "title": "As the Hart Panteth",
+   "theme": "Thirst for God in seasons of sorrow",
+   "reading": {
+    "label": "Psalm 42:1–11",
+    "book": 19,
+    "chapter": 42,
+    "from": 1,
+    "to": 11
+   },
+   "keyVerse": {
+    "ref": "Psalm 42:11",
+    "text": "Why art thou cast down, O my soul? and why art thou disquieted within me? hope thou in God: for I shall yet praise him, who is the health of my countenance, and my God."
+   },
+   "jesus": {
+    "ref": "John 7:37",
+    "text": "If any man thirst, let him come unto me, and drink."
+   },
+   "openingPrayer": "Lord, I’m thirsty for You. Meet me in my dry places today. Amen.",
+   "reflection": [
+    "Psalm 42 opens with an image of desperate longing. “As the hart panteth after the water brooks, so panteth my soul after thee, O God” (Psalm 42:1). A deer in a dry land isn’t mildly interested in water. It needs it to live.",
+    "The psalmist is far from the temple and full of sorrow. “My tears have been my meat day and night, while they continually say unto me, Where is thy God?” (verse 3). Some seasons feel like that. Tears for breakfast, and a nagging voice asking where God has gone.",
+    "But something remarkable happens. He starts talking to himself. “Why art thou cast down, O my soul? and why art thou disquieted within me? hope thou in God” (verse 5). Instead of listening to his feelings, he preaches to them.",
+    "That’s a skill every believer needs. Feelings are real, but they aren’t always true. Sometimes you have to say to your own heart, ‘Hope in God. I will yet praise Him.’ The refrain repeats in verse 11 because we often need to say it more than once.",
+    "Jesus stood up at a feast and called out to thirsty people like us: “If any man thirst, let him come unto me, and drink” (John 7:37). The longing of Psalm 42 finds its answer in Him. He is the water brook.",
+    "Spiritual dryness isn’t the end of faith. Thirst is actually a sign that you were made for God. Don’t ignore it, and don’t fill it with something else. Bring it to Him."
+   ],
+   "question": "Where does your soul feel dry right now? What would it sound like to ‘preach’ hope to your own heart?",
+   "turn": "Turn from listening to your downcast soul to speaking hope to it.",
+   "todo": "Write Psalm 42:11 on a card. Read it aloud to yourself, as if you’re talking to your own heart, three times today.",
+   "prayer": "Lord, my soul thirsts for You like a deer for water. When I’m cast down, help me hope in You. I come to Jesus to drink. Fill my dry places, and I will yet praise You. In Jesus’ name, Amen."
+  },
+  {
+   "day": 14,
+   "title": "Be Still",
+   "theme": "God our refuge when the world shakes",
+   "reading": {
+    "label": "Psalm 46:1–11",
+    "book": 19,
+    "chapter": 46,
+    "from": 1,
+    "to": 11
+   },
+   "keyVerse": {
+    "ref": "Psalm 46:10",
+    "text": "Be still, and know that I am God: I will be exalted among the heathen, I will be exalted in the earth."
+   },
+   "jesus": {
+    "ref": "John 16:33",
+    "text": "These things I have spoken unto you, that in me ye might have peace. In the world ye shall have tribulation: but be of good cheer; I have overcome the world."
+   },
+   "openingPrayer": "Lord, quiet me today. Help me be still and know You. Amen.",
+   "reflection": [
+    "Psalm 46 is a song for shaking times. “God is our refuge and strength, a very present help in trouble” (Psalm 46:1). Not a distant help, or a help eventually. A very present help, right here, right now.",
+    "Then the psalm imagines the worst. Mountains sliding into the sea. Waters roaring. Nations raging. “Therefore will not we fear, though the earth be removed, and though the mountains be carried into the midst of the sea” (verse 2). The psalm doesn’t say nothing bad will happen. It says we don’t have to fear when it does.",
+    "In the middle of the chaos, there’s a quiet river: “There is a river, the streams whereof shall make glad the city of God” (verse 4). While the world roars, God’s people have a source of gladness that doesn’t dry up.",
+    "Then God Himself speaks: “Be still, and know that I am God” (verse 10). The words ‘be still’ can mean ‘let go’ or ‘stop striving.’ It’s what you’d say to someone thrashing in the water: stop fighting, and let Me hold you.",
+    "Jesus gave the same peace to His disciples before the cross. “These things I have spoken unto you, that in me ye might have peace. In the world ye shall have tribulation: but be of good cheer; I have overcome the world” (John 16:33).",
+    "The psalm ends with a refrain worth memorizing: “The Lord of hosts is with us; the God of Jacob is our refuge” (verse 11). The Lord of armies is with us. The God who stayed faithful to a flawed man like Jacob will stay faithful to you."
+   ],
+   "question": "What in your world feels like it’s shaking right now? What would it mean to stop striving and be still before God?",
+   "turn": "Turn from striving in the storm to being still and knowing that He is God.",
+   "todo": "Set a timer for five minutes. Sit in silence, breathing slowly, and repeat, ‘Be still, and know that I am God.’",
+   "prayer": "Lord, You are my refuge and strength, a very present help in trouble. When everything shakes, help me let go and be still. Remind me that You are God and You are with me. In Jesus’ name, Amen."
+  },
+  {
+   "day": 15,
+   "title": "A Clean Heart",
+   "theme": "Repentance and restoration",
+   "reading": {
+    "label": "Psalm 51:1–12",
+    "book": 19,
+    "chapter": 51,
+    "from": 1,
+    "to": 12
+   },
+   "keyVerse": {
+    "ref": "Psalm 51:10",
+    "text": "Create in me a clean heart, O God; and renew a right spirit within me."
+   },
+   "jesus": {
+    "ref": "Luke 5:32",
+    "text": "I came not to call the righteous, but sinners to repentance."
+   },
+   "openingPrayer": "Lord, have mercy on me. Create in me a clean heart today. Amen.",
+   "reflection": [
+    "Psalm 51 is the prayer of a man who had fallen badly. David had committed adultery and arranged a murder to cover it. When the prophet Nathan confronted him, this is what he prayed.",
+    "He begins not with excuses but with mercy. “Have mercy upon me, O God, according to thy lovingkindness: according unto the multitude of thy tender mercies blot out my transgressions” (Psalm 51:1). David doesn’t appeal to his track record. He appeals to God’s character.",
+    "He takes full ownership. “For I acknowledge my transgressions: and my sin is ever before me” (verse 3). No blaming Bathsheba, no blaming circumstances. Real repentance stops making excuses.",
+    "Then he asks for something only God can do: “Create in me a clean heart, O God; and renew a right spirit within me” (verse 10). The word ‘create’ is the same kind of word used in Genesis 1. David knows he can’t fix his own heart. He needs a new creation.",
+    "Jesus came for people exactly like David. “I came not to call the righteous, but sinners to repentance” (Luke 5:32). If you feel too far gone, you’re the very person He came for.",
+    "Finally, David asks for joy. “Restore unto me the joy of thy salvation; and uphold me with thy free spirit” (verse 12). Forgiveness isn’t just a cleared record. It’s restored joy. God doesn’t want you merely tolerated. He wants you glad again."
+   ],
+   "question": "Is there a place in your life where you’ve been making excuses instead of owning your sin? What would it look like to pray Psalm 51 honestly?",
+   "turn": "Turn from excuses to honest repentance and restored joy.",
+   "todo": "Pray Psalm 51:10–12 slowly, word by word, as your own prayer. Then write down one change you’ll make today.",
+   "prayer": "Have mercy on me, O God, according to Your lovingkindness. I acknowledge my sin. Create in me a clean heart, and renew a right spirit within me. Restore to me the joy of Your salvation. In Jesus’ name, Amen."
+  },
+  {
+   "day": 16,
+   "title": "My Soul Waiteth",
+   "theme": "Resting on the Rock alone",
+   "reading": {
+    "label": "Psalm 62:1–12",
+    "book": 19,
+    "chapter": 62,
+    "from": 1,
+    "to": 12
+   },
+   "keyVerse": {
+    "ref": "Psalm 62:8",
+    "text": "Trust in him at all times; ye people, pour out your heart before him: God is a refuge for us."
+   },
+   "jesus": {
+    "ref": "Matthew 7:24",
+    "text": "Therefore whosoever heareth these sayings of mine, and doeth them, I will liken him unto a wise man, which built his house upon a rock."
+   },
+   "openingPrayer": "Lord, quiet my soul to wait on You alone. Amen.",
+   "reflection": [
+    "Psalm 62 is a song of quiet trust. “Truly my soul waiteth upon God: from him cometh my salvation” (Psalm 62:1). The Hebrew word behind ‘waiteth’ suggests silence. David’s soul has gone quiet before God.",
+    "He repeats one word over and over: ‘only.’ “He only is my rock and my salvation; he is my defence; I shall not be greatly moved” (verse 2). Not God plus my savings. Not God plus my reputation. God only.",
+    "David is surrounded by people who “delight in lies: they bless with their mouth, but they curse inwardly” (verse 4). Betrayal and pressure are real. But he keeps returning to the same rock.",
+    "Then he turns to us: “Trust in him at all times; ye people, pour out your heart before him: God is a refuge for us” (verse 8). Waiting quietly on God doesn’t mean stuffing your feelings. It means pouring them out to Him, then resting in Him.",
+    "Jesus told a story about building on that rock. “Therefore whosoever heareth these sayings of mine, and doeth them, I will liken him unto a wise man, which built his house upon a rock” (Matthew 7:24). The storms hit both houses. Only one stood.",
+    "Near the end, David warns against trusting money: “if riches increase, set not your heart upon them” (verse 10). Riches can help, but they can’t hold your weight. Only the Rock can."
+   ],
+   "question": "What ‘plus’ have you been leaning on besides God, such as money, approval or control? What would trusting Him ‘only’ look like?",
+   "turn": "Turn from leaning on many supports to resting on the Rock alone.",
+   "todo": "Take ten minutes to ‘pour out your heart’ to God on paper. Then close with Psalm 62:1–2.",
+   "prayer": "Lord, my soul waits for You alone. You only are my rock and my salvation. I pour out my heart before You. Help me build my life on Your words, so I shall not be greatly moved. In Jesus’ name, Amen."
+  },
+  {
+   "day": 17,
+   "title": "Early Will I Seek Thee",
+   "theme": "Longing for God in a dry land",
+   "reading": {
+    "label": "Psalm 63:1–8",
+    "book": 19,
+    "chapter": 63,
+    "from": 1,
+    "to": 8
+   },
+   "keyVerse": {
+    "ref": "Psalm 63:1",
+    "text": "O God, thou art my God; early will I seek thee: my soul thirsteth for thee, my flesh longeth for thee in a dry and thirsty land, where no water is."
+   },
+   "jesus": {
+    "ref": "Matthew 5:6",
+    "text": "Blessed are they which do hunger and thirst after righteousness: for they shall be filled."
+   },
+   "openingPrayer": "Lord, I seek You early today. Satisfy my soul. Amen.",
+   "reflection": [
+    "David wrote Psalm 63 in the wilderness of Judah, likely on the run. And yet his first concern isn’t safety or comfort. It’s God. “O God, thou art my God; early will I seek thee: my soul thirsteth for thee, my flesh longeth for thee in a dry and thirsty land, where no water is” (Psalm 63:1).",
+    "‘Early’ can mean the first hours of the morning, and it can mean first in priority. Both are worth practicing. Before the phone, before the news, before the to-do list, seek Him.",
+    "David remembers better days in God’s presence: “To see thy power and thy glory, so as I have seen thee in the sanctuary” (verse 2). Memories of God’s faithfulness feed hope in dry places.",
+    "Then a line that’s stunning when you think of the wilderness around him: “Because thy lovingkindness is better than life, my lips shall praise thee” (verse 3). Better than life. Better than safety, food or comfort. God’s steadfast love is the best thing there is.",
+    "Jesus blessed this kind of hunger. “Blessed are they which do hunger and thirst after righteousness: for they shall be filled” (Matthew 5:6). Your longing for God isn’t a sign that something is wrong. It’s a sign that God is drawing you.",
+    "And the psalm ends in closeness: “My soul followeth hard after thee: thy right hand upholdeth me” (verse 8). While we follow hard after Him, He is the one holding us up."
+   ],
+   "question": "What do you reach for first in the morning? What would it look like to seek God ‘early’ this week?",
+   "turn": "Turn from reaching for everything else first to seeking God early.",
+   "todo": "Tomorrow morning, before you look at your phone, read Psalm 63:1–3 and pray it as your first words of the day.",
+   "prayer": "O God, You are my God; early will I seek You. My soul thirsts for You in this dry land. Your lovingkindness is better than life, so my lips will praise You. Uphold me as I follow hard after You. In Jesus’ name, Amen."
+  },
+  {
+   "day": 18,
+   "title": "When I Almost Slipped",
+   "theme": "Envy, perspective and God as our portion",
+   "reading": {
+    "label": "Psalm 73:16–28",
+    "book": 19,
+    "chapter": 73,
+    "from": 16,
+    "to": 28
+   },
+   "keyVerse": {
+    "ref": "Psalm 73:26",
+    "text": "My flesh and my heart faileth: but God is the strength of my heart, and my portion for ever."
+   },
+   "jesus": {
+    "ref": "Luke 12:15",
+    "text": "Take heed, and beware of covetousness: for a man's life consisteth not in the abundance of the things which he possesseth."
+   },
+   "openingPrayer": "Lord, give me Your perspective today. Draw me near to You. Amen.",
+   "reflection": [
+    "Psalm 73 is an honest confession of envy. Asaph, a worship leader, admits his faith nearly gave way: “But as for me, my feet were almost gone; my steps had well nigh slipped. For I was envious at the foolish, when I saw the prosperity of the wicked” (Psalm 73:2–3).",
+    "He’d looked around and concluded that following God wasn’t worth it. The arrogant seemed healthy, rich and carefree. Maybe you’ve felt that too, watching people who cut corners seem to win.",
+    "The turning point is in our reading. “When I thought to know this, it was too painful for me; Until I went into the sanctuary of God; then understood I their end” (verses 16–17). Worship changed his perspective. In God’s presence, he saw the whole story, not just the middle chapter.",
+    "Then he discovered what he’d had all along: “Nevertheless I am continually with thee: thou hast holden me by my right hand” (verse 23). Even while he was slipping, God was holding on.",
+    "Jesus warned us against measuring life by stuff. “Take heed, and beware of covetousness: for a man’s life consisteth not in the abundance of the things which he possesseth” (Luke 12:15).",
+    "The psalm ends with a declaration worth making your own: “Whom have I in heaven but thee? and there is none upon earth that I desire beside thee” (verse 25). And then: “But it is good for me to draw near to God” (verse 28). The cure for envy isn’t having more. It’s having Him."
+   ],
+   "question": "Who or what have you envied lately? What changes when you look at your life from the ‘sanctuary,’ in God’s presence?",
+   "turn": "Turn from envying others to drawing near to God as your portion.",
+   "todo": "Write a list titled ‘What I have in God.’ Add at least five things that no one could take from you.",
+   "prayer": "Lord, my feet almost slipped. Forgive my envy. Thank You for holding my right hand even then. Whom have I in heaven but You? My flesh and heart may fail, but You are my strength and my portion forever. In Jesus’ name, Amen."
+  },
+  {
+   "day": 19,
+   "title": "Better Is One Day",
+   "theme": "The joy of God’s presence",
+   "reading": {
+    "label": "Psalm 84:1–12",
+    "book": 19,
+    "chapter": 84,
+    "from": 1,
+    "to": 12
+   },
+   "keyVerse": {
+    "ref": "Psalm 84:10",
+    "text": "For a day in thy courts is better than a thousand. I had rather be a doorkeeper in the house of my God, than to dwell in the tents of wickedness."
+   },
+   "jesus": {
+    "ref": "John 14:2",
+    "text": "In my Father's house are many mansions: if it were not so, I would have told you. I go to prepare a place for you."
+   },
+   "openingPrayer": "Lord, give me a longing for Your presence today. Amen.",
+   "reflection": [
+    "Psalm 84 is a love song about God’s house. “How amiable are thy tabernacles, O Lord of hosts! My soul longeth, yea, even fainteth for the courts of the Lord” (Psalm 84:1–2). The psalmist isn’t describing a duty. He’s describing a longing.",
+    "He even envies the birds that nest near the altar: “Yea, the sparrow hath found an house, and the swallow a nest for herself” (verse 3). Little birds that live where God is worshiped seem to have it better than he does.",
+    "Then there’s a picture of pilgrims traveling to worship. “Who passing through the valley of Baca make it a well” (verse 6). Baca means weeping. On their way to God, the pilgrims pass through a valley of tears, and somehow it becomes a place of springs.",
+    "The heart of the psalm: “For a day in thy courts is better than a thousand. I had rather be a doorkeeper in the house of my God, than to dwell in the tents of wickedness” (verse 10). One day with God beats a thousand anywhere else. The lowest place near Him is better than the best seat far from Him.",
+    "Jesus promised a home with God forever. “In my Father’s house are many mansions: if it were not so, I would have told you. I go to prepare a place for you” (John 14:2). The longing of Psalm 84 points to a place Jesus is preparing for you.",
+    "And the psalm ends with a promise for the journey: “no good thing will he withhold from them that walk uprightly” (verse 11). The road to God’s presence is never wasted."
+   ],
+   "question": "When have you felt that a day with God was better than a thousand elsewhere? What valley of weeping might God want to turn into a well?",
+   "turn": "Turn from treating worship as an obligation to longing for God’s presence.",
+   "todo": "Plan to be with God’s people this week in worship, and arrive early. Pray Psalm 84:10 as you walk in.",
+   "prayer": "Lord, my soul longs for Your courts. A day with You is better than a thousand elsewhere. Turn my valleys of weeping into wells, and bring me home to the place Jesus is preparing. In Jesus’ name, Amen."
+  },
+  {
+   "day": 20,
+   "title": "Number Our Days",
+   "theme": "Wisdom for a short life",
+   "reading": {
+    "label": "Psalm 90:1–17",
+    "book": 19,
+    "chapter": 90,
+    "from": 1,
+    "to": 17
+   },
+   "keyVerse": {
+    "ref": "Psalm 90:12",
+    "text": "So teach us to number our days, that we may apply our hearts unto wisdom."
+   },
+   "jesus": {
+    "ref": "Matthew 6:20",
+    "text": "But lay up for yourselves treasures in heaven, where neither moth nor rust doth corrupt, and where thieves do not break through nor steal."
+   },
+   "openingPrayer": "Lord, teach me to live this day wisely, in light of eternity. Amen.",
+   "reflection": [
+    "Psalm 90 is the oldest psalm, a prayer of Moses. It begins with God’s eternity: “Lord, thou hast been our dwelling place in all generations. Before the mountains were brought forth, or ever thou hadst formed the earth and the world, even from everlasting to everlasting, thou art God” (Psalm 90:1–2).",
+    "Against that eternity, our lives look short. “For a thousand years in thy sight are but as yesterday when it is past” (verse 4). We are like grass that grows in the morning and withers by evening.",
+    "Moses isn’t trying to depress us. He’s trying to wake us up. “The days of our years are threescore years and ten; and if by reason of strength they be fourscore years” (verse 10). Seventy or eighty years is not very long. Every day matters.",
+    "So he prays: “So teach us to number our days, that we may apply our hearts unto wisdom” (verse 12). Numbering our days doesn’t mean counting them anxiously. It means living them on purpose, knowing they’re a gift.",
+    "Jesus told us where to invest a short life. “But lay up for yourselves treasures in heaven, where neither moth nor rust doth corrupt, and where thieves do not break through nor steal” (Matthew 6:20).",
+    "Moses ends with a prayer for meaning: “establish thou the work of our hands upon us; yea, the work of our hands establish thou it” (verse 17). In a fleeting life, God can make what we do last."
+   ],
+   "question": "If you numbered your days honestly, what would you stop doing? What would you start?",
+   "turn": "Turn from drifting through your days to numbering them with wisdom.",
+   "todo": "Write down one thing you would do this week if you truly believed your days were numbered. Then do it.",
+   "prayer": "Lord, You are from everlasting to everlasting. Teach me to number my days, so I apply my heart to wisdom. Help me lay up treasure in heaven, and establish the work of my hands. In Jesus’ name, Amen."
+  },
+  {
+   "day": 21,
+   "title": "Under His Wings",
+   "theme": "Dwelling in the secret place",
+   "reading": {
+    "label": "Psalm 91:1–16",
+    "book": 19,
+    "chapter": 91,
+    "from": 1,
+    "to": 16
+   },
+   "keyVerse": {
+    "ref": "Psalm 91:1",
+    "text": "He that dwelleth in the secret place of the most High shall abide under the shadow of the Almighty."
+   },
+   "jesus": {
+    "ref": "Matthew 4:7",
+    "text": "It is written again, Thou shalt not tempt the Lord thy God."
+   },
+   "openingPrayer": "Lord, bring me into the secret place with You today. Amen.",
+   "reflection": [
+    "Psalm 91 is a song of shelter. “He that dwelleth in the secret place of the most High shall abide under the shadow of the Almighty” (Psalm 91:1). Notice the word ‘dwelleth.’ This isn’t a quick visit to God when trouble comes. It’s living near Him.",
+    "The psalmist answers with personal trust: “I will say of the Lord, He is my refuge and my fortress: my God; in him will I trust” (verse 2). Truths about God become a refuge when we say them to Him and for ourselves.",
+    "The images are tender: “He shall cover thee with his feathers, and under his wings shalt thou trust” (verse 4). God is a fortress, strong and unshakable, and also like a mother bird gathering her chicks. Strength and tenderness together.",
+    "This psalm has been prayed by soldiers, by the sick and by the frightened. It doesn’t promise that believers will never suffer. Jesus Himself suffered. But it promises that nothing can reach us outside God’s care, and that He will be with us in trouble: “I will be with him in trouble; I will deliver him, and honour him” (verse 15).",
+    "Satan once quoted this very psalm to tempt Jesus to jump from the temple. Jesus answered, “It is written again, Thou shalt not tempt the Lord thy God” (Matthew 4:7). Trusting God’s protection isn’t the same as testing it. We rest under His wings; we don’t demand stunts.",
+    "If fear has been loud lately, come back to the secret place. Dwell there. The shadow of the Almighty is the safest place in the world."
+   ],
+   "question": "Do you ‘dwell’ with God, or visit Him mostly in emergencies? What would it look like to live in the secret place this week?",
+   "turn": "Turn from running to God only in emergencies to dwelling with Him every day.",
+   "todo": "Read Psalm 91:1–2 aloud, then say verse 2 in your own words as a personal declaration of trust.",
+   "prayer": "Lord, You are my refuge and my fortress, my God in whom I trust. Cover me with Your feathers, and let me dwell in Your secret place. Be with me in trouble, and keep me from testing You instead of trusting You. In Jesus’ name, Amen."
+  },
+  {
+   "day": 22,
+   "title": "Enter With Thanksgiving",
+   "theme": "Joyful worship of a good God",
+   "reading": {
+    "label": "Psalm 100:1–5",
+    "book": 19,
+    "chapter": 100,
+    "from": 1,
+    "to": 5
+   },
+   "keyVerse": {
+    "ref": "Psalm 100:4",
+    "text": "Enter into his gates with thanksgiving, and into his courts with praise: be thankful unto him, and bless his name."
+   },
+   "jesus": {
+    "ref": "John 4:23",
+    "text": "But the hour cometh, and now is, when the true worshippers shall worship the Father in spirit and in truth: for the Father seeketh such to worship him."
+   },
+   "openingPrayer": "Lord, I come into Your presence with thanks today. Amen.",
+   "reflection": [
+    "Psalm 100 is short enough to memorize and big enough to last a lifetime. “Make a joyful noise unto the Lord, all ye lands” (Psalm 100:1). Not a perfect noise. A joyful one.",
+    "It gives the reason for our joy: “Know ye that the Lord he is God: it is he that hath made us, and not we ourselves; we are his people, and the sheep of his pasture” (verse 3). We didn’t make ourselves. We belong to Someone. That’s not a limitation. It’s a relief.",
+    "Then the way in: “Enter into his gates with thanksgiving, and into his courts with praise: be thankful unto him, and bless his name” (verse 4). Thanksgiving is the gate. When you don’t know how to start praying, start by saying thank you.",
+    "The psalm ends with three truths about God’s character: “For the Lord is good; his mercy is everlasting; and his truth endureth to all generations” (verse 5). He is good. His mercy lasts forever. His truth doesn’t change with the times.",
+    "Jesus said the Father is looking for worshipers: “But the hour cometh, and now is, when the true worshippers shall worship the Father in spirit and in truth: for the Father seeketh such to worship him” (John 4:23). God isn’t just tolerating our worship. He’s seeking it.",
+    "Gratitude changes the way we see everything. A grumbling heart sees what’s missing. A thankful heart sees what’s been given. Today, walk through the gate of thanksgiving."
+   ],
+   "question": "What would change in your prayers if you always began with thanksgiving? What are you most thankful for today?",
+   "turn": "Turn from grumbling to entering God’s presence with thanksgiving.",
+   "todo": "Before you ask God for anything today, thank Him for ten specific things. Write them down.",
+   "prayer": "Lord, You are good, Your mercy is everlasting, and Your truth endures to all generations. I enter Your gates with thanksgiving and Your courts with praise. Make me a true worshiper in spirit and in truth. In Jesus’ name, Amen."
+  },
+  {
+   "day": 23,
+   "title": "Forget Not All His Benefits",
+   "theme": "Remembering God’s mercy",
+   "reading": {
+    "label": "Psalm 103:1–14",
+    "book": 19,
+    "chapter": 103,
+    "from": 1,
+    "to": 14
+   },
+   "keyVerse": {
+    "ref": "Psalm 103:12",
+    "text": "As far as the east is from the west, so far hath he removed our transgressions from us."
+   },
+   "jesus": {
+    "ref": "John 3:17",
+    "text": "For God sent not his Son into the world to condemn the world; but that the world through him might be saved."
+   },
+   "openingPrayer": "Lord, help me remember all You’ve done for me today. Amen.",
+   "reflection": [
+    "In Psalm 103, David talks to his own soul again. “Bless the Lord, O my soul: and all that is within me, bless his holy name” (Psalm 103:1). All that is within me. Not half-hearted praise, but every part of us.",
+    "Then a warning: “Bless the Lord, O my soul, and forget not all his benefits” (verse 2). We forget so easily. We remember slights and disappointments, but God’s kindness slips our minds.",
+    "So David lists the benefits: “Who forgiveth all thine iniquities; who healeth all thy diseases; Who redeemeth thy life from destruction; who crowneth thee with lovingkindness and tender mercies” (verses 3–4). Forgiveness comes first, because it’s the benefit we need most.",
+    "Then he describes how far that forgiveness reaches. “As far as the east is from the west, so far hath he removed our transgressions from us” (verse 12). East and west never meet. God doesn’t keep your confessed sin in a drawer to pull out later.",
+    "Jesus came with the same heart. “For God sent not his Son into the world to condemn the world; but that the world through him might be saved” (John 3:17).",
+    "The psalm also reminds us how gently God treats us: “Like as a father pitieth his children, so the Lord pitieth them that fear him. For he knoweth our frame; he remembereth that we are dust” (verses 13–14). He knows how weak we are. He doesn’t expect us to be more than dust. He loves us anyway."
+   ],
+   "question": "Which of God’s benefits have you been forgetting lately? Is there a forgiven sin you keep digging back up?",
+   "turn": "Turn from forgetting God’s benefits to blessing Him with all that is within you.",
+   "todo": "List the benefits in Psalm 103:3–5. Next to each, write one way you’ve experienced it.",
+   "prayer": "Bless the Lord, O my soul, and all that is within me, bless His holy name. Thank You for forgiving all my iniquities and removing them as far as the east is from the west. Thank You for remembering that I am dust. In Jesus’ name, Amen."
+  },
+  {
+   "day": 24,
+   "title": "I Love the Lord",
+   "theme": "Gratitude for answered prayer",
+   "reading": {
+    "label": "Psalm 116:1–14",
+    "book": 19,
+    "chapter": 116,
+    "from": 1,
+    "to": 14
+   },
+   "keyVerse": {
+    "ref": "Psalm 116:1",
+    "text": "I love the Lord, because he hath heard my voice and my supplications."
+   },
+   "jesus": {
+    "ref": "John 16:24",
+    "text": "Hitherto have ye asked nothing in my name: ask, and ye shall receive, that your joy may be full."
+   },
+   "openingPrayer": "Lord, I love You. Thank You for hearing me. Amen.",
+   "reflection": [
+    "Psalm 116 begins with a simple, warm sentence: “I love the Lord, because he hath heard my voice and my supplications” (Psalm 116:1). Love grows out of being heard.",
+    "The psalmist had been in deep trouble. “The sorrows of death compassed me, and the pains of hell gat hold upon me: I found trouble and sorrow” (verse 3). He doesn’t hide how bad it was.",
+    "In that place he prayed the shortest, most honest prayer: “O Lord, I beseech thee, deliver my soul” (verse 4). You don’t need eloquent words. You just need to call on the One who listens.",
+    "After the rescue, he tells his soul to rest. “Return unto thy rest, O my soul; for the Lord hath dealt bountifully with thee” (verse 7). Sometimes our bodies are safe long before our souls calm down. It’s good to tell your soul, ‘You can rest now.’",
+    "Jesus invites that kind of asking. “Hitherto have ye asked nothing in my name: ask, and ye shall receive, that your joy may be full” (John 16:24). Answered prayer isn’t only about getting help. It’s about joy in knowing God hears.",
+    "Then the grateful question: “What shall I render unto the Lord for all his benefits toward me?” (verse 12). The answer is surprising: “I will take the cup of salvation, and call upon the name of the Lord” (verse 13). We thank God best by receiving more from Him and keeping on calling on His name."
+   ],
+   "question": "When has God clearly heard your prayer? Have you thanked Him as fully as you asked?",
+   "turn": "Turn from forgetting answered prayers to loving the Lord who heard you.",
+   "todo": "Write down one prayer God has answered. Tell someone the story today, and give God the credit.",
+   "prayer": "I love You, Lord, because You heard my voice. When trouble surrounded me, You delivered my soul. My soul can return to its rest. I will take the cup of salvation and call upon Your name. In Jesus’ name, Amen."
+  },
+  {
+   "day": 25,
+   "title": "A Lamp Unto My Feet",
+   "theme": "Walking by the light of God’s word",
+   "reading": {
+    "label": "Psalm 119:105–112",
+    "book": 19,
+    "chapter": 119,
+    "from": 105,
+    "to": 112
+   },
+   "keyVerse": {
+    "ref": "Psalm 119:105",
+    "text": "Thy word is a lamp unto my feet, and a light unto my path."
+   },
+   "jesus": {
+    "ref": "John 8:31-32",
+    "text": "If ye continue in my word, then are ye my disciples indeed; And ye shall know the truth, and the truth shall make you free."
+   },
+   "openingPrayer": "Lord, light my path with Your word today. Amen.",
+   "reflection": [
+    "Psalm 119 is the longest chapter in the Bible, and almost every verse is about God’s word. Our reading today holds its most famous line: “Thy word is a lamp unto my feet, and a light unto my path” (Psalm 119:105).",
+    "Think about what a lamp did in the ancient world. It wasn’t a floodlight. It lit the next few steps. God’s word often works the same way. It doesn’t show us the next ten years. It shows us enough to take the next faithful step.",
+    "The psalmist makes a commitment: “I have sworn, and I will perform it, that I will keep thy righteous judgments” (verse 106). Light is only useful if you walk by it.",
+    "He’s honest about the pressure around him: “The wicked have laid a snare for me: yet I erred not from thy precepts” (verse 110). The path is not free of traps. That’s exactly why we need the lamp.",
+    "Jesus said those who abide in His word find freedom: “If ye continue in my word, then are ye my disciples indeed; And ye shall know the truth, and the truth shall make you free” (John 8:31–32).",
+    "The reading ends with a heart that wants this: “I have inclined mine heart to perform thy statutes alway, even unto the end” (verse 112). Love for God’s word is something we can choose to lean toward, a little at a time, until it becomes the shape of our lives."
+   ],
+   "question": "What decision or next step do you need light for right now? Have you brought it to God’s word?",
+   "turn": "Turn from walking in the dark to taking the next step by the light of God’s word.",
+   "todo": "Choose one decision you’re facing. Read a chapter of Scripture today with that decision in mind, and write down what you notice.",
+   "prayer": "Lord, Your word is a lamp to my feet and a light to my path. Show me the next faithful step. Keep me from the snares around me. Help me continue in Your word, so I know the truth and walk in freedom. In Jesus’ name, Amen."
+  },
+  {
+   "day": 26,
+   "title": "My Help Cometh From the Lord",
+   "theme": "The God who never sleeps",
+   "reading": {
+    "label": "Psalm 121:1–8",
+    "book": 19,
+    "chapter": 121,
+    "from": 1,
+    "to": 8
+   },
+   "keyVerse": {
+    "ref": "Psalm 121:1-2",
+    "text": "I will lift up mine eyes unto the hills, from whence cometh my help. My help cometh from the Lord, which made heaven and earth."
+   },
+   "jesus": {
+    "ref": "Matthew 28:20",
+    "text": "lo, I am with you always, even unto the end of the world. Amen."
+   },
+   "openingPrayer": "Lord, I lift my eyes to You. Be my help today. Amen.",
+   "reflection": [
+    "Psalm 121 was a song for pilgrims on the road to Jerusalem. The road was long and the hills were full of dangers. “I will lift up mine eyes unto the hills, from whence cometh my help” (Psalm 121:1).",
+    "The answer comes right away: “My help cometh from the Lord, which made heaven and earth” (verse 2). Not from the hills themselves, and not from the shrines people built on them. From the Maker of the hills.",
+    "Then the psalm repeats one word six times: keep. “He that keepeth thee will not slumber” (verse 3). “Behold, he that keepeth Israel shall neither slumber nor sleep” (verse 4). You can sleep tonight because God won’t.",
+    "His keeping covers day and night: “The sun shall not smite thee by day, nor the moon by night” (verse 6). It covers our whole life: “The Lord shall preserve thy going out and thy coming in from this time forth, and even for evermore” (verse 8). Every trip out the door and every return home.",
+    "Jesus made the same promise to His followers before He ascended: “lo, I am with you always, even unto the end of the world” (Matthew 28:20). The God who keeps Israel is the Savior who walks with you.",
+    "Whatever road you’re on today, lift your eyes. Your help isn’t in the hills, your bank account, or your own strength. It comes from the Lord who made heaven and earth."
+   ],
+   "question": "Where have you been looking for help lately? What would it mean to lift your eyes to the Lord instead?",
+   "turn": "Turn from looking to the hills for help to looking to the Lord who made them.",
+   "todo": "Pray Psalm 121:8 each time you leave the house and each time you come home today.",
+   "prayer": "Lord, I lift up my eyes to You. My help comes from You, the Maker of heaven and earth. Thank You that You never slumber or sleep. Keep my going out and my coming in, from this time forth and forever. In Jesus’ name, Amen."
+  },
+  {
+   "day": 27,
+   "title": "Out of the Depths",
+   "theme": "Hope and forgiveness in the lowest places",
+   "reading": {
+    "label": "Psalm 130:1–8",
+    "book": 19,
+    "chapter": 130,
+    "from": 1,
+    "to": 8
+   },
+   "keyVerse": {
+    "ref": "Psalm 130:5",
+    "text": "I wait for the Lord, my soul doth wait, and in his word do I hope."
+   },
+   "jesus": {
+    "ref": "Luke 19:10",
+    "text": "For the Son of man is come to seek and to save that which was lost."
+   },
+   "openingPrayer": "Lord, hear me from wherever I am today. Amen.",
+   "reflection": [
+    "Psalm 130 starts at the bottom. “Out of the depths have I cried unto thee, O Lord” (Psalm 130:1). Some prayers come from mountaintops. This one comes from the deep places, where it feels like the water is over your head.",
+    "The psalmist knows the depths are partly his own doing. “If thou, Lord, shouldest mark iniquities, O Lord, who shall stand?” (verse 3). If God kept a record of every wrong, no one could survive the audit.",
+    "But then comes one of the most hopeful sentences in Scripture: “But there is forgiveness with thee, that thou mayest be feared” (verse 4). Forgiveness doesn’t make us take God lightly. It makes us love and revere Him all the more.",
+    "Then the psalm turns to waiting. “I wait for the Lord, my soul doth wait, and in his word do I hope. My soul waiteth for the Lord more than they that watch for the morning” (verses 5–6). Night watchmen long for dawn because they know it’s coming. Our hope is that certain.",
+    "Jesus came down into our depths to find us. “For the Son of man is come to seek and to save that which was lost” (Luke 19:10). You can’t sink so low that He can’t reach you.",
+    "The psalm ends with an invitation to everyone: “Let Israel hope in the Lord: for with the Lord there is mercy, and with him is plenteous redemption” (verse 7). Not a little redemption. Plenteous redemption, more than enough."
+   ],
+   "question": "What ‘depths’ are you praying from right now? What would it mean to wait for the Lord like a watchman waits for morning?",
+   "turn": "Turn from despair in the depths to hope in the God of plenteous redemption.",
+   "todo": "Before bed tonight, read Psalm 130 aloud, and name one thing you are waiting on God for.",
+   "prayer": "Lord, out of the depths I cry to You. If You marked iniquities, who could stand? But there is forgiveness with You. I wait for You more than watchmen wait for morning. Thank You for plenteous redemption in Christ. In Jesus’ name, Amen."
+  },
+  {
+   "day": 28,
+   "title": "Fearfully and Wonderfully Made",
+   "theme": "Known completely, loved completely",
+   "reading": {
+    "label": "Psalm 139:1–14",
+    "book": 19,
+    "chapter": 139,
+    "from": 1,
+    "to": 14
+   },
+   "keyVerse": {
+    "ref": "Psalm 139:23-24",
+    "text": "Search me, O God, and know my heart: try me, and know my thoughts: And see if there be any wicked way in me, and lead me in the way everlasting."
+   },
+   "jesus": {
+    "ref": "John 10:14",
+    "text": "I am the good shepherd, and know my sheep, and am known of mine."
+   },
+   "openingPrayer": "Lord, You know me completely. Help me rest in that today. Amen.",
+   "reflection": [
+    "Psalm 139 is about being fully known. “O Lord, thou hast searched me, and known me. Thou knowest my downsitting and mine uprising, thou understandest my thought afar off” (Psalm 139:1–2).",
+    "For some of us, that’s frightening. We’re used to managing what people see. But God sees everything, our thoughts before we think them and our words before we speak them: “For there is not a word in my tongue, but, lo, O Lord, thou knowest it altogether” (verse 4).",
+    "There’s nowhere to run from Him, and that turns out to be good news. “If I take the wings of the morning, and dwell in the uttermost parts of the sea; Even there shall thy hand lead me, and thy right hand shall hold me” (verses 9–10). Wherever you go, His hand is already there.",
+    "Then David marvels at how God made him: “I will praise thee; for I am fearfully and wonderfully made: marvellous are thy works; and that my soul knoweth right well” (verse 14). You are not an accident. You were made with care by a God who knew you before your first breath.",
+    "Jesus, the Good Shepherd, knows His sheep the same way: “I am the good shepherd, and know my sheep, and am known of mine” (John 10:14). To be fully known and still loved is what every heart longs for.",
+    "The psalm ends with an invitation to go deeper: “Search me, O God, and know my heart: try me, and know my thoughts” (verse 23). When you know you’re loved, you can let God look at everything."
+   ],
+   "question": "Does being fully known by God feel like comfort or exposure to you? Why?",
+   "turn": "Turn from hiding from God to resting in being fully known and loved.",
+   "todo": "Pray Psalm 139:23–24 slowly. Write down anything God brings to mind, and talk with Him about it.",
+   "prayer": "Lord, You have searched me and known me. There’s nowhere I can go from Your presence. Thank You that I am fearfully and wonderfully made. Search me, know my heart, and lead me in the way everlasting. In Jesus’ name, Amen."
+  },
+  {
+   "day": 29,
+   "title": "Every Day Will I Bless Thee",
+   "theme": "Praise for God’s greatness and nearness",
+   "reading": {
+    "label": "Psalm 145:1–13",
+    "book": 19,
+    "chapter": 145,
+    "from": 1,
+    "to": 13
+   },
+   "keyVerse": {
+    "ref": "Psalm 145:18",
+    "text": "The Lord is nigh unto all them that call upon him, to all that call upon him in truth."
+   },
+   "jesus": {
+    "ref": "Matthew 7:11",
+    "text": "If ye then, being evil, know how to give good gifts unto your children, how much more shall your Father which is in heaven give good things to them that ask him?"
+   },
+   "openingPrayer": "Lord, I will bless You today and every day. Amen.",
+   "reflection": [
+    "Psalm 145 is David’s last psalm of praise in the book, and it’s full of ‘every’ and ‘all.’ “Every day will I bless thee; and I will praise thy name for ever and ever” (Psalm 145:2). Praise is not just for special occasions. It’s a daily rhythm.",
+    "David says God is beyond figuring out: “Great is the Lord, and greatly to be praised; and his greatness is unsearchable” (verse 3). You can spend a lifetime learning about God and never reach the bottom.",
+    "Praise is also meant to be passed on. “One generation shall praise thy works to another, and shall declare thy mighty acts” (verse 4). Grandparents tell parents, parents tell children. Faith is handed down in stories of what God has done.",
+    "Then the heart of who God is: “The Lord is gracious, and full of compassion; slow to anger, and of great mercy. The Lord is good to all: and his tender mercies are over all his works” (verses 8–9).",
+    "Jesus pointed to the Father’s generosity: “If ye then, being evil, know how to give good gifts unto your children, how much more shall your Father which is in heaven give good things to them that ask him?” (Matthew 7:11).",
+    "And beyond our reading, the psalm adds this comfort: “The Lord is nigh unto all them that call upon him, to all that call upon him in truth” (verse 18). The God whose greatness is unsearchable is also near enough to hear your whisper."
+   ],
+   "question": "Who taught you about God’s mighty acts? Who are you passing that story on to?",
+   "turn": "Turn from occasional praise to blessing God every day.",
+   "todo": "Tell someone younger than you about one thing God has done in your life.",
+   "prayer": "Lord, every day I will bless You. Your greatness is unsearchable, and yet You are near to all who call on You. You are gracious and full of compassion. Help me tell the next generation what You have done. In Jesus’ name, Amen."
+  },
+  {
+   "day": 30,
+   "title": "Let Every Thing That Hath Breath",
+   "theme": "The Psalms end in praise",
+   "reading": {
+    "label": "Psalm 150:1–6",
+    "book": 19,
+    "chapter": 150,
+    "from": 1,
+    "to": 6
+   },
+   "keyVerse": {
+    "ref": "Psalm 150:6",
+    "text": "Let every thing that hath breath praise the Lord. Praise ye the Lord."
+   },
+   "jesus": {
+    "ref": "Luke 19:40",
+    "text": "I tell you that, if these should hold their peace, the stones would immediately cry out."
+   },
+   "openingPrayer": "Lord, as long as I have breath, I want to praise You. Amen.",
+   "reflection": [
+    "The book of Psalms has taken us through everything: tears, confession, fear, waiting, envy, depths and joy. And it ends with one word repeated over and over: praise. “Praise ye the Lord. Praise God in his sanctuary: praise him in the firmament of his power” (Psalm 150:1).",
+    "That ending matters. It doesn’t mean the hard psalms were wrong. It means they’re not the last word. Every lament in this book is headed toward praise, and so is every sorrow in your life.",
+    "The psalm tells us why to praise: “Praise him for his mighty acts: praise him according to his excellent greatness” (verse 2). We praise God for what He has done and for who He is.",
+    "Then it calls in the whole orchestra: trumpet, harp, timbrel, strings, organs and loud cymbals. Every kind of sound belongs to God. Quiet praise and loud praise, old songs and new.",
+    "And finally, everyone: “Let every thing that hath breath praise the Lord. Praise ye the Lord” (verse 6). If you’re breathing, you qualify. When the crowds praised Jesus as He entered Jerusalem and some told Him to quiet them, He said, “I tell you that, if these should hold their peace, the stones would immediately cry out” (Luke 19:40).",
+    "Thank you for walking these thirty days in the Psalms. Keep them close. Pray them on hard days and good days. Let them teach you to be honest with God, and let them always lead you, in the end, to praise."
+   ],
+   "question": "Looking back over these thirty days, which psalm spoke to you most? What do you want to praise God for today?",
+   "turn": "Turn from ending your days in complaint to ending them in praise.",
+   "todo": "Write your own short psalm of praise, at least six lines, using what God has shown you this month.",
+   "prayer": "Lord, I praise You in Your sanctuary and in all creation. I praise You for Your mighty acts and Your excellent greatness. As long as I have breath, let me praise You. Thank You for meeting me in the Psalms. In Jesus’ name, Amen."
+  }
+ ]
+}

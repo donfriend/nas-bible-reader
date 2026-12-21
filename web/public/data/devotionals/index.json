@@ -4,7 +4,23 @@
   "overcoming-anxiety",
   "daily-light",
   "faiths-checkbook",
-  "gratitude"
+  "gratitude",
+  "advent",
+  "armor-of-god",
+  "finding-purpose",
+  "first-steps",
+  "forgiveness",
+  "fresh-start",
+  "fruit-of-the-spirit",
+  "grief-and-loss",
+  "holy-week",
+  "hope-in-dark-days",
+  "john-in-21-days",
+  "learning-to-pray",
+  "marriage",
+  "parenting-with-grace",
+  "psalms-30-days",
+  "sermon-on-the-mount"
  ],
  "meta": {
   "the-turn": {
@@ -100,6 +116,315 @@
    ],
    "days": 7,
    "terms": "In Every Thing Thanksgiving as a way of life, not a mood The One Who Returned The ten lepers, and the gift of coming back to say thank you Learning to Be Content Gratitude when you have little and when you have much Forget Not All His Benefits Remembering what God has done Yet I Will Rejoice Giving thanks when life is hard Freely Ye Have Received Gratitude that overflows in generosity Enter His Gates with Thanksgiving When gratitude becomes praise"
+  },
+  "advent": {
+   "title": "Advent: The Coming King",
+   "subtitle": "Waiting for Christ, from the first promise to the manger.",
+   "tagline": "25 days to Christmas",
+   "lede": "Twenty-five days for December 1 through Christmas Day. Trace God’s promise of a Savior from the garden to Bethlehem, and prepare your heart to welcome the King.",
+   "category": "Seasons",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "advent",
+    "christmas",
+    "nativity",
+    "prophecy",
+    "december",
+    "jesus' birth",
+    "season"
+   ],
+   "days": 25,
+   "terms": "The First Promise December 1: hope spoken in the garden A Blessing for All Nations December 2: the promise to Abraham A King Forever December 3: the promise to David God With Us December 4: the sign of Immanuel Unto Us a Child Is Born December 5: light in the darkness O Little Town December 6: Bethlehem, small and chosen A Shoot From a Stump December 7: hope when everything is cut down The Servant Who Suffers December 8: why the Child came Comfort Ye My People December 9: a voice in the wilderness Prepare the Way December 10: the messenger before the King Your Prayer Is Heard December 11: Zacharias in the temple When We Struggle to Believe December 12: Zacharias silenced Be It Unto Me December 13: Mary says yes Blessed Is She That Believed December 14: Mary visits Elisabeth My Soul Doth Magnify the Lord December 15: Mary’s song His Name Is John December 16: the forerunner is born The Dayspring From on High December 17: Zacharias sings Joseph, the Just Man December 18: obedience in the dark A Family Tree Full of Grace December 19: the genealogy of Jesus The Fulness of Time December 20: the road to Bethlehem No Room December 21: the humility of Christ Good Tidings of Great Joy December 22: the angels and the shepherds Come and See December 23: the shepherds go to Bethlehem Mine Eyes Have Seen December 24: Simeon and Anna The Word Was Made Flesh Christmas Day: God has come"
+  },
+  "armor-of-god": {
+   "title": "The Armor of God",
+   "subtitle": "Standing strong in the Lord, piece by piece.",
+   "tagline": "A 7-day journey",
+   "lede": "Seven days in Ephesians 6:10–18. Learn who the real enemy is, put on each piece of God’s armor, and discover that every piece is a way of putting on Christ.",
+   "category": "Bible journeys",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "armor of god",
+    "ephesians",
+    "spiritual warfare",
+    "temptation",
+    "strength",
+    "faith"
+   ],
+   "days": 7,
+   "terms": "Be Strong and Stand The battle is real, and so is His strength The Belt of Truth Holding everything together The Breastplate of Righteousness Guarding the heart with Christ’s righteousness Shoes of Peace Ready to stand, ready to go The Shield of Faith Quenching the fiery darts The Helmet and the Sword Salvation for the mind, the word for the fight Praying Always The armor is worn on our knees"
+  },
+  "finding-purpose": {
+   "title": "Finding Your Purpose",
+   "subtitle": "Discovering what God made you for.",
+   "tagline": "A 7-day journey",
+   "lede": "Seven days for anyone asking what their life is for, at any age or stage. Each day looks at one part of God’s purpose: being made by Him, loving God and people, your gifts, your work, waiting seasons, small faithfulness and His mission.",
+   "category": "Topics",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "purpose",
+    "calling",
+    "work",
+    "gifts",
+    "direction",
+    "waiting",
+    "career",
+    "meaning"
+   ],
+   "days": 7,
+   "terms": "Fearfully and Wonderfully Made Your purpose starts with the God who made you The Great Commandment Your first calling: love God and love people Gifts Given to Give Using what God has placed in your hands Work as Worship Doing everything for the Lord Waiting on the Lord Purpose in seasons when nothing seems to move The Day of Small Things Faithfulness in little things Here Am I, Send Me Joining God’s mission in the world"
+  },
+  "first-steps": {
+   "title": "First Steps: New in Faith",
+   "subtitle": "The basics of following Jesus.",
+   "tagline": "A 10-day journey",
+   "lede": "Ten days for anyone who has recently trusted Jesus, or who wants a fresh look at the foundations. Each day covers one first step: new birth, assurance, grace, the Bible, prayer, church, baptism, the Holy Spirit, repentance and sharing your faith.",
+   "category": "Topics",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "new believer",
+    "salvation",
+    "baptism",
+    "assurance",
+    "beginner",
+    "discipleship",
+    "church",
+    "holy spirit"
+   ],
+   "days": 10,
+   "terms": "Born Again What happened when you believed You Can Know The assurance of eternal life Saved by Grace Why you can never earn what God gives freely A Lamp for Your Feet Getting to know God through His word Talking With Your Father Learning to pray You Belong Why the church matters Buried and Raised Baptism and the Lord’s Supper The Comforter Has Come The Holy Spirit living in you Walking in the Light What to do when you sin Ready to Share Telling others about Jesus"
+  },
+  "forgiveness": {
+   "title": "The Freedom of Forgiveness",
+   "subtitle": "Receiving mercy, and learning to give it.",
+   "tagline": "A 7-day journey",
+   "lede": "Seven days for anyone carrying a hurt they can’t let go of, or a failure they can’t forgive. Starting with the mercy God gives, it walks through forgiving others, forgiving yourself, and the cross where forgiveness was won.",
+   "category": "Topics",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "forgiveness",
+    "bitterness",
+    "resentment",
+    "reconciliation",
+    "guilt",
+    "shame",
+    "grace",
+    "relationships"
+   ],
+   "days": 7,
+   "terms": "Forgiven First Everything begins with the mercy you receive As We Forgive Why Jesus tied our forgiving to His Seventy Times Seven The servant who forgot how much he was forgiven Forgiveness Isn’t the Same as Trust Releasing the debt while walking wisely When You Can’t Forgive Yourself Believing the mercy God has already given What You Meant for Evil Joseph and the God who redeems what was done to us Father, Forgive Them The cross, where forgiveness was won"
+  },
+  "fresh-start": {
+   "title": "A Fresh Start: New Year",
+   "subtitle": "Beginning the year with God.",
+   "tagline": "A 7-day journey for the new year",
+   "lede": "Seven days for the start of a new year, or any time you need a fresh start. Receive God’s mercy, leave the past with Him, and build a year that stays close to Jesus.",
+   "category": "Seasons",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "new year",
+    "fresh start",
+    "habits",
+    "goals",
+    "renewal",
+    "january",
+    "season"
+   ],
+   "days": 7,
+   "terms": "New Every Morning God’s mercy meets you at the start of every year, and every day Forgetting What Is Behind Leaving the past with God so you can press forward A Renewed Mind Change that starts on the inside Habits of Grace Simple, steady ways to stay near to God Planning With Humility Making plans with open hands Be Strong and of a Good Courage Facing the unknown with God beside you Abide in Me A fruitful year starts with staying close to Jesus"
+  },
+  "fruit-of-the-spirit": {
+   "title": "The Fruit of the Spirit",
+   "subtitle": "Nine days with what the Holy Spirit grows in us.",
+   "tagline": "A 9-day journey",
+   "lede": "One day for each fruit in Galatians 5:22–23, from love to self-control. Discover what the Spirit grows in a life connected to Jesus, and how to stay close to the vine.",
+   "category": "Bible journeys",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "fruit of the spirit",
+    "galatians",
+    "character",
+    "holy spirit",
+    "love",
+    "joy",
+    "peace",
+    "patience",
+    "self-control"
+   ],
+   "days": 9,
+   "terms": "Love The first fruit, and the root of all the rest Joy A gladness that circumstances can’t take Peace A guarded heart in an anxious world Longsuffering Patience that keeps loving Gentleness Strength under control Goodness Kindness that crosses the road Faith Faithfulness that trusts and keeps going Meekness Humble strength that trusts God Temperance Self-control that runs to win"
+  },
+  "grief-and-loss": {
+   "title": "When You’re Grieving",
+   "subtitle": "Comfort and hope for the hardest seasons.",
+   "tagline": "A 7-day journey",
+   "lede": "Seven days for anyone walking through the loss of someone they love. Honest about sorrow, and anchored in the God who comes close and the hope of resurrection.",
+   "category": "Topics",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "grief",
+    "loss",
+    "death",
+    "mourning",
+    "sorrow",
+    "comfort",
+    "heaven",
+    "funeral",
+    "lament"
+   ],
+   "days": 7,
+   "terms": "God Comes Close When your heart is broken, the Lord draws near It’s All Right to Lament Bringing your honest questions to God Jesus Wept The Savior who stands at the graveside with you Grief With Hope The resurrection changes how we mourn Weep With Them That Weep Grieving together as the body of Christ The Hard Days Anniversaries, holidays and waves of sorrow All Things New The promise at the end of every sorrow"
+  },
+  "holy-week": {
+   "title": "Holy Week: The Road to the Cross",
+   "subtitle": "Walking with Jesus from Palm Sunday to Easter.",
+   "tagline": "8 days, Palm Sunday to Easter",
+   "lede": "Eight days for Holy Week, one for each day from Palm Sunday to Easter Sunday. Walk with Jesus through the week that changed everything, and meet Him at the cross and the empty tomb.",
+   "category": "Seasons",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "holy week",
+    "easter",
+    "lent",
+    "cross",
+    "resurrection",
+    "palm sunday",
+    "good friday",
+    "season"
+   ],
+   "days": 8,
+   "terms": "The King Comes Riding Palm Sunday: welcoming Jesus as He really is A House of Prayer Monday: Jesus clears the temple The Greatest Commandment Tuesday: Jesus teaches in the temple A Beautiful Thing Wednesday: costly love and quiet betrayal Love to the End Thursday: the Last Supper and the washing of feet It Is Finished Good Friday: the cross The Silent Day Saturday: waiting at the tomb He Is Risen Easter Sunday: the empty tomb"
+  },
+  "hope-in-dark-days": {
+   "title": "Hope in Dark Days",
+   "subtitle": "When the heaviness won’t lift.",
+   "tagline": "A 7-day journey",
+   "lede": "Seven days for anyone walking through depression, despair, or a long gray season. Gentle Scripture that tells the truth about sorrow and points toward hope.",
+   "category": "Topics",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "depression",
+    "despair",
+    "hope",
+    "sadness",
+    "loneliness",
+    "mental health",
+    "darkness",
+    "discouragement"
+   ],
+   "days": 7,
+   "terms": "Under the Juniper Tree When you have nothing left, God meets you there Why Art Thou Cast Down? Bringing honest sorrow to God Near to the Brokenhearted God draws close when you are crushed Come Apart and Rest a While Caring for your body and soul Bear One Another’s Burdens You were not made to carry this alone The Night Shineth as the Day God sees you in the dark Hope That Does Not Disappoint The sorrow is real, and so is the glory ahead"
+  },
+  "john-in-21-days": {
+   "title": "The Gospel of John in 21 Days",
+   "subtitle": "Meet Jesus, chapter by chapter.",
+   "tagline": "A 21-day journey",
+   "lede": "For anyone who wants to know Jesus better, whether you’re new to faith or have followed Him for years. One chapter of John a day, so that you may believe and have life in His name.",
+   "category": "Bible journeys",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "gospel of john",
+    "john",
+    "jesus",
+    "bible study",
+    "gospels",
+    "belief"
+   ],
+   "days": 21,
+   "terms": "The Word Became Flesh God came close enough to be seen Water Into Wine Jesus brings joy where it has run out You Must Be Born Again New life is a gift from above Living Water Jesus meets us at the well of our thirst Do You Want to Be Made Whole? Jesus asks the question we avoid The Bread of Life Only Jesus satisfies the hunger of the soul Rivers of Living Water Come to Jesus and drink Neither Do I Condemn Thee Mercy and truth meet in Jesus Once I Was Blind Jesus opens eyes The Good Shepherd Known, loved and protected The Resurrection and the Life Jesus weeps, and Jesus raises The Grain of Wheat Life comes through surrender He Washed Their Feet Greatness looks like serving Let Not Your Heart Be Troubled The way home is a Person Abide in Me Fruit grows from connection The Helper Is Coming You are not left alone Jesus Prays for You The prayer before the cross Behold the Man The King who wore a crown of thorns It Is Finished The cross that paid it all He Is Risen Called by name in the garden Lovest Thou Me? Restored and sent"
+  },
+  "learning-to-pray": {
+   "title": "Learning to Pray",
+   "subtitle": "Walking through the prayer Jesus taught.",
+   "tagline": "A 7-day journey",
+   "lede": "Seven days for anyone who wants to pray but isn’t sure how. It walks through the Lord’s Prayer phrase by phrase, then praying Scripture, persistence, and what to do when the answer isn’t what you asked for.",
+   "category": "Topics",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "prayer",
+    "lord's prayer",
+    "unanswered prayer",
+    "talking with god",
+    "spiritual habits"
+   ],
+   "days": 7,
+   "terms": "Our Father Prayer begins with knowing who you’re talking to Hallowed Be Thy Name Putting God’s glory and His will first Daily Bread Bringing your needs to God, one day at a time Forgive Us, and Deliver Us Praying for mercy and for strength Praying God’s Words Back to Him Letting Scripture shape your prayers Don’t Give Up Persistence in prayer Not My Will When the answer isn’t what you asked for"
+  },
+  "marriage": {
+   "title": "Marriage, God’s Way",
+   "subtitle": "Building your home on Christ’s love.",
+   "tagline": "A 7-day journey",
+   "lede": "Seven days for husbands and wives, or anyone preparing for marriage, who want a home shaped by Christ. Each day opens one passage on covenant, love, service, words, forgiveness, prayer and faithfulness.",
+   "category": "Topics",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "marriage",
+    "husband",
+    "wife",
+    "couples",
+    "love",
+    "conflict",
+    "commitment",
+    "relationships"
+   ],
+   "days": 7,
+   "terms": "A Covenant, Not a Contract God designed marriage and joins two lives as one Love That Suffers Long What real love looks like on an ordinary day The Way of the Towel Serving one another like Christ Words That Heal Speaking truth and handling conflict God’s way Seventy Times Seven Forgiving each other as God forgave us Heirs Together Praying together and honoring one another Faithful to the End Guarding your marriage and staying true"
+  },
+  "parenting-with-grace": {
+   "title": "Parenting with Grace",
+   "subtitle": "Raising children in the strength God gives.",
+   "tagline": "A 7-day journey",
+   "lede": "Seven days for parents, grandparents, and anyone caring for children. Scripture on teaching, patience, discipline, prayer, and the grace that covers our weakness.",
+   "category": "Topics",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "parenting",
+    "children",
+    "family",
+    "kids",
+    "patience",
+    "discipline",
+    "prodigal"
+   ],
+   "days": 7,
+   "terms": "A Heritage of the Lord Children are a gift, and God builds the house When Thou Sittest in Thine House Teaching faith in everyday moments Charity Suffereth Long Patience in the daily work of parenting Correction Out of Love Discipline that shapes and does not crush Lord, Help My Child Praying for your children When Children Wander The father who watches the road My Grace Is Sufficient Parenting in weakness, leaning on God"
+  },
+  "psalms-30-days": {
+   "title": "30 Days in the Psalms",
+   "subtitle": "Learning to pray from Israel’s songbook.",
+   "tagline": "A 30-day journey",
+   "lede": "Thirty well-loved psalms for every season of the heart: joy, fear, confession, waiting and praise. Read one a day and let the Psalms teach you to bring your whole self to God.",
+   "category": "Bible journeys",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "psalms",
+    "worship",
+    "praise",
+    "lament",
+    "poetry",
+    "bible study",
+    "comfort"
+   ],
+   "days": 30,
+   "terms": "Two Roads The blessed life is rooted in God’s word What Is Man? Wonder at the God who remembers us How Long? Honest prayer in the waiting Fullness of Joy Finding our portion in God The Heavens Declare God speaks in creation and in His word The Lord Is My Shepherd Led, fed and kept by the Good Shepherd Whom Shall I Fear? Courage that comes from seeking God’s face Joy Cometh in the Morning From mourning to dancing The Relief of Confession Coming clean before God Taste and See God’s goodness in hard places Fret Not Trusting God when the wicked seem to win Out of the Pit God hears the patient cry As the Hart Panteth Thirst for God in seasons of sorrow Be Still God our refuge when the world shakes A Clean Heart Repentance and restoration My Soul Waiteth Resting on the Rock alone Early Will I Seek Thee Longing for God in a dry land When I Almost Slipped Envy, perspective and God as our portion Better Is One Day The joy of God’s presence Number Our Days Wisdom for a short life Under His Wings Dwelling in the secret place Enter With Thanksgiving Joyful worship of a good God Forget Not All His Benefits Remembering God’s mercy I Love the Lord Gratitude for answered prayer A Lamp Unto My Feet Walking by the light of God’s word My Help Cometh From the Lord The God who never sleeps Out of the Depths Hope and forgiveness in the lowest places Fearfully and Wonderfully Made Known completely, loved completely Every Day Will I Bless Thee Praise for God’s greatness and nearness Let Every Thing That Hath Breath The Psalms end in praise"
+  },
+  "sermon-on-the-mount": {
+   "title": "The Sermon on the Mount",
+   "subtitle": "Sit at Jesus’ feet and learn His way.",
+   "tagline": "A 10-day journey",
+   "lede": "For anyone who wants to live the way Jesus taught. Ten days through Matthew 5 to 7, from the Beatitudes to the wise builder.",
+   "category": "Bible journeys",
+   "author": "Friend Family Ministries",
+   "tags": [
+    "sermon on the mount",
+    "beatitudes",
+    "matthew",
+    "jesus' teaching",
+    "bible study",
+    "lord's prayer"
+   ],
+   "days": 10,
+   "terms": "The Upside-Down Kingdom Blessed are the poor, the mourning and the meek Hearts That Look Like His The merciful, the pure and the peacemakers Salt and Light You make a difference in the world It Starts in the Heart Anger, lust and the depth of God’s law Love Your Enemies The hardest command and the Father’s heart Our Father Praying in secret and the Lord’s Prayer Where Your Treasure Is Treasures that last and a single heart Consider the Lilies Trading worry for trust Ask, Seek, Knock Humility toward others, confidence toward God Built on the Rock Hearing and doing"
   }
  }
 }

@@ -1,0 +1,254 @@
+{
+ "id": "grief-and-loss",
+ "title": "When You’re Grieving",
+ "subtitle": "Comfort and hope for the hardest seasons.",
+ "tagline": "A 7-day journey",
+ "lede": "Seven days for anyone walking through the loss of someone they love. Honest about sorrow, and anchored in the God who comes close and the hope of resurrection.",
+ "source": "Each day: a Scripture reading, the words of Jesus, a reflection, a question, one small turn and a prayer. About ten minutes.",
+ "author": "Friend Family Ministries",
+ "category": "Topics",
+ "tags": [
+  "grief",
+  "loss",
+  "death",
+  "mourning",
+  "sorrow",
+  "comfort",
+  "heaven",
+  "funeral",
+  "lament"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "title": "God Comes Close",
+   "theme": "When your heart is broken, the Lord draws near",
+   "reading": {
+    "label": "Psalm 34:15–22",
+    "book": 19,
+    "chapter": 34,
+    "from": 15,
+    "to": 22
+   },
+   "keyVerse": {
+    "ref": "Psalm 34:18",
+    "text": "The Lord is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit."
+   },
+   "jesus": {
+    "ref": "Matthew 5:4",
+    "text": "Blessed are they that mourn: for they shall be comforted."
+   },
+   "openingPrayer": "Lord, I don’t have many words today. Meet me in the quiet, and be near. Amen.",
+   "reflection": [
+    "Grief has a way of rearranging everything. The house sounds different. Ordinary things, like a coffee mug or a name on a phone, can undo you in a moment. If you are walking through loss right now, you don’t need to be told to cheer up. You need to know you are not alone.",
+    "Psalm 34 speaks straight into that place. “The Lord is nigh unto them that are of a broken heart” (Psalm 34:18). Notice where God is in that verse. He is not waiting at the end of your grief for you to finish. He is near now, in the middle of it, close to the very heart that feels shattered.",
+    "David wrote this psalm after a frightening season of his own. He was not pretending life was easy. He wrote, “Many are the afflictions of the righteous: but the Lord delivereth him out of them all” (verse 19). Faith does not promise a life without sorrow. It promises a God who will not leave us in it.",
+    "Jesus said something that sounds upside down: “Blessed are they that mourn: for they shall be comforted” (Matthew 5:4). Mourning is not a failure of faith. It is the honest response of a heart that loved. And Jesus attaches a promise to it. Those who mourn will be comforted, not because the loss was small, but because the Comforter is great.",
+    "Another psalm says, “He healeth the broken in heart, and bindeth up their wounds” (Psalm 147:3). Binding a wound takes time. It is careful, gentle work, and it does not happen in a single afternoon. Healing in grief is often slow, and that is all right. God is patient with your pace.",
+    "Today, you don’t have to understand everything or feel any particular way. You can simply tell the Lord where it hurts. He already knows, and He has drawn near."
+   ],
+   "question": "Where does your grief feel heaviest right now? What would it mean to believe that the Lord is near you in that exact place?",
+   "turn": "Turn from carrying your grief alone to letting the Lord come close.",
+   "todo": "Find a quiet minute and read Psalm 34:18 out loud. Then tell God, in one honest sentence, what you miss most.",
+   "prayer": "Father of mercies, my heart is broken, and You know it better than I do. Thank You for drawing near and not standing far off. Bind up what is wounded in me, slowly and gently, in Your time. Comfort me as You promised. In Jesus’ name, Amen."
+  },
+  {
+   "day": 2,
+   "title": "It’s All Right to Lament",
+   "theme": "Bringing your honest questions to God",
+   "reading": {
+    "label": "Psalm 13:1–6",
+    "book": 19,
+    "chapter": 13,
+    "from": 1,
+    "to": 6
+   },
+   "keyVerse": {
+    "ref": "Psalm 13:1",
+    "text": "How long wilt thou forget me, O Lord? for ever? how long wilt thou hide thy face from me?"
+   },
+   "jesus": {
+    "ref": "Matthew 27:46",
+    "text": "My God, my God, why hast thou forsaken me?"
+   },
+   "openingPrayer": "Lord, I have questions I’m afraid to say out loud. Help me bring them to You. Amen.",
+   "reflection": [
+    "Some of us were taught, without anyone saying it outright, that good Christians don’t complain to God. So we smile in church and keep our hardest questions to ourselves. But the Bible gives us a whole kind of prayer for those questions. It is called lament.",
+    "Psalm 13 opens with four questions in a row. “How long wilt thou forget me, O Lord? for ever? how long wilt thou hide thy face from me?” (Psalm 13:1). David does not soften it. He feels forgotten, and he says so. And God put that prayer in the Bible so that you would know you can pray it too.",
+    "Lament is not the opposite of faith. It is faith that refuses to walk away. David is complaining, but notice who he is complaining to. He brings his pain to God instead of away from Him. That is an act of trust, even when it doesn’t feel like one.",
+    "Then something shifts. “But I have trusted in thy mercy; my heart shall rejoice in thy salvation” (verse 5). Nothing in David’s circumstances has changed between verse one and verse five. What changed is where he set his eyes. Lament often moves like that: honest pain first, then a quiet choice to trust.",
+    "On the cross, Jesus Himself prayed a lament. He cried out the opening words of Psalm 22: “My God, my God, why hast thou forsaken me?” (Matthew 27:46). The Son of God used the language of the psalms in His darkest hour. If Jesus could pray that way, you can too.",
+    "So you don’t need to tidy up your prayers before you bring them to God. Tell Him what you’re angry about, what you don’t understand, and what you wish had happened. He can hold your questions. And in time, like David, you may find your heart learning to sing again."
+   ],
+   "question": "What question have you been afraid to ask God about your loss? What would it look like to say it to Him honestly today?",
+   "turn": "Turn from hiding your questions to bringing them to God in lament.",
+   "todo": "Write your own short ‘How long?’ prayer, using Psalm 13 as a pattern: your honest complaint, your request, and one sentence of trust.",
+   "prayer": "Lord, You know the questions I carry, and You are not afraid of them. Thank You that I can bring You my sorrow and even my anger. Help me, like David, to keep trusting in Your mercy. Teach my heart to sing again in Your time. In Jesus’ name, Amen."
+  },
+  {
+   "day": 3,
+   "title": "Jesus Wept",
+   "theme": "The Savior who stands at the graveside with you",
+   "reading": {
+    "label": "John 11:28–37",
+    "book": 43,
+    "chapter": 11,
+    "from": 28,
+    "to": 37
+   },
+   "keyVerse": {
+    "ref": "John 11:35",
+    "text": "Jesus wept."
+   },
+   "jesus": {
+    "ref": "John 16:22",
+    "text": "And ye now therefore have sorrow: but I will see you again, and your heart shall rejoice, and your joy no man taketh from you."
+   },
+   "openingPrayer": "Lord Jesus, thank You that You understand sorrow. Let me see You near me today. Amen.",
+   "reflection": [
+    "The shortest verse in the Bible may be one of the most comforting. “Jesus wept” (John 11:35). Two words, and they tell us something about God that we might never have dared to hope.",
+    "Jesus had come to Bethany after His friend Lazarus died. Mary met Him with words many grieving people have prayed: “Lord, if thou hadst been here, my brother had not died” (verse 32). There is love in that sentence, and there is hurt. She believed Jesus could have stopped it. Why didn’t He?",
+    "Jesus did not answer her with an explanation. When He saw her weeping, “he groaned in the spirit, and was troubled” (verse 33). He asked where they had laid Lazarus, and then He wept. Jesus knew He was about to raise His friend from the dead, and He still cried. His tears were not a lack of hope. They were love.",
+    "That means your tears are not a lack of faith either. Jesus does not stand above your grief, waiting for you to be strong. He stands beside you at the graveside and grieves with you. The people watching said, “Behold how he loved him!” (verse 36). Your sorrow is a measure of your love, and Jesus honors it.",
+    "Before He went to the cross, Jesus told His disciples, “And ye now therefore have sorrow: but I will see you again, and your heart shall rejoice, and your joy no man taketh from you” (John 16:22). He did not deny their sorrow. He promised it would not be the end of the story.",
+    "Today, let yourself picture Jesus beside you, not frowning at your tears but sharing them. You have a Savior who knows the weight of loss from the inside. You can lean on Him."
+   ],
+   "question": "How does it change things for you to know that Jesus wept at a friend’s grave? Where do you need His company most in your grief?",
+   "turn": "Turn from thinking you must be strong alone to letting Jesus grieve with you.",
+   "todo": "Read John 11:32–36 slowly. Then sit for two minutes in silence and simply say, ‘Lord, You are here with me.’",
+   "prayer": "Lord Jesus, You wept at Your friend’s grave, and You see my tears too. Thank You for loving me in my sorrow instead of hurrying me past it. Stay close to me in the hard moments of this day. Hold me until joy returns. In Jesus’ name, Amen."
+  },
+  {
+   "day": 4,
+   "title": "Grief With Hope",
+   "theme": "The resurrection changes how we mourn",
+   "reading": {
+    "label": "1 Thessalonians 4:13–18",
+    "book": 52,
+    "chapter": 4,
+    "from": 13,
+    "to": 18
+   },
+   "keyVerse": {
+    "ref": "1 Thessalonians 4:13",
+    "text": "But I would not have you to be ignorant, brethren, concerning them which are asleep, that ye sorrow not, even as others which have no hope."
+   },
+   "jesus": {
+    "ref": "John 11:25–26",
+    "text": "I am the resurrection, and the life: he that believeth in me, though he were dead, yet shall he live: And whosoever liveth and believeth in me shall never die. Believest thou this?"
+   },
+   "openingPrayer": "Father, lift my eyes today to the hope that is stronger than death. Amen.",
+   "reflection": [
+    "Paul wrote to a young church that had begun to lose loved ones. They were confused and afraid. Would their friends who had died miss out on everything God promised? Paul answered with one of the most tender passages in the Bible.",
+    "Notice what he does not say. He does not say, ‘Don’t grieve.’ He writes, “that ye sorrow not, even as others which have no hope” (1 Thessalonians 4:13). Christians grieve. We simply grieve differently, with a hope that runs underneath the tears like a deep river.",
+    "That hope rests on one event: “For if we believe that Jesus died and rose again, even so them also which sleep in Jesus will God bring with him” (verse 14). Paul calls death ‘sleep’ for believers, not because it isn’t real, but because it isn’t final. Sleep is followed by morning.",
+    "Standing outside Lazarus’s tomb, Jesus told Martha, “I am the resurrection, and the life: he that believeth in me, though he were dead, yet shall he live” (John 11:25). Then He asked her a question He asks each of us: “Believest thou this?” (verse 26). Resurrection is not only a doctrine. It is a Person, and He is alive.",
+    "Paul ends with a picture of reunion: “and so shall we ever be with the Lord” (verse 17). Then he adds a simple instruction: “Wherefore comfort one another with these words” (verse 18). This hope is meant to be spoken out loud, at kitchen tables and gravesides, to one another.",
+    "If the person you have lost knew Jesus, this hope is yours to hold today. And if you are unsure, you can still bring your loss to the One who is the resurrection and the life. He is not careless with any of His children."
+   ],
+   "question": "What would it look like for you to grieve with hope this week, rather than without it? Who could you share this hope with?",
+   "turn": "Turn from grieving without hope to resting in the risen Christ.",
+   "todo": "Write out John 11:25 and place it where you will see it each morning this week.",
+   "prayer": "Lord Jesus, You are the resurrection and the life. Thank You that death does not have the last word. When sorrow rises, remind me of the morning that is coming. Help me comfort others with this hope. In Jesus’ name, Amen."
+  },
+  {
+   "day": 5,
+   "title": "Weep With Them That Weep",
+   "theme": "Grieving together as the body of Christ",
+   "reading": {
+    "label": "Romans 12:9–16",
+    "book": 45,
+    "chapter": 12,
+    "from": 9,
+    "to": 16
+   },
+   "keyVerse": {
+    "ref": "Romans 12:15",
+    "text": "Rejoice with them that do rejoice, and weep with them that weep."
+   },
+   "jesus": {
+    "ref": "John 13:34",
+    "text": "A new commandment I give unto you, That ye love one another; as I have loved you, that ye also love one another."
+   },
+   "openingPrayer": "Lord, teach me to receive comfort, and to give it, the way You do. Amen.",
+   "reflection": [
+    "Grief can make us want to disappear. It is tempting to say ‘I’m fine’ to everyone and close the door. But God did not design us to grieve in isolation. He gave us one another.",
+    "Paul writes a short command that is easy to read and hard to live: “Rejoice with them that do rejoice, and weep with them that weep” (Romans 12:15). Notice it doesn’t say ‘fix them’ or ‘explain it to them.’ It says weep with them. Presence comes before answers.",
+    "When Job lost nearly everything, three friends came to see him. Before they made their famous mistakes, they did something wise: “So they sat down with him upon the ground seven days and seven nights, and none spake a word unto him: for they saw that his grief was very great” (Job 2:13). Their silent company was the best thing they gave him.",
+    "Jesus told His followers, “A new commandment I give unto you, That ye love one another; as I have loved you, that ye also love one another” (John 13:34). The church is meant to be a place where love shows up with a casserole, a card, a phone call on a hard anniversary, and a willingness to listen to the same story again.",
+    "If you are grieving, part of your healing may be letting people in. That can feel humbling. But receiving love is a gift to the giver too. And Paul reminds us that God “comforteth us in all our tribulation, that we may be able to comfort them which are in any trouble” (2 Corinthians 1:4). The comfort you receive now may one day help someone else.",
+    "If you are walking beside someone who is grieving, you don’t need perfect words. Sit with them. Say their loved one’s name. Keep showing up after the funeral is over. That is how the body of Christ weeps together."
+   ],
+   "question": "Who has God placed near you to share your grief with? Or who around you is grieving and needs your quiet company?",
+   "turn": "Turn from grieving in isolation to letting God’s people walk with you.",
+   "todo": "Reach out to one person today. Either let a trusted friend know how you’re really doing, or send a short note to someone who is grieving.",
+   "prayer": "Father, You did not make me to carry this alone. Give me the courage to let others in, and the humility to receive their love. Make me a comfort to those who weep. Let Your church be a place of real compassion. In Jesus’ name, Amen."
+  },
+  {
+   "day": 6,
+   "title": "The Hard Days",
+   "theme": "Anniversaries, holidays and waves of sorrow",
+   "reading": {
+    "label": "Lamentations 3:19–33",
+    "book": 25,
+    "chapter": 3,
+    "from": 19,
+    "to": 33
+   },
+   "keyVerse": {
+    "ref": "Lamentations 3:21–22",
+    "text": "This I recall to my mind, therefore have I hope. It is of the Lord's mercies that we are not consumed, because his compassions fail not."
+   },
+   "jesus": {
+    "ref": "Matthew 11:28",
+    "text": "Come unto me, all ye that labour and are heavy laden, and I will give you rest."
+   },
+   "openingPrayer": "Lord, some days are harder than others. Be my strength on the hard ones. Amen.",
+   "reflection": [
+    "Grief does not move in a straight line. Just when you think you’re doing better, a birthday arrives, or a holiday, or the date your loved one died. A song in the grocery store can bring a wave you didn’t see coming. If that happens to you, you are not going backward. You are grieving.",
+    "The prophet Jeremiah knew those waves. He wrote, “Remembering mine affliction and my misery, the wormwood and the gall. My soul hath them still in remembrance, and is humbled in me” (Lamentations 3:19–20). His memories were bitter, and they kept coming back.",
+    "But then he made a choice about what else to remember. “This I recall to my mind, therefore have I hope” (verse 21). The next words are some of the most loved in Scripture: “It is of the Lord's mercies that we are not consumed, because his compassions fail not” (verse 22). On the hardest days, you can deliberately call God’s mercy to mind.",
+    "Jeremiah also wrote, “For the Lord will not cast off for ever: But though he cause grief, yet will he have compassion according to the multitude of his mercies” (verses 31–32). Even when we don’t understand why sorrow came, we can trust the heart of the One who holds it. “For he doth not afflict willingly nor grieve the children of men” (verse 33).",
+    "Jesus invites the weary in plain words: “Come unto me, all ye that labour and are heavy laden, and I will give you rest” (Matthew 11:28). On an anniversary, you may not have energy for much. You can still come to Him, heavy laden, and rest.",
+    "It can help to plan ahead for hard days. Decide who you’ll be with, how you’ll remember your loved one, and when you’ll take time to pray. Giving the day a shape can keep it from overwhelming you. And when the wave comes anyway, you can let it come, and hold on to the mercies that are new every morning."
+   ],
+   "question": "Which days or moments are hardest for you? How could you prepare for the next one with God and with others?",
+   "turn": "Turn from dreading the hard days to meeting them with God’s mercy in mind.",
+   "todo": "Look at your calendar. Mark the next hard date, and next to it write one person to call and one way to remember your loved one.",
+   "prayer": "Lord, You know the days that hurt the most. When the waves come, help me call Your mercies to mind. Give me rest when I am weary, and people to walk with me. Your compassions fail not. In Jesus’ name, Amen."
+  },
+  {
+   "day": 7,
+   "title": "All Things New",
+   "theme": "The promise at the end of every sorrow",
+   "reading": {
+    "label": "Revelation 21:1–7",
+    "book": 66,
+    "chapter": 21,
+    "from": 1,
+    "to": 7
+   },
+   "keyVerse": {
+    "ref": "Revelation 21:4",
+    "text": "And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away."
+   },
+   "jesus": {
+    "ref": "John 14:18",
+    "text": "I will not leave you comfortless: I will come to you."
+   },
+   "openingPrayer": "Lord, lift my eyes today to the end of the story You are writing. Amen.",
+   "reflection": [
+    "The Bible ends not with a funeral but with a wedding and a new creation. John was given a glimpse of where history is going, and he wrote it down for people who were suffering. It is written for you too.",
+    "“And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain” (Revelation 21:4). Picture it. God Himself, wiping the tears from your face. Not a distant promise of ‘things getting better,’ but the personal tenderness of a Father.",
+    "Then the One on the throne says, “Behold, I make all things new” (verse 5). Not all new things, but all things new. The world you love, the relationships death interrupted, the body worn out by illness, all of it will be made new in Christ.",
+    "Until that day, Jesus has given us a promise for the meantime: “I will not leave you comfortless: I will come to you” (John 14:18). He has sent His Spirit to be with us now. The final healing is still ahead, but we are not left alone while we wait.",
+    "Grief may stay with you in some form for a long time. That is not a failure. Love leaves a mark. But you can carry your grief differently now: honestly, with others, and with your eyes on the morning when every tear will be wiped away.",
+    "One more honest word. If your grief feels too heavy to carry, or it isn’t lifting with time, please talk with a pastor, a doctor or a grief counselor. Getting help is not a lack of faith. And if you are thinking about ending your life, please call or text 988 in the United States right now. You matter, and you are not alone."
+   ],
+   "question": "Looking back over these seven days, where have you sensed God’s comfort? What hope will you hold on to as you keep walking forward?",
+   "turn": "Turn from seeing only what was lost to hoping in the God who makes all things new.",
+   "todo": "Write a short letter to God about the one you lost: what you’re thankful for, and what you’re trusting Him with. Keep it in your Bible.",
+   "prayer": "Father, thank You that sorrow will not last forever. One day You will wipe away every tear and make all things new. Until then, keep me close, and do not leave me comfortless. Help me to carry my love and my grief with hope. In Jesus’ name, Amen."
+  }
+ ]
+}

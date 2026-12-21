@@ -1,0 +1,350 @@
+{
+ "id": "sermon-on-the-mount",
+ "title": "The Sermon on the Mount",
+ "subtitle": "Sit at Jesus’ feet and learn His way.",
+ "tagline": "A 10-day journey",
+ "lede": "For anyone who wants to live the way Jesus taught. Ten days through Matthew 5 to 7, from the Beatitudes to the wise builder.",
+ "source": "Each day: a Scripture reading, the words of Jesus, a reflection, a question, one small turn and a prayer. About ten minutes.",
+ "author": "Friend Family Ministries",
+ "category": "Bible journeys",
+ "tags": [
+  "sermon on the mount",
+  "beatitudes",
+  "matthew",
+  "jesus' teaching",
+  "bible study",
+  "lord's prayer"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "title": "The Upside-Down Kingdom",
+   "theme": "Blessed are the poor, the mourning and the meek",
+   "reading": {
+    "label": "Matthew 5:1–6",
+    "book": 40,
+    "chapter": 5,
+    "from": 1,
+    "to": 6
+   },
+   "keyVerse": {
+    "ref": "Matthew 5:3",
+    "text": "Blessed are the poor in spirit: for theirs is the kingdom of heaven."
+   },
+   "jesus": {
+    "ref": "Matthew 5:6",
+    "text": "Blessed are they which do hunger and thirst after righteousness: for they shall be filled."
+   },
+   "openingPrayer": "Lord Jesus, I sit at Your feet on the mountain today. Teach me. Amen.",
+   "reflection": [
+    "Jesus saw the crowds, climbed a hillside and sat down, the posture of a teacher. “And he opened his mouth, and taught them, saying” (Matthew 5:2). What follows, Matthew 5 through 7, is the longest block of Jesus’ teaching in the Gospels. Over the next ten days we’ll sit with Him and listen.",
+    "He begins with blessings, and they are not the ones we’d expect. “Blessed are the poor in spirit: for theirs is the kingdom of heaven.” (verse 3). Not the confident, the successful or the spiritually impressive. The poor in spirit: people who know they have nothing to bring God but their need.",
+    "That turns our usual picture of blessing upside down. We tend to think blessing looks like strength, comfort and winning. Jesus says the doorway into His kingdom is the admission that we can’t make it on our own. Spiritual bankruptcy is where real riches begin.",
+    "Then, “Blessed are they that mourn: for they shall be comforted.” (verse 4). This is not a promise that sorrow will never come. It is a promise that sorrow will not have the last word. Those who grieve over loss, and over their own sin and the brokenness of the world, are held close by a God who comforts.",
+    "“Blessed are the meek: for they shall inherit the earth.” (verse 5). Meekness isn’t weakness. It is strength under God’s control, the quiet trust that doesn’t need to grab, push or prove. And “Blessed are they which do hunger and thirst after righteousness: for they shall be filled.” (verse 6). God doesn’t fill people who feel full. He fills the hungry.",
+    "Each of these blessings describes a heart that has stopped pretending. If you come to God today feeling poor, sad, small or hungry, you are not disqualified. You are exactly the kind of person Jesus called blessed."
+   ],
+   "question": "Which of these four, poor in spirit, mourning, meek or hungry for righteousness, describes you most right now? How does Jesus’ blessing change the way you see it?",
+   "turn": "Turn from pretending to be strong to bringing God your need.",
+   "todo": "Pray through Matthew 5:3–6 slowly. After each verse, tell God honestly where you are, and thank Him for the promise that follows.",
+   "prayer": "Jesus, thank You that Your kingdom belongs to the poor in spirit, that You comfort those who mourn and fill those who hunger for righteousness. I bring You my need, not my strength. Make me meek and teachable. In Jesus’ name, Amen."
+  },
+  {
+   "day": 2,
+   "title": "Hearts That Look Like His",
+   "theme": "The merciful, the pure and the peacemakers",
+   "reading": {
+    "label": "Matthew 5:7–12",
+    "book": 40,
+    "chapter": 5,
+    "from": 7,
+    "to": 12
+   },
+   "keyVerse": {
+    "ref": "Matthew 5:8",
+    "text": "Blessed are the pure in heart: for they shall see God."
+   },
+   "jesus": {
+    "ref": "Matthew 5:9",
+    "text": "Blessed are the peacemakers: for they shall be called the children of God."
+   },
+   "openingPrayer": "Father, shape my heart to look like Jesus. Amen.",
+   "reflection": [
+    "Yesterday’s blessings were about our need. Today’s are about the kind of people God makes us into. “Blessed are the merciful: for they shall obtain mercy.” (verse 7). People who have received mercy become people who give it. A heart that knows it has been forgiven finds it harder to hold grudges.",
+    "“Blessed are the pure in heart: for they shall see God.” (verse 8). Purity of heart isn’t just avoiding certain sins. It is a single-minded heart, undivided, not playing both sides. The reward is staggering: to see God. The clearer our hearts, the more clearly we see Him at work.",
+    "“Blessed are the peacemakers: for they shall be called the children of God.” (verse 9). Notice it says peacemakers, not peacekeepers. Keeping the peace often means avoiding conflict. Making peace means stepping into it, carefully and humbly, to bring reconciliation. That family resemblance marks us as children of God, because our Father is the great Peacemaker.",
+    "Then Jesus surprises us again. “Blessed are they which are persecuted for righteousness' sake: for theirs is the kingdom of heaven.” (verse 10). Living this way will not always make you popular. Mercy, purity and peacemaking can provoke opposition in a world that runs on revenge and self-interest.",
+    "Jesus doesn’t say ‘if’ but ‘when’: “Blessed are ye, when men shall revile you, and persecute you, and shall say all manner of evil against you falsely, for my sake.” (verse 11). And He tells us how to respond: “Rejoice, and be exceeding glad: for great is your reward in heaven: for so persecuted they the prophets which were before you.” (verse 12). We don’t rejoice in the pain itself. We rejoice because we stand in a long line of faithful people, and because our reward is in heaven, not in the approval of the crowd.",
+    "These blessings aren’t a checklist for earning God’s favor. They are a portrait of Jesus Himself: merciful, pure, a peacemaker, persecuted for righteousness. As we follow Him, He forms His likeness in us."
+   ],
+   "question": "Where do you need to show mercy this week? Is there a conflict where God is asking you to be a peacemaker rather than a peacekeeper?",
+   "turn": "Turn from holding grudges to becoming a peacemaker.",
+   "todo": "Think of one strained relationship. Take one concrete step toward peace today: a kind message, an apology or a prayer of blessing for that person.",
+   "prayer": "Lord, make me merciful as You have been merciful to me. Give me a pure heart that sees You. Make me a peacemaker, and when I’m misunderstood for doing right, help me rejoice in You. In Jesus’ name, Amen."
+  },
+  {
+   "day": 3,
+   "title": "Salt and Light",
+   "theme": "You make a difference in the world",
+   "reading": {
+    "label": "Matthew 5:13–20",
+    "book": 40,
+    "chapter": 5,
+    "from": 13,
+    "to": 20
+   },
+   "keyVerse": {
+    "ref": "Matthew 5:16",
+    "text": "Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven."
+   },
+   "jesus": {
+    "ref": "Matthew 5:14",
+    "text": "Ye are the light of the world. A city that is set on an hill cannot be hid."
+   },
+   "openingPrayer": "Lord, let my life season and brighten the place You’ve put me. Amen.",
+   "reflection": [
+    "Right after describing the blessed life, Jesus tells His followers what they are: “Ye are the salt of the earth: but if the salt have lost his savour, wherewith shall it be salted? it is thenceforth good for nothing, but to be cast out, and to be trodden under foot of men.” (verse 13). He doesn’t say ‘try to become salt.’ He says you are. If you belong to Him, you already have a role in the world.",
+    "In Jesus’ day salt preserved food from decay and brought out its flavor. Christians are meant to slow the rot in a broken world and to bring out the goodness God put in it. But salt only works when it touches what it’s meant to season. A saltshaker that stays closed changes nothing.",
+    "Then, “Ye are the light of the world. A city that is set on an hill cannot be hid.” (verse 14). Light isn’t meant to be hidden. “Neither do men light a candle, and put it under a bushel, but on a candlestick; and it giveth light unto all that are in the house.” (verse 15). Faith that is kept entirely private, never seen in how we work, speak or treat people, is a lamp under a basket.",
+    "But notice the purpose of our light: “Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven.” (verse 16). The goal isn’t that people admire us. It is that they see something of God and give Him the glory. Good works done for our own reputation dim the light. Good works done for His glory let it shine.",
+    "Jesus then makes clear He hasn’t come to throw out God’s law: “I am not come to destroy, but to fulfil.” (verse 17). And He raises the bar: “except your righteousness shall exceed the righteousness of the scribes and Pharisees, ye shall in no case enter into the kingdom of heaven.” (verse 20). The scribes and Pharisees were known for outward rule-keeping. Jesus is after something deeper, a righteousness of the heart, which only He can give.",
+    "So today, think about the places your life touches: your home, your work, your neighborhood, your phone. That is where your salt and light belong. Not by preaching at people, but by living in a way that makes them curious about your Father."
+   ],
+   "question": "Where has your faith become a ‘closed saltshaker’? Who in your daily life might see God through your good works this week?",
+   "turn": "Turn from keeping your faith hidden to letting your light shine for God’s glory.",
+   "todo": "Do one good work today for someone who isn’t expecting it, and if they ask why, be ready to give God the credit simply.",
+   "prayer": "Jesus, You said I am the salt of the earth and the light of the world. Don’t let me hide what You’ve given me. Let my good works point people to my Father in heaven, not to me. Give me a righteousness that comes from You. In Jesus’ name, Amen."
+  },
+  {
+   "day": 4,
+   "title": "It Starts in the Heart",
+   "theme": "Anger, lust and the depth of God’s law",
+   "reading": {
+    "label": "Matthew 5:21–32",
+    "book": 40,
+    "chapter": 5,
+    "from": 21,
+    "to": 32
+   },
+   "keyVerse": {
+    "ref": "Matthew 5:24",
+    "text": "Leave there thy gift before the altar, and go thy way; first be reconciled to thy brother, and then come and offer thy gift."
+   },
+   "jesus": {
+    "ref": "Matthew 5:28",
+    "text": "But I say unto you, That whosoever looketh on a woman to lust after her hath committed adultery with her already in his heart."
+   },
+   "openingPrayer": "Lord, search my heart and show me what You see. Amen.",
+   "reflection": [
+    "Six times in this chapter Jesus says, ‘Ye have heard that it was said… But I say unto you.’ He takes commandments people thought they were keeping and shows how deep they really go. “Thou shalt not kill; and whosoever shall kill shall be in danger of the judgment” (verse 21). Most of us would say we’re fine on that one.",
+    "But Jesus continues: “whosoever is angry with his brother without a cause shall be in danger of the judgment: and whosoever shall say to his brother, Raca, shall be in danger of the council: but whosoever shall say, Thou fool, shall be in danger of hell fire.” (verse 22). Murder starts as contempt. The insult, the cold dismissal, the anger we nurse in private, these are seeds of the same sin. God looks not only at our hands but at our hearts.",
+    "Then Jesus gives a surprising priority: “Leave there thy gift before the altar, and go thy way; first be reconciled to thy brother, and then come and offer thy gift.” (verse 24). Worship and broken relationships don’t mix. If you remember someone has something against you, Jesus says reconciliation comes before religious activity.",
+    "He does the same with adultery. “whosoever looketh on a woman to lust after her hath committed adultery with her already in his heart.” (verse 28). In an age of screens and endless images, these words feel especially sharp. Jesus calls us to take sin seriously enough to make radical changes, to cut off whatever keeps leading us there.",
+    "If these verses make you uncomfortable, that is part of their purpose. None of us keeps God’s law in our hearts perfectly. Jesus is showing us how much we need Him. The same Jesus who preached this sermon went to the cross to pay for every angry word and every lustful look.",
+    "But He doesn’t only forgive. He changes hearts. The Holy Spirit can uproot contempt and replace it with love, and break the grip of lust and replace it with purity. Grace doesn’t lower the bar. It gives us power to rise toward it."
+   ],
+   "question": "Is there anyone you’re holding in contempt? Is there a habit of the eyes or mind Jesus is calling you to cut off?",
+   "turn": "Turn from managing outward behavior to letting Jesus change your heart.",
+   "todo": "If someone has something against you, take one step toward reconciliation today. If there’s an app, account or habit that leads you into lust, remove it today.",
+   "prayer": "Lord, You see my heart, not just my actions. Forgive the anger I’ve nursed and the things I’ve let my eyes linger on. Help me make peace quickly and cut off what leads me into sin. Change me from the inside. In Jesus’ name, Amen."
+  },
+  {
+   "day": 5,
+   "title": "Love Your Enemies",
+   "theme": "The hardest command and the Father’s heart",
+   "reading": {
+    "label": "Matthew 5:38–48",
+    "book": 40,
+    "chapter": 5,
+    "from": 38,
+    "to": 48
+   },
+   "keyVerse": {
+    "ref": "Matthew 5:44",
+    "text": "But I say unto you, Love your enemies, bless them that curse you, do good to them that hate you, and pray for them which despitefully use you, and persecute you;"
+   },
+   "jesus": {
+    "ref": "Matthew 5:45",
+    "text": "That ye may be the children of your Father which is in heaven: for he maketh his sun to rise on the evil and on the good, and sendeth rain on the just and on the unjust."
+   },
+   "openingPrayer": "Father, give me a love I don’t have on my own. Amen.",
+   "reflection": [
+    "Jesus continues: “Ye have heard that it hath been said, An eye for an eye, and a tooth for a tooth” (verse 38). That law was given to limit revenge, so that punishment would fit the crime. But Jesus goes further: “whosoever shall smite thee on thy right cheek, turn to him the other also.” (verse 39).",
+    "These are some of the most challenging words He ever spoke. Go the second mile. Give your cloak too. “Give to him that asketh thee, and from him that would borrow of thee turn not thou away.” (verse 42). Jesus is not calling us to be doormats. He is calling us to break the cycle of retaliation with surprising generosity.",
+    "Then the highest summit of the sermon: “Love your enemies, bless them that curse you, do good to them that hate you, and pray for them which despitefully use you, and persecute you” (verse 44). Not ‘tolerate.’ Not ‘ignore.’ Love, bless, do good and pray. These are actions as much as feelings. You can pray for someone before you feel warmly toward them.",
+    "Why? “That ye may be the children of your Father which is in heaven: for he maketh his sun to rise on the evil and on the good, and sendeth rain on the just and on the unjust.” (verse 45). God gives sunshine and rain to people who never thank Him. When we love people who don’t deserve it, we look like our Father, and we show the world what grace is.",
+    "Jesus says loving only those who love us is ordinary. “For if ye love them which love you, what reward have ye? do not even the publicans the same?” (verse 46). The love of Christians is meant to be extraordinary, the kind that makes people ask, ‘Why would you do that?’",
+    "Jesus didn’t only teach this. He lived it. On the cross He prayed for the very people crucifying Him. We were His enemies, and He loved us first. The power to love our enemies comes from remembering how He loved us."
+   ],
+   "question": "Who is hardest for you to love right now? What would one act of blessing toward them look like?",
+   "turn": "Turn from retaliation to blessing those who hurt you.",
+   "todo": "Pray for one person who has hurt you, by name, asking God to bless them. If it’s safe and wise, do one kind thing for them this week.",
+   "prayer": "Father, You send rain on the just and the unjust. Make me like You. I bring You the people who have hurt me. I choose to bless them and pray for them. Give me a love I don’t have on my own, the love Jesus showed me. In Jesus’ name, Amen."
+  },
+  {
+   "day": 6,
+   "title": "Our Father",
+   "theme": "Praying in secret and the Lord’s Prayer",
+   "reading": {
+    "label": "Matthew 6:5–15",
+    "book": 40,
+    "chapter": 6,
+    "from": 5,
+    "to": 15
+   },
+   "keyVerse": {
+    "ref": "Matthew 6:9",
+    "text": "After this manner therefore pray ye: Our Father which art in heaven, Hallowed be thy name."
+   },
+   "jesus": {
+    "ref": "Matthew 6:6",
+    "text": "But thou, when thou prayest, enter into thy closet, and when thou hast shut thy door, pray to thy Father which is in secret; and thy Father which seeth in secret shall reward thee openly."
+   },
+   "openingPrayer": "Our Father, teach me to pray. Amen.",
+   "reflection": [
+    "Jesus warns against religion for show. “for they love to pray standing in the synagogues and in the corners of the streets, that they may be seen of men. Verily I say unto you, They have their reward.” (Matthew 6:5). Prayer that’s really about impressing people has already received all the reward it will get: a little admiration.",
+    "Instead, “enter into thy closet, and when thou hast shut thy door, pray to thy Father which is in secret; and thy Father which seeth in secret shall reward thee openly.” (verse 6). Real prayer is not a performance. It is a conversation with a Father who sees in secret. You don’t need fancy words or a crowd. A closed door and an honest heart are enough.",
+    "Jesus also warns against vain repetitions, as if God needs to be worn down. “for your Father knoweth what things ye have need of, before ye ask him.” (verse 8). We don’t pray to inform God. We pray because He is our Father and invites us to bring Him everything.",
+    "Then He gives us a pattern: “Our Father which art in heaven, Hallowed be thy name.” (verse 9). Notice the order. The prayer begins with God, His name, His kingdom, His will, before it turns to our needs. “Thy kingdom come, Thy will be done in earth, as it is in heaven.” (verse 10). Prayer reorders our hearts around what matters most.",
+    "Then we ask for what we need: daily bread, forgiveness and protection. “Give us this day our daily bread.” (verse 11). Not a year’s supply, but today’s. “And forgive us our debts, as we forgive our debtors.” (verse 12). And Jesus underlines one line afterward: forgiving others is not optional for people who have been forgiven so much.",
+    "If you don’t know how to pray, start here. Pray the Lord’s Prayer slowly, pausing after each line to fill it in with your own life. It has carried Christians through two thousand years, and it can carry you today."
+   ],
+   "question": "Is your prayer life more of a performance or a conversation? Which line of the Lord’s Prayer do you most need to pray today?",
+   "turn": "Turn from praying to be seen to praying in secret to your Father.",
+   "todo": "Find a quiet place, close the door and pray the Lord’s Prayer slowly. After each line, add a sentence of your own.",
+   "prayer": "Our Father which art in heaven, hallowed be Thy name. Thy kingdom come, Thy will be done in my life today. Give me today what I need. Forgive me as I forgive others. Lead me away from temptation and deliver me from evil. In Jesus’ name, Amen."
+  },
+  {
+   "day": 7,
+   "title": "Where Your Treasure Is",
+   "theme": "Treasures that last and a single heart",
+   "reading": {
+    "label": "Matthew 6:16–24",
+    "book": 40,
+    "chapter": 6,
+    "from": 16,
+    "to": 24
+   },
+   "keyVerse": {
+    "ref": "Matthew 6:21",
+    "text": "For where your treasure is, there will your heart be also."
+   },
+   "jesus": {
+    "ref": "Matthew 6:24",
+    "text": "No man can serve two masters: for either he will hate the one, and love the other; or else he will hold to the one, and despise the other. Ye cannot serve God and mammon."
+   },
+   "openingPrayer": "Lord, show me what I truly treasure. Amen.",
+   "reflection": [
+    "Jesus applies the same ‘secret’ principle to fasting: don’t make a show of it. “thy Father, which seeth in secret, shall reward thee openly.” (verse 18). Whether giving, praying or fasting, the question is the same: who are you living for?",
+    "Then He turns to money and possessions. “Lay not up for yourselves treasures upon earth, where moth and rust doth corrupt, and where thieves break through and steal” (verse 19). Everything we can buy will eventually wear out, rust or be taken from us. Jesus isn’t saying things are evil. He is saying they are temporary.",
+    "Instead, “But lay up for yourselves treasures in heaven, where neither moth nor rust doth corrupt, and where thieves do not break through nor steal” (verse 20). Generosity, love, faithfulness, people brought to Jesus: these are investments that outlast us. And then the line that explains everything: “For where your treasure is, there will your heart be also.” (verse 21).",
+    "We often think our hearts lead and our money follows. Jesus says it also works the other way. Where we put our treasure, our hearts go. If you want to care more about God’s kingdom, start investing in it, and watch your heart follow.",
+    "He talks about the eye too: “if therefore thine eye be single, thy whole body shall be full of light.” (verse 22). A single eye sees clearly, focused on one thing. A divided eye sees double and lives in confusion.",
+    "And He sums it up: “No man can serve two masters: for either he will hate the one, and love the other; or else he will hold to the one, and despise the other. Ye cannot serve God and mammon.” (verse 24). Money makes a wonderful servant and a terrible master. The question isn’t whether you have money, but whether money has you."
+   ],
+   "question": "If someone looked at your bank statement and calendar, what would they say you treasure? Where is money trying to become your master?",
+   "turn": "Turn from storing up treasure on earth to investing in what lasts forever.",
+   "todo": "Make one generous gift today, of money, time or something you own, quietly, as an investment in God’s kingdom.",
+   "prayer": "Lord, everything I own will wear out, but Your kingdom lasts forever. Free me from serving money. Give me a single eye and a generous heart. Let my treasure, and so my heart, be with You. In Jesus’ name, Amen."
+  },
+  {
+   "day": 8,
+   "title": "Consider the Lilies",
+   "theme": "Trading worry for trust",
+   "reading": {
+    "label": "Matthew 6:25–34",
+    "book": 40,
+    "chapter": 6,
+    "from": 25,
+    "to": 34
+   },
+   "keyVerse": {
+    "ref": "Matthew 6:33",
+    "text": "But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you."
+   },
+   "jesus": {
+    "ref": "Matthew 6:26",
+    "text": "Behold the fowls of the air: for they sow not, neither do they reap, nor gather into barns; yet your heavenly Father feedeth them. Are ye not much better than they?"
+   },
+   "openingPrayer": "Father, my mind is full of worries. Teach me to trust You. Amen.",
+   "reflection": [
+    "Right after talking about money, Jesus talks about worry, because the two are close cousins. “Take no thought for your life, what ye shall eat, or what ye shall drink; nor yet for your body, what ye shall put on. Is not the life more than meat, and the body than raiment?” (verse 25). ‘Take no thought’ here means don’t be anxious, don’t let these concerns consume you.",
+    "Then He sends us outside. “Behold the fowls of the air: for they sow not, neither do they reap, nor gather into barns; yet your heavenly Father feedeth them. Are ye not much better than they?” (verse 26). Birds don’t have retirement plans, yet God feeds them. And He asks, “Are ye not much better than they?” (verse 26). You matter more to God than a sparrow does.",
+    "Next, the flowers. “Consider the lilies of the field, how they grow; they toil not, neither do they spin” (verse 28). Not even Solomon in all his royal robes was dressed like one of these. If God takes such care with a wildflower that lasts a few days, how much more will He care for you, O ye of little faith?",
+    "Jesus also points out how useless worry is. “Which of you by taking thought can add one cubit unto his stature?” (verse 27). Worry doesn’t add a single hour to our lives. If anything, it takes hours away. It borrows tomorrow’s trouble and adds it to today’s load.",
+    "Instead, He gives us a new priority: “But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.” (verse 33). When God’s kingdom comes first, everything else finds its place. That doesn’t mean we’ll never face need. It means we face it with a Father who knows what we need before we ask.",
+    "And He closes with words that can steady any anxious heart: “Take therefore no thought for the morrow: for the morrow shall take thought for the things of itself. Sufficient unto the day is the evil thereof.” (verse 34). Live today with God. Tomorrow will have its own grace when it arrives."
+   ],
+   "question": "What worry has been taking up the most room in your mind? What would it look like to seek God’s kingdom first in that area?",
+   "turn": "Turn from worrying about tomorrow to seeking God’s kingdom today.",
+   "todo": "Step outside and look at a bird or a flower for one minute. Then write down one worry and hand it to God in prayer.",
+   "prayer": "Father, You feed the birds and clothe the lilies. You know what I need before I ask. Forgive my little faith. I choose to seek Your kingdom first and leave tomorrow in Your hands. In Jesus’ name, Amen."
+  },
+  {
+   "day": 9,
+   "title": "Ask, Seek, Knock",
+   "theme": "Humility toward others, confidence toward God",
+   "reading": {
+    "label": "Matthew 7:1–14",
+    "book": 40,
+    "chapter": 7,
+    "from": 1,
+    "to": 14
+   },
+   "keyVerse": {
+    "ref": "Matthew 7:7",
+    "text": "Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you:"
+   },
+   "jesus": {
+    "ref": "Matthew 7:12",
+    "text": "Therefore all things whatsoever ye would that men should do to you, do ye even so to them: for this is the law and the prophets."
+   },
+   "openingPrayer": "Father, I come asking, seeking and knocking today. Amen.",
+   "reflection": [
+    "Jesus begins chapter 7 with words often quoted and often misunderstood: “Judge not, that ye be not judged.” (Matthew 7:1). He isn’t saying we should never discern right from wrong. He is warning against a harsh, self-righteous spirit that is quick to condemn others and slow to examine itself.",
+    "He paints a comic picture: “why beholdest thou the mote that is in thy brother's eye, but considerest not the beam that is in thine own eye?” (verse 3). A man with a log in his eye trying to remove a speck from someone else’s. Jesus says, “first cast out the beam out of thine own eye; and then shalt thou see clearly to cast out the mote out of thy brother's eye.” (verse 5). Humility comes first. Then we can help.",
+    "Then He turns to prayer: “Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you” (verse 7). Ask, seek, knock: each word is a little more persistent than the last. God invites us to keep coming, keep looking, keep knocking.",
+    "Why can we be confident? Because of who God is. “If ye then, being evil, know how to give good gifts unto your children, how much more shall your Father which is in heaven give good things to them that ask him?” (verse 11). Even imperfect parents want to give good things to their children. Your heavenly Father is far better than the best earthly parent.",
+    "Jesus sums up much of the sermon in one sentence, the Golden Rule: “Therefore all things whatsoever ye would that men should do to you, do ye even so to them: for this is the law and the prophets.” (verse 12). Treat people the way you’d want to be treated. Simple to say, a lifetime to practice.",
+    "Then He sets a choice before us: “Enter ye in at the strait gate: for wide is the gate, and broad is the way, that leadeth to destruction, and many there be which go in thereat” (verse 13). The narrow way is not the easy way, and it is not the crowded way. But it leadeth unto life. Following Jesus will sometimes mean going against the flow, and He promises it is worth it."
+   ],
+   "question": "Is there someone you’ve been quick to judge? What have you stopped asking God for that you need to bring back to Him?",
+   "turn": "Turn from judging others to humbly asking your Father for what you need.",
+   "todo": "Write down one thing you will keep asking God for this week. Then do one ‘Golden Rule’ act: treat someone the way you would want to be treated.",
+   "prayer": "Father, forgive me for seeing the speck in others and missing the beam in my own eye. Thank You that You give good gifts to those who ask. I will keep asking, seeking and knocking. Help me walk the narrow way that leads to life. In Jesus’ name, Amen."
+  },
+  {
+   "day": 10,
+   "title": "Built on the Rock",
+   "theme": "Hearing and doing",
+   "reading": {
+    "label": "Matthew 7:15–29",
+    "book": 40,
+    "chapter": 7,
+    "from": 15,
+    "to": 29
+   },
+   "keyVerse": {
+    "ref": "Matthew 7:24",
+    "text": "Therefore whosoever heareth these sayings of mine, and doeth them, I will liken him unto a wise man, which built his house upon a rock:"
+   },
+   "jesus": {
+    "ref": "Matthew 7:21",
+    "text": "Not every one that saith unto me, Lord, Lord, shall enter into the kingdom of heaven; but he that doeth the will of my Father which is in heaven."
+   },
+   "openingPrayer": "Lord, I don’t want only to hear You. I want to do what You say. Amen.",
+   "reflection": [
+    "As the sermon closes, Jesus warns about false prophets who look harmless but aren’t. How can we tell? “Ye shall know them by their fruits. Do men gather grapes of thorns, or figs of thistles?” (verse 16). Words can be faked for a while. Lives eventually show what is real.",
+    "Then He says something sobering: “Not every one that saith unto me, Lord, Lord, shall enter into the kingdom of heaven; but he that doeth the will of my Father which is in heaven.” (verse 21). It is possible to talk about Jesus, even to do impressive things in His name, without truly knowing Him. Jesus isn’t after religious activity. He is after a relationship that shows up in obedience.",
+    "He ends with a story. “Therefore whosoever heareth these sayings of mine, and doeth them, I will liken him unto a wise man, which built his house upon a rock” (verse 24). Two men build two houses. From the street they may have looked the same. The difference was hidden underground, in the foundation.",
+    "Then the storm comes to both. “And the rain descended, and the floods came, and the winds blew, and beat upon that house; and it fell not: for it was founded upon a rock.” (verse 25). The other house, built on sand, fell: and great was the fall of it. The storm didn’t create the difference. It revealed it.",
+    "The difference between the wise man and the foolish man wasn’t how much they heard. Both heard Jesus’ words. The difference was that one did them. Over these ten days you’ve heard about blessing, salt and light, anger and lust, enemies, prayer, treasure, worry and judging. The question now is which of these you will put into practice.",
+    "Matthew tells us the crowds “were astonished at his doctrine” (verse 28), “For he taught them as one having authority, and not as the scribes.” (verse 29). Jesus doesn’t offer suggestions. He speaks with authority. And when we build on His words, we build on rock that no storm can move."
+   ],
+   "question": "Which teaching from the Sermon on the Mount do you most need to put into practice? What storm in your life is testing your foundation right now?",
+   "turn": "Turn from only hearing Jesus’ words to building your life on them.",
+   "todo": "Choose one teaching from these ten days and write down a specific way you’ll obey it this week. Share it with a friend who can ask you about it.",
+   "prayer": "Jesus, You speak with authority, and Your words are the rock. Forgive me for the times I’ve heard You and done nothing. Help me build my life on what You say, so that when storms come my house will stand. Thank You for teaching me on the mountain. In Jesus’ name, Amen."
+  }
+ ]
+}

@@ -1,0 +1,352 @@
+{
+ "id": "first-steps",
+ "title": "First Steps: New in Faith",
+ "subtitle": "The basics of following Jesus.",
+ "tagline": "A 10-day journey",
+ "lede": "Ten days for anyone who has recently trusted Jesus, or who wants a fresh look at the foundations. Each day covers one first step: new birth, assurance, grace, the Bible, prayer, church, baptism, the Holy Spirit, repentance and sharing your faith.",
+ "source": "Each day: a Scripture reading, the words of Jesus, a reflection, a question, one small turn and a prayer. About ten minutes.",
+ "author": "Friend Family Ministries",
+ "category": "Topics",
+ "tags": [
+  "new believer",
+  "salvation",
+  "baptism",
+  "assurance",
+  "beginner",
+  "discipleship",
+  "church",
+  "holy spirit"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "title": "Born Again",
+   "theme": "What happened when you believed",
+   "reading": {
+    "label": "John 3:1–16",
+    "book": 43,
+    "chapter": 3,
+    "from": 1,
+    "to": 16
+   },
+   "keyVerse": {
+    "ref": "2 Corinthians 5:17",
+    "text": "Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new."
+   },
+   "jesus": {
+    "ref": "John 3:3",
+    "text": "Jesus answered and said unto him, Verily, verily, I say unto thee, Except a man be born again, he cannot see the kingdom of God."
+   },
+   "openingPrayer": "Lord, thank You for bringing me to Yourself. Help me understand what You have done in me. Amen.",
+   "reflection": [
+    "Nicodemus was a religious leader, respected and educated. He came to Jesus at night, curious but careful. Jesus skipped the small talk and went straight to the heart of things: “Except a man be born again, he cannot see the kingdom of God” (John 3:3). Nicodemus was confused. How can a grown man be born again?",
+    "Jesus explained that this new birth is not something we do for ourselves. It is the work of God’s Spirit: “That which is born of the flesh is flesh; and that which is born of the Spirit is spirit” (verse 6). You did not earn your first birth, and you cannot earn this one either. God gives new life.",
+    "Then Jesus said the words that may be the best-known sentence in the Bible: “For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life” (verse 16). If you have trusted Jesus, that verse is about you. God loved you. Jesus was given for you. Everlasting life is yours.",
+    "Paul describes what this means in another place: “Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new” (2 Corinthians 5:17). Becoming a Christian is not turning over a new leaf. It is becoming a new person. You are not who you used to be.",
+    "You may not feel completely new. Old habits and thoughts may still show up. That is normal. A newborn baby is fully alive but still has a lot of growing to do. The coming days will help you take your first steps: knowing you are secure, understanding grace, reading the Bible, praying, finding a church and more.",
+    "For today, just rest in this: something real happened when you believed. God did it. You have been born again, and the One who started this work in you is not going to give up on you."
+   ],
+   "question": "How would you describe, in your own words, what changed when you trusted Jesus?",
+   "turn": "Turn from trying to become a better version of your old self to living as the new person God has made you.",
+   "todo": "Write two or three sentences about how you came to trust Jesus. Keep it; you will use it on Day 10.",
+   "prayer": "Father, thank You for loving me and giving Your Son for me. Thank You for giving me new life by Your Spirit. Help me grow as Your child, one step at a time. In Jesus’ name, Amen."
+  },
+  {
+   "day": 2,
+   "title": "You Can Know",
+   "theme": "The assurance of eternal life",
+   "reading": {
+    "label": "1 John 5:9–13",
+    "book": 62,
+    "chapter": 5,
+    "from": 9,
+    "to": 13
+   },
+   "keyVerse": {
+    "ref": "1 John 5:13",
+    "text": "These things have I written unto you that believe on the name of the Son of God; that ye may know that ye have eternal life, and that ye may believe on the name of the Son of God."
+   },
+   "jesus": {
+    "ref": "John 10:28",
+    "text": "And I give unto them eternal life; and they shall never perish, neither shall any man pluck them out of my hand."
+   },
+   "openingPrayer": "Lord, quiet my doubts with Your promises today. Amen.",
+   "reflection": [
+    "Many new believers wonder, ‘Did it really work? Am I really saved?’ Some days you may feel close to God, and other days you may feel nothing at all. John wrote part of his letter for exactly this reason: “that ye may know that ye have eternal life” (1 John 5:13).",
+    "Notice that John did not say ‘that ye may hope’ or ‘that ye may feel.’ He said “know.” Your assurance does not rest on how you feel on a particular morning. It rests on what God has said. “And this is the record, that God hath given to us eternal life, and this life is in his Son” (verse 11).",
+    "The test is simple: “He that hath the Son hath life; and he that hath not the Son of God hath not life” (verse 12). The question is not whether you have been good enough. The question is whether you have Jesus. If you have trusted Him, you have Him, and you have life.",
+    "Jesus Himself made this promise about His sheep: “And I give unto them eternal life; and they shall never perish, neither shall any man pluck them out of my hand” (John 10:28). Your grip on Jesus may feel weak some days. His grip on you is not weak. You are held.",
+    "Doubts will come. When they do, do not look inward at your feelings first. Look to Jesus and His promises. Read these verses again. Tell God your doubts honestly. Talk with a mature believer. Assurance grows as you keep looking at Christ.",
+    "Living with assurance is not arrogance. It is gratitude. You are not saying, ‘I am good.’ You are saying, ‘He is faithful.’ That frees you to grow, not out of fear of losing God’s love, but out of joy that you have it."
+   ],
+   "question": "When doubts come, where do you usually look for reassurance? How do today’s verses change that?",
+   "turn": "Turn from measuring your salvation by your feelings to resting in God’s promises.",
+   "todo": "Write 1 John 5:13 on a card or in your phone, and read it whenever you doubt this week.",
+   "prayer": "Lord Jesus, thank You that You hold me in Your hand and no one can take me out. When I doubt, remind me of Your promises. Help me live with grateful confidence in what You have done. In Jesus’ name, Amen."
+  },
+  {
+   "day": 3,
+   "title": "Saved by Grace",
+   "theme": "Why you can never earn what God gives freely",
+   "reading": {
+    "label": "Ephesians 2:1–10",
+    "book": 49,
+    "chapter": 2,
+    "from": 1,
+    "to": 10
+   },
+   "keyVerse": {
+    "ref": "Ephesians 2:8",
+    "text": "For by grace are ye saved through faith; and that not of yourselves: it is the gift of God:"
+   },
+   "jesus": {
+    "ref": "Luke 19:10",
+    "text": "For the Son of man is come to seek and to save that which was lost."
+   },
+   "openingPrayer": "Father, open my eyes today to the size of Your grace. Amen.",
+   "reflection": [
+    "Paul does not flatter us at the start of Ephesians 2. He says we were “dead in trespasses and sins” (verse 1). Not sick, not struggling, but dead. A dead person cannot improve himself. He needs someone to give him life.",
+    "Then come two of the most important words in the Bible: “But God” (verse 4). “But God, who is rich in mercy, for his great love wherewith he loved us, even when we were dead in sins, hath quickened us together with Christ” (verses 4–5). Quickened means made alive. God did for us what we could never do for ourselves.",
+    "Paul makes it unmistakably clear how this happens: “For by grace are ye saved through faith; and that not of yourselves: it is the gift of God: Not of works, lest any man should boast” (verses 8–9). Grace means God’s favor given to people who do not deserve it. Faith is simply receiving the gift.",
+    "This matters for daily life. Many new believers slide back into thinking, ‘Now I have to earn God’s love by being good.’ But you did not begin by grace only to continue by effort. God’s love for you does not go up on good days and down on bad ones. It rests on Christ.",
+    "Does that mean good works do not matter? Not at all. Paul continues: “For we are his workmanship, created in Christ Jesus unto good works” (verse 10). Good works are not the root of salvation. They are the fruit. You do good not to be loved, but because you are loved.",
+    "Jesus said He came “to seek and to save that which was lost” (Luke 19:10). He came looking for you. Grace means He found you, and He is not disappointed that He did."
+   ],
+   "question": "Where are you still tempted to earn God’s love? What would it look like to rest in His grace there?",
+   "turn": "Turn from earning God’s love to receiving it as a gift.",
+   "todo": "Read Ephesians 2:8–9 out loud three times today, slowly. Then thank God for one specific part of His grace to you.",
+   "prayer": "God of grace, thank You for making me alive when I was dead in sin. Thank You that my salvation is Your gift, not my achievement. Let gratitude, not fear, move me to do good. In Jesus’ name, Amen."
+  },
+  {
+   "day": 4,
+   "title": "A Lamp for Your Feet",
+   "theme": "Getting to know God through His word",
+   "reading": {
+    "label": "Psalm 119:9–16",
+    "book": 19,
+    "chapter": 119,
+    "from": 9,
+    "to": 16
+   },
+   "keyVerse": {
+    "ref": "Psalm 119:105",
+    "text": "Thy word is a lamp unto my feet, and a light unto my path."
+   },
+   "jesus": {
+    "ref": "Matthew 4:4",
+    "text": "But he answered and said, It is written, Man shall not live by bread alone, but by every word that proceedeth out of the mouth of God."
+   },
+   "openingPrayer": "Lord, speak to me through Your word today, and give me a hunger for it. Amen.",
+   "reflection": [
+    "The Bible can feel intimidating to a new believer. It is a big book, with old names and unfamiliar places. Where do you even start? Psalm 119, the longest chapter in the Bible, is one long love song about God’s word. It can help you see why reading Scripture is worth it.",
+    "The psalmist asks a practical question: “Wherewithal shall a young man cleanse his way? by taking heed thereto according to thy word” (verse 9). God’s word is how we learn to live. It shows us who God is, who we are, and how to walk with Him.",
+    "He goes on: “Thy word have I hid in mine heart, that I might not sin against thee” (verse 11). Reading the Bible is not just about information. It is about letting God’s word sink so deeply into you that it shapes your choices when temptation comes.",
+    "When Jesus was tempted in the wilderness, He answered with Scripture: “It is written, Man shall not live by bread alone, but by every word that proceedeth out of the mouth of God” (Matthew 4:4). Jesus treated God’s word like food. You need it daily, not just once in a while.",
+    "Here is a simple way to start: read one chapter of the Gospel of John a day. Before you read, ask God to speak. As you read, notice one thing about Jesus. After you read, write one sentence about what you learned. Twenty-one days later, you will have read a whole Gospel.",
+    "The psalmist ends this section with a resolve: “I will delight myself in thy statutes: I will not forget thy word” (verse 16). Delight grows with time. The more you read, the more you will find that this book is not just about God. It is God speaking to you."
+   ],
+   "question": "What has kept you from reading the Bible regularly? What one change would make it easier?",
+   "turn": "Turn from leaving the Bible on the shelf to opening it every day.",
+   "todo": "Pick a time and place for daily reading, and read John 1 today. Write one sentence about what you learned about Jesus.",
+   "prayer": "Lord, thank You for speaking to me in Your word. Give me a hunger for it like daily bread. Hide Your word in my heart, and let it light my path. In Jesus’ name, Amen."
+  },
+  {
+   "day": 5,
+   "title": "Talking With Your Father",
+   "theme": "Learning to pray",
+   "reading": {
+    "label": "Matthew 6:5–13",
+    "book": 40,
+    "chapter": 6,
+    "from": 5,
+    "to": 13
+   },
+   "keyVerse": {
+    "ref": "Jeremiah 33:3",
+    "text": "Call unto me, and I will answer thee, and show thee great and mighty things, which thou knowest not."
+   },
+   "jesus": {
+    "ref": "Matthew 7:7",
+    "text": "Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you:"
+   },
+   "openingPrayer": "Father, teach me to pray. Amen.",
+   "reflection": [
+    "Prayer is simply talking with God. Yet many new believers feel unsure: ‘What do I say? Am I doing it right?’ Jesus’ disciples felt the same way, and Jesus taught them.",
+    "First, Jesus said prayer is not a performance. “But thou, when thou prayest, enter into thy closet, and when thou hast shut thy door, pray to thy Father which is in secret” (Matthew 6:6). You do not need fancy words or an audience. You need a quiet place and an honest heart.",
+    "Second, prayer is not about the number of words: “But when ye pray, use not vain repetitions, as the heathen do: for they think that they shall be heard for their much speaking” (verse 7). Then Jesus gave a reason that changes everything: “your Father knoweth what things ye have need of, before ye ask him” (verse 8). You are talking to a Father who already knows and cares.",
+    "Then Jesus gave a pattern, often called the Lord’s Prayer. It begins with God: “Our Father which art in heaven, Hallowed be thy name” (verse 9). It moves to His purposes: His kingdom and His will. Then it brings our needs: daily bread, forgiveness and protection. That pattern can shape your own prayers: worship, surrender, asking, confessing.",
+    "Jesus also invited bold asking: “Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you” (Matthew 7:7). God is not annoyed by your requests. He invites them. He may not always answer the way you expect, but He always hears.",
+    "Start small. Pray for five minutes a day, using the Lord’s Prayer as a guide, putting each line into your own words. Prayer is a relationship, and like any relationship, it grows with time spent together."
+   ],
+   "question": "What feels hardest to you about prayer? What would you say to God if you knew He was glad to hear it?",
+   "turn": "Turn from worrying about praying the right way to simply talking with your Father.",
+   "todo": "Pray the Lord’s Prayer slowly today, pausing after each line to say it in your own words.",
+   "prayer": "Our Father in heaven, thank You that I can come to You as Your child. Teach me to pray honestly and simply. Hear my prayers, and help me trust You with the answers. In Jesus’ name, Amen."
+  },
+  {
+   "day": 6,
+   "title": "You Belong",
+   "theme": "Why the church matters",
+   "reading": {
+    "label": "Acts 2:41–47",
+    "book": 44,
+    "chapter": 2,
+    "from": 41,
+    "to": 47
+   },
+   "keyVerse": {
+    "ref": "Hebrews 10:25",
+    "text": "Not forsaking the assembling of ourselves together, as the manner of some is; but exhorting one another: and so much the more, as ye see the day approaching."
+   },
+   "jesus": {
+    "ref": "Matthew 16:18",
+    "text": "And I say also unto thee, That thou art Peter, and upon this rock I will build my church; and the gates of hell shall not prevail against it."
+   },
+   "openingPrayer": "Lord, show me the family You have placed me in, and help me take my place in it. Amen.",
+   "reflection": [
+    "On the day the church was born, about three thousand people believed and were baptized. What did they do next? “And they continued stedfastly in the apostles' doctrine and fellowship, and in breaking of bread, and in prayers” (Acts 2:42). They did not go it alone. They belonged to each other.",
+    "Look at the four things they devoted themselves to. Teaching, so they grew in truth. Fellowship, so they shared life together. Breaking of bread, which includes the Lord’s Supper and shared meals. Prayer, together and often. Those four are still the heartbeat of a healthy church.",
+    "The result was beautiful. They took care of each other’s needs, ate together “with gladness and singleness of heart” (verse 46), and praised God. And “the Lord added to the church daily such as should be saved” (verse 47). A loving church is one of God’s main ways of reaching the world.",
+    "Some people say, ‘I can love Jesus without going to church.’ But the New Testament knows nothing of Christians without a church family. Jesus said, “upon this rock I will build my church” (Matthew 16:18). The church is His idea. Hebrews urges us, “Not forsaking the assembling of ourselves together” (Hebrews 10:25).",
+    "No church is perfect, because every church is full of forgiven sinners, just like you. Look for a church that teaches the Bible clearly, points to Jesus, and loves people. Then do more than attend. Get to know a few people. Join a small group. Serve somewhere.",
+    "You were not saved to be a spiritual loner. You were adopted into a family. Your brothers and sisters need you, and you need them."
+   ],
+   "question": "Do you have a church family yet? If so, how could you get more connected? If not, what is your next step?",
+   "turn": "Turn from following Jesus alone to following Him together with His people.",
+   "todo": "If you do not have a church, look up one or two Bible-teaching churches near you and plan to visit this week. If you do, invite someone from church for coffee.",
+   "prayer": "Lord Jesus, thank You for building Your church and bringing me into it. Lead me to a church family where I can grow, serve and be known. Help me love Your people well. In Jesus’ name, Amen."
+  },
+  {
+   "day": 7,
+   "title": "Buried and Raised",
+   "theme": "Baptism and the Lord’s Supper",
+   "reading": {
+    "label": "Romans 6:1–11",
+    "book": 45,
+    "chapter": 6,
+    "from": 1,
+    "to": 11
+   },
+   "keyVerse": {
+    "ref": "Romans 6:4",
+    "text": "Therefore we are buried with him by baptism into death: that like as Christ was raised up from the dead by the glory of the Father, even so we also should walk in newness of life."
+   },
+   "jesus": {
+    "ref": "Luke 22:19",
+    "text": "And he took bread, and gave thanks, and brake it, and gave unto them, saying, This is my body which is given for you: this do in remembrance of me."
+   },
+   "openingPrayer": "Lord, help me understand and treasure the signs You have given Your people. Amen.",
+   "reflection": [
+    "Jesus gave His church two simple, physical acts to help us remember and proclaim the gospel: baptism and the Lord’s Supper. Neither one saves us; Christ alone does that. But both are commanded by Him, and both are gifts.",
+    "Baptism is a picture of what has happened to you. Paul writes, “Therefore we are buried with him by baptism into death: that like as Christ was raised up from the dead by the glory of the Father, even so we also should walk in newness of life” (Romans 6:4). Going down into the water pictures dying to your old life. Coming up pictures rising to new life with Christ.",
+    "Baptism is also a public statement. In the book of Acts, people who believed were baptized, often right away. It is a way of saying before God and His church, ‘I belong to Jesus now.’ If you have trusted Christ and have not been baptized, talk with a pastor about taking that step.",
+    "The Lord’s Supper is a meal of remembrance. On the night He was betrayed, Jesus “took bread, and gave thanks, and brake it, and gave unto them, saying, This is my body which is given for you: this do in remembrance of me” (Luke 22:19). The bread and the cup point us back to the cross and forward to the day He returns.",
+    "Baptism happens once, at the start. The Lord’s Supper is repeated, again and again, throughout the Christian life. One marks the beginning of the journey. The other feeds us along the way.",
+    "Both point to the same truth Paul ends with: “reckon ye also yourselves to be dead indeed unto sin, but alive unto God through Jesus Christ our Lord” (verse 11). You are dead to the old life and alive to God. These signs help you remember who you are."
+   ],
+   "question": "Have you been baptized since trusting Christ? What does the Lord’s Supper mean to you?",
+   "turn": "Turn from seeing baptism and communion as rituals to receiving them as gifts that point to Jesus.",
+   "todo": "If you have not been baptized, contact a pastor this week to ask about it. If you have, thank God today for what your baptism pictured.",
+   "prayer": "Lord Jesus, thank You for dying and rising for me. Thank You for baptism, which pictures my new life in You, and for the Supper, which keeps Your sacrifice before my eyes. Help me walk in newness of life. In Jesus’ name, Amen."
+  },
+  {
+   "day": 8,
+   "title": "The Comforter Has Come",
+   "theme": "The Holy Spirit living in you",
+   "reading": {
+    "label": "John 14:15–26",
+    "book": 43,
+    "chapter": 14,
+    "from": 15,
+    "to": 26
+   },
+   "keyVerse": {
+    "ref": "Romans 8:16",
+    "text": "The Spirit itself beareth witness with our spirit, that we are the children of God:"
+   },
+   "jesus": {
+    "ref": "John 14:26",
+    "text": "But the Comforter, which is the Holy Ghost, whom the Father will send in my name, he shall teach you all things, and bring all things to your remembrance, whatsoever I have said unto you."
+   },
+   "openingPrayer": "Holy Spirit, fill me, teach me and lead me today. Amen.",
+   "reflection": [
+    "On the night before He died, Jesus told His disciples He was leaving. They were heartbroken. But He made them a promise: “And I will pray the Father, and he shall give you another Comforter, that he may abide with you for ever” (John 14:16).",
+    "The Comforter is the Holy Spirit. He is not a force or a feeling. He is God, the third person of the Trinity, and Jesus said of Him, “he dwelleth with you, and shall be in you” (verse 17). If you belong to Jesus, God Himself lives in you.",
+    "Jesus also promised, “I will not leave you comfortless: I will come to you” (verse 18). Through the Spirit, Jesus is present with you. You are never alone, even when you feel lonely.",
+    "What does the Spirit do? Jesus said, “he shall teach you all things, and bring all things to your remembrance, whatsoever I have said unto you” (verse 26). He helps you understand the Bible. He brings God’s word to mind when you need it. Paul adds that He assures us we belong to God: “The Spirit itself beareth witness with our spirit, that we are the children of God” (Romans 8:16).",
+    "The Spirit also changes you from the inside, producing love, joy, peace and other fruit over time. You may notice that sins you once enjoyed now bother you, or that you care about people you used to ignore. That is the Spirit at work.",
+    "Walking with the Spirit is not complicated. Ask Him to help you as you read the Bible. Listen when He nudges your conscience. Obey what you know to be right. Jesus said, “If ye love me, keep my commandments” (verse 15), and the Spirit gives power to do it."
+   ],
+   "question": "Where have you noticed the Holy Spirit changing you since you trusted Christ?",
+   "turn": "Turn from trying to live the Christian life in your own strength to depending on the Spirit who lives in you.",
+   "todo": "Before you read the Bible or face a hard moment today, pause and pray, ‘Holy Spirit, help me.’",
+   "prayer": "Father, thank You for sending the Comforter to live in me. Holy Spirit, teach me, remind me of Jesus’ words and assure me that I am God’s child. Change me from the inside. In Jesus’ name, Amen."
+  },
+  {
+   "day": 9,
+   "title": "Walking in the Light",
+   "theme": "What to do when you sin",
+   "reading": {
+    "label": "1 John 1:5–10",
+    "book": 62,
+    "chapter": 1,
+    "from": 5,
+    "to": 10
+   },
+   "keyVerse": {
+    "ref": "1 John 1:9",
+    "text": "If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness."
+   },
+   "jesus": {
+    "ref": "Luke 15:7",
+    "text": "I say unto you, that likewise joy shall be in heaven over one sinner that repenteth, more than over ninety and nine just persons, which need no repentance."
+   },
+   "openingPrayer": "Lord, search my heart today, and lead me back to You wherever I have wandered. Amen.",
+   "reflection": [
+    "Sooner or later, every new believer is surprised by their own sin. You are a new creation, and yet you still lose your temper, still struggle with old temptations, still fall. What then? John writes to answer that question.",
+    "First, be honest: “If we say that we have no sin, we deceive ourselves, and the truth is not in us” (1 John 1:8). Christians are not people who never sin. They are people who no longer hide it from God.",
+    "Second, confess: “If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness” (verse 9). To confess means to agree with God about your sin, to call it what He calls it. And His response is not a lecture. It is forgiveness and cleansing.",
+    "Notice that God is “faithful and just” to forgive. He is just because Jesus has already paid for that sin on the cross. Forgiving you is not God bending the rules. It is God keeping His promise. “The blood of Jesus Christ his Son cleanseth us from all sin” (verse 7).",
+    "Repentance means turning, not just feeling sorry. Turn away from the sin and toward God. Sometimes that means making things right with a person you have hurt. Sometimes it means removing a temptation from your life. Often it means asking a trusted believer to pray with you.",
+    "Jesus told us heaven’s response when someone turns back: “joy shall be in heaven over one sinner that repenteth” (Luke 15:7). When you fall, do not run away from God in shame. Run to Him. He is not waiting to condemn you. He is waiting to welcome you home."
+   ],
+   "question": "When you sin, do you tend to hide from God or run to Him? Why?",
+   "turn": "Turn from hiding your sin to bringing it into the light.",
+   "todo": "Take a few minutes to confess any sin God brings to mind, then read 1 John 1:9 out loud and thank Him for His forgiveness.",
+   "prayer": "Faithful God, thank You that You forgive and cleanse me through the blood of Jesus. Give me an honest heart that confesses quickly and turns back to You. Help me walk in the light. In Jesus’ name, Amen."
+  },
+  {
+   "day": 10,
+   "title": "Ready to Share",
+   "theme": "Telling others about Jesus",
+   "reading": {
+    "label": "Acts 1:4–11",
+    "book": 44,
+    "chapter": 1,
+    "from": 4,
+    "to": 11
+   },
+   "keyVerse": {
+    "ref": "1 Peter 3:15",
+    "text": "But sanctify the Lord God in your hearts: and be ready always to give an answer to every man that asketh you a reason of the hope that is in you with meekness and fear:"
+   },
+   "jesus": {
+    "ref": "Acts 1:8",
+    "text": "But ye shall receive power, after that the Holy Ghost is come upon you: and ye shall be witnesses unto me both in Jerusalem, and in all Judaea, and in Samaria, and unto the uttermost part of the earth."
+   },
+   "openingPrayer": "Lord Jesus, give me courage and love to share what You have done for me. Amen.",
+   "reflection": [
+    "Before Jesus ascended to heaven, His disciples had questions about the future. Jesus gently redirected them: “It is not for you to know the times or the seasons” (Acts 1:7). Instead, He gave them a mission.",
+    "“But ye shall receive power, after that the Holy Ghost is come upon you: and ye shall be witnesses unto me” (verse 8). A witness is simply someone who tells what they have seen and experienced. You do not need to be a Bible scholar to be a witness. You need to tell the truth about what Jesus has done.",
+    "Notice the power for this mission comes from the Holy Spirit, not from your own boldness. The same Spirit we learned about on Day 8 gives courage, words and love for people. And the mission starts close to home, “in Jerusalem,” and spreads outward. For you, that may mean family, friends and coworkers first.",
+    "Peter gives practical advice: “be ready always to give an answer to every man that asketh you a reason of the hope that is in you with meekness and fear” (1 Peter 3:15). Be ready, be gentle, be respectful. Sharing your faith is not arguing people into heaven. It is offering hope with kindness.",
+    "Remember the sentences you wrote on Day 1 about how you came to trust Jesus? That is your story. It is a good place to start. You can share what your life was like, how you came to know Jesus, and what has changed. Then you can share the good news itself: God loves us, sin separates us, Jesus died and rose for us, and whoever believes has life.",
+    "Over these ten days you have taken your first steps: new birth, assurance, grace, the Bible, prayer, church, baptism, the Spirit, repentance and witness. Keep walking. The same Jesus who began this work in you promised, “lo, I am with you always.” He will walk with you every step of the way."
+   ],
+   "question": "Who is one person in your life who needs to hear about Jesus? What makes you hesitant to share?",
+   "turn": "Turn from keeping your faith to yourself to sharing the hope you have found.",
+   "todo": "Read over the story you wrote on Day 1. Pray for one person by name, and ask God for an opportunity to share it with them this week.",
+   "prayer": "Lord Jesus, thank You for saving me. Fill me with Your Spirit and give me courage to be Your witness. Open doors to share my story and Your good news with gentleness and respect. Keep me walking with You. In Jesus’ name, Amen."
+  }
+ ]
+}

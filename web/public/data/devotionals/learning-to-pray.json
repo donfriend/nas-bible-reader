@@ -1,0 +1,250 @@
+{
+ "id": "learning-to-pray",
+ "title": "Learning to Pray",
+ "subtitle": "Walking through the prayer Jesus taught.",
+ "tagline": "A 7-day journey",
+ "lede": "Seven days for anyone who wants to pray but isn’t sure how. It walks through the Lord’s Prayer phrase by phrase, then praying Scripture, persistence, and what to do when the answer isn’t what you asked for.",
+ "source": "Each day: a Scripture reading, the words of Jesus, a reflection, a question, one small turn and a prayer. About ten minutes.",
+ "author": "Friend Family Ministries",
+ "category": "Topics",
+ "tags": [
+  "prayer",
+  "lord's prayer",
+  "unanswered prayer",
+  "talking with god",
+  "spiritual habits"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "title": "Our Father",
+   "theme": "Prayer begins with knowing who you’re talking to",
+   "reading": {
+    "label": "Matthew 6:5–13",
+    "book": 40,
+    "chapter": 6,
+    "from": 5,
+    "to": 13
+   },
+   "keyVerse": {
+    "ref": "Psalm 145:18",
+    "text": "The Lord is nigh unto all them that call upon him, to all that call upon him in truth."
+   },
+   "jesus": {
+    "ref": "Matthew 6:9",
+    "text": "After this manner therefore pray ye: Our Father which art in heaven, Hallowed be thy name."
+   },
+   "openingPrayer": "Lord, teach me to pray. I want to learn from You. Amen.",
+   "reflection": [
+    "One day the disciples watched Jesus pray, and when He finished, one of them asked, “Lord, teach us to pray” (Luke 11:1). They had prayed all their lives. But something about the way Jesus prayed made them realize they had more to learn. If you feel that way too, you’re in good company.",
+    "Jesus began His lesson by warning against two kinds of prayer. One is prayer for show, to be “seen of men” (Matthew 6:5). The other is prayer that piles up words, as if God could be talked into listening: “they think that they shall be heard for their much speaking” (verse 7). Real prayer is neither a performance nor a formula.",
+    "Instead, Jesus says, “enter into thy closet, and when thou hast shut thy door, pray to thy Father which is in secret” (verse 6). Prayer is first of all a relationship. And He adds a surprising reason not to babble: “for your Father knoweth what things ye have need of, before ye ask him” (verse 8). You aren’t informing God. You’re coming to Him.",
+    "Then Jesus gives us the first words: “Our Father which art in heaven” (verse 9). Before we ask for anything, we remember who we’re talking to. ‘Father’ means closeness and love. ‘Which art in heaven’ means power and majesty. Both are true at once. He is near enough to care and great enough to help.",
+    "Notice also the word ‘our.’ Even when we pray alone, we pray as part of a family. Every believer around the world is calling on the same Father. Your prayer joins theirs.",
+    "This week we’ll walk through the prayer Jesus taught, then look at praying Scripture, persistence and unanswered prayer. Today, start simply. Find a quiet place, shut the door if you can, and say the words ‘Our Father’ slowly. Let them sink in before you say anything else."
+   ],
+   "question": "When you pray, who do you picture yourself talking to? How might calling God ‘Our Father’ change the way you pray?",
+   "turn": "Turn from prayer as a performance to prayer as time with your Father.",
+   "todo": "Set aside five quiet minutes today. Begin with the words ‘Our Father which art in heaven,’ and then simply talk to Him about your day.",
+   "prayer": "Our Father in heaven, thank You that I can come to You as Your child. You already know what I need, and You still want to hear from me. Teach me to pray with an honest heart. Draw me close to You in the quiet places. In Jesus’ name, Amen."
+  },
+  {
+   "day": 2,
+   "title": "Hallowed Be Thy Name",
+   "theme": "Putting God’s glory and His will first",
+   "reading": {
+    "label": "Isaiah 6:1–8",
+    "book": 23,
+    "chapter": 6,
+    "from": 1,
+    "to": 8
+   },
+   "keyVerse": {
+    "ref": "Psalm 29:2",
+    "text": "Give unto the Lord the glory due unto his name; worship the Lord in the beauty of holiness."
+   },
+   "jesus": {
+    "ref": "Matthew 6:10",
+    "text": "Thy kingdom come, Thy will be done in earth, as it is in heaven."
+   },
+   "openingPrayer": "Holy Lord, before I ask for anything, let me see how great You are. Amen.",
+   "reflection": [
+    "After ‘Our Father which art in heaven,’ the very first request in the Lord’s Prayer isn’t for us at all. “Hallowed be thy name” (Matthew 6:9). Before we bring our needs, Jesus teaches us to pray that God would be honored as holy.",
+    "Isaiah had a glimpse of what that means. He saw the Lord “sitting upon a throne, high and lifted up” (Isaiah 6:1), and heard the angels cry, “Holy, holy, holy, is the Lord of hosts: the whole earth is full of his glory” (verse 3). Isaiah didn’t feel comfortable. He felt undone: “Woe is me! for I am undone” (verse 5). Seeing God’s holiness made him see himself clearly.",
+    "But God didn’t leave Isaiah there. An angel touched his lips with a coal from the altar and said, “thine iniquity is taken away, and thy sin purged” (verse 7). Holiness that terrifies also cleanses. When we pray ‘hallowed be thy name,’ we are coming to a God who is both perfectly holy and full of mercy.",
+    "Then Jesus teaches us to pray, “Thy kingdom come, Thy will be done in earth, as it is in heaven” (Matthew 6:10). This is a big prayer. We are asking for God’s rule to spread, for His good purposes to happen in our homes, our churches, our towns, the way they happen perfectly in heaven.",
+    "It is also a surrender. ‘Thy will be done’ means ‘not necessarily mine.’ It can be the hardest sentence in the prayer to mean. But when we start here, our other requests fall into their right place. We still ask for things. We just ask as people who want God’s will most of all.",
+    "Isaiah’s vision ended with a new willingness: “Here am I; send me” (Isaiah 6:8). Praying ‘thy kingdom come’ often ends the same way. We begin by asking God to work in the world, and we end up offering ourselves to be part of it."
+   ],
+   "question": "What part of your life do you most need to pray ‘thy will be done’ over? What would change if God’s name was honored first in your prayers?",
+   "turn": "Turn from starting with your own wants to starting with God’s glory and will.",
+   "todo": "Before you ask God for anything today, spend two minutes praising Him for who He is. Then pray ‘thy will be done’ over one specific situation.",
+   "prayer": "Holy Father, hallowed be Your name in my life and in this world. Let Your kingdom come and Your will be done in my home, my work and my heart. Where my will fights Yours, teach me to surrender. Here am I; use me. In Jesus’ name, Amen."
+  },
+  {
+   "day": 3,
+   "title": "Daily Bread",
+   "theme": "Bringing your needs to God, one day at a time",
+   "reading": {
+    "label": "Exodus 16:13–21",
+    "book": 2,
+    "chapter": 16,
+    "from": 13,
+    "to": 21
+   },
+   "keyVerse": {
+    "ref": "Philippians 4:19",
+    "text": "But my God shall supply all your need according to his riches in glory by Christ Jesus."
+   },
+   "jesus": {
+    "ref": "Matthew 6:11",
+    "text": "Give us this day our daily bread."
+   },
+   "openingPrayer": "Father, I bring You my needs today. Teach me to trust You for each one. Amen.",
+   "reflection": [
+    "After praising God and seeking His will, Jesus teaches us to bring Him our needs. “Give us this day our daily bread” (Matthew 6:11). It is a simple request, and it tells us something wonderful: God cares about ordinary things. Groceries, rent, health, the needs of today all belong in prayer.",
+    "When Israel wandered in the wilderness, God fed them with manna. Each morning it covered the ground, and Moses told them, “This is the bread which the Lord hath given you to eat” (Exodus 16:15). Every person had enough: “he that gathered much had nothing over, and he that gathered little had no lack” (verse 18).",
+    "But there was a rule. They could not store it up. When some tried to keep it until morning, “it bred worms, and stank” (verse 20). God was teaching His people to trust Him one day at a time. Tomorrow’s bread would come tomorrow.",
+    "That is why Jesus says ‘this day’ and ‘daily.’ He isn’t forbidding us to plan. He is teaching us to depend on God freshly each morning, rather than relying on our own stored-up security. Prayer for daily bread is a daily act of trust.",
+    "Paul writes with confidence, “But my God shall supply all your need according to his riches in glory by Christ Jesus” (Philippians 4:19). Notice it says need, not every want. God is a generous Father, and He knows the difference between what we want and what we truly need.",
+    "Asking for daily bread also keeps us thankful. When the bread comes, and it usually does, we remember where it came from. Today, bring your real needs to God, the big ones and the small ones. Nothing that matters to you is too ordinary for your Father."
+   ],
+   "question": "What needs are you carrying today that you haven’t brought to God? Where are you trying to store up security instead of trusting Him daily?",
+   "turn": "Turn from worrying about provision to asking your Father for today’s bread.",
+   "todo": "Make a short list of today’s real needs. Pray over each one, then at the end of the day, look back and thank God for how He provided.",
+   "prayer": "Father, give me this day my daily bread. Thank You that You care about the ordinary things of my life. Teach me to trust You one day at a time. Keep me thankful for every good gift. In Jesus’ name, Amen."
+  },
+  {
+   "day": 4,
+   "title": "Forgive Us, and Deliver Us",
+   "theme": "Praying for mercy and for strength",
+   "reading": {
+    "label": "Psalm 51:1–12",
+    "book": 19,
+    "chapter": 51,
+    "from": 1,
+    "to": 12
+   },
+   "keyVerse": {
+    "ref": "Psalm 51:10",
+    "text": "Create in me a clean heart, O God; and renew a right spirit within me."
+   },
+   "jesus": {
+    "ref": "Matthew 6:12–13",
+    "text": "And forgive us our debts, as we forgive our debtors. And lead us not into temptation, but deliver us from evil: For thine is the kingdom, and the power, and the glory, for ever. Amen."
+   },
+   "openingPrayer": "Lord, search my heart as I pray today, and make it clean. Amen.",
+   "reflection": [
+    "The last requests of the Lord’s Prayer turn to our hearts. “And forgive us our debts, as we forgive our debtors. And lead us not into temptation, but deliver us from evil” (Matthew 6:12–13). We ask for mercy for yesterday and strength for tomorrow.",
+    "Psalm 51 shows us what it looks like to pray for forgiveness honestly. David begins, “Have mercy upon me, O God, according to thy lovingkindness” (Psalm 51:1). He doesn’t make excuses. He says, “For I acknowledge my transgressions: and my sin is ever before me” (verse 3). Confession isn’t groveling. It is simply agreeing with God about what is true.",
+    "And David asks for more than forgiveness. He asks to be changed: “Create in me a clean heart, O God; and renew a right spirit within me” (verse 10). Forgiveness wipes the slate clean. A new heart helps us live differently going forward.",
+    "Then Jesus teaches us to pray about temptation before it arrives. ‘Lead us not into temptation, but deliver us from evil.’ This is a humble prayer. It admits that we are weak and that there is real evil in the world. Later, in the garden, Jesus told His sleepy disciples, “Watch and pray, that ye enter not into temptation: the spirit indeed is willing, but the flesh is weak” (Matthew 26:41).",
+    "The prayer ends with praise: “For thine is the kingdom, and the power, and the glory, for ever. Amen” (Matthew 6:13). We started with God’s name, and we end with His glory. In between, every one of our needs, for bread, for mercy, for protection, is held inside His greatness.",
+    "Try praying through the whole Lord’s Prayer slowly today, a line at a time, adding your own words after each phrase. It is not meant to be rushed. It is a path to walk, and Jesus walks it with you."
+   ],
+   "question": "What do you need to confess today? Where do you most need God’s protection from temptation this week?",
+   "turn": "Turn from hiding your weakness to asking God for mercy and protection.",
+   "todo": "Pray through the whole Lord’s Prayer slowly. After each line, stop and add one sentence of your own.",
+   "prayer": "Father, forgive me my debts, as I forgive those who owe me. Create in me a clean heart. Lead me not into temptation, and deliver me from evil. For Yours is the kingdom, and the power, and the glory, for ever. In Jesus’ name, Amen."
+  },
+  {
+   "day": 5,
+   "title": "Praying God’s Words Back to Him",
+   "theme": "Letting Scripture shape your prayers",
+   "reading": {
+    "label": "Psalm 23:1–6",
+    "book": 19,
+    "chapter": 23,
+    "from": 1,
+    "to": 6
+   },
+   "keyVerse": {
+    "ref": "Psalm 19:14",
+    "text": "Let the words of my mouth, and the meditation of my heart, be acceptable in thy sight, O Lord, my strength, and my redeemer."
+   },
+   "jesus": {
+    "ref": "John 15:7",
+    "text": "If ye abide in me, and my words abide in you, ye shall ask what ye will, and it shall be done unto you."
+   },
+   "openingPrayer": "Lord, when I don’t know what to say, give me Your words. Amen.",
+   "reflection": [
+    "Many people say, ‘I want to pray, but I don’t know what to say.’ One of the oldest and best answers is this: pray the Bible. Let God’s own words become your words.",
+    "Jesus said, “If ye abide in me, and my words abide in you, ye shall ask what ye will, and it shall be done unto you” (John 15:7). When His words live in us, they begin to shape what we ask for. Our prayers start to line up with His heart.",
+    "Take Psalm 23 as an example. Read the first line, “The Lord is my shepherd; I shall not want” (Psalm 23:1), and turn it into a prayer: ‘Lord, You are my shepherd. Help me to trust that I have what I need today.’ Then the next line: “He restoreth my soul” (verse 3). ‘Lord, my soul is tired. Please restore it.’",
+    "When you reach “Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me” (verse 4), you might name the valley you’re walking through. The psalm gives you language for things you couldn’t put into words on your own.",
+    "Praying Scripture also protects us. Our own thoughts can wander, worry, or chase our own wants. Scripture keeps our prayers anchored in what is true about God. David prayed, “Let the words of my mouth, and the meditation of my heart, be acceptable in thy sight” (Psalm 19:14). Praying God’s words is a sure way to pray acceptable words.",
+    "You can do this with any passage: a psalm, a promise, one of Paul’s prayers in his letters. Read a verse, then talk to God about it. You’ll find that prayer becomes less of a struggle for words and more of a conversation."
+   ],
+   "question": "Which line of Psalm 23 speaks most to where you are today? How could you turn it into your own prayer?",
+   "turn": "Turn from struggling for words to praying God’s Word back to Him.",
+   "todo": "Pray through Psalm 23 slowly, line by line, turning each sentence into your own words to God.",
+   "prayer": "Lord, You are my shepherd, and I shall not want. Restore my soul and lead me in right paths. Thank You that You are with me in every valley. Let Your words live in me and shape my prayers. In Jesus’ name, Amen."
+  },
+  {
+   "day": 6,
+   "title": "Don’t Give Up",
+   "theme": "Persistence in prayer",
+   "reading": {
+    "label": "Luke 18:1–8",
+    "book": 42,
+    "chapter": 18,
+    "from": 1,
+    "to": 8
+   },
+   "keyVerse": {
+    "ref": "Colossians 4:2",
+    "text": "Continue in prayer, and watch in the same with thanksgiving;"
+   },
+   "jesus": {
+    "ref": "Matthew 7:7",
+    "text": "Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you:"
+   },
+   "openingPrayer": "Father, renew my strength to keep praying, even when it’s hard. Amen.",
+   "reflection": [
+    "Some prayers are answered quickly. Others we pray for months, even years. It is easy to grow tired and quietly stop asking. Jesus knew that, so He told a story, and Luke tells us exactly why: “that men ought always to pray, and not to faint” (Luke 18:1).",
+    "In the story, a widow kept coming to an unjust judge, asking for justice. He didn’t care about God or people, but she wouldn’t stop. Finally he said, “because this widow troubleth me, I will avenge her, lest by her continual coming she weary me” (verse 5). She wore him down.",
+    "Jesus isn’t saying God is like that judge. He’s saying God is the opposite. “And shall not God avenge his own elect, which cry day and night unto him, though he bear long with them?” (verse 7). If even an unjust judge will eventually respond to persistence, how much more will a loving Father hear His children?",
+    "Elsewhere Jesus said, “Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you” (Matthew 7:7). In the original language, these words carry the sense of keep asking, keep seeking, keep knocking. Persistent prayer isn’t nagging God. It is trusting Him enough to keep coming back.",
+    "Jesus ends the story with a question: “Nevertheless when the Son of man cometh, shall he find faith on the earth?” (Luke 18:8). Persistent prayer is a sign of faith. It says, ‘I still believe You are good, and I still believe You hear.’",
+    "Paul encourages us, “Continue in prayer, and watch in the same with thanksgiving” (Colossians 4:2). Keep praying, keep watching for God’s answer, and keep thanking Him along the way. Is there a prayer you’ve stopped praying? Today might be the day to pick it back up."
+   ],
+   "question": "Is there a prayer you’ve given up on? What would it look like to bring it back to God with fresh faith today?",
+   "turn": "Turn from giving up on prayer to persisting in faith.",
+   "todo": "Write down one long-standing prayer request. Commit to praying for it every day this week, and add one thing you’re thankful for each time.",
+   "prayer": "Father, forgive me for the prayers I’ve stopped praying. Give me faith to keep asking, seeking and knocking. Help me to trust Your goodness while I wait. Keep my heart thankful as I watch for Your answer. In Jesus’ name, Amen."
+  },
+  {
+   "day": 7,
+   "title": "Not My Will",
+   "theme": "When the answer isn’t what you asked for",
+   "reading": {
+    "label": "Matthew 26:36–46",
+    "book": 40,
+    "chapter": 26,
+    "from": 36,
+    "to": 46
+   },
+   "keyVerse": {
+    "ref": "2 Corinthians 12:9",
+    "text": "And he said unto me, My grace is sufficient for thee: for my strength is made perfect in weakness. Most gladly therefore will I rather glory in my infirmities, that the power of Christ may rest upon me."
+   },
+   "jesus": {
+    "ref": "Matthew 26:39",
+    "text": "O my Father, if it be possible, let this cup pass from me: nevertheless not as I will, but as thou wilt."
+   },
+   "openingPrayer": "Lord Jesus, meet me in my unanswered prayers today. Amen.",
+   "reflection": [
+    "Every person who prays eventually faces this: a prayer that isn’t answered the way we hoped. The healing doesn’t come. The door stays shut. It can shake our faith. But we are not the first to walk this road. Jesus walked it before us.",
+    "In the garden of Gethsemane, the night before the cross, Jesus “began to be sorrowful and very heavy” (Matthew 26:37). He fell on His face and prayed, “O my Father, if it be possible, let this cup pass from me: nevertheless not as I will, but as thou wilt” (verse 39). The Son of God asked for another way. And the answer was no.",
+    "Notice what Jesus did with that no. He prayed again, and again, three times in all. His second prayer was, “O my Father, if this cup may not pass away from me, except I drink it, thy will be done” (verse 42). He didn’t stop praying. His prayer moved from asking to trusting.",
+    "Paul had his own unanswered prayer. He asked three times for a painful ‘thorn in the flesh’ to be taken away. God answered, “My grace is sufficient for thee: for my strength is made perfect in weakness” (2 Corinthians 12:9). God didn’t remove the thorn. He gave Paul something deeper: His grace, and His power resting on Paul’s weakness.",
+    "An unanswered prayer is not an unheard prayer. Sometimes God says yes. Sometimes He says wait. Sometimes He says no, because He sees what we cannot, or because He is doing something greater, as He was through Jesus’ cross. In every case, He gives Himself.",
+    "This week you’ve learned to pray to your Father, to seek His kingdom, to ask for daily bread and mercy, to pray His Word and to persist. Today, bring Him the prayer that hasn’t been answered the way you hoped. Pray it honestly, and then, like Jesus, add the words that hold everything together: ‘nevertheless, not as I will, but as thou wilt.’"
+   ],
+   "question": "What prayer has God not answered the way you hoped? What would it mean to trust Him with it, the way Jesus did in the garden?",
+   "turn": "Turn from demanding your answer to trusting the Father’s will and grace.",
+   "todo": "Write down your unanswered prayer. Underneath, write Matthew 26:39 and 2 Corinthians 12:9, and pray them over it.",
+   "prayer": "Father, You know the prayers I’ve prayed that haven’t been answered the way I hoped. I still bring them to You. Not my will, but Yours be done. Let Your grace be sufficient for me, and Your strength be made perfect in my weakness. In Jesus’ name, Amen."
+  }
+ ]
+}

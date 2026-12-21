@@ -1,0 +1,253 @@
+{
+ "id": "finding-purpose",
+ "title": "Finding Your Purpose",
+ "subtitle": "Discovering what God made you for.",
+ "tagline": "A 7-day journey",
+ "lede": "Seven days for anyone asking what their life is for, at any age or stage. Each day looks at one part of God’s purpose: being made by Him, loving God and people, your gifts, your work, waiting seasons, small faithfulness and His mission.",
+ "source": "Each day: a Scripture reading, the words of Jesus, a reflection, a question, one small turn and a prayer. About ten minutes.",
+ "author": "Friend Family Ministries",
+ "category": "Topics",
+ "tags": [
+  "purpose",
+  "calling",
+  "work",
+  "gifts",
+  "direction",
+  "waiting",
+  "career",
+  "meaning"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "title": "Fearfully and Wonderfully Made",
+   "theme": "Your purpose starts with the God who made you",
+   "reading": {
+    "label": "Psalm 139:1–16",
+    "book": 19,
+    "chapter": 139,
+    "from": 1,
+    "to": 16
+   },
+   "keyVerse": {
+    "ref": "Psalm 139:14",
+    "text": "I will praise thee; for I am fearfully and wonderfully made: marvellous are thy works; and that my soul knoweth right well."
+   },
+   "jesus": {
+    "ref": "Matthew 10:30",
+    "text": "But the very hairs of your head are all numbered."
+   },
+   "openingPrayer": "Lord, You know me completely. Help me see myself the way You see me. Amen.",
+   "reflection": [
+    "Questions about purpose usually start with us: ‘What am I good at? What do I want? Where do I fit?’ Psalm 139 starts somewhere else. It starts with God: “O lord, thou hast searched me, and known me” (Psalm 139:1). Before you ever asked what your life is for, God already knew you completely.",
+    "David marvels that God knows his sitting down and rising up, his thoughts and his words before he speaks them. He cannot get away from God’s presence, and he does not want to. “Even there shall thy hand lead me, and thy right hand shall hold me” (verse 10). Purpose begins with being known and held.",
+    "Then David looks back to his own beginning: “thou hast covered me in my mother's womb” (verse 13). “I will praise thee; for I am fearfully and wonderfully made” (verse 14). You are not an accident. Your personality, your story and even your limits were known to God before your first breath.",
+    "David goes even further: “in thy book all my members were written” (verse 16). God had your days in view before any of them came to be. That does not mean life will be easy or that every day will make sense. It means no day of your life is outside His care.",
+    "Jesus said it in simple terms: “But the very hairs of your head are all numbered” (Matthew 10:30). If God pays attention to that, He certainly cares about the shape and meaning of your life. Your worth is not something you have to prove. It is something God has already declared.",
+    "So before you ask, ‘What should I do?’ hear this: you are made by God, known by God and loved by God. Purpose is not something you have to invent. It is something you discover in relationship with the One who made you."
+   ],
+   "question": "Do you tend to measure your worth by what you do? How does Psalm 139 speak to that?",
+   "turn": "Turn from searching for your worth to receiving it from the God who made you.",
+   "todo": "Read Psalm 139:13–16 slowly, then write one sentence thanking God for a specific way He made you.",
+   "prayer": "Father, thank You that You searched me and know me, and that You made me with care. Help me rest in being known and loved by You. Show me the purpose You have woven into my life. In Jesus’ name, Amen."
+  },
+  {
+   "day": 2,
+   "title": "The Great Commandment",
+   "theme": "Your first calling: love God and love people",
+   "reading": {
+    "label": "Matthew 22:34–40",
+    "book": 40,
+    "chapter": 22,
+    "from": 34,
+    "to": 40
+   },
+   "keyVerse": {
+    "ref": "Deuteronomy 6:5",
+    "text": "And thou shalt love the Lord thy God with all thine heart, and with all thy soul, and with all thy might."
+   },
+   "jesus": {
+    "ref": "Matthew 22:37",
+    "text": "Jesus said unto him, Thou shalt love the Lord thy God with all thy heart, and with all thy soul, and with all thy mind."
+   },
+   "openingPrayer": "Lord, before I ask what to do, teach me who to love. Amen.",
+   "reflection": [
+    "A lawyer tried to trap Jesus with a question: “Master, which is the great commandment in the law?” (Matthew 22:36). There were hundreds of commandments, and people argued over which mattered most. Jesus answered without hesitation.",
+    "“Thou shalt love the Lord thy God with all thy heart, and with all thy soul, and with all thy mind. This is the first and great commandment” (verses 37–38). Before any career, ministry or plan, your first purpose is to love God with everything you are.",
+    "Then Jesus added, “And the second is like unto it, Thou shalt love thy neighbour as thyself” (verse 39). Love for God always spills over into love for people. These two cannot be separated. You cannot truly love God and ignore the people He has placed around you.",
+    "Jesus said, “On these two commandments hang all the law and the prophets” (verse 40). Everything else in God’s will hangs on these two hooks. That is freeing. You may not know what job to take or where to live, but you always know your purpose for today: love God and love the person in front of you.",
+    "Many people wait for a big, clear calling before they feel their life matters. But most of God’s will for you is already written down. Love Him wholeheartedly. Love your family, your coworkers, your neighbors and even your enemies. Specific direction often comes as you are faithfully doing what you already know.",
+    "Ask yourself today, ‘How can I love God with my whole heart in this moment? Who is my neighbor right now?’ That is not a small purpose. According to Jesus, it is the greatest one."
+   ],
+   "question": "Who are the ‘neighbors’ God has placed in your daily life? How could you love one of them well this week?",
+   "turn": "Turn from waiting for a big calling to living the great commandment today.",
+   "todo": "Choose one person today and show them practical love: a call, a meal, a note or help with a task.",
+   "prayer": "Lord God, I want to love You with all my heart, soul and mind. Fill me with Your love so that it overflows to the people around me. Make love the center of my purpose. In Jesus’ name, Amen."
+  },
+  {
+   "day": 3,
+   "title": "Gifts Given to Give",
+   "theme": "Using what God has placed in your hands",
+   "reading": {
+    "label": "Romans 12:1–8",
+    "book": 45,
+    "chapter": 12,
+    "from": 1,
+    "to": 8
+   },
+   "keyVerse": {
+    "ref": "1 Peter 4:10",
+    "text": "As every man hath received the gift, even so minister the same one to another, as good stewards of the manifold grace of God."
+   },
+   "jesus": {
+    "ref": "Matthew 25:21",
+    "text": "His lord said unto him, Well done, thou good and faithful servant: thou hast been faithful over a few things, I will make thee ruler over many things: enter thou into the joy of thy lord."
+   },
+   "openingPrayer": "Lord, show me the gifts You have given me and how to use them for others. Amen.",
+   "reflection": [
+    "Paul begins Romans 12 with a call to surrender: “present your bodies a living sacrifice, holy, acceptable unto God, which is your reasonable service” (Romans 12:1). Discovering your purpose starts with giving yourself to God, not just your time or talents, but your whole life.",
+    "Then Paul says something about discovering God’s will: “be not conformed to this world: but be ye transformed by the renewing of your mind, that ye may prove what is that good, and acceptable, and perfect, will of God” (verse 2). As God reshapes your thinking, you grow in recognizing what He wants.",
+    "Paul warns against both pride and false humility: “not to think of himself more highly than he ought to think; but to think soberly” (verse 3). Every believer has gifts. None of us has all of them. Like parts of a body, “we, being many, are one body in Christ, and every one members one of another” (verse 5).",
+    "He lists some of the gifts: prophecy, serving, teaching, encouraging, giving, leading and showing mercy (verses 6–8). Some are up front and visible. Many are quiet and behind the scenes. All of them matter. Peter says, “As every man hath received the gift, even so minister the same one to another” (1 Peter 4:10).",
+    "How do you find your gifts? Start serving. Try different things in your church and community. Notice what brings fruit and joy, and listen to what mature believers see in you. Gifts are often discovered in motion, not in a quiz.",
+    "In Jesus’ parable of the talents, the master praised the servant who used what he was given: “Well done, thou good and faithful servant” (Matthew 25:21). God does not compare your gifts to anyone else’s. He asks whether you used what He gave you."
+   ],
+   "question": "What do others say you are good at? Where have you seen God use you to help someone?",
+   "turn": "Turn from comparing your gifts to others to using what God has given you.",
+   "todo": "Ask two people who know you well what gifts they see in you. Then look for one place to use one of those gifts this week.",
+   "prayer": "Father, I present my life to You as a living sacrifice. Renew my mind and show me the gifts You have given me. Help me use them faithfully to serve others and honor You. In Jesus’ name, Amen."
+  },
+  {
+   "day": 4,
+   "title": "Work as Worship",
+   "theme": "Doing everything for the Lord",
+   "reading": {
+    "label": "Colossians 3:17–24",
+    "book": 51,
+    "chapter": 3,
+    "from": 17,
+    "to": 24
+   },
+   "keyVerse": {
+    "ref": "Colossians 3:23",
+    "text": "And whatsoever ye do, do it heartily, as to the Lord, and not unto men;"
+   },
+   "jesus": {
+    "ref": "John 4:34",
+    "text": "Jesus saith unto them, My meat is to do the will of him that sent me, and to finish his work."
+   },
+   "openingPrayer": "Lord, let my work today be an offering to You. Amen.",
+   "reflection": [
+    "Most of your waking hours are spent working, whether at a job, at home, in school or caring for others. If purpose only happened at church, most of your life would feel purposeless. Colossians 3 tears down that wall between sacred and ordinary.",
+    "“And whatsoever ye do in word or deed, do all in the name of the Lord Jesus, giving thanks to God and the Father by him” (Colossians 3:17). Whatsoever means everything. Writing an email, changing a diaper, fixing an engine and balancing a budget can all be done in Jesus’ name.",
+    "Paul was writing to people whose work was often hard and unfair, including servants. Even to them he said, “And whatsoever ye do, do it heartily, as to the Lord, and not unto men” (verse 23). Your boss may not notice. Your family may not thank you. But you are ultimately working for Christ, and He sees.",
+    "That changes how we work. It means honesty when no one is watching, excellence instead of shortcuts, and kindness to coworkers. It also means rest, because God is the one ultimately in charge, not you. Paul reminds us, “for ye serve the Lord Christ” (verse 24).",
+    "Jesus found deep satisfaction in doing His Father’s will: “My meat is to do the will of him that sent me, and to finish his work” (John 4:34). His work fed Him. When we see our work as service to God, even ordinary tasks can become a source of meaning.",
+    "Whatever your work is today, offer it to God at the start. Do it heartily. And if your work feels hard or unfulfilling right now, remember that faithfulness in a difficult place is not wasted. God sees, and He rewards."
+   ],
+   "question": "How would your attitude toward your work change if you truly saw Jesus as your boss?",
+   "turn": "Turn from working only for people to working heartily for the Lord.",
+   "todo": "Before you begin your work today, pray, ‘Lord, I do this for You.’ Do one task with extra care as an act of worship.",
+   "prayer": "Lord Jesus, I offer You my work today. Help me do it heartily, honestly and with thanks. Let my ordinary tasks become worship, and give me joy in serving You. In Jesus’ name, Amen."
+  },
+  {
+   "day": 5,
+   "title": "Waiting on the Lord",
+   "theme": "Purpose in seasons when nothing seems to move",
+   "reading": {
+    "label": "Psalm 27:1–14",
+    "book": 19,
+    "chapter": 27,
+    "from": 1,
+    "to": 14
+   },
+   "keyVerse": {
+    "ref": "Psalm 27:14",
+    "text": "Wait on the Lord: be of good courage, and he shall strengthen thine heart: wait, I say, on the Lord."
+   },
+   "jesus": {
+    "ref": "John 13:7",
+    "text": "Jesus answered and said unto him, What I do thou knowest not now; but thou shalt know hereafter."
+   },
+   "openingPrayer": "Lord, when I cannot see the way forward, help me keep my eyes on You. Amen.",
+   "reflection": [
+    "Some seasons feel like waiting rooms. You are between jobs, waiting for a relationship, waiting for healing or simply wondering what is next. It is easy to feel like your purpose is on pause. Psalm 27 was written by someone who knew what it was to wait under pressure.",
+    "David begins with confidence: “The Lord is my light and my salvation; whom shall I fear?” (Psalm 27:1). His circumstances were dangerous, but his security was in God. Waiting is easier when you know who you are waiting on.",
+    "In the middle of trouble, David says, “One thing have I desired of the Lord, that will I seek after; that I may dwell in the house of the Lord all the days of my life, to behold the beauty of the Lord” (verse 4). In waiting seasons, God often narrows our focus to the one thing that matters most: Himself.",
+    "David is honest about his struggle: “Hide not thy face far from me” (verse 9). He even admits, “I had fainted, unless I had believed to see the goodness of the Lord in the land of the living” (verse 13). Waiting is not pretending everything is fine. It is holding on to God’s goodness when everything is not fine.",
+    "Jesus told Peter, “What I do thou knowest not now; but thou shalt know hereafter” (John 13:7). We do not always understand what God is doing in a waiting season. Often He is shaping us, preparing us or protecting us in ways we only see later.",
+    "David ends with a command to himself and to us: “Wait on the Lord: be of good courage, and he shall strengthen thine heart: wait, I say, on the Lord” (verse 14). Waiting on God is not wasted time. It is active trust. Keep seeking Him, keep doing the next faithful thing, and let Him strengthen your heart."
+   ],
+   "question": "What are you waiting on right now? What might God be doing in you during this season?",
+   "turn": "Turn from seeing waiting as wasted time to seeing it as a place to seek God’s face.",
+   "todo": "Write Psalm 27:14 on a card and put it where you will see it often. Each time you see it, pray one sentence of trust.",
+   "prayer": "Lord, You are my light and my salvation. In this season of waiting, strengthen my heart. Help me seek Your face and trust Your goodness, even when I cannot see what You are doing. In Jesus’ name, Amen."
+  },
+  {
+   "day": 6,
+   "title": "The Day of Small Things",
+   "theme": "Faithfulness in little things",
+   "reading": {
+    "label": "Matthew 25:14–23",
+    "book": 40,
+    "chapter": 25,
+    "from": 14,
+    "to": 23
+   },
+   "keyVerse": {
+    "ref": "Zechariah 4:10",
+    "text": "For who hath despised the day of small things? for they shall rejoice, and shall see the plummet in the hand of Zerubbabel with those seven; they are the eyes of the Lord, which run to and fro through the whole earth."
+   },
+   "jesus": {
+    "ref": "Luke 16:10",
+    "text": "He that is faithful in that which is least is faithful also in much: and he that is unjust in the least is unjust also in much."
+   },
+   "openingPrayer": "Lord, help me be faithful in the small things You have given me today. Amen.",
+   "reflection": [
+    "When the people of Israel returned from exile to rebuild the temple, the foundation looked small and disappointing compared to the glory of the past. Some were discouraged. God spoke through the prophet Zechariah: “For who hath despised the day of small things?” (Zechariah 4:10). God was at work, even in what looked small.",
+    "Jesus’ parable of the talents makes the same point. A master entrusted his servants with different amounts. Two of them used what they had and doubled it. The master said to each, “thou hast been faithful over a few things, I will make thee ruler over many things” (Matthew 25:21).",
+    "Notice the words “a few things.” In God’s eyes, faithfulness is measured not by size but by stewardship. The servant with two talents received the same praise as the one with five. God is not impressed by scale. He is pleased by faithfulness.",
+    "Jesus put it plainly elsewhere: “He that is faithful in that which is least is faithful also in much” (Luke 16:10). The way you handle small responsibilities, little amounts of money, unseen tasks and short conversations reveals and shapes your character.",
+    "Many people miss their purpose because they are waiting for something big. Meanwhile, God has placed small things in front of them: a neighbor to help, a child to teach, a job to do well, a prayer to pray. Those small things are not a distraction from your purpose. They are your purpose today.",
+    "Do not despise the day of small things. Be faithful where you are, with what you have. In God’s kingdom, small things are seeds, and He is the one who makes them grow."
+   ],
+   "question": "What small responsibility in your life have you been overlooking or doing halfheartedly?",
+   "turn": "Turn from despising small beginnings to being faithful in little things.",
+   "todo": "Pick one small, unseen task today and do it with your whole heart, as if Jesus Himself asked you to.",
+   "prayer": "Lord, forgive me for despising small things. Help me be faithful with what You have given me today. Grow the small seeds of my obedience into fruit for Your glory. In Jesus’ name, Amen."
+  },
+  {
+   "day": 7,
+   "title": "Here Am I, Send Me",
+   "theme": "Joining God’s mission in the world",
+   "reading": {
+    "label": "Matthew 28:16–20",
+    "book": 40,
+    "chapter": 28,
+    "from": 16,
+    "to": 20
+   },
+   "keyVerse": {
+    "ref": "Isaiah 6:8",
+    "text": "Also I heard the voice of the Lord, saying, Whom shall I send, and who will go for us? Then said I, Here am I; send me."
+   },
+   "jesus": {
+    "ref": "Matthew 28:19",
+    "text": "Go ye therefore, and teach all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Ghost:"
+   },
+   "openingPrayer": "Lord, I want my life to be part of what You are doing in the world. Amen.",
+   "reflection": [
+    "After His resurrection, Jesus met His disciples on a mountain in Galilee. Matthew tells us something surprising: “they worshipped him: but some doubted” (Matthew 28:17). Even then, worship and doubt sat side by side. Jesus did not wait for perfect faith before giving them a mission.",
+    "He began with His authority: “All power is given unto me in heaven and in earth” (verse 18). The mission does not rest on our strength, our gifts or our confidence. It rests on the authority of the risen Christ.",
+    "Then came the command: “Go ye therefore, and teach all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Ghost” (verse 19). Every believer has a part in this. Some go to other nations. Many go across the street, the office or the dinner table. All of us are called to help others follow Jesus.",
+    "Centuries before, the prophet Isaiah heard God ask, “Whom shall I send, and who will go for us?” (Isaiah 6:8). Isaiah answered, “Here am I; send me.” He did not know every detail of where he would go. He simply made himself available.",
+    "That may be the clearest answer to the question of purpose. Your life was made to know God, love Him and love people, using your gifts in your work and your waiting and your small faithful moments, as part of His mission to bring people to Himself.",
+    "Jesus ended with a promise: “and, lo, I am with you always, even unto the end of the world” (verse 20). You do not go alone. Whatever your next step is, He goes with you. Today, you can echo Isaiah’s prayer: ‘Here am I; send me.’"
+   ],
+   "question": "Looking back over this week, what has God shown you about your purpose? What is one next step?",
+   "turn": "Turn from asking only ‘What do I want from life?’ to saying ‘Here am I; send me.’",
+   "todo": "Write down one next step God has shown you this week, and tell someone you trust about it so they can pray with you.",
+   "prayer": "Lord Jesus, all authority belongs to You. Here am I; send me. Use my life, my gifts, my work and even my waiting for Your mission. Thank You that You are with me always. In Jesus’ name, Amen."
+  }
+ ]
+}
