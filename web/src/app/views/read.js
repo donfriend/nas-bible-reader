@@ -229,8 +229,8 @@ export async function render(view, p, id, alive) {
     if (getComputedStyle(panel).display !== "contents") return;
     requestAnimationFrame(() => {
       const top = bar.getBoundingClientRect().top, r = node.getBoundingClientRect();
-      if (r.bottom > top - 12) window.scrollBy({ top: r.bottom - top + 24, behavior: "smooth" });
-      else if (r.top < 70) window.scrollBy({ top: r.top - 90, behavior: "smooth" });
+      if (r.bottom > top - 12) window.scrollBy(0, Math.min(r.bottom - top + 24, r.top - 80));
+      else if (r.top < 70) window.scrollBy(0, r.top - 90);
     });
   }
   function closeBar() { if (current) current.classList.remove("selected"); current = null; bar.hidden = true; }
