@@ -9,19 +9,22 @@ what's here with what was last synced (a fingerprint per item), sends what chang
 deleted, and applies what changed elsewhere. When the same item changed in two places, the
 newest change wins. Each local profile can be linked to its own account.
 """
+import base64
 import datetime
 import hashlib
 import json
 import re
+import secrets
 import sqlite3
 import ssl
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 
-from flask import (Blueprint, current_app, flash, g, redirect, render_template, request, url_for)
+from flask import (Blueprint, current_app, flash, g, jsonify, redirect, render_template, request, url_for)
 
 from . import db
 
@@ -584,7 +587,7 @@ def _dismiss(uid):
     con.commit()
 
 
-PROMPT_SKIP = {"cloud.page", "cloud.sign_in_post", "cloud.sign_up_post", "cloud.forgot_post", "cloud.skip",
+PROMPT_SKIP = {"cloud.page", "cloud.google_start", "cloud.google_done", "cloud.google_status", "cloud.sign_in_post", "cloud.sign_up_post", "cloud.forgot_post", "cloud.skip",
                "static", "main.profiles", "main.login", "main.create_profile", "main.unlock", "main.manifest",
                "main.service_worker", "main.health", "main.offline"}
 
@@ -649,6 +652,98 @@ def require_account():
     return redirect(url_for("cloud.page", mode="up", need=what, next=nxt if nxt.startswith("/") else None))
 
 
+# ---------------------------------------------------------------- sign in with Google
+# Google won't sign in inside an app's own window, so this opens Google in the computer's normal
+# browser. Supabase sends that browser back to this app at /account/google/done/<state> with a
+# one-time code, which is swapped for a session (PKCE: the code is useless without our verifier).
+# The app window waits on /account/google/status and moves on once the browser has finished.
+
+GOOGLE_TTL = 15 * 60
+_google = {}            # state -> {"verifier", "uid", "next", "at", "done", "error"}
+_google_lock = threading.Lock()
+
+
+def _google_prune():
+    now = time.time()
+    for k in [k for k, v in _google.items() if now - v["at"] > GOOGLE_TTL]:
+        _google.pop(k, None)
+
+
+def google_available():
+    """Google sign-in needs the browser to come back to this computer, so it's offered only when the
+    app is opened on this computer itself (the desktop app), not from another device on the network."""
+    host = (request.host or "").rsplit(":", 1)[0].strip("[]")
+    return host in ("127.0.0.1", "localhost", "::1")
+
+
+def google_authorize_url(state, verifier):
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    back = request.host_url.rstrip("/").replace("://localhost", "://127.0.0.1") + f"/account/google/done/{state}"
+    return f"{SUPABASE_URL}/auth/v1/authorize?" + urllib.parse.urlencode({
+        "provider": "google", "redirect_to": back,
+        "code_challenge": challenge, "code_challenge_method": "s256"})
+
+
+@bp.route("/account/google")
+def google_start():
+    if not google_available():
+        flash("Sign in with Google works in the desktop app on this computer. Here, use your email and password.", "error")
+        return redirect(url_for("cloud.page"))
+    state, verifier = secrets.token_urlsafe(24), secrets.token_urlsafe(48)
+    with _google_lock:
+        _google_prune()
+        _google[state] = {"verifier": verifier, "uid": g.user["id"], "next": _safe_next(request.args.get("next")),
+                          "at": time.time(), "done": False, "error": ""}
+    return render_template("account_google.html", url=google_authorize_url(state, verifier), state=state)
+
+
+@bp.route("/account/google/status/<state>")
+def google_status(state):
+    with _google_lock:
+        st = _google.get(state)
+        if not st or st["uid"] != g.user["id"]:
+            return jsonify(ok=False, gone=True)
+        if st["done"]:
+            _google.pop(state, None)
+        return jsonify(ok=True, done=st["done"], error=st["error"], next=st["next"])
+
+
+def _google_page(title, message, ok):
+    return render_template("account_google_done.html", title=title, message=message, ok=ok)
+
+
+@bp.route("/account/google/done/<state>")
+def google_done(state):
+    """Opened in the computer's browser (not the app window), so it needs no profile sign-in:
+    the one-time state ties it to the profile that started it."""
+    with _google_lock:
+        st = _google.get(state)
+    if not st or st["done"] or time.time() - st["at"] > GOOGLE_TTL:
+        return _google_page("That sign-in link has expired",
+                            "Go back to The Holy Bible app and choose Continue with Google again.", False), 400
+    err = request.args.get("error_description") or request.args.get("error")
+    code = request.args.get("code", "")
+    try:
+        if err or not code:
+            raise CloudError(err or "Google didn't finish signing you in.")
+        d = _auth("token?grant_type=pkce", {"auth_code": code, "code_verifier": st["verifier"]})
+        con = _connect()
+        try:
+            _save_session(con, st["uid"], d)
+        finally:
+            con.close()
+        _clear_expired(st["uid"])
+        _dismiss(st["uid"])
+        sync_soon(st["uid"], delay=0.5)
+    except CloudError as e:
+        with _google_lock:
+            st.update(done=True, error=str(e))
+        return _google_page("Google sign-in didn't work", f"{e} Go back to the app and try again.", False), 400
+    with _google_lock:
+        st.update(done=True, error="")
+    return _google_page("You're signed in", "You can close this tab and go back to The Holy Bible app.", True)
+
+
 # ---------------------------------------------------------------- pages
 
 def _safe_next(n):
@@ -663,7 +758,7 @@ def page():
     return render_template("account.html", acct=acct, mode=mode if mode in ("in", "up", "forgot") else "in",
                            first=bool(request.args.get("first")), next=request.args.get("next") or "",
                            need=(request.args.get("need") or "")[:40], website=WEBSITE,
-                           expired=bool(request.args.get("expired")) and not acct)
+                           expired=bool(request.args.get("expired")) and not acct, google=google_available())
 
 
 def _form():

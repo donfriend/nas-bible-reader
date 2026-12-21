@@ -11,7 +11,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from . import db
 
 PUBLIC_ENDPOINTS = {"static", "main.unlock", "main.manifest", "main.service_worker",
-                    "main.health", "main.offline"}
+                    "main.health", "main.offline", "cloud.google_done"}
 PROFILE_FREE = PUBLIC_ENDPOINTS | {"main.profiles", "main.login", "main.create_profile"}
 
 _fail_lock = threading.Lock()
