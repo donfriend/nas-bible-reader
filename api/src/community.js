@@ -237,7 +237,9 @@ export async function feed(env, user, url) {
     const reacted = String(r.mine || "").split(",").filter(Boolean);
     return {
       id: r.id, kind: r.kind, visibility: r.visibility, body: r.body, data: JSON.parse(r.data || "{}"), created_at: r.created_at,
-      author: { handle: r.handle, name: r.name }, mine: r.user_id === user.id, can_delete: r.user_id === user.id || admin,
+      author: { handle: r.handle, name: r.name }, mine: r.user_id === user.id,
+      // Delete is only ever for your own post; moderators get a separate "remove" (older apps only know can_delete).
+      can_delete: r.user_id === user.id, can_moderate: r.user_id !== user.id && admin,
       amens: r.amens, prayed: r.prayed, reacted,   // kept for older desktop apps
       counts: { amen: r.amens, love: r.loves, praise: r.praises, encouraged: r.encouraged, prayed: r.prayed },
       reaction: reacted.find((k) => REACTIONS.includes(k)) || null,
@@ -320,7 +322,9 @@ export async function listComments(env, user, id, url) {
   const more = !last && rows.length > COMMENTS_PAGE;
   const comments = rows.slice(0, COMMENTS_PAGE).map((r) => ({
     id: r.id, body: r.body, created_at: r.created_at, author: { handle: r.handle, name: r.name },
-    mine: r.user_id === user.id, can_delete: r.user_id === user.id || post.user_id === user.id || admin,
+    mine: r.user_id === user.id, can_delete: r.user_id === user.id,
+    // Someone else's comment: the post's author or a moderator can remove it.
+    can_moderate: r.user_id !== user.id && (post.user_id === user.id || admin),
   }));
   return { post: pid, total, comments, next: more ? comments[comments.length - 1].id : null };
 }
@@ -338,7 +342,7 @@ export async function addComment(env, user, id, body) {
   const created = now();
   const r = await env.DB.prepare("INSERT INTO comments (post_id, user_id, body, created_at) VALUES (?1, ?2, ?3, ?4) RETURNING id")
     .bind(pid, user.id, text, created).first();
-  return { comment: { id: r.id, body: text, created_at: created, author: pub(me), mine: true, can_delete: true }, post_author: post.user_id === user.id };
+  return { comment: { id: r.id, body: text, created_at: created, author: pub(me), mine: true, can_delete: true, can_moderate: false }, post_author: post.user_id === user.id };
 }
 
 export async function deleteComment(env, user, id) {

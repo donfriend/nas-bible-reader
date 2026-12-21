@@ -308,7 +308,20 @@ test("comments follow the post's visibility, blocks and ownership", async () => 
   assert.equal(j.total, 4);
   [, j] = await call(a, "GET", `/v1/posts/${publicPost}/comments?last=2`);
   assert.deepEqual(j.comments.map((x) => x.body), ["three", "four"]);
-  assert.ok(j.comments.every((x) => x.can_delete));                 // a's own post
+  // Delete is only for your own comment; the post's author gets "remove" on others'.
+  assert.deepEqual(j.comments.map((x) => [x.can_delete, x.can_moderate]), [[true, false], [false, true]]);
+  [, j] = await call(b, "GET", `/v1/posts/${publicPost}/comments`);
+  assert.ok(j.comments.every((x) => x.can_delete === x.mine && !x.can_moderate));
+  // A moderator never sees can_delete on someone else's post or comment, only can_moderate.
+  const mod = token(id(), { email: "nfriend.developer@gmail.com" });
+  await call(mod, "POST", "/v1/profile", { handle: "md_" + tag, name: "Mod" });
+  [, j] = await call(mod, "GET", "/v1/feed?scope=public");
+  const seen = j.posts.find((x) => x.id === publicPost);
+  assert.equal(seen.can_delete, false); assert.equal(seen.can_moderate, true);
+  [, j] = await call(mod, "GET", `/v1/posts/${publicPost}/comments`);
+  assert.ok(j.comments.every((x) => x.can_delete === false && x.can_moderate === true));
+  [, j] = await call(a, "GET", "/v1/feed?scope=public");
+  assert.equal(j.posts.find((x) => x.id === publicPost).can_moderate, false);   // your own post: Delete, not remove
   [, j] = await call(b, "GET", "/v1/feed?scope=public");
   assert.equal(j.posts.find((x) => x.id === publicPost).comments, 4);
 
