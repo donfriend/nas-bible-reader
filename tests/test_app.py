@@ -1982,3 +1982,33 @@ def test_notifications_bell_and_moderator_removal(data_dir, cloudfake):
     assert "p.mine && p.can_delete" in cm and "c.mine && c.can_delete" in cm
     assert "Remove post (moderator)" in cm and "Remove comment (moderator)" in cm and "someone else's post" in cm
     assert 'params.get("open") === "comments"' in cm
+
+
+def test_devotionals_come_from_the_api_first_then_the_website(data_dir, monkeypatch):
+    """Devotional Studio publishes to the API, so the app reads it first; the website's copy is the fallback."""
+    from bible import devotionals as dmod
+    api_doc = _new_devo("be-still")
+    api_doc["title"] = "Be Still (just published)"
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        name = url.rsplit("/", 1)[1]
+        if url.startswith(dmod.API_REMOTE):
+            if fetch.api_down:
+                raise OSError("api down")
+            return json.loads(json.dumps({"index.json": {"devotionals": ["be-still", "the-turn"]}, "be-still.json": api_doc}[name]))
+        return json.loads(json.dumps({"index.json": {"devotionals": ["be-still", "the-turn"]}, "be-still.json": _new_devo("be-still")}[name]))
+    fetch.api_down = False
+    app, devotionals = _devo_app(data_dir, monkeypatch, fetch)
+    c = app.test_client()
+    assert "Be Still (just published)" in html.unescape(c.get("/devotionals").get_data(as_text=True))
+    assert calls[0] == dmod.API_REMOTE + "/index.json"
+    assert not any(u.startswith(dmod.REMOTE) for u in calls if not u.endswith("the-turn.json"))
+    # With the API down, the website's copy is used.
+    fetch.api_down = True
+    calls.clear()
+    with app.app_context():
+        assert devotionals.refresh_now()
+    assert calls[0].startswith(dmod.API_REMOTE) and any(u == dmod.REMOTE + "/index.json" for u in calls)
+    assert "Be Still (just published)" not in html.unescape(c.get("/devotionals").get_data(as_text=True))
