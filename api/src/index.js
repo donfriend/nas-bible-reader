@@ -49,7 +49,7 @@ function index(url) {
       "POST /v1/posts, DELETE /v1/posts/{id}, POST /v1/posts/{id}/react|report": "Write, delete, react to or report a post",
       "POST /v1/posts/{id}/react {kind: amen|love|praise|encouraged|prayed, on}": "React: one of 🙏 ❤️ 🙌 💪 per person (another switches it), and \"I prayed\" separately",
       "GET|POST /v1/posts/{id}/comments?last=&after=, DELETE /v1/comments/{id}": "Comments on a post",
-      "GET /v1/notifications, POST /v1/notifications/seen": "Friend requests, and comments and reactions on your posts",
+      "GET /v1/notifications, POST /v1/notifications/seen": "Friend requests, @mentions, and comments and reactions on your posts",
       "GET /v1/devotionals/index.json, /v1/devotionals/{id}.json": "Published devotionals",
       "/v1/admin/...": "Devotional Studio and account administration (Friend Family Ministries administrators only)",
     },

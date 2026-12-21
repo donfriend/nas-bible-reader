@@ -544,3 +544,35 @@ test("moderators: grant, use, and never remove the last one", async () => {
   [s, j] = await del("/v1/admin/moderators/nfriend.developer%40gmail.com", tok);
   assert.equal(s, 400); assert.equal(j.error.code, "last_admin");
 });
+
+test("@mentions tag friends who can see the post, and notify them", async () => {
+  const id = () => "user-" + randomUUID();
+  const a = token(id()), b = token(id()), c = token(id());
+  const call = (t, method, path, body) => get(path, { method, headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const tag = randomUUID().slice(0, 6);
+  for (const [t, h] of [[a, "ma_"], [b, "mb_"], [c, "mc_"]]) await call(t, "POST", "/v1/profile", { handle: h + tag, name: h });
+  await call(a, "POST", "/v1/friends/request", { handle: "mb_" + tag });
+  await call(b, "POST", "/v1/friends/respond", { handle: "ma_" + tag, accept: true });
+  // b is a friend: tagged. c isn't: left as plain text.
+  let [s, j] = await call(a, "POST", "/v1/posts", { kind: "text", body: `Praying with @mb_${tag} and @MC_${tag} today` });
+  assert.equal(s, 201); assert.deepEqual(j.tagged, ["mb_" + tag]);
+  const pid = j.id;
+  [, j] = await call(b, "GET", "/v1/notifications");
+  const n = j.items.find((x) => x.type === "mention");
+  assert.ok(n); assert.equal(n.post, pid); assert.equal(n.from.handle, "ma_" + tag); assert.equal(n.comment, null); assert.ok(n.unread);
+  [, j] = await call(c, "GET", "/v1/notifications");
+  assert.ok(!j.items.some((x) => x.type === "mention"));
+  // In a comment, too; deleting the comment drops the notification.
+  [s, j] = await call(a, "POST", `/v1/posts/${pid}/comments`, { body: `@mb_${tag} thank you!` });
+  assert.equal(s, 201); assert.deepEqual(j.tagged, ["mb_" + tag]);
+  const cid = j.comment.id;
+  [, j] = await call(b, "GET", "/v1/notifications");
+  assert.equal(j.items.filter((x) => x.type === "mention").length, 2);
+  await call(a, "DELETE", `/v1/comments/${cid}`);
+  [, j] = await call(b, "GET", "/v1/notifications");
+  assert.equal(j.items.filter((x) => x.type === "mention").length, 1);
+  // Deleting the post drops it entirely.
+  await call(a, "DELETE", `/v1/posts/${pid}`);
+  [, j] = await call(b, "GET", "/v1/notifications");
+  assert.ok(!j.items.some((x) => x.type === "mention"));
+});

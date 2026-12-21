@@ -150,6 +150,38 @@ export async function block(env, user, body, on) {
   return { blocked: !!on };
 }
 
+// ---------- @mentions ----------
+// "@handle" in a post or comment tags a friend of the writer who can see that post. Up to 10 per
+// post or comment; anyone else's @handle is left as plain text. The tagged person gets a notification.
+const MENTION = /(^|[^a-z0-9_@])@([a-z0-9_]{3,20})\b/gi, MENTIONS_MAX = 10;
+
+export function mentionedHandles(text) {
+  const out = new Set();
+  for (const m of String(text || "").matchAll(MENTION)) { out.add(m[2].toLowerCase()); if (out.size >= MENTIONS_MAX) break; }
+  return [...out];
+}
+
+async function recordMentions(env, user, post, text, commentId) {
+  const handles = mentionedHandles(text);
+  if (!handles.length) return [];
+  const marks = handles.map((_, i) => `?${i + 3}`).join(",");
+  // Friends of the writer, not blocked either way, and (for a friends-only post) the post's author or a friend of theirs.
+  const { results } = await env.DB.prepare(
+    `SELECT pr.user_id, pr.handle FROM profiles pr
+     WHERE pr.handle IN (${marks}) AND pr.user_id != ?1
+       AND EXISTS (SELECT 1 FROM friendships f WHERE f.status = 'accepted' AND ((f.requester = ?1 AND f.addressee = pr.user_id) OR (f.addressee = ?1 AND f.requester = pr.user_id)))
+       AND pr.user_id NOT IN (SELECT blocked FROM blocks WHERE blocker = ?1) AND pr.user_id NOT IN (SELECT blocker FROM blocks WHERE blocked = ?1)
+       AND (?2 = 'public' OR pr.user_id = ?${handles.length + 3} OR EXISTS (SELECT 1 FROM friendships g WHERE g.status = 'accepted'
+            AND ((g.requester = ?${handles.length + 3} AND g.addressee = pr.user_id) OR (g.addressee = ?${handles.length + 3} AND g.requester = pr.user_id))))`
+  ).bind(user.id, post.visibility, ...handles, post.user_id).all();
+  if (!results.length) return [];
+  const at = now();
+  await env.DB.batch(results.map((r) => env.DB.prepare(
+    "INSERT INTO mentions (user_id, by_user, post_id, comment_id, created_at) VALUES (?1, ?2, ?3, ?4, ?5)"
+  ).bind(r.user_id, user.id, post.id, commentId ?? null, at)));
+  return results.map((r) => r.handle);
+}
+
 // ---------- posts ----------
 const KINDS = ["text", "verse", "image", "prayer"];
 
@@ -187,7 +219,8 @@ export async function createPost(env, user, body) {
   const r = await env.DB.prepare(
     "INSERT INTO posts (user_id, kind, visibility, body, data, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6) RETURNING id"
   ).bind(user.id, kind, visibility, text, JSON.stringify(data), now()).first();
-  return { id: r.id };
+  const tagged = await recordMentions(env, user, { id: r.id, user_id: user.id, visibility }, text, null);
+  return { id: r.id, tagged };
 }
 
 export async function deletePost(env, user, id) {
@@ -201,6 +234,7 @@ export async function deletePost(env, user, id) {
     env.DB.prepare("DELETE FROM reactions WHERE post_id = ?1").bind(pid),
     env.DB.prepare("DELETE FROM comments WHERE post_id = ?1").bind(pid),
     env.DB.prepare("DELETE FROM reports WHERE post_id = ?1").bind(pid),
+    env.DB.prepare("DELETE FROM mentions WHERE post_id = ?1").bind(pid),
   ]);
   return { deleted: true };
 }
@@ -340,7 +374,8 @@ export async function addComment(env, user, id, body) {
   const created = now();
   const r = await env.DB.prepare("INSERT INTO comments (post_id, user_id, body, created_at) VALUES (?1, ?2, ?3, ?4) RETURNING id")
     .bind(pid, user.id, text, created).first();
-  return { comment: { id: r.id, body: text, created_at: created, author: pub(me), mine: true, can_delete: true, can_moderate: false }, post_author: post.user_id === user.id };
+  const tagged = await recordMentions(env, user, post, text, r.id);
+  return { tagged, comment: { id: r.id, body: text, created_at: created, author: pub(me), mine: true, can_delete: true, can_moderate: false }, post_author: post.user_id === user.id };
 }
 
 export async function deleteComment(env, user, id) {
@@ -363,7 +398,7 @@ export async function notifications(env, user) {
   const seen = (await env.DB.prepare("SELECT seen_at FROM notif_seen WHERE user_id = ?1").bind(user.id).first())?.seen_at || "";
   const since = new Date(Date.now() - NOTIF_DAYS * 86400000).toISOString();
   const notBlocked = (col) => `${col} NOT IN (SELECT blocked FROM blocks WHERE blocker = ?1) AND ${col} NOT IN (SELECT blocker FROM blocks WHERE blocked = ?1)`;
-  const [reqs, accepted, comments, reacts] = await env.DB.batch([
+  const [reqs, accepted, comments, reacts, tags] = await env.DB.batch([
     env.DB.prepare(`SELECT p.handle, p.name, f.created_at FROM friendships f JOIN profiles p ON p.user_id = f.requester
       WHERE f.addressee = ?1 AND f.status = 'pending' AND ${notBlocked("f.requester")} ORDER BY f.created_at DESC LIMIT 20`).bind(user.id),
     env.DB.prepare(`SELECT p.handle, p.name, f.accepted_at AS at FROM friendships f JOIN profiles p ON p.user_id = f.addressee
@@ -378,11 +413,20 @@ export async function notifications(env, user) {
       FROM reactions r JOIN posts po ON po.id = r.post_id
       WHERE po.user_id = ?1 AND r.user_id != ?1 AND r.created_at > ?2 AND ${notBlocked("r.user_id")}
       GROUP BY r.post_id, r.kind ORDER BY at DESC LIMIT ${NOTIF_MAX}`).bind(user.id, since),
+    env.DB.prepare(`SELECT m.post_id, m.comment_id, m.created_at, pr.handle, pr.name, po.user_id AS post_user,
+        COALESCE(c.body, po.body) AS body
+      FROM mentions m JOIN posts po ON po.id = m.post_id AND po.hidden = 0
+      JOIN profiles pr ON pr.user_id = m.by_user
+      LEFT JOIN comments c ON c.id = m.comment_id
+      WHERE m.user_id = ?1 AND m.created_at > ?2 AND (m.comment_id IS NULL OR c.deleted = 0) AND ${notBlocked("m.by_user")}
+      ORDER BY m.created_at DESC LIMIT ${NOTIF_MAX}`).bind(user.id, since),
   ]);
   const items = [];
   for (const r of reqs.results) items.push({ type: "friend_request", at: r.created_at, from: { handle: r.handle, name: r.name } });
   for (const r of accepted.results) items.push({ type: "friend_accepted", at: r.at, from: { handle: r.handle, name: r.name } });
   for (const r of comments.results) items.push({ type: "comment", at: r.created_at, post: r.post_id, comment: r.id, from: { handle: r.handle, name: r.name }, text: String(r.body).slice(0, 140) });
+  for (const r of tags.results) items.push({ type: "mention", at: r.created_at, post: r.post_id, comment: r.comment_id || null,
+    mine: r.post_user === user.id, from: { handle: r.handle, name: r.name }, text: String(r.body || "").slice(0, 140) });
   for (const r of reacts.results) items.push({ type: "reaction", at: r.at, post: r.post_id, kind: r.kind, count: r.n, last_name: r.last_name });
   items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
   for (const it of items) it.unread = it.type === "friend_request" || it.at > seen;
