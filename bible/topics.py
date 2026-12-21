@@ -12,8 +12,8 @@ from .refs import BOOKS, format_ref
 
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "topics.json.gz")
 CREDIT = ("Topics from Torrey's New Topical Textbook (1897) and Nave's Topical Bible (1896), public domain, "
-          "digitised by the NEUU Bible Topics Dataset (CC BY 4.0). Doctrine overviews prepared by Claude "
-          "(Anthropic) as a study aid: where Christians differ, they say so; check them against Scripture.")
+          "digitised by the NEUU Bible Topics Dataset (CC BY 4.0). Doctrine overviews prepared "
+          "as a study aid: where Christians differ, they say so; check them against Scripture.")
 CREDIT_URL = "https://github.com/neuu-org/bible-topics-dataset"
 RANGE_CAP = 40      # index at most this many verses of one long range
 
