@@ -8,6 +8,7 @@ import * as data from "../data.js";
 import * as store from "../store.js";
 import { countReadingDay, refLink } from "../common.js";
 import { Listener } from "../everyday.js";
+import { shareRow, journeyText, progressText, dayText } from "../devoshare.js";
 
 const DV = "the-turn", BASE = "/devotionals/the-turn", PROVERBS = 20;
 const load = () => data.json(`devotionals/${DV}.json`);
@@ -82,6 +83,7 @@ function hub(view, t) {
         el("p.devos-actions",
           el("a.btn.primary", { href: started ? go1 : `${BASE}/begin` }, !started ? "Begin the journey" : pr.next ? `Continue: Day ${pr.next}` : "Read the closing"),
           el("a.btn", { href: BASE }, "All 31 days")),
+        shareRow(() => journeyText(t), "Share this devotional"),
         el("p.hint.devos-by", "By ", t.author)),
       el("article.panel.devos-card",
         el("p.devo-kicker", "Every morning and evening"),
@@ -118,6 +120,8 @@ function overview(view, t) {
         el("a.btn.primary", { href: pr.count ? (pr.next ? `${BASE}/day/${pr.next}` : `${BASE}/end`) : `${BASE}/begin` },
           !pr.count ? "Begin here" : pr.next ? `Continue: Day ${pr.next}` : "Read the closing"),
         el("a.btn", { href: `${BASE}/begin` }, t.introduction.title)),
+      shareRow(() => journeyText(t), "Share this devotional"),
+      me && pr.count ? el("div.devo-share-progress", el("span.hint", "Your progress"), shareRow(() => progressText(t, progress(t).count), "Share my progress")) : null,
       me ? null : joinNote("your progress and notes")),
     el("section.panel.turn-why",
       el("h2", "Why this journey"),
@@ -143,6 +147,17 @@ function prose(view, t, part, next) {
 }
 
 // ---------------------------------------------------------------- a day
+// A day with a recorded narration gets a "Listen" button that opens a plain audio player.
+function narration(d) {
+  const player = el("audio", { controls: true, preload: "none", src: d.audio, "aria-label": `Narration of Day ${d.day}` });
+  const wrap = el("div.turn-audio-player", { hidden: true }, player, d.audioNote ? el("p.hint", d.audioNote) : null);
+  const btn = el("button.primary.turn-audio-btn", { type: "button", "aria-expanded": "false", onclick: () => {
+    wrap.hidden = false; btn.setAttribute("aria-expanded", "true"); btn.hidden = true;
+    player.play().catch(() => {});
+  } }, "▶ Listen to today’s devotional");
+  return el("section.panel.turn-audio", { "aria-label": "Listen" }, btn, wrap);
+}
+
 function day(view, t, n, q) {
   const d = t.days.find((x) => x.day === n);
   if (!d) {
@@ -164,8 +179,11 @@ function day(view, t, n, q) {
   const complete = me
     ? el("button.primary.turn-complete", { type: "button", onclick: () => markDone(!rec.done) })
     : joinNote("your progress");
+  const shareDone = el("div.devo-share-done", { hidden: true },
+    el("span.hint", "Nice work. Want to tell someone?"), shareRow(() => dayText(t, d, true), "Share my progress"));
   const paintComplete = () => {
     if (!me) return;
+    shareDone.hidden = !rec.done;
     complete.textContent = rec.done ? "✓ Day complete" : "Mark day complete";
     complete.classList.toggle("is-done", !!rec.done);
     complete.setAttribute("aria-pressed", String(!!rec.done));
@@ -207,8 +225,7 @@ function day(view, t, n, q) {
   async function readStep(box) {
     const listen = el("button.turn-listen", { type: "button", hidden: true, "aria-pressed": "false" }, "▶ Listen");
     const verses = el("div.verses.turn-verses", el("p.hint", "Loading Proverbs ", String(d.chapter), "…"));
-    box.append(el("div.turn-readbar", el("h2", `Proverbs ${d.chapter}`), listen,
-      el("a.btn", { href: `/read/${PROVERBS}/${d.chapter}` }, "Open in the reader")), verses);
+    box.append(el("div.turn-readbar", el("h2", `Proverbs ${d.chapter}`), listen), verses);
     const ch = await data.chapter("kjv", PROVERBS, d.chapter);
     if (!box.isConnected) return;
     if (!ch.length) { clear(verses, el("p", "This chapter couldn’t be loaded. ", el("a", { href: `/read/${PROVERBS}/${d.chapter}` }, "Read it in the reader"), ".")); return; }
@@ -239,7 +256,7 @@ function day(view, t, n, q) {
         writeBox("turn_note", "Your turn", "What will you do today?"),
         el("label.check.turn-did", did, " I did today’s turn"));
     } else if (key === "pray2") {
-      box.append(el("p.turn-prayer", d.prayer), el("p.turn-finish", complete),
+      box.append(el("p.turn-prayer", d.prayer), el("p.turn-finish", complete), shareDone,
         n < t.days.length ? el("p.devos-actions.center", el("a.btn", { href: `${BASE}/day/${n + 1}` }, `Next: Day ${n + 1}, ${t.days[n].title} ›`))
           : el("p.devos-actions.center", el("a.btn", { href: `${BASE}/end` }, `Read the closing: ${t.closing.title} ›`)));
     }
@@ -264,6 +281,7 @@ function day(view, t, n, q) {
   }
   stepper.addEventListener("click", (e) => { const b = e.target.closest("button[data-step]"); if (b) show(+b.dataset.step); });
 
+  const narr = d.audio ? narration(d) : null;
   clear(view, el("section.turn.turn-day",
     el("p.turn-crumbs", el("a", { href: "/devotionals" }, "Devotionals"), " / ", el("a", { href: BASE }, t.title)),
     el("header.turn-dayhead",
@@ -272,12 +290,14 @@ function day(view, t, n, q) {
       el("p.turn-theme", d.theme),
       el("div.turn-track", dots, count)),
     el("div.turn-cards", verseCard("key", "Today’s verse", d.keyVerse), verseCard("jesus", "The words of Jesus", d.jesus)),
+    narr,
     el("div.panel.turn-guide", stepper, body, el("div.turn-stepnav", back, next)),
     el("nav.turn-daynav", { "aria-label": "Other days" },
       n > 1 ? el("a.btn", { href: `${BASE}/day/${n - 1}`, rel: "prev" }, `‹ Day ${n - 1}`) : el("a.btn", { href: `${BASE}/begin` }, `‹ ${t.introduction.title}`),
       el("a.btn", { href: BASE }, "All days"),
       n < t.days.length ? el("a.btn", { href: `${BASE}/day/${n + 1}`, rel: "next" }, `Day ${n + 1} ›`) : el("a.btn", { href: `${BASE}/end` }, `${t.closing.title} ›`)),
+    shareRow(() => dayText(t, d, !!rec.done), "Share this day"),
     el("p.hint.turn-credit", "Scripture quotations are from the King James Version.")));
   paintDots(); paintComplete(); show(step, true);
-  return { title: `Day ${n}: ${d.title} · ${t.title}`, cleanup() { if (listener) listener.stop(); } };
+  return { title: `Day ${n}: ${d.title} · ${t.title}`, cleanup() { if (listener) listener.stop(); if (narr) narr.querySelector("audio").pause(); } };
 }
