@@ -45,6 +45,35 @@ straight away. When two devices changed the same item, the newer `updated_at` wi
 are items with `deleted: true`. Collections: bookmarks, highlights, notes, plans, prayer,
 reading_days, settings, devotionals.
 
+## Devotional Studio and administration
+
+Devotionals are written and published in Devotional Studio at https://nas-bible-reader.pages.dev/studio
+(administrators only). Published devotionals are served at `/v1/devotionals/index.json` and
+`/v1/devotionals/{id}.json` in the same shape as the static files, so a publish shows up in the
+website and the desktop app straight away. Anything the Studio doesn't have (and the month files
+of the classics) still comes from the static files. Run **Import from website** once in the
+Studio to copy the current devotionals in.
+
+Administrators are kept in the `roles` table, filled the first time from `ADMIN_EMAILS`; add and
+remove them in the Studio (the last one can't be removed). Everything under `/v1/admin/` needs an
+administrator's sign-in, and every look at someone's account and every change is written to the
+`audit` table, which the Studio shows.
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET /v1/admin/me` | Whether you're an administrator |
+| `GET /v1/admin/devotionals`, `GET\|POST\|DELETE /v1/admin/devotionals/{id}` | List, open, save a draft, delete an unpublished one |
+| `POST /v1/admin/devotionals/{id}/publish\|unpublish\|restore` | Publish, take down, bring back an older version |
+| `POST /v1/admin/devotionals/import`, `POST /v1/admin/devotionals/order` | Import from the website, set the order |
+| `GET /v1/admin/users?q=`, `GET\|DELETE /v1/admin/users/{id}` | People, everything they've saved, delete an account (`?sign_in=1` also removes the sign-in) |
+| `POST /v1/admin/users/{id}/ban\|unban`, `DELETE /v1/admin/posts/{id}` | Pause someone's Community access, remove a post |
+| `GET\|POST /v1/admin/moderators`, `DELETE /v1/admin/moderators/{email}` | Administrators |
+| `GET /v1/admin/audit?before=` | The log |
+
+To list people who signed up but never synced, and to delete sign-ins, add the Supabase
+`service_role` key as the Worker secret `SUPABASE_SERVICE_ROLE_KEY` (Cloudflare dashboard → Workers
+& Pages → nas-bible-api → Settings → Variables and Secrets → Add → Secret). It never leaves the Worker.
+
 ## Working on it
 
 ```sh

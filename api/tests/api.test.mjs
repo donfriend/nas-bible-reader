@@ -22,14 +22,25 @@ function token(sub, extra = {}, key = privateKey) {
   return `${h}.${p}.${sig}`;
 }
 
+// A stand-in for the website's devotional files (the static copy the API falls back to).
+const SITE_FILES = {
+  "/data/devotionals/index.json": { devotionals: ["the-turn", "daily-light"], meta: { "the-turn": { title: "The Turn", days: 1 }, "daily-light": { title: "Daily Light", type: "daily" } } },
+  "/data/devotionals/the-turn.json": { id: "the-turn", title: "The Turn", author: "Nathan", days: [{ day: 1, title: "Turn", reading: { label: "Luke 15", book: 42, chapter: 15 },
+    keyVerse: { ref: "Luke 15:20", text: "And he arose" }, jesus: { ref: "Luke 15:7", text: "joy shall be in heaven" }, reflection: ["One."], prayer: "Amen." }] },
+  "/data/devotionals/daily-light.json": { id: "daily-light", title: "Daily Light", type: "daily", year: 1875 },
+  "/data/devotionals/daily-light/01.json": { month: 1, days: [] },
+};
+
 let dev, keys;
 before(async () => {
   keys = createServer((req, res) => {
     if (req.url === "/auth/v1/.well-known/jwks.json") { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify({ keys: [jwk] })); }
+    else if (SITE_FILES[req.url]) { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(SITE_FILES[req.url])); }
     else { res.statusCode = 404; res.end(); }
   }).listen(KEYS_PORT);
   if (process.env.API_RUNNING) { for (let i = 0; i < 60; i++) { try { if ((await fetch(API + "/v1/health")).ok) return; } catch {} await new Promise((r) => setTimeout(r, 500)); } throw new Error("no API"); }
-  dev = spawn("npx", ["wrangler", "dev", "--local", "--port", String(PORT), "--var", `SUPABASE_URL:http://127.0.0.1:${KEYS_PORT}`],
+  dev = spawn("npx", ["wrangler", "dev", "--local", "--port", String(PORT), "--var", `SUPABASE_URL:http://127.0.0.1:${KEYS_PORT}`,
+    "--var", `DEVOTIONALS_SITE:http://127.0.0.1:${KEYS_PORT}`],
     { cwd: new URL("..", import.meta.url).pathname, env: { ...process.env, WRANGLER_SEND_METRICS: "false" }, stdio: ["ignore", "pipe", "pipe"], detached: true });
   let log = "";
   dev.stdout.on("data", (d) => (log += d)); dev.stderr.on("data", (d) => (log += d));
@@ -389,4 +400,147 @@ test("notifications: friend requests, acceptances, comments and reactions", asyn
   await call(a, "POST", "/v1/blocks", { handle: "nc_" + tag });
   [, j] = await call(a, "GET", "/v1/notifications");
   assert.equal(j.items.find((x) => x.type === "reaction").count, 1);
+});
+
+// ---------- Devotional Studio and administration ----------
+const ADMIN = () => token("admin-1", { email: "nfriend.developer@gmail.com" });
+const auth = (tok) => ({ headers: { Authorization: `Bearer ${tok}` } });
+const del = (path, tok) => get(path, { method: "DELETE", ...auth(tok) });
+const sampleDev = (title = "Test Week") => ({
+  title, category: "Topics", tags: "Hope, hope, Peace",
+  days: [{ title: "Day one", reading: { label: "John 3", book: 43, chapter: 3 }, keyVerse: { ref: "John 3:16", text: "For God so loved the world" },
+    jesus: { ref: "John 14:27", text: "Peace I leave with you" }, reflection: "First.\n\nSecond.", prayer: "Amen." }],
+});
+
+test("devotionals come from the static files until the Studio publishes", async () => {
+  let r = await fetch(API + "/v1/devotionals/index.json");
+  assert.equal(r.status, 200);
+  const idx = await r.json();
+  assert.ok(idx.devotionals.includes("the-turn")); assert.ok(idx.meta["the-turn"].title);
+  r = await fetch(API + "/v1/devotionals/the-turn.json");
+  assert.equal(r.status, 200);
+  r = await fetch(API + "/v1/devotionals/daily-light/01.json");
+  assert.equal(r.status, 200);
+  assert.equal((await fetch(API + "/v1/devotionals/nope.json")).status, 404);
+});
+
+test("admin endpoints are only for administrators", async () => {
+  let [s, j] = await get("/v1/admin/me", auth(token("plain-1")));
+  assert.equal(s, 200); assert.equal(j.admin, false);
+  [s, j] = await get("/v1/admin/devotionals", auth(token("plain-1")));
+  assert.equal(s, 403); assert.equal(j.error.code, "not_admin");
+  [s] = await get("/v1/admin/users");
+  assert.equal(s, 401);
+  [s, j] = await get("/v1/admin/me", auth(ADMIN()));
+  assert.equal(j.admin, true); assert.equal(j.setup.supabase_key, false);
+});
+
+test("devotionals: draft, publish, public JSON, versions, unpublish", async () => {
+  const tok = ADMIN();
+  let [s, j] = await post("/v1/admin/devotionals/test-week", { devotional: sampleDev() }, tok);
+  assert.equal(s, 200); assert.deepEqual(j.problems, []);
+  [s, j] = await get("/v1/admin/devotionals/test-week", auth(tok));
+  assert.equal(j.published, false);
+  assert.deepEqual(j.draft.tags, ["hope", "peace"]);
+  assert.deepEqual(j.draft.days[0].reflection, ["First.", "Second."]);
+  assert.equal(j.draft.author, "Friend Family Ministries");
+  // not public until published
+  [s] = await get("/v1/devotionals/test-week.json");
+  assert.equal(s, 404);
+  [s, j] = await post("/v1/admin/devotionals/test-week/publish", {}, tok);
+  assert.equal(s, 200);
+  [s, j] = await get("/v1/devotionals/test-week.json");
+  assert.equal(s, 200); assert.equal(j.title, "Test Week");
+  [s, j] = await get("/v1/devotionals/index.json");
+  assert.ok(j.devotionals.includes("test-week"));
+  assert.ok(j.devotionals.includes("the-turn"), "static devotionals stay listed before an import");
+  assert.equal(j.meta["test-week"].days, 1); assert.match(j.meta["test-week"].terms, /Day one/);
+  // edit and republish makes a second version; restoring the first brings back the old title
+  const first = (await get("/v1/admin/devotionals/test-week", auth(tok)))[1];
+  [s] = await post("/v1/admin/devotionals/test-week", { devotional: sampleDev("Changed"), updated_at: "stale" }, tok);
+  assert.equal(s, 409);
+  [s] = await post("/v1/admin/devotionals/test-week", { devotional: sampleDev("Changed"), updated_at: first.updated_at }, tok);
+  assert.equal(s, 200);
+  await post("/v1/admin/devotionals/test-week/publish", {}, tok);
+  [s, j] = await get("/v1/admin/devotionals/test-week", auth(tok));
+  assert.equal(j.versions.length, 2);
+  await post("/v1/admin/devotionals/test-week/restore", { version: j.versions[1].id }, tok);
+  [s, j] = await get("/v1/admin/devotionals/test-week", auth(tok));
+  assert.equal(j.draft.title, "Test Week"); assert.equal(j.changed, true);
+  // can't publish an incomplete one; can't delete a published one
+  await post("/v1/admin/devotionals/half-done", { devotional: { title: "Half", days: [{ title: "x" }] } }, tok);
+  [s, j] = await post("/v1/admin/devotionals/half-done/publish", {}, tok);
+  assert.equal(s, 400); assert.match(j.error.message, /Day 1 needs/);
+  [s] = await del("/v1/admin/devotionals/test-week", tok);
+  assert.equal(s, 400);
+  [s] = await post("/v1/admin/devotionals/test-week/unpublish", {}, tok);
+  [s] = await get("/v1/devotionals/test-week.json");
+  assert.equal(s, 404);
+  [s] = await del("/v1/admin/devotionals/test-week", tok);
+  assert.equal(s, 200);
+  [s] = await del("/v1/admin/devotionals/half-done", tok);
+  assert.equal(s, 200);
+});
+
+test("import copies the website's devotionals in as published", async () => {
+  const tok = ADMIN();
+  let [s, j] = await post("/v1/admin/devotionals/import", {}, tok);
+  assert.equal(s, 200);
+  assert.deepEqual(j.imported.sort(), ["daily-light", "the-turn"]);
+  [s, j] = await post("/v1/admin/devotionals/import", {}, tok);
+  assert.deepEqual(j.skipped.sort(), ["daily-light", "the-turn"]);
+  [s, j] = await get("/v1/admin/devotionals", auth(tok));
+  assert.ok(j.devotionals.find((d) => d.id === "the-turn").published);
+  [s, j] = await get("/v1/devotionals/index.json");
+  assert.deepEqual(j.devotionals.slice(0, 2), ["the-turn", "daily-light"]);
+  assert.equal(j.meta["daily-light"].type, "daily"); assert.equal(j.meta["daily-light"].days, undefined);
+  // unpublishing takes it off, even though the website still has its copy
+  await post("/v1/admin/devotionals/the-turn/unpublish", {}, tok);
+  [s] = await get("/v1/devotionals/the-turn.json");
+  assert.equal(s, 404);
+  [s, j] = await get("/v1/devotionals/index.json");
+  assert.ok(!j.devotionals.includes("the-turn"));
+  await post("/v1/admin/devotionals/the-turn/publish", {}, tok);
+  assert.equal((await fetch(API + "/v1/devotionals/daily-light/01.json")).status, 200);
+});
+
+test("users: list, view everything, ban from Community, delete; all logged", async () => {
+  const tok = ADMIN(), u = token("member-9");
+  await post("/v1/profile", { handle: "member9", name: "Member Nine" }, u);
+  await post("/v1/sync", { since: 0, changes: { prayer: [{ id: "p1", updated_at: new Date().toISOString(), text: "Please pray" }] } }, u);
+  const [ps, pj] = await post("/v1/posts", { kind: "text", visibility: "public", body: "Hello all" }, u);
+  assert.equal(ps, 201);
+  let [s, j] = await get("/v1/admin/users?q=member9", auth(tok));
+  assert.equal(s, 200);
+  const row = j.users.find((x) => x.id === "member-9");
+  assert.ok(row); assert.equal(row.counts.prayer, 1); assert.equal(row.posts, 1); assert.equal(j.supabase, false);
+  [s, j] = await get("/v1/admin/users/member-9", auth(tok));
+  assert.equal(j.data.prayer[0].text, "Please pray");
+  assert.equal(j.community.posts[0].body, "Hello all");
+  [s] = await post("/v1/admin/users/member-9/ban", { note: "test" }, tok);
+  [s, j] = await post("/v1/posts", { kind: "text", visibility: "public", body: "again" }, u);
+  assert.equal(s, 403); assert.equal(j.error.code, "blocked");
+  await post("/v1/admin/users/member-9/unban", {}, tok);
+  [s] = await del(`/v1/admin/posts/${pj.id}`, tok);
+  assert.equal(s, 200);
+  [s, j] = await del("/v1/admin/users/member-9", tok);
+  assert.equal(j.deleted, true); assert.equal(j.sign_in, "kept");
+  [s, j] = await get("/v1/admin/audit", auth(tok));
+  const actions = j.entries.map((e) => e.action);
+  for (const a of ["view_user", "ban", "unban", "delete_post", "delete_user", "publish"]) assert.ok(actions.includes(a), a);
+  assert.equal(j.entries[0].actor, "nfriend.developer@gmail.com");
+});
+
+test("moderators: grant, use, and never remove the last one", async () => {
+  const tok = ADMIN();
+  let [s, j] = await get("/v1/admin/moderators", auth(tok));
+  assert.ok(j.moderators.some((m) => m.email === "nfriend.developer@gmail.com"));
+  [s, j] = await post("/v1/admin/moderators", { email: "helper-2@example.org" }, tok);
+  assert.equal(s, 200);
+  [s, j] = await get("/v1/admin/me", auth(token("helper-2")));
+  assert.equal(j.admin, true);
+  [s] = await del("/v1/admin/moderators/helper-2%40example.org", tok);
+  assert.equal(s, 200);
+  [s, j] = await del("/v1/admin/moderators/nfriend.developer%40gmail.com", tok);
+  assert.equal(s, 400); assert.equal(j.error.code, "last_admin");
 });
