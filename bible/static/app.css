@@ -607,8 +607,19 @@ mark { background: var(--hl-yellow); color: inherit; padding: 0 1px; border-radi
 .turn-did { margin: 8px 0 4px; }
 .turn-finish { text-align: center; margin: 18px 0 4px; }
 /* sharing a devotional, a day or your progress; and a day's recorded narration */
-.devo-share { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
-.devo-share-btn { border-radius: var(--r-pill); padding: 6px 14px; font-size: 14px; }
+.devo-share { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.devo-share-btn { display: inline-flex; align-items: center; gap: 7px; border-radius: var(--r-pill); padding: 6px 14px; font-size: 14px; }
+.devo-share-btn .share-ico { display: inline-flex; }
+.devo-share-btn.is-icon { padding: 0; width: 34px; height: 34px; justify-content: center; }
+.devo-share.is-compact { margin: 0; flex: none; }
+.share-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; min-width: 230px; display: flex; flex-direction: column; padding: 6px;
+  background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--r-md, 12px); box-shadow: var(--shadow-3); text-align: left; }
+.share-menu[hidden] { display: none; }
+.share-item { display: block; width: 100%; text-align: left; border: 0; background: none; border-radius: 8px; padding: 10px 12px; font: 500 15px var(--sans);
+  color: var(--ink); text-decoration: none; cursor: pointer; min-height: 0; box-shadow: none; }
+.share-item:hover, .share-item:focus-visible { background: var(--panel-2); outline: none; }
+.devo-share.is-compact .share-menu { left: auto; right: 0; }
+.turn-hero .devo-share .share-menu, .turn-day > .devo-share .share-menu, .devo-share-done .share-menu { left: 50%; transform: translateX(-50%); }
 .turn-hero .devo-share, .turn-day > .devo-share, .devo-share-done .devo-share { justify-content: center; }
 .devo-share-progress { margin: 14px 0 0; }
 .devo-share-progress .devo-share { margin-top: 6px; }

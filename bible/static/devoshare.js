@@ -1,6 +1,6 @@
 /* Sharing devotionals (the same as the website's web/src/app/devoshare.js).
    "Share…" uses the system share sheet where there is one, otherwise copies the text and link.
-   "Post to friends" posts it to Community through this app's /api/community routes.
+   "Post to Community" posts it through this app's /api/community routes.
    Also: the "Listen to today's devotional" button opens the narration player. */
 (function () {
   "use strict";
@@ -18,8 +18,7 @@
     if (text != null) n.textContent = text;
     return n;
   }
-  function what(b) { return { title: b.getAttribute("data-title"), text: b.getAttribute("data-text"), url: b.getAttribute("data-url") }; }
-  function asPost(s) { return s.text + "\n" + s.url; }
+    function asPost(s) { return s.text + "\n" + s.url; }
 
   function copy(all) {
     if (navigator.clipboard && window.isSecureContext) {
@@ -77,15 +76,57 @@
     setTimeout(function () { text.focus(); }, 0);
   }
 
+  /* One "Share" button per place: it opens a small menu (share sheet or copy, Post to Community, Copy link). */
+  var open = null;
+  function closeMenu(focusBack) {
+    if (!open) return;
+    open.menu.hidden = true; open.btn.setAttribute("aria-expanded", "false");
+    if (focusBack) open.btn.focus();
+    open = null;
+  }
+  function data(box) { return { title: box.getAttribute("data-title"), text: box.getAttribute("data-text"), url: box.getAttribute("data-url") }; }
+  function copyLink(s) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(s.url).then(function () { toast("Link copied."); }, function () { window.prompt("Copy this link:", s.url); });
+    }
+    window.prompt("Copy this link:", s.url);
+  }
+
   document.addEventListener("click", function (e) {
-    var b = e.target.closest && e.target.closest("[data-devo-share], [data-devo-post], [data-narration]");
-    if (!b) return;
-    if (b.hasAttribute("data-narration")) {
-      var wrap = b.parentNode.querySelector(".turn-audio-player");
-      wrap.hidden = false; b.hidden = true; b.setAttribute("aria-expanded", "true");
+    var n = e.target.closest && e.target.closest("[data-narration]");
+    if (n) {
+      var wrap = n.parentNode.querySelector(".turn-audio-player");
+      wrap.hidden = false; n.hidden = true; n.setAttribute("aria-expanded", "true");
       var a = wrap.querySelector("audio"); if (a && a.play) { var p = a.play(); if (p && p.catch) p.catch(function () {}); }
       return;
     }
-    if (b.hasAttribute("data-devo-post")) post(what(b)); else share(what(b));
+    var t = e.target.closest && e.target.closest("[data-share-toggle]");
+    if (t) {
+      var box = t.closest("[data-share]"), menu = box.querySelector(".share-menu");
+      if (open && open.btn === t) { closeMenu(false); return; }
+      closeMenu(false);
+      var first = menu.querySelector('[data-share-act="share"]');
+      if (first) first.textContent = navigator.share ? "Share…" : "Copy text and link";
+      menu.hidden = false; t.setAttribute("aria-expanded", "true");
+      open = { btn: t, menu: menu, box: box };
+      var item = menu.querySelector(".share-item"); if (item) item.focus();
+      return;
+    }
+    var act = e.target.closest && e.target.closest("[data-share-act]");
+    if (act) {
+      var s = data(act.closest("[data-share]")), what = act.getAttribute("data-share-act");
+      closeMenu(false);
+      if (what === "post") post(s); else if (what === "copy") copyLink(s); else share(s);
+      return;
+    }
+    if (open && !open.box.contains(e.target)) closeMenu(false);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!open) return;
+    if (e.key === "Escape") { e.preventDefault(); closeMenu(true); return; }
+    var items = Array.prototype.slice.call(open.menu.querySelectorAll(".share-item")), i = items.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    else if (e.key === "Tab") closeMenu(false);
   });
 })();

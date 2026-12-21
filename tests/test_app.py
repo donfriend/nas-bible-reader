@@ -1439,11 +1439,13 @@ def test_sharing_the_turn_and_day_1_narration(turn_dir, cloudfake):
     gate = c.get(c.get("/devotionals").headers["Location"]).get_data(as_text=True)
     tok = re.search(r'name="csrf_token" value="([^"]+)"', gate).group(1)
     c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
-    # Share and Post to friends, on the hub, the overview and each day.
+    # One Share button with a menu (share sheet, Post to Community, Copy link), on the hub, the overview and each day.
     hub = c.get("/devotionals").get_data(as_text=True)
-    assert "Share this devotional" in hub and f'data-url="{site}"' in hub and "data-devo-post" in hub
+    assert 'data-share-toggle' in hub and f'data-url="{site}"' in hub and 'data-share-act="post"' in hub
+    assert "Post to friends" not in hub and hub.count("data-share-toggle") >= 3          # a Share button on every card
+    assert 'aria-haspopup="menu"' in hub and 'role="menu"' in hub
     over = c.get("/devotionals/the-turn").get_data(as_text=True)
-    assert "Share this devotional" in over and "Share my progress" not in over and "devoshare.js" in over
+    assert "Share this devotional" in over and "Share my progress" not in over and "devoshare.js" in over and 'data-share-act="copy"' in over
     day3 = c.get("/devotionals/the-turn/day/3").get_data(as_text=True)
     assert "Share this day" in day3 and f'data-url="{site}/day/3"' in day3
     assert "Listen to today" in day3 and "day-03.mp3" in day3          # every day has its narration
@@ -1459,7 +1461,7 @@ def test_sharing_the_turn_and_day_1_narration(turn_dir, cloudfake):
     tok = re.search(r'name="csrf-token" content="([^"]+)"', day3).group(1)
     c.post("/devotionals/the-turn/day/3", data={"csrf_token": tok, "step": "6", "done": "1"})
     done = html.unescape(c.get("/devotionals/the-turn/day/3?step=6").get_data(as_text=True))
-    assert "data-devo-post" in done and "I just finished Day 3 of 31 in The Turn" in done
+    assert 'data-share-act="post"' in done and "I just finished Day 3 of 31 in The Turn" in done
     over = html.unescape(c.get("/devotionals/the-turn").get_data(as_text=True))
     assert "Share my progress" in over and "I’ve finished 1 of 31 days of The Turn" in over
 

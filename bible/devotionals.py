@@ -515,7 +515,18 @@ def share_url(n=None, dv="the-turn"):
 
 
 def share_journey(t):
-    return {"title": t["title"], "text": f"{t['title']}: {t['tagline']}. {t['subtitle']} By {t['author']}.", "url": share_url(None, t["id"])}
+    bits = [f"{t['title']}: {t['tagline']}." if t.get("tagline") else f"{t['title']}.", t.get("subtitle"),
+            f"By {t['author']}." if t.get("author") else None]
+    return {"title": t["title"], "text": " ".join(b for b in bits if b), "url": share_url(None, t["id"])}
+
+
+def share_daily(t, key, part, label):
+    q = f"?date={key}" + (f"&part={part}" if part else "")
+    return {"title": t["title"], "text": f"{t['title']}: {label}", "url": f"{SITE}/devotionals/{t['id']}{q}"}
+
+
+SPURGEON_SHARE = {"title": "Spurgeon’s Morning and Evening", "text": "Spurgeon’s Morning and Evening: a short reading to begin and end each day.",
+                  "url": f"{SITE}/devotional"}
 
 
 def share_progress(t, count):
@@ -568,10 +579,11 @@ def hub():
     for x in ids():
         t = load(x)
         it = {"t": t, "words": " ".join(search_words(t)), "section": section_of(t)}
+        it["share"] = share_journey(t)
         if t.get("type") == "daily":
             it["daily"] = True
         else:
-            it.update(pr=progress(uid, t), share=share_journey(t))
+            it["pr"] = progress(uid, t)
         items.append(it)
     if not items:
         abort(404)
@@ -582,7 +594,7 @@ def hub():
     spurgeon = " ".join(search_words({"title": "Spurgeon’s Morning and Evening", "tagline": "Every morning and evening", "category": "Classics",
                                       "author": "Charles H. Spurgeon", "tags": ["daily", "classic", "morning and evening", "spurgeon"]}))
     return render_template("devotionals.html", page="hub", items=items, sections=sections, season=season,
-                           section_names=SECTIONS, spurgeon_words=spurgeon)
+                           section_names=SECTIONS, spurgeon_words=spurgeon, spurgeon_share=SPURGEON_SHARE)
 
 
 def daily_page(dv, t):
@@ -607,7 +619,9 @@ def daily_page(dv, t):
         shown["passages"] = [dict(q, r=_ref(q["ref"])) for q in shown.get("passages") or []]
     return render_template("devotionals.html", page="daily", t=t, dv=dv, key=key, label=key_label(key),
                            prev=step_key(key, -1), next_key=step_key(key, 1), today=key_of(datetime.date.today()),
-                           parts=parts, part=part, entry=shown, mm=int(mm), dd=int(dd), months=MONTH_NAMES)
+                           parts=parts, part=part, entry=shown, mm=int(mm), dd=int(dd), months=MONTH_NAMES,
+                           share=share_daily(t, key, part if len(parts) > 1 else None,
+                                             key_label(key) + ((", evening" if part == "evening" else ", morning") if len(parts) > 1 else "")))
 
 
 @bp.route("/devotionals/<dv>")
