@@ -57,6 +57,7 @@
     b.addEventListener("click", function (e) { e.stopPropagation(); setOpen(menu.hidden); });
     document.addEventListener("click", function (e) { if (!menu.hidden && !menu.contains(e.target) && e.target !== b) setOpen(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { setOpen(false); b.focus(); } });
+    menu.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".more-item")) setOpen(false); });
   });
   $$("[data-layout-toggle]").forEach(function (b) {
     b.addEventListener("click", function () {
