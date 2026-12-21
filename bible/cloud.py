@@ -30,7 +30,7 @@ SUPABASE_KEY = "sb_publishable_3zDssgi6gl22xf5VkA79cA_89C2T0mj"   # public by de
 API = "https://nas-bible-api.channel-manager.workers.dev"
 WEBSITE = "https://nas-bible-reader.pages.dev"
 TIMEOUT = 20
-COLLECTIONS = ("bookmarks", "highlights", "notes", "plans", "prayer", "reading_days")
+COLLECTIONS = ("bookmarks", "highlights", "notes", "plans", "prayer", "reading_days", "devotionals")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cloud_accounts (
@@ -288,6 +288,10 @@ def local_records(con, uid):
         rid = f"rd-{r['day']}"
         kind = (r["kinds"] or "read").split(",")[0] or "read"
         out["reading_days"][rid] = _rec(rid, None, date=r["day"], kind=kind)
+    for r in con.execute("SELECT * FROM devotional_days WHERE user_id=?", (uid,)):
+        rid = f"dv-{r['devotional']}-{r['day']}"
+        out["devotionals"][rid] = _rec(rid, None, devotional=r["devotional"], day=r["day"], done=bool(r["done"]),
+                                       did=bool(r["did"]), step=r["step"], journal=r["journal"], turn_note=r["turn_note"])
     return out
 
 
@@ -320,6 +324,9 @@ def _from_id(collection, rid):
         return {"plan_id": rid[3:]}
     if collection == "reading_days" and rid.startswith("rd-"):
         return {"date": rid[3:]}
+    m = re.match(r"^dv-([a-z0-9-]+)-(\d+)$", rid) if collection == "devotionals" else None
+    if m:
+        return {"devotional": m.group(1), "day": int(m.group(2))}
     return {}
 
 
@@ -391,6 +398,19 @@ def apply_remote(con, uid, collection, rec):
                 kinds.append(kind)
             con.execute("""INSERT INTO reading_days (user_id, day, kinds) VALUES (?,?,?)
                            ON CONFLICT(user_id, day) DO UPDATE SET kinds=excluded.kinds""", (uid, day, ",".join(kinds)))
+    elif collection == "devotionals":
+        _apply_devotional(con, uid, rec, gone)
+
+
+def _apply_devotional(con, uid, rec, gone):
+    from . import devotionals
+    dv, day = str(rec.get("devotional") or ""), _int(rec.get("day"))
+    if not re.match(r"^[a-z0-9-]{1,40}$", dv) or not day or not 1 <= day <= 366:
+        return
+    if gone:
+        con.execute("DELETE FROM devotional_days WHERE user_id=? AND devotional=? AND day=?", (uid, dv, day))
+    else:
+        devotionals.save_day(con, uid, dv, day, {k: rec[k] for k in ("done", "did", "step", "journal", "turn_note") if k in rec})
 
 
 def _remote_rid(collection, rec):
@@ -403,6 +423,8 @@ def _remote_rid(collection, rec):
         return f"pl-{rec['plan_id']}"
     if collection == "reading_days" and rec.get("date"):
         return f"rd-{rec['date']}"
+    if collection == "devotionals" and rec.get("devotional") and _int(rec.get("day")):
+        return f"dv-{rec['devotional']}-{int(rec['day'])}"
     return str(rec.get("id"))
 
 
@@ -597,6 +619,7 @@ GATED = {
     "everyday.prayer_list": "Your prayer list", "everyday.prayer_save": "Your prayer list",
     "everyday.prayer_answered": "Your prayer list", "everyday.prayer_delete": "Your prayer list",
     "everyday.api_devotional_read": "Your reading streak",
+    "devotionals.day_save": "Your devotional progress",
     "cloud.community_page": "Community", "cloud.community_api": "Community",
 }
 

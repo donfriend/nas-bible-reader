@@ -42,8 +42,9 @@ def create_app(test_config=None):
         code: (name, abbr) for code, name, abbr in db.TRANSLATIONS
         if os.path.exists(db.text_path(code + ".sqlite", app))}
     db.init_study(os.path.join(data_dir, "study.sqlite"))
-    from . import everyday, cloud
+    from . import everyday, cloud, devotionals
     everyday.init(os.path.join(data_dir, "study.sqlite"))
+    devotionals.init(os.path.join(data_dir, "study.sqlite"))
     cloud.init(os.path.join(data_dir, "study.sqlite"))
     app.config["CHAPTERS"] = db.chapter_map(app)
     app.config["FTS"] = db.fts_available()
@@ -65,6 +66,7 @@ def create_app(test_config=None):
     app.register_blueprint(bp)
     app.register_blueprint(everyday.bp)
     app.register_blueprint(cloud.bp)
+    app.register_blueprint(devotionals.bp)
     app.teardown_appcontext(db.close_all)
     @app.before_request
     def check_host():

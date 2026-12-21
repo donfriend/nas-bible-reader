@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% macro progressbar(pr) %}
+<div class="turn-progress">
+  <progress max="{{ pr.total }}" value="{{ pr.count }}" aria-label="{{ pr.count }} of {{ pr.total }} days complete">{{ pr.count }}/{{ pr.total }}</progress>
+  <p class="hint">{% if pr.count == pr.total %}All {{ pr.total }} days complete. Well done.{% else %}{{ pr.count }} of {{ pr.total }} days complete{% endif %}</p>
+</div>
+{% endmacro %}
+{% macro join(what) %}<p class="turn-join"><a href="{{ url_for('cloud.page', mode='up', need='Your devotional progress', next=request.full_path) }}">Create a free account</a> to save {{ what }}. <a href="{{ url_for('cloud.page', next=request.full_path) }}">Sign in</a></p>{% endmacro %}
+{% macro vref(r) %}{% if r.href %}<a href="{{ r.href }}" data-ref="{{ r.ref }}" data-to="{{ r.to }}">{{ r.label }}</a>{% else %}{{ r.label }}{% endif %}{% endmacro %}
+{% block title %}{% if page == 'hub' %}Devotionals{% elif page == 'turn' %}{{ t.title }}{% elif page == 'prose' %}{{ part.title }} · {{ t.title }}{% else %}Day {{ n }}: {{ d.title }} · {{ t.title }}{% endif %}{% endblock %}
+{% block content %}
+{% if page == 'hub' %}
+<section class="devos">
+  <header class="devos-head">
+    <h1>Devotionals</h1>
+    <p class="hint">Guided journeys and daily readings to keep you in the Word.</p>
+  </header>
+  <div class="devos-grid">
+    <article class="panel devos-card featured">
+      <p class="devo-kicker">{{ t.tagline }}</p>
+      <h2><a href="{{ url_for('devotionals.overview') }}">{{ t.title }}</a></h2>
+      <p class="devos-sub">{{ t.subtitle }}</p>
+      <p>{{ t.lede }}</p>
+      {% if pr.count %}{{ progressbar(pr) }}{% endif %}
+      <p class="devos-actions">
+        {% if not pr.count %}<a class="btn primary" href="{{ url_for('devotionals.prose', which='begin') }}">Begin the journey</a>
+        {% elif pr.next %}<a class="btn primary" href="{{ url_for('devotionals.day', n=pr.next) }}">Continue: Day {{ pr.next }}</a>
+        {% else %}<a class="btn primary" href="{{ url_for('devotionals.prose', which='end') }}">Read the closing</a>{% endif %}
+        <a class="btn" href="{{ url_for('devotionals.overview') }}">All 31 days</a>
+      </p>
+      <p class="hint devos-by">By {{ t.author }}</p>
+    </article>
+    <article class="panel devos-card">
+      <p class="devo-kicker">Every morning and evening</p>
+      <h2><a href="{{ url_for('main.devotional_page') }}">Spurgeon’s Morning and Evening</a></h2>
+      <p>Charles Spurgeon’s classic: a short reading to begin and end each day, with the day’s verse.</p>
+      <p class="devos-actions"><a class="btn primary" href="{{ url_for('main.devotional_page') }}">Read today’s</a> <a class="btn" href="{{ url_for('main.devotional_page') }}#evening">Tonight’s reading</a></p>
+    </article>
+  </div>
+</section>
+
+{% elif page == 'turn' %}
+<section class="turn">
+  <p class="turn-crumbs"><a href="{{ url_for('devotionals.hub') }}">← Devotionals</a></p>
+  <header class="turn-hero">
+    <p class="devo-kicker">{{ t.tagline }}</p>
+    <h1>{{ t.title }}</h1>
+    <p class="turn-sub">{{ t.subtitle }}</p>
+    <p class="turn-lede">{{ t.lede }}</p>
+    <p class="hint">{{ t.source }}</p>
+    {% if has_account() %}{{ progressbar(pr) }}{% endif %}
+    <p class="devos-actions">
+      {% if not pr.count %}<a class="btn primary" href="{{ url_for('devotionals.prose', which='begin') }}">Begin here</a>
+      {% elif pr.next %}<a class="btn primary" href="{{ url_for('devotionals.day', n=pr.next) }}">Continue: Day {{ pr.next }}</a>
+      {% else %}<a class="btn primary" href="{{ url_for('devotionals.prose', which='end') }}">Read the closing</a>{% endif %}
+      <a class="btn" href="{{ url_for('devotionals.prose', which='begin') }}">{{ t.introduction.title }}</a>
+    </p>
+    {% if not has_account() %}{{ join('your progress and notes') }}{% endif %}
+  </header>
+  <section class="panel turn-why">
+    <h2>Why this journey</h2>
+    <p>{{ t.why.intro }}</p>
+    <p>{{ t.why.call }}</p>
+    <dl class="turn-pillars">{% for h, dd in t.why.pillars %}<div><dt>{{ h }}</dt><dd>{{ dd }}</dd></div>{% endfor %}</dl>
+  </section>
+  <section class="turn-list">
+    {% for label, start, days in parts %}
+    <h2 class="turn-part">{{ label }}</h2>
+    <ol class="turn-days" start="{{ start }}">
+      {% for x in days %}
+      <li class="{% if x.day in pr.done %}is-done{% elif pr.count and pr.next == x.day %}is-next{% endif %}"><a href="{{ url_for('devotionals.day', n=x.day) }}">
+        <span class="turn-num" aria-hidden="true">{% if x.day in pr.done %}✓{% else %}{{ x.day }}{% endif %}</span>
+        <span class="turn-dtext"><strong>{{ x.title }}</strong><span>{{ x.theme }}</span></span>
+        <span class="turn-ch">Proverbs {{ x.chapter }}</span></a></li>
+      {% endfor %}
+    </ol>
+    {% endfor %}
+  </section>
+  <p class="turn-closing-link"><a class="btn" href="{{ url_for('devotionals.prose', which='end') }}">After Day 31: {{ t.closing.title }}</a></p>
+  <p class="hint turn-credit">Scripture quotations are from the King James Version.</p>
+</section>
+
+{% elif page == 'prose' %}
+<section class="turn turn-prose">
+  <p class="turn-crumbs"><a href="{{ url_for('devotionals.overview') }}">← {{ t.title }}</a></p>
+  <article class="panel turn-essay">
+    <p class="devo-kicker">{{ t.title }}</p>
+    <h1>{{ part.title }}</h1>
+    {% for p in part.paragraphs %}<p>{{ p }}</p>{% endfor %}
+    <p class="hint">— {{ t.author }}</p>
+  </article>
+  <p class="devos-actions center">{% if which == 'begin' %}<a class="btn primary" href="{{ url_for('devotionals.day', n=1) }}">Begin Day 1 ›</a>{% else %}<a class="btn primary" href="{{ url_for('devotionals.overview') }}">Back to The Turn</a>{% endif %}</p>
+</section>
+
+{% else %}
+<section class="turn turn-day">
+  <p class="turn-crumbs"><a href="{{ url_for('devotionals.hub') }}">Devotionals</a> / <a href="{{ url_for('devotionals.overview') }}">{{ t.title }}</a></p>
+  <header class="turn-dayhead">
+    <p class="devo-kicker">Day {{ n }} of {{ t.days|length }} · {{ part }}</p>
+    <h1>{{ d.title }}</h1>
+    <p class="turn-theme">{{ d.theme }}</p>
+    <div class="turn-track">
+      <ol class="turn-dots" aria-label="The 31 days">{% for x in t.days %}<li><a href="{{ url_for('devotionals.day', n=x.day) }}" class="{% if x.day in pr.done %}done{% endif %}{% if x.day == n %} here{% endif %}" aria-label="Day {{ x.day }}{% if x.day in pr.done %}, complete{% endif %}" title="Day {{ x.day }}: {{ x.title }}"{% if x.day == n %} aria-current="page"{% endif %}></a></li>{% endfor %}</ol>
+      <span class="hint">{{ pr.count }} of {{ pr.total }} days complete</span>
+    </div>
+  </header>
+  <div class="turn-cards">
+    <figure class="turn-card key"><figcaption>Today’s verse</figcaption><blockquote><p>“{{ d.keyVerse.text }}”</p></blockquote><p class="turn-ref">{{ vref(key_ref) }}</p></figure>
+    <figure class="turn-card jesus"><figcaption>The words of Jesus</figcaption><blockquote><p>“{{ d.jesus.text }}”</p></blockquote><p class="turn-ref">{{ vref(jesus_ref) }}</p></figure>
+  </div>
+  <div class="panel turn-guide">
+    <ol class="turn-stepper" aria-label="Steps for today">
+      {% for k, long, short in steps %}
+      <li><a class="turn-stepbtn{% if loop.index <= rec.step %} seen{% endif %}" href="{{ url_for('devotionals.day', n=n, step=loop.index) }}"{% if loop.index == step %} aria-current="step"{% endif %}><span class="turn-snum">{{ loop.index }}</span><span class="turn-slong">{{ long }}</span><span class="turn-sshort">{{ short }}</span></a></li>
+      {% endfor %}
+    </ol>
+    <div class="turn-step" id="step">
+      <h2 class="turn-stitle"><span>Step {{ step }} of {{ steps|length }}</span>{{ steps[step - 1][1] }}</h2>
+      {% if key == 'pray1' %}
+        <p class="turn-prayer">{{ t.openingPrayer }}</p>
+      {% elif key == 'read' %}
+        <div class="turn-readbar"><h2>Proverbs {{ d.chapter }}</h2><a class="btn" href="{{ url_for('main.read', book=20, chapter=d.chapter) }}">▶ Listen in the reader</a></div>
+        <div class="verses turn-verses">{% for num, text in verses %}<span class="verse" data-v="{{ num }}" id="pv{{ num }}"><sup class="vn">{{ num }}</sup><span class="vtext">{{ text }}</span> </span>{% else %}<p>This chapter isn’t in this copy of the Bible text. <a href="{{ url_for('main.read', book=20, chapter=d.chapter) }}">Open it in the reader</a>.</p>{% endfor %}</div>
+      {% elif key == 'reflect' %}
+        <div class="turn-reflection">{% for p in d.reflection %}<p>{{ p }}</p>{% endfor %}</div>
+        <p class="hint">— {{ t.author }}</p>
+      {% elif key == 'write' %}
+        <p class="turn-question">{{ d.question }}</p>
+        <form method="post" class="turn-write">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="step" value="{{ step }}">
+          <textarea name="journal" rows="6" maxlength="20000" aria-label="Your thoughts" placeholder="Write what God is showing you…"{% if not has_account() %} disabled{% endif %}>{{ rec.journal }}</textarea>
+          {% if has_account() %}<p><button type="submit" class="primary">Save</button></p>{% else %}{{ join('what you write') }}{% endif %}
+        </form>
+      {% elif key == 'turn' %}
+        <p class="turn-the-turn">{{ d.turn }}</p>
+        <p class="turn-todo">{{ d.todo }}</p>
+        <form method="post" class="turn-write">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="step" value="{{ step }}"><input type="hidden" name="did_form" value="1">
+          <textarea name="turn_note" rows="5" maxlength="20000" aria-label="Your turn" placeholder="What will you do today?"{% if not has_account() %} disabled{% endif %}>{{ rec.turn_note }}</textarea>
+          <label class="check turn-did"><input type="checkbox" name="did" value="1"{% if rec.did %} checked{% endif %}{% if not has_account() %} disabled{% endif %}> I did today’s turn</label>
+          {% if has_account() %}<p><button type="submit" class="primary">Save</button></p>{% else %}{{ join('what you write') }}{% endif %}
+        </form>
+      {% else %}
+        <p class="turn-prayer">{{ d.prayer }}</p>
+        <div class="turn-finish">
+          {% if has_account() %}
+          <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="step" value="{{ step }}">
+            <input type="hidden" name="done" value="{{ '0' if rec.done else '1' }}">
+            <button type="submit" class="primary turn-complete{% if rec.done %} is-done{% endif %}" aria-pressed="{{ 'true' if rec.done else 'false' }}">{% if rec.done %}✓ Day complete{% else %}Mark day complete{% endif %}</button></form>
+          {% else %}{{ join('your progress') }}{% endif %}
+        </div>
+        <p class="devos-actions center">{% if next_day %}<a class="btn" href="{{ url_for('devotionals.day', n=n + 1) }}">Next: Day {{ n + 1 }}, {{ next_day.title }} ›</a>{% else %}<a class="btn" href="{{ url_for('devotionals.prose', which='end') }}">Read the closing: {{ t.closing.title }} ›</a>{% endif %}</p>
+      {% endif %}
+    </div>
+    <div class="turn-stepnav">
+      {% if step > 1 %}<a class="btn" href="{{ url_for('devotionals.day', n=n, step=step - 1) }}#step">‹ Back</a>{% else %}<span></span>{% endif %}
+      {% if step < steps|length %}<a class="btn primary" href="{{ url_for('devotionals.day', n=n, step=step + 1) }}#step">Next ›</a>{% endif %}
+    </div>
+  </div>
+  <nav class="turn-daynav" aria-label="Other days">
+    {% if n > 1 %}<a class="btn" href="{{ url_for('devotionals.day', n=n - 1) }}" rel="prev">‹ Day {{ n - 1 }}</a>{% else %}<a class="btn" href="{{ url_for('devotionals.prose', which='begin') }}">‹ {{ t.introduction.title }}</a>{% endif %}
+    <a class="btn" href="{{ url_for('devotionals.overview') }}">All days</a>
+    {% if next_day %}<a class="btn" href="{{ url_for('devotionals.day', n=n + 1) }}" rel="next">Day {{ n + 1 }} ›</a>{% else %}<a class="btn" href="{{ url_for('devotionals.prose', which='end') }}">{{ t.closing.title }} ›</a>{% endif %}
+  </nav>
+  <p class="hint turn-credit">Scripture quotations are from the King James Version.</p>
+</section>
+{% endif %}
+{% endblock %}
