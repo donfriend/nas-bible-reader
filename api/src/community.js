@@ -13,6 +13,7 @@
 
 import { fail, int } from "./http.js";
 import { isAdmin, isBanned } from "./admin.js";
+import { canSeeChurch, isChurchStaff, joinRequests } from "./churches.js";
 
 const HANDLE = /^[a-z0-9_]{3,20}$/;
 const REPORTS_TO_HIDE = 3, POSTS_PER_DAY = 40, PAGE = 20;
@@ -174,12 +175,21 @@ async function recordMentions(env, user, post, text, commentId) {
        AND (?2 = 'public' OR pr.user_id = ?${handles.length + 3} OR EXISTS (SELECT 1 FROM friendships g WHERE g.status = 'accepted'
             AND ((g.requester = ?${handles.length + 3} AND g.addressee = pr.user_id) OR (g.addressee = ?${handles.length + 3} AND g.requester = pr.user_id))))`
   ).bind(user.id, post.visibility, ...handles, post.user_id).all();
-  if (!results.length) return [];
+  let tagged = results;
+  if (post.church_id && post.visibility !== "public") {
+    const ok = [];
+    for (const r of results) {
+      const m = await env.DB.prepare("SELECT 1 FROM church_members WHERE church_id = ?1 AND user_id = ?2 AND status = 'active'").bind(post.church_id, r.user_id).first();
+      if (m) ok.push(r);
+    }
+    tagged = ok;
+  }
+  if (!tagged.length) return [];
   const at = now();
-  await env.DB.batch(results.map((r) => env.DB.prepare(
+  await env.DB.batch(tagged.map((r) => env.DB.prepare(
     "INSERT INTO mentions (user_id, by_user, post_id, comment_id, created_at) VALUES (?1, ?2, ?3, ?4, ?5)"
   ).bind(r.user_id, user.id, post.id, commentId ?? null, at)));
-  return results.map((r) => r.handle);
+  return tagged.map((r) => r.handle);
 }
 
 // ---------- posts ----------
@@ -209,7 +219,17 @@ export async function createPost(env, user, body) {
   await needProfile(env, user);
   const kind = KINDS.includes(body.kind) ? body.kind : null;
   if (!kind) fail(400, "bad_kind", "Unknown kind of post.");
-  const visibility = body.visibility === "public" ? "public" : "friends";
+  let visibility = body.visibility === "public" ? "public" : "friends";
+  // A church post: only members can post; "public" (shared with everyone) only if the church allows it.
+  let churchId = null;
+  if (body.church != null) {
+    churchId = int(body.church, { min: 1 });
+    if (!churchId || Number.isNaN(churchId)) fail(400, "bad_church", "Unknown church.");
+    const ch = await env.DB.prepare("SELECT share_out FROM churches WHERE id = ?1").bind(churchId).first();
+    if (!ch) fail(404, "not_found", "That church isn't here.");
+    if (!(await canSeeChurch(env, user, churchId))) fail(403, "not_member", "Join this church to post in it.");
+    if (!ch.share_out) visibility = "friends";
+  }
   const text = String(body.body || "").replace(/\r/g, "").trim().slice(0, 2000);
   if ((kind === "text" || kind === "prayer") && !text) fail(400, "empty", "Write something first.");
   const data = cleanData(kind, body.data);
@@ -217,18 +237,18 @@ export async function createPost(env, user, body) {
   const recent = await env.DB.prepare("SELECT count(*) AS n FROM posts WHERE user_id = ?1 AND created_at > ?2").bind(user.id, day).first();
   if (recent.n >= POSTS_PER_DAY) fail(429, "too_many", "That's a lot of posts today. Try again tomorrow.");
   const r = await env.DB.prepare(
-    "INSERT INTO posts (user_id, kind, visibility, body, data, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6) RETURNING id"
-  ).bind(user.id, kind, visibility, text, JSON.stringify(data), now()).first();
-  const tagged = await recordMentions(env, user, { id: r.id, user_id: user.id, visibility }, text, null);
+    "INSERT INTO posts (user_id, kind, visibility, body, data, created_at, church_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) RETURNING id"
+  ).bind(user.id, kind, visibility, text, JSON.stringify(data), now(), churchId).first();
+  const tagged = await recordMentions(env, user, { id: r.id, user_id: user.id, visibility, church_id: churchId }, text, null);
   return { id: r.id, tagged };
 }
 
 export async function deletePost(env, user, id) {
   const pid = int(id, { min: 1 });
   if (!pid || Number.isNaN(pid)) fail(400, "bad_id", "Unknown post.");
-  const post = await env.DB.prepare("SELECT user_id FROM posts WHERE id = ?1").bind(pid).first();
+  const post = await env.DB.prepare("SELECT user_id, church_id FROM posts WHERE id = ?1").bind(pid).first();
   if (!post) fail(404, "not_found", "That post is gone.");
-  if (post.user_id !== user.id && !(await isAdmin(env, user))) fail(403, "not_yours", "You can only delete your own posts.");
+  if (post.user_id !== user.id && !(await isAdmin(env, user)) && !(await isChurchStaff(env, user, post.church_id))) fail(403, "not_yours", "You can only delete your own posts.");
   await env.DB.batch([
     env.DB.prepare("DELETE FROM posts WHERE id = ?1").bind(pid),
     env.DB.prepare("DELETE FROM reactions WHERE post_id = ?1").bind(pid),
@@ -241,17 +261,27 @@ export async function deletePost(env, user, id) {
 
 export async function feed(env, user, url) {
   await needProfile(env, user);
-  const scope = url.searchParams.get("scope") === "public" ? "public" : url.searchParams.get("scope") === "mine" ? "mine" : "friends";
+  const sp = url.searchParams.get("scope");
+  const scope = ["public", "mine", "church"].includes(sp) ? sp : "friends";
+  let churchId = 0;
+  if (scope === "church") {
+    churchId = int(url.searchParams.get("church"), { min: 1 });
+    if (!churchId || Number.isNaN(churchId)) fail(400, "bad_church", "Unknown church.");
+    if (!(await canSeeChurch(env, user, churchId))) fail(403, "not_member", "Join this church to see its posts.");
+  }
   const before = int(url.searchParams.get("before"), { min: 1, fallback: 2 ** 53 - 1 });
   if (Number.isNaN(before)) fail(400, "bad_cursor", "Bad page.");
   const notBlocked = "p.user_id NOT IN (SELECT blocked FROM blocks WHERE blocker = ?1) AND p.user_id NOT IN (SELECT blocker FROM blocks WHERE blocked = ?1)";
   const friendIds = "SELECT CASE WHEN requester = ?1 THEN addressee ELSE requester END FROM friendships WHERE status = 'accepted' AND (requester = ?1 OR addressee = ?1)";
   let where;
+  // Church-only posts (a church_id and 'friends') show only in that church's feed and in "mine".
+  const notChurchOnly = "(p.church_id IS NULL OR p.visibility = 'public')";
   if (scope === "public") where = `p.visibility = 'public' AND p.hidden = 0 AND ${notBlocked}`;
   else if (scope === "mine") where = "p.user_id = ?1";
-  else where = `p.hidden = 0 AND (p.user_id = ?1 OR p.user_id IN (${friendIds})) AND ${notBlocked}`;
+  else if (scope === "church") where = `p.church_id = ${churchId} AND p.hidden = 0 AND ${notBlocked}`;
+  else where = `p.hidden = 0 AND (p.user_id = ?1 OR p.user_id IN (${friendIds})) AND ${notChurchOnly} AND ${notBlocked}`;
   const { results } = await env.DB.prepare(
-    `SELECT p.id, p.kind, p.visibility, p.body, p.data, p.created_at, p.user_id, pr.handle, pr.name,
+    `SELECT p.id, p.kind, p.visibility, p.body, p.data, p.created_at, p.user_id, pr.handle, pr.name, p.church_id, ch.name AS church_name,
        (SELECT count(*) FROM reactions r WHERE r.post_id = p.id AND r.kind = 'amen') AS amens,
        (SELECT count(*) FROM reactions r WHERE r.post_id = p.id AND r.kind = 'prayed') AS prayed,
        (SELECT count(*) FROM reactions r WHERE r.post_id = p.id AND r.kind = 'love') AS loves,
@@ -260,18 +290,21 @@ export async function feed(env, user, url) {
        (SELECT count(*) FROM comments c WHERE c.post_id = p.id AND c.deleted = 0
           AND c.user_id NOT IN (SELECT blocked FROM blocks WHERE blocker = ?1) AND c.user_id NOT IN (SELECT blocker FROM blocks WHERE blocked = ?1)) AS comments,
        (SELECT group_concat(kind) FROM reactions r WHERE r.post_id = p.id AND r.user_id = ?1) AS mine
-     FROM posts p JOIN profiles pr ON pr.user_id = p.user_id
+     FROM posts p JOIN profiles pr ON pr.user_id = p.user_id LEFT JOIN churches ch ON ch.id = p.church_id
      WHERE p.id < ?2 AND ${where} ORDER BY p.id DESC LIMIT ${PAGE + 1}`
   ).bind(user.id, before).all();
   const more = results.length > PAGE;
   const admin = (await isAdmin(env, user));
+  const staffOf = new Set((await env.DB.prepare("SELECT church_id FROM church_members WHERE user_id = ?1 AND status = 'active' AND role IN ('admin', 'moderator')")
+    .bind(user.id).all()).results.map((r) => r.church_id));
   const posts = results.slice(0, PAGE).map((r) => {
     const reacted = String(r.mine || "").split(",").filter(Boolean);
     return {
       id: r.id, kind: r.kind, visibility: r.visibility, body: r.body, data: JSON.parse(r.data || "{}"), created_at: r.created_at,
       author: { handle: r.handle, name: r.name }, mine: r.user_id === user.id,
       // Delete is only ever for your own post; moderators get a separate "remove" (older apps only know can_delete).
-      can_delete: r.user_id === user.id, can_moderate: r.user_id !== user.id && admin,
+      can_delete: r.user_id === user.id, can_moderate: r.user_id !== user.id && (admin || (r.church_id != null && staffOf.has(r.church_id))),
+      church: r.church_id ? { id: r.church_id, name: r.church_name } : null,
       amens: r.amens, prayed: r.prayed, reacted,   // kept for older desktop apps
       counts: { amen: r.amens, love: r.loves, praise: r.praises, encouraged: r.encouraged, prayed: r.prayed },
       reaction: reacted.find((k) => REACTIONS.includes(k)) || null,
@@ -282,11 +315,12 @@ export async function feed(env, user, url) {
 }
 
 async function visiblePost(env, user, pid) {
-  const p = await env.DB.prepare("SELECT id, user_id, visibility, hidden FROM posts WHERE id = ?1").bind(pid).first();
+  const p = await env.DB.prepare("SELECT id, user_id, visibility, hidden, church_id FROM posts WHERE id = ?1").bind(pid).first();
   if (!p || p.hidden) fail(404, "not_found", "That post is gone.");
   if (p.user_id === user.id) return p;
   if (await blockedEither(env, user.id, p.user_id)) fail(404, "not_found", "That post is gone.");
   if (p.visibility === "public") return p;
+  if (p.church_id) { if (await canSeeChurch(env, user, p.church_id)) return p; fail(404, "not_found", "That post is gone."); }
   const f = await env.DB.prepare(
     "SELECT 1 FROM friendships WHERE status = 'accepted' AND ((requester = ?1 AND addressee = ?2) OR (requester = ?2 AND addressee = ?1))"
   ).bind(user.id, p.user_id).first();
@@ -338,6 +372,7 @@ export async function listComments(env, user, id, url) {
   const pid = postId(id);
   const post = await visiblePost(env, user, pid);
   const admin = (await isAdmin(env, user));
+  const staff = await isChurchStaff(env, user, post.church_id);
   const notBlocked = "c.user_id NOT IN (SELECT blocked FROM blocks WHERE blocker = ?2) AND c.user_id NOT IN (SELECT blocker FROM blocks WHERE blocked = ?2)";
   const base = `FROM comments c JOIN profiles pr ON pr.user_id = c.user_id WHERE c.post_id = ?1 AND c.deleted = 0 AND ${notBlocked}`;
   const total = (await env.DB.prepare(`SELECT count(*) AS n ${base}`).bind(pid, user.id).first()).n;
@@ -356,7 +391,7 @@ export async function listComments(env, user, id, url) {
     id: r.id, body: r.body, created_at: r.created_at, author: { handle: r.handle, name: r.name },
     mine: r.user_id === user.id, can_delete: r.user_id === user.id,
     // Someone else's comment: the post's author or a moderator can remove it.
-    can_moderate: r.user_id !== user.id && (post.user_id === user.id || admin),
+    can_moderate: r.user_id !== user.id && (post.user_id === user.id || admin || staff),
   }));
   return { post: pid, total, comments, next: more ? comments[comments.length - 1].id : null };
 }
@@ -381,9 +416,9 @@ export async function addComment(env, user, id, body) {
 export async function deleteComment(env, user, id) {
   const cid = int(id, { min: 1 });
   if (!cid || Number.isNaN(cid)) fail(400, "bad_id", "Unknown comment.");
-  const c = await env.DB.prepare("SELECT c.user_id, p.user_id AS post_user FROM comments c JOIN posts p ON p.id = c.post_id WHERE c.id = ?1 AND c.deleted = 0").bind(cid).first();
+  const c = await env.DB.prepare("SELECT c.user_id, p.user_id AS post_user, p.church_id FROM comments c JOIN posts p ON p.id = c.post_id WHERE c.id = ?1 AND c.deleted = 0").bind(cid).first();
   if (!c) fail(404, "not_found", "That comment is gone.");
-  if (c.user_id !== user.id && c.post_user !== user.id && !(await isAdmin(env, user))) fail(403, "not_yours", "You can only delete your own comments, or comments on your own posts.");
+  if (c.user_id !== user.id && c.post_user !== user.id && !(await isAdmin(env, user)) && !(await isChurchStaff(env, user, c.church_id))) fail(403, "not_yours", "You can only delete your own comments, or comments on your own posts.");
   await env.DB.prepare("UPDATE comments SET deleted = 1 WHERE id = ?1").bind(cid).run();
   return { deleted: true };
 }
@@ -426,11 +461,12 @@ export async function notifications(env, user) {
   for (const r of reqs.results) items.push({ type: "friend_request", at: r.created_at, from: { handle: r.handle, name: r.name } });
   for (const r of accepted.results) items.push({ type: "friend_accepted", at: r.at, from: { handle: r.handle, name: r.name } });
   for (const r of comments.results) items.push({ type: "comment", at: r.created_at, post: r.post_id, comment: r.id, from: { handle: r.handle, name: r.name }, text: String(r.body).slice(0, 140) });
+  for (const r of await joinRequests(env, user, since)) items.push({ type: "church_request", at: r.at, church: { id: r.church_id, name: r.church }, from: { handle: r.handle, name: r.name } });
   for (const r of tags.results) items.push({ type: "mention", at: r.created_at, post: r.post_id, comment: r.comment_id || null,
     mine: r.post_user === user.id, tab: r.post_user === user.id ? "mine" : r.friend_post ? "friends" : "public", from: { handle: r.handle, name: r.name }, text: String(r.body || "").slice(0, 140) });
   for (const r of reacts.results) items.push({ type: "reaction", at: r.at, post: r.post_id, kind: r.kind, count: r.n, last_name: r.last_name });
   items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
-  for (const it of items) it.unread = it.type === "friend_request" || it.at > seen;
+  for (const it of items) it.unread = it.type === "friend_request" || it.type === "church_request" || it.at > seen;
   return { seen_at: seen || null, unread: items.filter((x) => x.unread).length, requests: reqs.results.length, items: items.slice(0, NOTIF_MAX) };
 }
 

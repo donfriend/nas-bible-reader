@@ -10,6 +10,7 @@ import { search } from "./search.js";
 import { requireUser } from "./auth.js";
 import { sync, summary, deleteAll, COLLECTIONS } from "./sync.js";
 import * as community from "./community.js";
+import * as churches from "./churches.js";
 import * as admin from "./admin.js";
 
 const VERSION = "1.0.0";
@@ -45,7 +46,8 @@ function index(url) {
       "GET /v1/users?q=": "Find people by @handle or name",
       "GET /v1/friends, POST /v1/friends/request|respond, DELETE /v1/friends/{handle}": "Friends",
       "POST|DELETE /v1/blocks": "Block or unblock someone",
-      "GET /v1/feed?scope=friends|public|mine&before=": "Posts",
+      "GET /v1/feed?scope=friends|public|mine|church&church=&before=": "Posts",
+      "GET|POST /v1/churches, GET /v1/churches/lookup?code=, POST /v1/churches/join, POST /v1/churches/{id}/leave|settings, GET|POST /v1/churches/{id}/members": "Church spaces",
       "POST /v1/posts, DELETE /v1/posts/{id}, POST /v1/posts/{id}/react|report": "Write, delete, react to or report a post",
       "POST /v1/posts/{id}/react {kind: amen|love|praise|encouraged|prayed, on}": "React: one of 🙏 ❤️ 🙌 💪 per person (another switches it), and \"I prayed\" separately",
       "GET|POST /v1/posts/{id}/comments?last=&after=, DELETE /v1/comments/{id}": "Comments on a post",
@@ -102,6 +104,21 @@ async function route(request, env, url) {
   let mm = /^\/v1\/friends\/@?([A-Za-z0-9_]{3,20})$/.exec(p);
   if (mm && m === "DELETE") return json(await community.removeFriend(env, await requireUser(env, request), mm[1]), 200, NO_STORE);
   if (p === "/v1/blocks" && (m === "POST" || m === "DELETE")) { const u = await requireUser(env, request); return json(await community.block(env, u, await readJson(request, 4096), m === "POST"), 200, NO_STORE); }
+  if (p === "/v1/churches" && m === "GET") return json(await churches.mine(env, await requireUser(env, request)), 200, NO_STORE);
+  if (p === "/v1/churches" && m === "POST") { const u = await requireUser(env, request); return json(await churches.create(env, u, await readJson(request, 4096)), 201, NO_STORE); }
+  if (p === "/v1/churches/all" && m === "GET") return json(await churches.all(env, await requireUser(env, request)), 200, NO_STORE);
+  if (p === "/v1/churches/lookup" && m === "GET") return json(await churches.lookup(env, await requireUser(env, request), url), 200, NO_STORE);
+  if (p === "/v1/churches/join" && m === "POST") { const u = await requireUser(env, request); return json(await churches.join(env, u, await readJson(request, 1024)), 200, NO_STORE); }
+  {
+    const cm = p.match(/^\/v1\/churches\/(\d+)(?:\/(leave|members|settings))?$/);
+    if (cm) {
+      const u = await requireUser(env, request);
+      if (cm[2] === "leave" && m === "POST") return json(await churches.leave(env, u, cm[1]), 200, NO_STORE);
+      if (cm[2] === "members" && m === "GET") return json(await churches.members(env, u, cm[1]), 200, NO_STORE);
+      if (cm[2] === "members" && m === "POST") return json(await churches.manage(env, u, cm[1], await readJson(request, 1024)), 200, NO_STORE);
+      if (cm[2] === "settings" && m === "POST") return json(await churches.settings(env, u, cm[1], await readJson(request, 4096)), 200, NO_STORE);
+    }
+  }
   if (p === "/v1/feed" && m === "GET") return json(await community.feed(env, await requireUser(env, request), url), 200, NO_STORE);
   if (p === "/v1/posts" && m === "POST") { const u = await requireUser(env, request); return json(await community.createPost(env, u, await readJson(request, 16384)), 201, NO_STORE); }
   if (p === "/v1/notifications" && m === "GET") return json(await community.notifications(env, await requireUser(env, request)), 200, NO_STORE);

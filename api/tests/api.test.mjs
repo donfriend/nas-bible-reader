@@ -576,3 +576,69 @@ test("@mentions tag friends who can see the post, and notify them", async () => 
   [, j] = await call(b, "GET", "/v1/notifications");
   assert.ok(!j.items.some((x) => x.type === "mention"));
 });
+
+test("church spaces: create, join open or by approval, church feed, roles, sharing out", async () => {
+  const id = () => "user-" + randomUUID();
+  const boss = token("ch-admin-" + randomUUID(), { email: "nfriend.developer@gmail.com" });
+  const pastor = token(id()), ann = token(id()), ben = token(id()), out = token(id());
+  const call = (t, method, path, body) => get(path, { method, headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const tag = randomUUID().slice(0, 6);
+  for (const [t, h] of [[boss, "cboss_"], [pastor, "cpas_"], [ann, "cann_"], [ben, "cben_"], [out, "cout_"]]) await call(t, "POST", "/v1/profile", { handle: h + tag, name: h });
+  // Only administrators create churches.
+  let [s, j] = await call(pastor, "POST", "/v1/churches", { name: "Nope" });
+  assert.equal(s, 403);
+  [s, j] = await call(boss, "POST", "/v1/churches", { name: "Crossroads " + tag, code: "XR" + tag.toUpperCase().replace(/[^A-Z0-9]/g, "") + "Q" });
+  assert.equal(s, 201); const cid = j.id, code = j.code; assert.equal(j.join_mode, "open");
+  // The admin makes the pastor a church admin.
+  [s] = await call(boss, "POST", `/v1/churches/${cid}/members`, { handle: "cpas_" + tag, action: "add", role: "admin" });
+  assert.equal(s, 200);
+  // Open joining by code.
+  [s, j] = await call(ann, "GET", `/v1/churches/lookup?code=${code}`);
+  assert.equal(s, 200); assert.equal(j.status, null);
+  [s, j] = await call(ann, "POST", "/v1/churches/join", { code });
+  assert.equal(j.status, "active");
+  // Church-only post: members see it in the church feed; it's not in anyone's friends or public feed.
+  [s, j] = await call(ann, "POST", "/v1/posts", { kind: "text", body: "Church only", church: cid, visibility: "public" });
+  assert.equal(s, 201); const pid = j.id;
+  [, j] = await call(pastor, "GET", `/v1/feed?scope=church&church=${cid}`);
+  const p = j.posts.find((x) => x.id === pid);
+  assert.ok(p); assert.equal(p.visibility, "friends"); assert.equal(p.church.id, cid); assert.ok(p.can_moderate);
+  [s] = await call(out, "GET", `/v1/feed?scope=church&church=${cid}`);
+  assert.equal(s, 403);
+  [, j] = await call(out, "GET", "/v1/feed?scope=public");
+  assert.ok(!j.posts.some((x) => x.id === pid));
+  [s] = await call(out, "GET", `/v1/posts/${pid}/comments`);
+  assert.equal(s, 404);
+  // Approval mode: Ben waits, the pastor sees the request and approves.
+  [s, j] = await call(pastor, "POST", `/v1/churches/${cid}/settings`, { join_mode: "approval", share_out: true });
+  assert.equal(j.join_mode, "approval"); assert.equal(j.share_out, true);
+  [, j] = await call(ben, "POST", "/v1/churches/join", { code });
+  assert.equal(j.status, "pending");
+  [s] = await call(ben, "GET", `/v1/feed?scope=church&church=${cid}`);
+  assert.equal(s, 403);
+  [, j] = await call(pastor, "GET", "/v1/notifications");
+  assert.ok(j.items.some((x) => x.type === "church_request" && x.from.handle === "cben_" + tag));
+  [s] = await call(ann, "GET", `/v1/churches/${cid}/members`);
+  assert.equal(s, 403);
+  await call(pastor, "POST", `/v1/churches/${cid}/members`, { handle: "cben_" + tag, action: "approve" });
+  [s] = await call(ben, "GET", `/v1/feed?scope=church&church=${cid}`);
+  assert.equal(s, 200);
+  // Sharing out is now allowed: a public church post shows for everyone.
+  [, j] = await call(ann, "POST", "/v1/posts", { kind: "text", body: "For everyone", church: cid, visibility: "public" });
+  const shared = j.id;
+  [, j] = await call(out, "GET", "/v1/feed?scope=public");
+  assert.ok(j.posts.some((x) => x.id === shared));
+  // A church moderator can remove a member's post; the last admin can't leave.
+  await call(pastor, "POST", `/v1/churches/${cid}/members`, { handle: "cben_" + tag, action: "role", role: "moderator" });
+  [s] = await call(ben, "DELETE", `/v1/posts/${pid}`);
+  assert.equal(s, 200);
+  [s] = await call(boss, "POST", `/v1/churches/${cid}/leave`);
+  assert.equal(s, 200);
+  [s, j] = await call(pastor, "POST", `/v1/churches/${cid}/leave`);
+  assert.equal(s, 409);
+  // Belong to more than one church.
+  [, j] = await call(boss, "POST", "/v1/churches", { name: "Second " + tag });
+  await call(ann, "POST", "/v1/churches/join", { code: j.code });
+  [, j] = await call(ann, "GET", "/v1/churches");
+  assert.equal(j.churches.length, 2);
+});

@@ -511,7 +511,7 @@ export async function deleteUser(env, admin, id, body, fetcher = fetch) {
     db.prepare("DELETE FROM user_flags WHERE user_id = ?1").bind(id),
     db.prepare("DELETE FROM users WHERE id = ?1").bind(id),
   ]);
-  for (const q of ["DELETE FROM comments WHERE user_id = ?1 OR post_id NOT IN (SELECT id FROM posts)", "DELETE FROM notif_seen WHERE user_id = ?1", "DELETE FROM mentions WHERE user_id = ?1 OR by_user = ?1 OR post_id NOT IN (SELECT id FROM posts)"])
+  for (const q of ["DELETE FROM comments WHERE user_id = ?1 OR post_id NOT IN (SELECT id FROM posts)", "DELETE FROM notif_seen WHERE user_id = ?1", "DELETE FROM church_members WHERE user_id = ?1", "DELETE FROM mentions WHERE user_id = ?1 OR by_user = ?1 OR post_id NOT IN (SELECT id FROM posts)"])
     try { await db.prepare(q).bind(id).run(); } catch {}   // tables from the Community update
   let signIn = "kept";
   if (body && body.sign_in && serviceKey(env) && env.SUPABASE_URL) {
