@@ -53,6 +53,24 @@ def index():
     return redirect(url_for("main.read", book=1, chapter=1))
 
 
+_videos = None
+
+
+def overview_videos(book):
+    """BibleProject's overview video(s) for a book, embedded from their YouTube channel as they ask."""
+    global _videos
+    if _videos is None:
+        import os
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "videos.json")
+        try:
+            with open(path, encoding="utf-8") as f:
+                _videos = json.load(f)
+        except (OSError, ValueError):
+            _videos = {"books": {}}
+    parts = _videos.get("books", {}).get(str(book), [])
+    return {"parts": parts, "credit": _videos.get("credit", ""), "url": _videos.get("url", "")} if parts else None
+
+
 @bp.route("/read/<int:book>/<int:chapter>")
 def read(book, chapter):
     chapters = _chapters()
@@ -77,7 +95,7 @@ def read(book, chapter):
         "read.html", book=book, chapter=chapter, book_name=BOOKS[book - 1], verses=verses,
         parallel=parallel, code=code, par=par, bookmarked=bm, highlights=hl, notes=notes,
         rendered=rendered, prev=prev, next=nxt, colors=study.COLORS, related=related,
-        has_words=words.available(), has_topics=topics.available()))
+        has_words=words.available(), has_topics=topics.available(), videos=overview_videos(book)))
     resp.set_cookie("last", f"{book}/{chapter}", max_age=YEAR, samesite="Lax")
     if "t" in request.args:
         resp.set_cookie("trans", code, max_age=YEAR, samesite="Lax")
