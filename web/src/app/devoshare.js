@@ -6,25 +6,24 @@ import { el, toast } from "./util.js";
 import { signedIn } from "./account.js";
 
 export const SITE = "https://nas-bible-reader.pages.dev";
-const PATH = "/devotionals/the-turn";
-
-export const devoUrl = (n) => `${SITE}${PATH}${n ? `/day/${n}` : ""}`;
+export const devoUrl = (n, id = "the-turn") => `${SITE}/devotionals/${id}${n ? `/day/${n}` : ""}`;
+const readLabel = (d) => (d.reading && d.reading.label) || `Proverbs ${d.chapter}`;
 
 // What gets shared. Plain text so it reads well in a text message, an email or a post.
 export function journeyText(t) {
-  return { title: t.title, text: `${t.title}: ${t.tagline}. ${t.subtitle} By ${t.author}.`, url: devoUrl() };
+  return { title: t.title, text: `${t.title}: ${t.tagline}. ${t.subtitle} By ${t.author}.`, url: devoUrl(0, t.id) };
 }
 export function progressText(t, count) {
   const total = t.days.length;
   const text = count >= total
     ? `I finished all ${total} days of ${t.title}, ${t.tagline.toLowerCase()}.`
     : `I've finished ${count} of ${total} days of ${t.title}, ${t.tagline.toLowerCase()}.`;
-  return { title: t.title, text, url: devoUrl() };
+  return { title: t.title, text, url: devoUrl(0, t.id) };
 }
 export function dayText(t, d, done) {
   const total = t.days.length;
   const lead = done ? `I just finished Day ${d.day} of ${total} in ${t.title}` : `I'm on Day ${d.day} of ${total} in ${t.title}`;
-  return { title: `${t.title}: Day ${d.day}`, text: `${lead}: “${d.title}” (Proverbs ${d.chapter}). Today’s turn: ${d.turn}`, url: devoUrl(d.day) };
+  return { title: `${t.title}: Day ${d.day}`, text: `${lead}: “${d.title}” (${readLabel(d)}). Today’s turn: ${d.turn}`, url: devoUrl(d.day, t.id) };
 }
 export const asPost = (s) => `${s.text}\n${s.url}`;
 

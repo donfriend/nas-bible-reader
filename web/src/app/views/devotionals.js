@@ -1,6 +1,6 @@
-// Devotionals: a hub, and "The Turn", a 31-day guided journey through Proverbs written by
-// Nathan (Friend Family Ministries). The words come from data/devotionals/the-turn.json; the
-// chapter itself is read from this site's own KJV text. Reading is free for everyone; saving
+// Devotionals: a hub, and guided journeys written by Nathan (Friend Family Ministries): "The Turn",
+// 31 days in Proverbs, and "Overcoming Anxiety", 7 days. The words come from
+// data/devotionals/<id>.json; each day's reading comes from this site's own KJV text. Reading is free for everyone; saving
 // progress and what you write needs an account (it syncs as the "devotionals" collection).
 import { signedIn } from "../account.js";
 import { el, clear, toast } from "../util.js";
@@ -10,8 +10,13 @@ import { countReadingDay, refLink } from "../common.js";
 import { Listener } from "../everyday.js";
 import { shareRow, journeyText, progressText, dayText } from "../devoshare.js";
 
-const DV = "the-turn", BASE = "/devotionals/the-turn", PROVERBS = 20;
-const load = () => data.json(`devotionals/${DV}.json`);
+// The guided devotionals, in the order the hub shows them.
+export const DEVOS = ["the-turn", "overcoming-anxiety"];
+const PROVERBS = 20;
+let DV = "the-turn", BASE = "/devotionals/the-turn";   // the devotional on screen
+const load = (id) => data.json(`devotionals/${id}.json`);
+// A day reads either a passage ({label, book, chapter, from, to}) or, in The Turn, a chapter of Proverbs.
+export const reading = (d) => d.reading || { label: `Proverbs ${d.chapter}`, book: PROVERBS, chapter: d.chapter };
 
 // The guided steps of a day. Today's verse and Jesus' words sit above the steps, always in view.
 const STEPS = [
@@ -24,13 +29,23 @@ const STEPS = [
 ];
 
 export async function render(view, p, id, alive) {
-  const t = await load();
+  if (p.page === "hub") {
+    const all = await Promise.all(DEVOS.map((x) => load(x).catch(() => null)));
+    if (!alive()) return {};
+    return hub(view, all.filter(Boolean));
+  }
+  if (!DEVOS.includes(p.slug)) return missing(view);
+  DV = p.slug; BASE = `/devotionals/${DV}`;
+  const t = await load(DV);
   if (!alive()) return {};
-  if (p.page === "hub") return hub(view, t);
   if (p.page === "turn") return overview(view, t);
-  if (p.page === "begin") return prose(view, t, t.introduction, { href: `${BASE}/day/1`, label: "Begin Day 1 ›" });
-  if (p.page === "end") return prose(view, t, t.closing, { href: BASE, label: "Back to The Turn" });
+  if (p.page === "begin") return t.introduction ? prose(view, t, t.introduction, { href: `${BASE}/day/1`, label: "Begin Day 1 ›" }) : missing(view);
+  if (p.page === "end") return t.closing ? prose(view, t, t.closing, { href: BASE, label: `Back to ${t.title}` }) : missing(view);
   return day(view, t, p.day, p.q);
+}
+function missing(view) {
+  clear(view, el("section.panel", el("h1", "Devotional not found"), el("p", el("a", { href: "/devotionals" }, "All devotionals"))));
+  return { title: "Not found" };
 }
 
 // ---------------------------------------------------------------- progress
@@ -50,9 +65,11 @@ const joinNote = (what) => el("p.turn-join", el("a", { href: `/signup?next=${nex
   el("a", { href: `/signin?next=${nextPath()}` }, "Sign in"));
 function partOf(t, n) {
   let name = "";
-  for (const [from, label] of Object.entries(t.parts)) if (n >= +from) name = label;
+  for (const [from, label] of Object.entries(t.parts || {})) if (n >= +from) name = label;
   return name;
 }
+const startHref = (t) => t.introduction ? `${BASE}/begin` : `${BASE}/day/1`;
+const finishHref = (t) => t.closing ? `${BASE}/end` : BASE;
 function ref(text) {
   const r = data.parseReference(text);
   return r && r.verse ? refLink(text, r.book, r.chapter, r.verse, r.verseEnd) : text;
@@ -65,26 +82,30 @@ function verseCard(kind, label, v) {
 }
 
 // ---------------------------------------------------------------- hub
-function hub(view, t) {
-  const pr = progress(t);
-  const started = pr.count > 0;
-  const go1 = pr.next ? `${BASE}/day/${pr.next}` : BASE;
+function hub(view, list) {
+  const card = (t, first) => {
+    DV = t.id; BASE = `/devotionals/${t.id}`;
+    const pr = progress(t), started = pr.count > 0, base = BASE, total = t.days.length;
+    const go1 = pr.next ? `${base}/day/${pr.next}` : base;
+    return el(`article.panel.devos-card${first ? ".featured" : ""}`,
+      el("p.devo-kicker", t.tagline),
+      el("h2", el("a", { href: base }, t.title)),
+      el("p.devos-sub", t.subtitle),
+      el("p", t.lede),
+      started ? bar(pr) : null,
+      el("p.devos-actions",
+        el("a.btn.primary", { href: started ? go1 : startHref(t) }, !started ? "Begin the journey" : pr.next ? `Continue: Day ${pr.next}` : t.closing ? "Read the closing" : "See all days"),
+        el("a.btn", { href: base }, `All ${total} days`)),
+      shareRow(() => journeyText(t), "Share this devotional"),
+      el("p.hint.devos-by", "By ", t.author));
+  };
+  const cards = list.map((t, i) => card(t, i === 0));
   clear(view, el("section.devos",
     el("header.devos-head",
       el("h1", "Devotionals"),
       el("p.hint", "Guided journeys and daily readings to keep you in the Word.")),
     el("div.devos-grid",
-      el("article.panel.devos-card.featured",
-        el("p.devo-kicker", t.tagline),
-        el("h2", el("a", { href: BASE }, t.title)),
-        el("p.devos-sub", t.subtitle),
-        el("p", t.lede),
-        started ? bar(pr) : null,
-        el("p.devos-actions",
-          el("a.btn.primary", { href: started ? go1 : `${BASE}/begin` }, !started ? "Begin the journey" : pr.next ? `Continue: Day ${pr.next}` : "Read the closing"),
-          el("a.btn", { href: BASE }, "All 31 days")),
-        shareRow(() => journeyText(t), "Share this devotional"),
-        el("p.hint.devos-by", "By ", t.author)),
+      cards,
       el("article.panel.devos-card",
         el("p.devo-kicker", "Every morning and evening"),
         el("h2", el("a", { href: "/devotional" }, "Spurgeon’s Morning and Evening")),
@@ -97,15 +118,16 @@ function hub(view, t) {
 function overview(view, t) {
   const pr = progress(t), me = signedIn();
   const days = [];
-  for (const [from, label] of Object.entries(t.parts)) {
-    const keys = Object.keys(t.parts).map(Number), i = keys.indexOf(+from), to = i + 1 < keys.length ? keys[i + 1] - 1 : t.days.length;
+  const parts = t.parts || { 1: "The days" };
+  for (const [from, label] of Object.entries(parts)) {
+    const keys = Object.keys(parts).map(Number), i = keys.indexOf(+from), to = i + 1 < keys.length ? keys[i + 1] - 1 : t.days.length;
     days.push(el("h2.turn-part", label));
     days.push(el("ol.turn-days", { start: from }, t.days.filter((d) => d.day >= +from && d.day <= to).map((d) =>
       el("li", { class: pr.done.has(d.day) ? "is-done" : pr.next === d.day && pr.count ? "is-next" : null },
         el("a", { href: `${BASE}/day/${d.day}` },
           el("span.turn-num", { "aria-hidden": "true" }, pr.done.has(d.day) ? "✓" : String(d.day)),
           el("span.turn-dtext", el("strong", d.title), el("span", d.theme)),
-          el("span.turn-ch", `Proverbs ${d.chapter}`))))));
+          el("span.turn-ch", reading(d).label))))));
   }
   clear(view, el("section.turn",
     el("p.turn-crumbs", el("a", { href: "/devotionals" }, "← Devotionals")),
@@ -117,18 +139,18 @@ function overview(view, t) {
       el("p.hint", t.source),
       me ? bar(pr) : null,
       el("p.devos-actions",
-        el("a.btn.primary", { href: pr.count ? (pr.next ? `${BASE}/day/${pr.next}` : `${BASE}/end`) : `${BASE}/begin` },
-          !pr.count ? "Begin here" : pr.next ? `Continue: Day ${pr.next}` : "Read the closing"),
-        el("a.btn", { href: `${BASE}/begin` }, t.introduction.title)),
+        el("a.btn.primary", { href: pr.count ? (pr.next ? `${BASE}/day/${pr.next}` : finishHref(t)) : startHref(t) },
+          !pr.count ? "Begin here" : pr.next ? `Continue: Day ${pr.next}` : t.closing ? "Read the closing" : "Start again"),
+        t.introduction ? el("a.btn", { href: `${BASE}/begin` }, t.introduction.title) : null),
       shareRow(() => journeyText(t), "Share this devotional"),
       me && pr.count ? el("div.devo-share-progress", el("span.hint", "Your progress"), shareRow(() => progressText(t, progress(t).count), "Share my progress")) : null,
       me ? null : joinNote("your progress and notes")),
-    el("section.panel.turn-why",
+    t.why ? el("section.panel.turn-why",
       el("h2", "Why this journey"),
       el("p", t.why.intro), el("p", t.why.call),
-      el("dl.turn-pillars", t.why.pillars.map(([h, d]) => el("div", el("dt", h), el("dd", d))))),
+      el("dl.turn-pillars", t.why.pillars.map(([h, d]) => el("div", el("dt", h), el("dd", d))))) : null,
     el("section.turn-list", days),
-    el("p.turn-closing-link", el("a.btn", { href: `${BASE}/end` }, `After Day 31: ${t.closing.title}`)),
+    t.closing ? el("p.turn-closing-link", el("a.btn", { href: `${BASE}/end` }, `After Day ${t.days.length}: ${t.closing.title}`)) : null,
     el("p.hint.turn-credit", "Scripture quotations are from the King James Version.")));
   return { title: t.title };
 }
@@ -161,7 +183,7 @@ function narration(d) {
 function day(view, t, n, q) {
   const d = t.days.find((x) => x.day === n);
   if (!d) {
-    clear(view, el("section.panel", el("h1", "Day not found"), el("p", el("a", { href: BASE }, "All 31 days"))));
+    clear(view, el("section.panel", el("h1", "Day not found"), el("p", el("a", { href: BASE }, `All ${t.days.length} days`))));
     return { title: "Not found" };
   }
   const me = signedIn();
@@ -193,11 +215,11 @@ function day(view, t, n, q) {
     paintComplete(); paintDots();
     if (on) {
       countReadingDay("devotional");
-      toast(n < t.days.length ? `Day ${n} complete. Day ${n + 1} is ready when you are.` : "All 31 days complete. Well done.");
+      toast(n < t.days.length ? `Day ${n} complete. Day ${n + 1} is ready when you are.` : `All ${t.days.length} days complete. Well done.`);
     }
   }
 
-  const dots = el("ol.turn-dots", { "aria-label": "The 31 days" });
+  const dots = el("ol.turn-dots", { "aria-label": `The ${t.days.length} days` });
   function paintDots() {
     const p2 = progress(t);
     clear(dots, t.days.map((x) => el("li", el("a", {
@@ -223,15 +245,17 @@ function day(view, t, n, q) {
   }
 
   async function readStep(box) {
+    const r = reading(d);
     const listen = el("button.turn-listen", { type: "button", hidden: true, "aria-pressed": "false" }, "▶ Listen");
-    const verses = el("div.verses.turn-verses", el("p.hint", "Loading Proverbs ", String(d.chapter), "…"));
-    box.append(el("div.turn-readbar", el("h2", `Proverbs ${d.chapter}`), listen), verses);
-    const ch = await data.chapter("kjv", PROVERBS, d.chapter);
+    const verses = el("div.verses.turn-verses", el("p.hint", "Loading ", r.label, "…"));
+    box.append(el("div.turn-readbar", el("h2", r.label), listen), verses);
+    let ch = await data.chapter("kjv", r.book, r.chapter);
     if (!box.isConnected) return;
-    if (!ch.length) { clear(verses, el("p", "This chapter couldn’t be loaded. ", el("a", { href: `/read/${PROVERBS}/${d.chapter}` }, "Read it in the reader"), ".")); return; }
+    if (r.from) ch = ch.filter(([v]) => v >= r.from && v <= (r.to || r.from));
+    if (!ch.length) { clear(verses, el("p", "This passage couldn’t be loaded. ", el("a", { href: `/read/${r.book}/${r.chapter}` }, "Read it in the reader"), ".")); return; }
     const nodes = ch.map(([v, text]) => el("span.verse", { dataset: { v: String(v) }, id: `pv${v}` }, el("sup.vn", String(v)), el("span.vtext", text), " "));
     clear(verses, nodes);
-    const recorded = { book: PROVERBS, chapter: d.chapter };
+    const recorded = { book: r.book, chapter: r.chapter };
     if (Listener.available(recorded)) {
       listener = new Listener(nodes, (node) => node.querySelector(".vtext").textContent.trim(), listen, null, recorded);
       listen.hidden = false;
@@ -242,7 +266,7 @@ function day(view, t, n, q) {
     const key = STEPS[step - 1][0];
     box.append(el("h2.turn-stitle", el("span", `Step ${step} of ${STEPS.length}`), STEPS[step - 1][1]));
     if (key === "pray1") {
-      box.append(el("p.turn-prayer", t.openingPrayer));
+      box.append(el("p.turn-prayer", d.openingPrayer || t.openingPrayer));
     } else if (key === "read") {
       readStep(box);
     } else if (key === "reflect") {
@@ -258,7 +282,7 @@ function day(view, t, n, q) {
     } else if (key === "pray2") {
       box.append(el("p.turn-prayer", d.prayer), el("p.turn-finish", complete), shareDone,
         n < t.days.length ? el("p.devos-actions.center", el("a.btn", { href: `${BASE}/day/${n + 1}` }, `Next: Day ${n + 1}, ${t.days[n].title} ›`))
-          : el("p.devos-actions.center", el("a.btn", { href: `${BASE}/end` }, `Read the closing: ${t.closing.title} ›`)));
+          : el("p.devos-actions.center", t.closing ? el("a.btn", { href: `${BASE}/end` }, `Read the closing: ${t.closing.title} ›`) : el("a.btn", { href: BASE }, `Back to ${t.title}`)));
     }
   }
 
@@ -285,7 +309,7 @@ function day(view, t, n, q) {
   clear(view, el("section.turn.turn-day",
     el("p.turn-crumbs", el("a", { href: "/devotionals" }, "Devotionals"), " / ", el("a", { href: BASE }, t.title)),
     el("header.turn-dayhead",
-      el("p.devo-kicker", `Day ${n} of ${t.days.length} · ${partOf(t, n)}`),
+      el("p.devo-kicker", partOf(t, n) ? `Day ${n} of ${t.days.length} · ${partOf(t, n)}` : `Day ${n} of ${t.days.length}`),
       el("h1", d.title),
       el("p.turn-theme", d.theme),
       el("div.turn-track", dots, count)),
@@ -293,9 +317,9 @@ function day(view, t, n, q) {
     narr,
     el("div.panel.turn-guide", stepper, body, el("div.turn-stepnav", back, next)),
     el("nav.turn-daynav", { "aria-label": "Other days" },
-      n > 1 ? el("a.btn", { href: `${BASE}/day/${n - 1}`, rel: "prev" }, `‹ Day ${n - 1}`) : el("a.btn", { href: `${BASE}/begin` }, `‹ ${t.introduction.title}`),
+      n > 1 ? el("a.btn", { href: `${BASE}/day/${n - 1}`, rel: "prev" }, `‹ Day ${n - 1}`) : t.introduction ? el("a.btn", { href: `${BASE}/begin` }, `‹ ${t.introduction.title}`) : null,
       el("a.btn", { href: BASE }, "All days"),
-      n < t.days.length ? el("a.btn", { href: `${BASE}/day/${n + 1}`, rel: "next" }, `Day ${n + 1} ›`) : el("a.btn", { href: `${BASE}/end` }, `${t.closing.title} ›`)),
+      n < t.days.length ? el("a.btn", { href: `${BASE}/day/${n + 1}`, rel: "next" }, `Day ${n + 1} ›`) : t.closing ? el("a.btn", { href: `${BASE}/end` }, `${t.closing.title} ›`) : null),
     shareRow(() => dayText(t, d, !!rec.done), "Share this day"),
     el("p.hint.turn-credit", "Scripture quotations are from the King James Version.")));
   paintDots(); paintComplete(); show(step, true);
