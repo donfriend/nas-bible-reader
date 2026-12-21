@@ -60,6 +60,14 @@
 </section>
 </div>
 <div class="settings-col">
+{% if not has_account() %}
+<section class="panel">
+  <h2>Back up and move your study</h2>
+  <p>With a free account, your notes, highlights, bookmarks, plans and prayer list are saved to your account and kept in step on all your devices. Then you can also download backups here.</p>
+  <div class="btnrow"><a class="btn primary" href="{{ url_for('cloud.page', mode='up', need='Backups', next='/settings') }}">Create a free account</a>
+    <a class="btn" href="{{ url_for('cloud.page', mode='in', next='/settings') }}">Sign in</a></div>
+</section>
+{% else %}
 <section class="panel">
   <h2>Back up and move your study</h2>
   <div class="btnrow">
@@ -80,6 +88,7 @@
   </form>
   <p class="hint">Importing merges with what's already here; matching verses are updated.</p>
 </section>
+{% endif %}
 
 {% if desktop %}
 <section class="panel" id="updates">

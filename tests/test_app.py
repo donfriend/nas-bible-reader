@@ -1170,3 +1170,26 @@ def test_share_image_backgrounds_and_no_double_tap_zoom(client):
     assert html.index("backgrounds.js") < html.index("everyday.js")
     assert "maximum-scale=1" in html
     assert "touch-action: manipulation" in client.get("/static/app.css").get_data(as_text=True)
+
+
+def test_study_tools_need_an_account_but_reading_does_not(data_dir, cloudfake):
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "test", "REQUIRE_ACCOUNT": True})
+    c = app.test_client()
+    html = c.get("/read/43/3").get_data(as_text=True)
+    assert "For God so loved the world" in html                  # reading is open
+    assert 'href="/study"' not in html and 'href="/plans"' not in html   # menu hides account-only pages
+    assert "create a free account" in html and 'data-act="bookmark"' not in html
+    for path in ("/study", "/plans", "/prayer"):
+        r = c.get(path)
+        assert r.status_code == 302 and "/account?mode=up" in r.headers["Location"], path
+    tok = csrf(c)
+    r = post_json(c, "/api/bookmark", {"book": 43, "chapter": 3, "verse": 16}, tok)
+    assert r.status_code == 403 and r.get_json()["error"] == "account_required"
+    assert c.get("/search?q=love").status_code == 200 and c.get("/devotional").status_code == 200
+    assert c.get("/export/json").status_code == 302
+    # After signing in, everything opens up.
+    c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
+    html = c.get("/read/43/3").get_data(as_text=True)
+    assert 'href="/study"' in html and 'data-act="bookmark"' in html
+    assert c.get("/study").status_code == 200
+    assert post_json(c, "/api/bookmark", {"book": 43, "chapter": 3, "verse": 16}, tok).status_code == 200

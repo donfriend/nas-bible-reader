@@ -557,6 +557,48 @@ def first_run_prompt():
     return redirect(url_for("cloud.page", first=1, next=request.full_path if request.path != "/" else None))
 
 
+# ---------------------------------------------------------------- what needs an account
+
+# Reading, search, listening, cross-references, history, original words, topics, the devotional
+# and sharing are open to everyone. Personal study tools need a free account, so they're backed
+# up and the same on every device.
+GATED = {
+    "main.my_study": "My Study", "main.bookmarks_legacy": "My Study",
+    "main.plan_list": "Reading plans", "main.plan_detail": "Reading plans",
+    "main.plan_start": "Reading plans", "main.plan_stop": "Reading plans", "main.api_plan_day": "Reading plans",
+    "main.api_bookmark": "Bookmarks", "main.api_highlight": "Highlights", "main.api_note": "Notes",
+    "main.export": "Backups", "main.import_": "Backups",
+    "everyday.prayer_list": "Your prayer list", "everyday.prayer_save": "Your prayer list",
+    "everyday.prayer_answered": "Your prayer list", "everyday.prayer_delete": "Your prayer list",
+    "everyday.api_devotional_read": "Your reading streak",
+}
+
+
+def required():
+    return bool(current_app.config.get("REQUIRE_ACCOUNT", not current_app.config.get("TESTING")))
+
+
+def has_account():
+    """True when this profile may use the study tools (or accounts aren't required here)."""
+    if not required():
+        return True
+    return bool(g.get("user")) and bool(account(g.user["id"]))
+
+
+def require_account():
+    endpoint = request.endpoint or ""
+    what = GATED.get(endpoint)
+    if endpoint == "everyday.api_streak" and request.method == "POST":
+        what = "Your reading streak"
+    if not what or not g.get("user") or has_account():
+        return None
+    msg = f"{what}: create a free account or sign in to use this."
+    if request.path.startswith("/api/"):
+        return {"ok": False, "error": "account_required", "message": msg}, 403
+    nxt = request.full_path if request.method == "GET" else request.referrer or "/"
+    return redirect(url_for("cloud.page", mode="up", need=what, next=nxt if nxt.startswith("/") else None))
+
+
 # ---------------------------------------------------------------- pages
 
 def _safe_next(n):
@@ -570,7 +612,7 @@ def page():
     mode = request.args.get("mode", "in")
     return render_template("account.html", acct=acct, mode=mode if mode in ("in", "up", "forgot") else "in",
                            first=bool(request.args.get("first")), next=request.args.get("next") or "",
-                           website=WEBSITE)
+                           need=(request.args.get("need") or "")[:40], website=WEBSITE)
 
 
 def _form():
