@@ -1768,3 +1768,14 @@ def test_taking_the_tour_also_dismisses_the_welcome(client):
     assert "Welcome to The Holy Bible" in client.get("/read/43/3").get_data(as_text=True)
     assert client.get("/help?from=welcome").status_code == 200
     assert "Welcome to The Holy Bible" not in client.get("/read/43/3").get_data(as_text=True)
+def test_verse_image_posts_draw_the_same_picture(client):
+    """The image sheet carries the translation name and account flag, can post the image, and Community
+    redraws a posted image from the same settings (not a plain quote)."""
+    page = client.get("/read/43/3").get_data(as_text=True)
+    assert 'data-trans-name="King James Version"' in page
+    js = open(os.path.join(ROOT, "bible", "static", "everyday.js"), encoding="utf-8").read()
+    assert "window.NBRDrawVerseImage = draw" in js and 'kind: "image"' in js and "translation_name: transName" in js
+    cm = open(os.path.join(ROOT, "bible", "static", "community.js"), encoding="utf-8").read()
+    assert 'p.kind === "image"' in cm and "NBRDrawVerseImage" in cm and "canvas.cm-image" in cm
+    css = open(os.path.join(ROOT, "bible", "static", "community.css"), encoding="utf-8").read()
+    assert ".cm-image {" in css

@@ -77,7 +77,7 @@
 </div>
 
 {% with votd_dismiss=True %}{% include "_votd.html" %}{% endwith %}
-<article class="scripture" data-book="{{ book }}" data-chapter="{{ chapter }}" data-code="{{ code }}" data-strongs="{{ 1 if has_strongs and code == 'kjv' else 0 }}">
+<article class="scripture" data-book="{{ book }}" data-chapter="{{ chapter }}" data-code="{{ code }}" data-trans-name="{{ translations[code][0] }}"{% if has_account() %} data-account="1"{% endif %} data-strongs="{{ 1 if has_strongs and code == 'kjv' else 0 }}">
   <h1>{{ book_name }} {{ chapter }}</h1>
   <p class="trans-label">{{ translations[code][0] }}{% if par %} · compared with {{ translations[par][0] }}{% endif %}</p>
   {# Overview video and archaeology/History: under the title on narrower screens, at the top of the Study column on wide ones (CSS decides). #}

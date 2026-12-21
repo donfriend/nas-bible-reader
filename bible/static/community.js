@@ -143,7 +143,21 @@
   /* ---------- the feed ---------- */
   function attachment(p) {
     var d = p.data || {};
-    if ((p.kind === "verse" || p.kind === "image") && d.text) {
+    var BG = window.NBRBackgrounds, drawImage = window.NBRDrawVerseImage;
+    if (p.kind === "image" && d.text && BG && drawImage) {
+      // Drawn from the same settings the poster previewed, so it's the same picture.
+      var c = el("canvas.cm-image", { "aria-label": "Verse image: " + (d.ref || "") });
+      try { drawImage(c, d.text, d.ref, BG.list[d.style] || BG.list[0], d.square !== false, translationName(d)); } catch (e) { /* shown as text below */ return quote(d); }
+      return el("a.cm-image-link", { href: "/read/" + d.book + "/" + d.chapter + "#v" + d.verse }, c);
+    }
+    return quote(d, p.kind);
+  }
+  var TRANSLATION_NAMES = { kjv: "King James Version", web: "World English Bible", asv: "American Standard Version" };
+  function translationName(d) {
+    return d.translation_name || TRANSLATION_NAMES[(d.translation || "kjv").toLowerCase()] || (d.translation || "KJV").toUpperCase();
+  }
+  function quote(d, kind) {
+    if ((kind === undefined || kind === "verse" || kind === "image") && d.text) {
       return el("blockquote.cm-verse", el("p", "“" + d.text + "”"),
         el("cite", el("a", { href: "/read/" + d.book + "/" + d.chapter + "#v" + d.verse }, d.ref || (d.book + ":" + d.chapter + ":" + d.verse))));
     }

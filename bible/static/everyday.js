@@ -152,7 +152,9 @@
     if (line) lines.push(line);
     return lines;
   }
-  function draw(canvas, text, ref, style, square) {
+  // Also used by Community to show a posted verse image: the same function and the same saved
+  // settings draw the same picture the poster saw.
+  function draw(canvas, text, ref, style, square, translation) {
     var W = 1080, H = square ? 1080 : 1350, ctx = canvas.getContext("2d");
     canvas.width = W; canvas.height = H;
     BG.paint(ctx, W, H, style);
@@ -171,12 +173,14 @@
     ctx.fillStyle = style.accent; ctx.font = "600 40px " + serif;
     ctx.fillText(ref, W / 2, top + lines.length * lh + 50);
     ctx.globalAlpha = .55; ctx.font = "26px system-ui, sans-serif"; ctx.fillStyle = style.ink;
-    ctx.fillText("King James Version", W / 2, H - 92); ctx.globalAlpha = 1;
+    ctx.fillText(translation || "King James Version", W / 2, H - 92); ctx.globalAlpha = 1;
   }
+  window.NBRDrawVerseImage = draw;
   function shareImage(start) {
     var art = $("article.scripture"); if (!art || !start) return;
     var book = $("h1", art) ? $("h1", art).textContent.trim() : "";
     var verses = [start], s = sheet("Share as image");
+    var transName = art.dataset.transName || "King James Version";
     var canvas = el("canvas", "ev-canvas"); canvas.setAttribute("aria-label", "Preview of the verse image");
     var style = null, square = load("imgShape", "square") === "square";
     var controls = el("div", "ev-controls");
@@ -192,7 +196,7 @@
       return book + ":" + a + (b > a ? "\u2013" + b : "");
     };
     function render() {
-      draw(canvas, verses.map(verseText).join(" "), label(), style, square);
+      draw(canvas, verses.map(verseText).join(" "), label(), style, square, transName);
       shape.textContent = square ? "Square" : "Portrait";
       fewer.disabled = verses.length < 2;
       var next = verses[verses.length - 1].parentNode && nextVerse(verses[verses.length - 1]);
@@ -224,7 +228,44 @@
       });
       s.foot.appendChild(copy);
     }
+    if (art.dataset.account === "1") {
+      var toFriends = el("button", "", "Post to friends"); toFriends.type = "button";
+      toFriends.addEventListener("click", function () {
+        var a = +verses[0].dataset.v, b = +verses[verses.length - 1].dataset.v;
+        // Exactly what the preview was drawn from, so the post shows the same picture.
+        var data = { book: +art.dataset.book, chapter: +art.dataset.chapter, verse: a, verse_end: b > a ? b : null,
+          text: verses.map(verseText).join(" "), ref: label(), translation: art.dataset.code, translation_name: transName,
+          style: BG.list.indexOf(style), square: square };
+        s.close(); postImage(data);
+      });
+      s.foot.appendChild(toFriends);
+    }
     ready = true; render();
+  }
+  function postImage(data) {
+    var s = sheet("Post to friends");
+    var c = el("canvas", "ev-canvas cm-image"); c.setAttribute("aria-label", "Verse image: " + data.ref);
+    draw(c, data.text, data.ref, BG.list[data.style] || BG.list[0], data.square !== false, data.translation_name);
+    var form = el("form", "panel cm-compose");
+    var text = el("textarea", "cm-text"); text.rows = 3; text.maxLength = 2000; text.placeholder = "Add a thought (optional)"; text.setAttribute("aria-label", "Your post");
+    var vis = el("select"); vis.setAttribute("aria-label", "Who can see it");
+    [["friends", "Friends"], ["public", "Everyone"]].forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; vis.appendChild(op); });
+    var row = el("div", "cm-compose-row"), lab = el("label", "cm-vis", "Who sees it ");
+    var submit = el("button", "primary", "Post"); submit.type = "submit";
+    var msg = el("p", "auth-msg"); msg.setAttribute("role", "status");
+    lab.appendChild(vis); row.appendChild(lab); row.appendChild(submit);
+    form.appendChild(c); form.appendChild(text); form.appendChild(row); form.appendChild(msg);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault(); submit.disabled = true; msg.textContent = "";
+      fetch("/api/community/posts", { method: "POST", credentials: "same-origin",
+        headers: { "X-CSRF-Token": csrf, "Accept": "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "image", body: text.value, visibility: vis.value, data: data }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) { var er = new Error(d.error || "Something went wrong."); er.code = d.code; throw er; } return d; }); },
+              function () { throw new Error("Can't reach the community right now. Check your connection."); })
+        .then(function () { toast(vis.value === "public" ? "Posted for everyone" : "Posted for your friends"); s.close(); },
+              function (err) { msg.className = "auth-msg error"; msg.textContent = err.code === "profile_required" ? "Open Community to choose your name first." : err.message; submit.disabled = false; });
+    });
+    s.body.appendChild(form);
   }
   $$("[data-share-image]").forEach(function (b) {
     b.addEventListener("click", function () { shareImage($(".verse.selected")); });

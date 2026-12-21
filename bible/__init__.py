@@ -9,7 +9,7 @@ from flask import Flask, render_template, request, g
 from . import auth, db
 from .refs import BOOKS, SHORT, format_ref
 
-__version__ = "2.17.3"
+__version__ = "2.17.5"
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
