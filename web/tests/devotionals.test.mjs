@@ -47,6 +47,77 @@ test("the devotional index lists ids in hub order, each with its file", () => {
     assert.match(id, /^[a-z0-9-]{2,60}$/);
     const t = json(`../public/data/devotionals/${id}.json`);
     assert.equal(t.id, id);
-    assert.ok(t.title && t.days.length);
+    assert.ok(t.title);
+    if (t.type === "daily") assert.ok(idx.meta[id] && idx.meta[id].type === "daily");
+    else assert.ok(t.days.length && idx.meta[id].days === t.days.length, `${id} summary`);
+    assert.equal(idx.meta[id].title, t.title);
   }
+});
+
+test("the hub groups devotionals into sections, Nathan's own first", async () => {
+  const { groupLibrary, sectionOf } = await import("../src/app/devolib.js");
+  const list = [{ id: "the-turn" }, { id: "grief", category: "Topics" }, { id: "advent", category: "Seasons" },
+    { id: "overcoming-anxiety" }, { id: "john-21", category: "Bible journeys" }, { id: "daily-light", category: "Classics", type: "daily" }, { id: "x", category: "Odd" }];
+  const g = groupLibrary(list);
+  assert.deepEqual(g.map((s) => s.name), ["Featured", "Topics", "Seasons", "Bible journeys", "Classics"]);
+  assert.deepEqual(g[0].items.map((t) => t.id), ["the-turn", "overcoming-anxiety", "x"]);
+  assert.equal(sectionOf({ category: "Featured" }), "Featured");
+});
+
+test("seasonal devotionals are in season at the right time of year", async () => {
+  const { inSeason, easter } = await import("../src/app/devolib.js");
+  assert.equal(easter(2027).getMonth(), 2); assert.equal(easter(2027).getDate(), 28);
+  assert.equal(easter(2026).getMonth(), 3); assert.equal(easter(2026).getDate(), 5);
+  assert.ok(inSeason({ id: "advent" }, new Date(2026, 11, 21)));
+  assert.ok(!inSeason({ id: "advent" }, new Date(2026, 11, 26)));
+  assert.ok(inSeason({ id: "holy-week" }, new Date(2027, 2, 25)));
+  assert.ok(!inSeason({ id: "holy-week" }, new Date(2027, 4, 1)));
+  assert.ok(inSeason({ id: "fresh-start" }, new Date(2027, 0, 3)));
+  assert.ok(!inSeason({ id: "grief" }, new Date(2027, 0, 3)));
+});
+
+test("daily readings step through every day of the year, Feb 29 included", async () => {
+  const { stepKey, validKey, keyLabel } = await import("../src/app/devolib.js");
+  assert.equal(stepKey("02-28", 1), "02-29"); assert.equal(stepKey("02-29", 1), "03-01");
+  assert.equal(stepKey("12-31", 1), "01-01"); assert.equal(stepKey("01-01", -1), "12-31");
+  assert.ok(validKey("02-29") && !validKey("02-30") && !validKey("13-01") && !validKey("x"));
+  assert.equal(keyLabel("07-04"), "July 4");
+  let k = "01-01", n = 0; do { k = stepKey(k, 1); n++; } while (k !== "01-01");
+  assert.equal(n, 366);
+});
+
+test("the classics have a reading for all 366 days", () => {
+  for (const id of ["daily-light", "faiths-checkbook"]) {
+    const t = json(`../public/data/devotionals/${id}.json`);
+    assert.equal(t.type, "daily"); assert.equal(t.category, "Classics"); assert.ok(t.author && t.year < 1929);
+    let days = 0;
+    for (let m = 1; m <= 12; m++) {
+      const month = json(`../public/data/devotionals/${id}/${String(m).padStart(2, "0")}.json`);
+      for (const e of Object.values(month)) {
+        const parts = e.morning ? [e.morning, e.evening] : [e];
+        for (const p of parts) assert.ok(p && p.verse && p.verse.text && ((p.paragraphs || []).length || (p.passages || []).length), `${id} ${m}`);
+        days++;
+      }
+    }
+    assert.equal(days, 366, id);
+  }
+});
+
+test("searching devotionals: words, stems, accents, tags, days and categories", async () => {
+  const { matches, filterLibrary, stem, fold } = await import("../src/app/devolib.js");
+  const anx = { id: "overcoming-anxiety", title: "Overcoming Anxiety", tags: ["anxiety", "worry", "fear"],
+    days: [{ title: "The Dread Before Anything Happens", theme: "Naming the fear honestly" }] };
+  const adv = { id: "advent", title: "Advent", category: "Seasons", tags: ["christmas", "nativity"] };
+  const psa = { id: "psalms-30-days", title: "30 Days in the Psalms", category: "Bible journeys", terms: "The Shepherd Psalm Comfort in the valley" };
+  for (const q of ["worry", "worried", "worrying", "WORRIES", "anx", "dread", "honest"]) assert.ok(matches(anx, q), q);
+  assert.ok(matches(adv, "Christmas") && matches(adv, "Chrïstmas") && matches(adv, "nativity seasons"));
+  assert.ok(!matches(adv, "worry") && !matches(anx, "christmas"));
+  assert.ok(matches(psa, "shepherd") && matches(psa, "valley"));     // from the index's day titles
+  assert.ok(matches(anx, "") && matches(anx, "   "));
+  assert.equal(stem("praying"), "pray"); assert.equal(fold("Nathan’s Café"), "nathans cafe");
+  const list = [anx, adv, psa];
+  assert.deepEqual(filterLibrary(list, "", "Seasons").map((t) => t.id), ["advent"]);
+  assert.deepEqual(filterLibrary(list, "", "Featured").map((t) => t.id), ["overcoming-anxiety"]);
+  assert.deepEqual(filterLibrary(list, "fear").map((t) => t.id), ["overcoming-anxiety"]);
+  assert.deepEqual(filterLibrary(list, "fear", "Seasons"), []);
 });

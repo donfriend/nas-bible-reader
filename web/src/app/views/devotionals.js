@@ -9,17 +9,32 @@ import * as store from "../store.js";
 import { countReadingDay, refLink } from "../common.js";
 import { Listener } from "../everyday.js";
 import { shareRow, journeyText, progressText, dayText } from "../devoshare.js";
+import { groupLibrary, filterLibrary, SECTIONS, inSeason, todayKey, validKey, stepKey, keyLabel, monthName, defaultPart } from "../devolib.js";
 
 // The guided devotionals, in the order the hub shows them, come from data/devotionals/index.json
 // (written by Devotional Studio), so a new devotional needs no code change. This list is the fallback.
 export const DEVOS = ["the-turn", "overcoming-anxiety"];
 const ID = /^[a-z0-9-]{2,60}$/;
+// index.json: {"devotionals": [ids], "meta": {id: {title, subtitle, tagline, category, author, days, type}}}.
+// "meta" (kept up to date by Devotional Studio) lets the hub show ~25 cards without loading every devotional.
+let META = {};
 export async function devoList() {
   try {
     const idx = await data.json("devotionals/index.json");
-    const ids = (idx && Array.isArray(idx.devotionals) ? idx.devotionals : []).filter((x) => typeof x === "string" && ID.test(x));
+    const raw = Array.isArray(idx) ? idx : idx && (idx.devotionals || idx.order);
+    const ids = (Array.isArray(raw) ? raw : []).filter((x) => typeof x === "string" && ID.test(x));
+    META = idx && idx.meta && typeof idx.meta === "object" ? idx.meta : {};
     return ids.length ? ids : DEVOS;
   } catch (e) { return DEVOS; }
+}
+// What the hub needs about one devotional: its index summary when there is one, else the file itself.
+async function summary(id) {
+  const m = META[id];
+  if (m && m.title && (m.type === "daily" || m.days)) return { id, ...m };
+  const t = await load(id).catch(() => null);
+  if (!t || !t.title) return null;
+  if (t.type === "daily") return t;
+  return Array.isArray(t.days) && t.days.length ? t : null;
 }
 const PROVERBS = 20;
 let DV = "the-turn", BASE = "/devotionals/the-turn";   // the devotional on screen
@@ -40,14 +55,15 @@ const STEPS = [
 export async function render(view, p, id, alive) {
   const ids = await devoList();
   if (p.page === "hub") {
-    const all = await Promise.all(ids.map((x) => load(x).catch(() => null)));
+    const all = await Promise.all(ids.map(summary));
     if (!alive()) return {};
-    return hub(view, all.filter((t) => t && Array.isArray(t.days) && t.days.length));
+    return hub(view, all.filter(Boolean));
   }
   if (!ids.includes(p.slug)) return missing(view);
   DV = p.slug; BASE = `/devotionals/${DV}`;
   const t = await load(DV);
   if (!alive()) return {};
+  if (t.type === "daily") return p.page === "turn" ? daily(view, t, p.q, alive) : missing(view);
   if (p.page === "turn") return overview(view, t);
   if (p.page === "begin") return t.introduction ? prose(view, t, t.introduction, { href: `${BASE}/day/1`, label: "Begin Day 1 ›" }) : missing(view);
   if (p.page === "end") return t.closing ? prose(view, t, t.closing, { href: BASE, label: `Back to ${t.title}` }) : missing(view);
@@ -62,8 +78,10 @@ function missing(view) {
 function progress(t) {
   const rows = store.devoDays(DV);
   const done = new Set(rows.filter((r) => r.done).map((r) => r.day));
-  const next = t.days.find((d) => !done.has(d.day));
-  return { done, count: done.size, total: t.days.length, next: next ? next.day : null };
+  const total = Array.isArray(t.days) ? t.days.length : +t.days || 0;
+  let next = null;
+  for (let n = 1; n <= total; n++) if (!done.has(n)) { next = n; break; }
+  return { done, count: done.size, total, next };
 }
 function bar(pr, label = true) {
   return el("div.turn-progress",
@@ -81,7 +99,8 @@ function partOf(t, n) {
 const startHref = (t) => t.introduction ? `${BASE}/begin` : `${BASE}/day/1`;
 const finishHref = (t) => t.closing ? `${BASE}/end` : BASE;
 function ref(text) {
-  const r = data.parseReference(text);
+  // "Mark 10:13,16" links to its first verse; the label keeps the whole reference.
+  const r = data.parseReference(String(text).replace(/(\d)\s*,[\d,\s\u2013-]*$/, "$1"));
   return r && r.verse ? refLink(text, r.book, r.chapter, r.verse, r.verseEnd) : text;
 }
 function verseCard(kind, label, v) {
@@ -92,36 +111,158 @@ function verseCard(kind, label, v) {
 }
 
 // ---------------------------------------------------------------- hub
+// Sections: Featured (Nathan's own; The Turn keeps its big card), Topics, Seasons, Bible journeys, Classics.
+// Seasonal journeys also show in a small "In season" strip at the top when their time of year comes round.
+const isDaily = (t) => t.type === "daily";
+function bigCard(t) {
+  DV = t.id; BASE = `/devotionals/${t.id}`;
+  const pr = progress(t), started = pr.count > 0, base = BASE;
+  const go1 = pr.next ? `${base}/day/${pr.next}` : base;
+  return el("article.panel.devos-card.featured",
+    el("p.devo-kicker", t.tagline),
+    el("h2", el("a", { href: base }, t.title)),
+    el("p.devos-sub", t.subtitle),
+    el("p", t.lede),
+    started ? bar(pr) : null,
+    el("p.devos-actions",
+      el("a.btn.primary", { href: started ? go1 : startHref(t) }, !started ? "Begin the journey" : pr.next ? `Continue: Day ${pr.next}` : t.closing ? "Read the closing" : "See all days"),
+      el("a.btn", { href: base }, `All ${pr.total} days`)),
+    shareRow(() => journeyText(t), "Share this devotional"),
+    el("p.hint.devos-by", "By ", t.author));
+}
+function miniCard(t) {
+  DV = t.id; BASE = `/devotionals/${t.id}`;
+  const base = BASE;
+  if (isDaily(t)) {
+    return el("article.panel.devos-mini",
+      el("p.devo-kicker", t.tagline || "Every day"),
+      el("h3", el("a", { href: base }, t.title)),
+      t.subtitle ? el("p.devos-mini-sub", t.subtitle) : null,
+      el("p.devos-mini-foot", el("span.hint", t.author, t.year ? `, ${t.year}` : ""), el("a.btn.small", { href: base }, "Today’s reading")));
+  }
+  const pr = progress(t), started = pr.count > 0;
+  return el("article.panel.devos-mini",
+    el("p.devo-kicker", t.tagline || `${pr.total} days`),
+    el("h3", el("a", { href: base }, t.title)),
+    t.subtitle ? el("p.devos-mini-sub", t.subtitle) : null,
+    started ? el("progress.devos-mini-bar", { max: pr.total, value: pr.count, "aria-label": `${pr.count} of ${pr.total} days complete` }) : null,
+    el("p.devos-mini-foot",
+      el("span.hint", started ? `${pr.count} of ${pr.total} days` : `${pr.total} days`),
+      el("a.btn.small", { href: started && pr.next ? `${base}/day/${pr.next}` : started ? base : startHref(t) }, !started ? "Start" : pr.next ? `Day ${pr.next}` : "Done ✓")));
+}
+function spurgeonCard() {
+  return el("article.panel.devos-mini",
+    el("p.devo-kicker", "Every morning and evening"),
+    el("h3", el("a", { href: "/devotional" }, "Spurgeon’s Morning and Evening")),
+    el("p.devos-mini-sub", "A short reading to begin and end each day."),
+    el("p.devos-mini-foot", el("span.hint", "Charles H. Spurgeon, 1865"), el("a.btn.small", { href: "/devotional" }, "Today’s reading")));
+}
+// Spurgeon's Morning and Evening has its own page; for search it's one more classic.
+const SPURGEON = { id: "spurgeon", category: "Classics", title: "Spurgeon’s Morning and Evening", tagline: "Every morning and evening",
+  author: "Charles H. Spurgeon", tags: ["daily", "classic", "morning and evening", "spurgeon"], lede: "A short reading to begin and end each day." };
 function hub(view, list) {
-  const card = (t, first) => {
-    DV = t.id; BASE = `/devotionals/${t.id}`;
-    const pr = progress(t), started = pr.count > 0, base = BASE, total = t.days.length;
-    const go1 = pr.next ? `${base}/day/${pr.next}` : base;
-    return el(`article.panel.devos-card${first ? ".featured" : ""}`,
-      el("p.devo-kicker", t.tagline),
-      el("h2", el("a", { href: base }, t.title)),
-      el("p.devos-sub", t.subtitle),
-      el("p", t.lede),
-      started ? bar(pr) : null,
-      el("p.devos-actions",
-        el("a.btn.primary", { href: started ? go1 : startHref(t) }, !started ? "Begin the journey" : pr.next ? `Continue: Day ${pr.next}` : t.closing ? "Read the closing" : "See all days"),
-        el("a.btn", { href: base }, `All ${total} days`)),
-      shareRow(() => journeyText(t), "Share this devotional"),
-      el("p.hint.devos-by", "By ", t.author));
-  };
-  const cards = list.map((t, i) => card(t, i === 0));
+  const season = list.filter((t) => inSeason(t));
+  const results = el("div.devos-results", { "aria-live": "polite" });
+  let query = "", section = "All";
+  const chips = el("div.devos-chips", { role: "group", "aria-label": "Show" }, ["All", ...SECTIONS].map((name) =>
+    el("button.devos-chip", { type: "button", "aria-pressed": String(name === "All"), "data-section": name, onclick: () => {
+      section = name;
+      chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.section === name)));
+      paint();
+    } }, name)));
+  const box = el("input.devos-search", { type: "search", placeholder: "Search devotionals: worry, grief, Christmas, Psalms…", "aria-label": "Search devotionals",
+    autocomplete: "off", oninput: () => { query = box.value; paint(); } });
+  const card = (t) => (t.id === "spurgeon" ? spurgeonCard() : miniCard(t));
+  function grouped() {
+    const sections = groupLibrary(list);
+    if (!sections.some((s) => s.name === "Classics")) sections.push({ name: "Classics", items: [] });
+    return sections.map((sec) => {
+      if (sec.name === "Featured") {
+        const [first, ...rest] = sec.items;
+        return el("section.devos-section", { "aria-label": "Featured" },
+          el("div.devos-grid", first ? (first.id === "the-turn" || !rest.length ? bigCard(first) : miniCard(first)) : null,
+            rest.length ? el("div.devos-stack", rest.map(miniCard)) : null));
+      }
+      const items = sec.items.map(miniCard);
+      if (sec.name === "Classics") items.push(spurgeonCard());
+      return el("section.devos-section", el("h2.devos-sechead", sec.name), el("div.devos-minis", items));
+    });
+  }
+  function paint() {
+    if (!query.trim() && section === "All") { clear(results, grouped()); return; }
+    const found = filterLibrary([...list, SPURGEON], query, section);
+    if (!found.length) {
+      clear(results, el("div.panel.devos-none", el("p", "No devotionals match", query.trim() ? ` “${query.trim()}”` : "", "."),
+        el("button", { type: "button", onclick: () => { box.value = ""; query = ""; section = "All";
+          chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.section === "All"))); paint(); box.focus(); } }, "Clear search")));
+      return;
+    }
+    clear(results, el("p.hint.devos-count", `${found.length} devotional${found.length === 1 ? "" : "s"}`), el("div.devos-minis", found.map(card)));
+  }
   clear(view, el("section.devos",
     el("header.devos-head",
       el("h1", "Devotionals"),
       el("p.hint", "Guided journeys and daily readings to keep you in the Word.")),
-    el("div.devos-grid",
-      cards,
-      el("article.panel.devos-card",
-        el("p.devo-kicker", "Every morning and evening"),
-        el("h2", el("a", { href: "/devotional" }, "Spurgeon’s Morning and Evening")),
-        el("p", "Charles Spurgeon’s classic: a short reading to begin and end each day, with the day’s verse."),
-        el("p.devos-actions", el("a.btn.primary", { href: "/devotional" }, "Read today’s"), el("a.btn", { href: "/devotional#evening" }, "Tonight’s reading"))))));
+    el("div.devos-find", box, chips),
+    season.length ? el("div.devos-season", el("span.devo-kicker", "In season"),
+      season.map((t) => el("a.btn", { href: `/devotionals/${t.id}` }, t.title))) : null,
+    results));
+  paint();
   return { title: "Devotionals" };
+}
+
+// ---------------------------------------------------------------- classic daily readings
+// A "daily" devotional: data/devotionals/<id>.json describes it; data/devotionals/<id>/MM.json holds the month,
+// {"DD": entry}. An entry is a part ({title?, verse?{ref,text}, paragraphs?[], passages?[{ref,text}]}) or,
+// with morning and evening readings, {"morning": part, "evening": part}.
+async function daily(view, t, q, alive) {
+  const want = q.get("date"), key = validKey(want) ? want : todayKey();
+  const [mm, dd] = key.split("-");
+  const month = await data.json(`devotionals/${t.id}/${mm}.json`).catch(() => null);
+  if (!alive()) return {};
+  const entry = month && month[dd];
+  const parts = entry ? (entry.morning || entry.evening ? ["morning", "evening"].filter((k) => entry[k]) : [null]) : [];
+  let part = q.get("part");
+  if (!parts.includes(part)) part = defaultPart(parts);
+  const href = (k, pt) => `${BASE}?date=${k}${pt ? `&part=${pt}` : ""}`;
+  const picker = el("form.daily-pick", { onsubmit: (e) => {
+    e.preventDefault();
+    const m = String(+e.target.m.value).padStart(2, "0"), d = String(+e.target.d.value).padStart(2, "0");
+    if (validKey(`${m}-${d}`)) location.assign(href(`${m}-${d}`, part));
+  } },
+    el("label.sr-only", { for: "dm" }, "Month"),
+    el("select", { id: "dm", name: "m" }, Array.from({ length: 12 }, (_, i) => el("option", { value: i + 1, selected: i + 1 === +mm }, monthName(i + 1)))),
+    el("label.sr-only", { for: "dd" }, "Day"),
+    el("select", { id: "dd", name: "d" }, Array.from({ length: 31 }, (_, i) => el("option", { value: i + 1, selected: i + 1 === +dd }, String(i + 1)))),
+    el("button", { type: "submit" }, "Go"));
+  const show = (p) => {
+    const x = p ? entry[p] : entry;
+    if (!x) return el("p", "There’s no reading for this day.");
+    return el("article.panel.daily-entry",
+      x.title ? el("h2", x.title) : null,
+      x.verse ? el("figure.turn-card.key", el("blockquote", el("p", `“${x.verse.text}”`)), el("p.turn-ref", ref(x.verse.ref))) : null,
+      (x.paragraphs || []).map((para) => el("p", para)),
+      x.passages && x.passages.length ? el("div.daily-passages", x.passages.map((v) => el("p", el("span.daily-text", v.text), " ", el("span.daily-ref", ref(v.ref))))) : null);
+  };
+  clear(view, el("section.turn.daily",
+    el("p.turn-crumbs", el("a", { href: "/devotionals" }, "← Devotionals")),
+    el("header.turn-hero",
+      el("p.devo-kicker", t.tagline || "Every day"),
+      el("h1", t.title),
+      t.subtitle ? el("p.turn-sub", t.subtitle) : null,
+      el("p.hint", "By ", t.author, t.year ? `, ${t.year}` : "")),
+    el("nav.daily-nav", { "aria-label": "Choose a day" },
+      el("a.btn", { href: href(stepKey(key, -1), part), rel: "prev" }, "‹ Previous"),
+      el("strong.daily-date", keyLabel(key)),
+      el("a.btn", { href: href(stepKey(key, 1), part), rel: "next" }, "Next ›")),
+    picker,
+    key !== todayKey() ? el("p.daily-today", el("a", { href: href(todayKey()) }, "Back to today")) : null,
+    parts.length > 1 ? el("div.daily-tabs", { role: "tablist" }, parts.map((p) =>
+      el("a.daily-tab", { href: href(key, p), role: "tab", "aria-selected": String(p === part), "aria-current": p === part ? "page" : null },
+        p === "morning" ? "Morning" : "Evening"))) : null,
+    entry ? show(part) : el("p.panel", "This reading couldn’t be loaded. Check your connection and try again."),
+    t.source ? el("p.hint.turn-credit", t.source) : null));
+  return { title: `${t.title}: ${keyLabel(key)}` };
 }
 
 // ---------------------------------------------------------------- The Turn: overview

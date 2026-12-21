@@ -1,1 +1,85 @@
-{"devotionals": ["the-turn", "overcoming-anxiety"]}
+{
+ "devotionals": [
+  "the-turn",
+  "overcoming-anxiety",
+  "daily-light",
+  "faiths-checkbook"
+ ],
+ "meta": {
+  "the-turn": {
+   "title": "The Turn",
+   "subtitle": "From foolishness to wisdom.",
+   "tagline": "A 31-day journey in Proverbs",
+   "lede": "One chapter of Proverbs a day, read beside the words of Jesus. A call for the church, and for each of us, to turn and renew our wisdom.",
+   "author": "Nathan, Friend Family Ministries",
+   "tags": [
+    "proverbs",
+    "wisdom",
+    "social media",
+    "discernment",
+    "repentance",
+    "31 days"
+   ],
+   "days": 31,
+   "terms": "Wisdom’s First Word Two voices call, and Wisdom says “turn” Dig for It Searching for wisdom like buried treasure, not skimming for it Lean Not Trusting God with everything Guard the Well A father’s legacy, two paths, and what we let into our hearts The Cost Nobody Mentions Faithfulness and the price of adultery Go to the Ant Traps of debt, laziness and troublemakers The Bird and the Snare How temptation, on a street or on a screen, leads us one step at a time Wisdom Was There Wisdom at creation, and Christ the wisdom of God Two Tables Wisdom and Folly both send invitations Sure Footing Solomon’s sayings begin The One Who Waters Integrity and generosity Love the Correction Learning to welcome correction Who You Walk With Companions, including the voices we follow online The Scroll or the Word Doom scrolling, misguided wisdom, and the way that seems right (14:12) A Soft Answer Gentle words when people get angry, online and in person He Directs the Steps Our plans and God’s purposes Born for Adversity Peace and true friendship The Strong Tower Words, one-sided stories (18:17), and where to run in the storm The Counsel That Stands Patience and the LORD’s purpose Who Can Say Clean? Honest hearts Better Than Sacrifice Righteousness over ritual A Good Name Reputation and the words of the wise Give Me Thine Heart Riches, wine and honoring parents Seven Times Getting back up, and rescuing others Apples of Gold Timely words and kindness to enemies Wise in His Own Eyes Fools, gossips, hot takes, and the log in my own eye Iron Sharpens Iron Tomorrow, friends and faithful work Confess and Forsake Boldness and confession The Fear of Man Correction, leadership and courage Every Word Pure Agur’s humility, and feeding on God’s word instead of the feed Back to the Beginning The woman of strength, and the book ends where it began"
+  },
+  "overcoming-anxiety": {
+   "title": "Overcoming Anxiety",
+   "subtitle": "Trusting God with your future.",
+   "tagline": "A 7-day journey",
+   "lede": "Seven days for anyone who lives with a quiet sense that something bad is coming, and finds it hard to trust the Lord with the future. Written from Nathan’s own experience, one honest friend to another.",
+   "author": "Nathan, Friend Family Ministries",
+   "tags": [
+    "anxiety",
+    "worry",
+    "fear",
+    "dread",
+    "panic",
+    "stress",
+    "peace",
+    "future",
+    "trust"
+   ],
+   "days": 7,
+   "terms": "The Dread Before Anything Happens Naming the fear honestly, before God Tomorrow Belongs to God Leaving tomorrow’s weight for tomorrow Cast It, Don’t Carry It Handing God what you can’t fix When Your Mind Writes the Worst Ending Taking every thought captive, and thinking on what’s true He Has Already Been to Your Future Remembering who goes before you Peace in the Storm Staying your mind on Him while the wind blows Trusting Him With What You Can’t See Giving God the future you can’t know"
+  },
+  "daily-light": {
+   "title": "Daily Light on the Daily Path",
+   "subtitle": "Scripture alone, morning and evening.",
+   "tagline": "Every morning and evening",
+   "lede": "A beloved classic woven entirely from Scripture: a theme verse for each morning and evening, followed by passages from across the Bible that speak to it.",
+   "category": "Classics",
+   "author": "Samuel Bagster & Sons",
+   "year": 1875,
+   "type": "daily",
+   "tags": [
+    "daily",
+    "classic",
+    "scripture",
+    "morning and evening",
+    "bible verses",
+    "promises",
+    "comfort"
+   ]
+  },
+  "faiths-checkbook": {
+   "title": "Faith’s Checkbook",
+   "subtitle": "A promise of God for every day of the year.",
+   "tagline": "A promise a day",
+   "lede": "Spurgeon likened each promise of God to a check made out to the believer. Each day takes one promise from Scripture and shows how to cash it by faith.",
+   "category": "Classics",
+   "author": "Charles H. Spurgeon",
+   "year": 1888,
+   "type": "daily",
+   "tags": [
+    "daily",
+    "classic",
+    "promises",
+    "faith",
+    "spurgeon",
+    "encouragement",
+    "trust"
+   ]
+  }
+ }
+}
