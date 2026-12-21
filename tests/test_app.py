@@ -1260,7 +1260,8 @@ def test_community_needs_an_account_and_passes_calls_through(data_dir, cloudfake
     cloud._http = fake   # restored by the cloudfake fixture's monkeypatch
     app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "test", "REQUIRE_ACCOUNT": True})
     c = app.test_client()
-    assert 'href="/community"' not in c.get("/read/43/3").get_data(as_text=True)
+    # The Bible | Community switch is always at the top; signed out, Community leads to sign-in.
+    assert 'data-mode="community" href="/community"' in c.get("/read/43/3").get_data(as_text=True)
     r = c.get("/community")
     assert r.status_code == 302 and "/account?mode=up" in r.headers["Location"]
     tok = csrf(c)
@@ -1338,3 +1339,10 @@ def test_offline_refresh_keeps_you_signed_in(client, app, monkeypatch):
         assert cloud.account(uid, con) is not None
         assert not cloud.expired(uid)
         con.close()
+
+
+def test_bible_community_switch_in_header(client):
+    page = client.get("/read/43/3", follow_redirects=True).get_data(as_text=True)
+    assert 'class="modes"' in page and 'data-mode="bible"' in page and 'data-mode="community"' in page
+    assert 'class="goto"' not in page   # the header search box is gone; Search is in the menu
+    assert 'aria-selected="true"' in page.split('data-mode="bible"')[1].split(">")[0] or 'data-on="bible"' in page
