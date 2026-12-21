@@ -1,11 +1,26 @@
 // Static data published with the site (web/public/data), fetched on demand and cached in memory.
+// Devotionals come from the API first, so what's published in Devotional Studio shows up straight
+// away; if the API can't be reached (or errors) they come from the site's own copy.
+export const DEVOTIONALS_API = "https://nas-bible-api.channel-manager.workers.dev/v1/";
 const cache = new Map();
+async function get(url, opts) {
+  const r = await fetch(url, { headers: { Accept: "application/json" }, ...opts });
+  if (!r.ok) throw Object.assign(new Error(r.status + " " + url), { status: r.status });
+  return r.json();
+}
+export async function devotionalFile(path, fetchJson = get) {
+  try {
+    const ctl = typeof AbortController === "function" ? new AbortController() : null;
+    const t = ctl && setTimeout(() => ctl.abort(), 5000);
+    try { return await fetchJson(DEVOTIONALS_API + path, { cache: "no-cache", signal: ctl && ctl.signal }); } finally { if (t) clearTimeout(t); }
+  } catch (e) {
+    if (e && e.status === 404) throw e;   // the API is up and it isn't published (taken down in the Studio)
+    return fetchJson("/data/" + path, { cache: "no-cache" });
+  }
+}
 export function json(path) {
   if (!cache.has(path)) {
-    const p = fetch("/data/" + path, { headers: { Accept: "application/json" }, cache: path.startsWith("devotionals/") ? "no-cache" : "default" }).then((r) => {
-      if (!r.ok) throw new Error(r.status + " " + path);
-      return r.json();
-    });
+    const p = path.startsWith("devotionals/") ? devotionalFile(path) : get("/data/" + path, { cache: "default" });
     p.catch(() => cache.delete(path));
     cache.set(path, p);
   }

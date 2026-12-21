@@ -36,6 +36,9 @@ const ROUTES = [
   [/^\/help\/?$/, () => import("./views/help.js"), () => ({})],
   [/^\/terms\/?$/, () => import("./views/terms.js"), () => ({})],
   [/^\/community\/?$/, () => import("./views/community.js"), (m, q) => ({ q })],
+  [/^\/studio\/?$/, () => import("./views/studio.js"), (m, q) => ({ page: "home", q })],
+  [/^\/studio\/devotionals\/([a-z0-9-]+)\/?$/, () => import("./views/studio.js"), (m, q) => ({ page: "devotional", id: m[1], q })],
+  [/^\/studio\/users\/([^/]+)\/?$/, () => import("./views/studio.js"), (m, q) => ({ page: "user", id: m[1], q })],
   [/^\/signin\/?$/, () => import("./views/signin.js"), (m, q) => ({ mode: "in", q })],
   [/^\/signup\/?$/, () => import("./views/signin.js"), (m, q) => ({ mode: "up", q })],
   [/^\/forgot\/?$/, () => import("./views/signin.js"), (m, q) => ({ mode: "forgot", q })],
@@ -99,7 +102,7 @@ function markModes(path) {
   if (!MODE_SKIP.test(path)) try { localStorage.setItem("nbr.lastBible", path + location.search); } catch (e) { /* storage off */ }
 }
 
-const NEEDS_ACCOUNT = /^\/(study|prayer|plans|community|devotionals?)(\/|$)/;
+const NEEDS_ACCOUNT = /^\/(study|prayer|plans|community|devotionals?|studio)(\/|$)/;
 
 async function render() {
   const id = ++renderId;

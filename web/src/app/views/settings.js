@@ -1,5 +1,5 @@
 // Settings: display, backup (export and import, including the desktop app's backup), credits.
-import { signedIn } from "../account.js";
+import { signedIn, api } from "../account.js";
 import { el, clear, toast, prefs, todayISO } from "../util.js";
 import * as data from "../data.js";
 import * as store from "../store.js";
@@ -93,5 +93,15 @@ export async function render(view) {
         el("p", meta.credits.xrefs),
         el("p", "History notes compiled for this app, with sources listed on each note. A study aid, not an authority.")))));
   syncDisplay();
+  if (signedIn()) studioLink(view);
   return { title: "Settings" };
+}
+
+// Devotional Studio isn't in the menu; administrators get a link here.
+async function studioLink(view) {
+  try {
+    const me = await api("/v1/admin/me");
+    const row = view.querySelector(".help-link");
+    if (me.admin && row && !row.querySelector("[data-studio]")) row.append(" · ", el("a", { href: "/studio", "data-studio": "" }, "Devotional Studio"));
+  } catch (e) { /* offline or signed out: no link */ }
 }
