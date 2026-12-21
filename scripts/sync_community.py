@@ -25,6 +25,7 @@ FILES = {
     "welcome.js": "app/welcome.js",
     "everyday.js": "app/everyday.js",
     "notify.js": "app/notify.js",
+    "mentions.js": "app/mentions.js",
     "community.css": "community.css",
 }
 

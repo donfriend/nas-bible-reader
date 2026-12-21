@@ -4,6 +4,7 @@ import { tidy, splitLinks, linkCard, REACTIONS, reactionState } from "../postlin
 import { $$, el, clear, toast, prefs } from "../util.js";
 import { api, state } from "../account.js";
 import { markMember } from "../welcome.js";
+import { mentionField } from "../mentions.js";
 import { draw } from "../everyday.js";
 import { go } from "../main.js";
 
@@ -100,7 +101,7 @@ export function composer(done, preset = {}) {
       prefs.set("postVis", vis.value); body.value = ""; toast(vis.value === "public" ? "Posted for everyone" : "Posted for your friends"); done && done();
     } catch (err) { msg.className = "auth-msg error"; msg.textContent = err.code === "profile_required" ? "Open Community to choose your name first." : err.message; }
     submit.disabled = false;
-  } }, preview, body, cards, el("div.cm-compose-row", preset.data ? null : type, el("label.cm-vis", "Who sees it ", vis), cancel, submit), msg);
+  } }, preview, mentionField(body), cards, el("div.cm-compose-row", preset.data ? null : type, el("label.cm-vis", "Who sees it ", vis), cancel, submit), msg);
   if (!preset.collapsed) return form;
   form.id = "cm-compose"; form.hidden = true;
   const pill = el("button.cm-pill", { type: "button", "aria-expanded": "false", "aria-controls": "cm-compose", onclick: () => open() },
@@ -163,10 +164,10 @@ function commentsBlock(p) {
   const toggle = el("button.cm-react.cm-comment-btn", { type: "button", "aria-expanded": "false", onclick: () => (open ? hide() : show()) }, "💬 ", el("span", commentLabel(total)));
   const list = el("ol.cm-comments");
   const allBtn = el("button.linkbtn", { type: "button", hidden: true, onclick: () => load(true) }, "View all comments");
-  const input = el("input.cm-reply", { type: "text", maxlength: 1000, placeholder: "Write a comment…", "aria-label": "Write a comment",
+  const input = el("input.cm-reply", { type: "text", maxlength: 1000, placeholder: "Write a comment… (@ to tag a friend)", "aria-label": "Write a comment",
     onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendIt(); } } });
   const send = el("button.primary.small", { type: "button", onclick: () => sendIt() }, "Send");
-  const panel = el("div.cm-thread", { hidden: true }, allBtn, list, el("div.cm-reply-row", input, send));
+  const panel = el("div.cm-thread", { hidden: true }, allBtn, list, el("div.cm-reply-row", mentionField(input), send));
   const label = () => { toggle.lastChild.textContent = commentLabel(total); };
   function show() { open = true; panel.hidden = false; toggle.setAttribute("aria-expanded", "true"); if (!loaded) load(false); input.focus(); }
   function hide() { open = false; panel.hidden = true; toggle.setAttribute("aria-expanded", "false"); }

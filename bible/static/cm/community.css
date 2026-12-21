@@ -109,3 +109,14 @@
 .cm-more-menu .linkbtn { text-align: left; padding: 8px 10px; white-space: nowrap; }
 .cm-more-menu .cm-mod { color: #c0392b; }
 .cm-comment-head .cm-more-menu { bottom: auto; top: calc(100% + 4px); }
+
+/* @mentions: tags in posts and comments, and the friend picker while typing "@". */
+.cm-mention { color: var(--gold-ink); font-weight: 600; }
+.mention-wrap { position: relative; min-width: 0; }
+.cm-reply-row .mention-wrap { flex: 1; display: flex; }
+.mention-wrap > textarea, .mention-wrap > input { width: 100%; }
+.mention-list { position: absolute; left: 0; top: calc(100% + 4px); z-index: 30; list-style: none; margin: 0; padding: 6px; min-width: 220px; max-width: 100%;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-1); display: grid; gap: 2px; }
+.mention-list[hidden] { display: none; }
+.mention-item { padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 15px; }
+.mention-item[aria-selected="true"], .mention-item:hover { background: var(--brand-soft); }
