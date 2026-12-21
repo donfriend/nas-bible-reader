@@ -173,6 +173,9 @@ document.addEventListener("click", (e) => {
   syncDisplay();
 });
 document.addEventListener("click", (e) => {
+  // Choosing something in the More menu closes it.
+  const item = e.target.closest && e.target.closest(".more-item");
+  if (item) { const m = item.closest(".aa-menu"); if (m) { m.hidden = true; const t = $(`[aria-controls="${m.id}"]`); if (t) t.setAttribute("aria-expanded", "false"); } return; }
   $$(".aa-menu").forEach((m) => {
     // The toggle's own click opened it a moment ago (both listeners are on document): leave it open.
     if (!m.hidden && !m.contains(e.target) && !(e.target.closest && e.target.closest("[data-aa-toggle]"))) { m.hidden = true; const t = $(`[aria-controls="${m.id}"]`); if (t) t.setAttribute("aria-expanded", "false"); }
