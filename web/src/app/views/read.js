@@ -125,13 +125,16 @@ export async function render(view, p, id, alive) {
       el("p", el("button", { type: "button", onclick: () => { s.close(); sheets.historyOpen(book, chapter, btn); } }, `History of ${title}`), " ",
         el("a.btn", { href: "/finds" }, "All archaeology")));
   }
-  const extras = el("div.ch-extras",
+  // Overview video and archaeology/History: chips under the title on phones and narrower
+  // screens; on wide screens they sit at the top of the Study column instead (CSS decides).
+  const chips = () => [
     videos ? el("button.ch-chip.ch-video", { type: "button", onclick: () => overviewSheet(name, videos) },
       el("span.ch-chip-icon", "▶"), el("span", el("strong", `Watch: ${name} overview`), el("small", "Animated video · BibleProject"))) : null,
     finds ? el("button.ch-chip.ch-dig", { type: "button", "data-history-open": true },
       el("span.ch-chip-icon", "🏛"), el("span", el("strong", `${finds} archaeological find${finds === 1 ? "" : "s"}`), el("small", chNote.title || "From this chapter's world")))
       : chNote ? el("button.ch-chip.ch-dig", { type: "button", "data-history-open": true },
-        el("span.ch-chip-icon", "📜"), el("span", el("strong", "History"), el("small", chNote.title || "Background to this chapter"))) : null);
+        el("span.ch-chip-icon", "📜"), el("span", el("strong", "History"), el("small", chNote.title || "Background to this chapter"))) : null];
+  const extras = el("div.ch-extras", chips());
   const article = el("article.scripture", { dataset: { book: String(book), chapter: String(chapter), code } },
     el("h1", title),
     el("p.trans-label", meta.translations[code][0] + (par ? " · compared with " + meta.translations[par][0] : "")),
@@ -147,7 +150,7 @@ export async function render(view, p, id, alive) {
 
   // ---------- study panel, verse tools and sheets ----------
   const panel = el("aside.studypanel#studypanel", { "aria-label": "Study panel" },
-    el("div.sp-empty", el("h2", "Study"),
+    el("div.sp-empty", extras.children.length ? el("div.sp-extras", chips()) : null, el("h2", "Study"),
       el("p", signedIn() ? "Tap a verse to bookmark it, highlight it, write a note or see related verses. Cross-references and History open here, beside the text."
         : "Tap a verse to see related verses, original words and topics, or to copy and share it. Cross-references and History open here, beside the text."),
       signedIn() ? null : el("p.hint", el("a", { href: "/signup" }, "Create a free account"), " to bookmark, highlight, take notes and follow reading plans on all your devices."),
