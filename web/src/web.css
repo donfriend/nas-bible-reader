@@ -54,7 +54,7 @@ button[disabled][aria-disabled="true"] { cursor: not-allowed; }
 .cm-compose[hidden], .cm-start[hidden] { display: none; }
 .cm-start { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
 .cm-start .acct-badge { flex: none; }
-.cm-pill { flex: 1; min-width: 0; min-height: 44px; padding: 0 16px; border-radius: 999px; text-align: left;
+.cm-pill { flex: 1; min-width: 0; min-height: 44px; padding: 0 16px; border-radius: 999px; text-align: left; justify-content: flex-start;
   border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); font: inherit;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .cm-pill:hover { background: var(--panel); color: var(--ink); }
