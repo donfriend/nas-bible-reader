@@ -1,11 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Community{% endblock %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='community.css', v=version) }}">
 {% if acct %}
-<div id="community" data-website="https://nas-bible-reader.pages.dev"><p class="hint">Loading…</p></div>
-<script src="{{ url_for('static', filename='postlinks.js', v=version) }}" defer></script>
-<script src="{{ url_for('static', filename='community.js', v=version) }}" defer></script>
+{# The website's own Community code (bible/static/cm, kept byte-identical by scripts/sync_community.py) draws here. #}
+<div id="view" data-community><p class="hint">Loading…</p></div>
 {% else %}
 <div class="auth-wrap"><section class="panel auth-card">
   <h1>Community</h1>

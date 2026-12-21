@@ -17,8 +17,8 @@
 <script src="{{ url_for('static', filename='backgrounds.js', v=version) }}" defer></script>
 <script src="{{ url_for('static', filename='everyday.js', v=version) }}" defer></script>
 <script src="{{ url_for('static', filename='tour.js', v=version) }}" defer></script>
-<link rel="stylesheet" href="{{ url_for('static', filename='notifications.css', v=version) }}">
-<script src="{{ url_for('static', filename='notifications.js', v=version) }}" defer></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='cm/community.css', v=version) }}">
+<script type="module" src="{{ url_for('static', filename='cm/boot.js', v=version) }}"></script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
 <a class="skip" href="#main">Skip to content</a>
@@ -43,8 +43,7 @@
     <a href="{{ url_for('main.settings') }}" {% if request.endpoint == 'main.settings' %}aria-current="page"{% endif %} title="Settings{% if user and signed_in %} · {{ user.name }}{% endif %}">{% if user and signed_in %}{{ icon(ICONS.me) }}<span>{{ user.name }}</span>{% else %}{{ icon(ICONS.gear) }}<span>Settings</span>{% endif %}</a>
   </nav>
   {% if user %}{% set acct = cloud_account() %}
-  {% if acct %}<button type="button" class="notif-bell" data-notif-bell hidden aria-label="Notifications" title="Notifications"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="notif-badge" hidden></span></button>{% endif %}
-  <a class="acct" href="{{ url_for('cloud.page') }}" {% if request.endpoint == 'cloud.page' %}aria-current="page"{% endif %}
+  <a class="acct" href="{{ url_for('cloud.page') }}" data-acct{% if acct %} data-cloud="{{ acct.email }}"{% endif %} {% if request.endpoint == 'cloud.page' %}aria-current="page"{% endif %}
      title="{% if acct %}Signed in as {{ acct.email }}{% else %}Sign in to sync your notes{% endif %}">
     {% if acct %}<span class="acct-badge" aria-hidden="true">{{ acct.email[:1]|upper }}</span><span class="acct-text">{{ acct.email }}</span>
     {% else %}{{ icon(ICONS.me) }}<span class="acct-text">Sign in</span>{% endif %}</a>

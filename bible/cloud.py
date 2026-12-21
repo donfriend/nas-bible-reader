@@ -1096,6 +1096,29 @@ def link_info_api():
     return link_info(request.args.get("path", "/")[:300])
 
 
+# For the shared Community code (bible/static/cm/data.js): a devotional's titles for link cards, and the
+# book names, from this app's own copies so the cards work offline.
+@bp.route("/api/devotional-info/<dv>")
+def devotional_info(dv):
+    from . import devotionals
+    if not re.fullmatch(r"[a-z0-9-]{2,60}", dv):
+        return {"ok": False, "error": "Not found."}, 404
+    try:
+        t = devotionals.load(dv)
+    except Exception:
+        t = None
+    if not t:
+        return {"ok": False, "error": "Not found."}, 404
+    return {"title": t.get("title", "Devotional"), "tagline": t.get("tagline") or "", "subtitle": t.get("subtitle") or "",
+            "days": [{"day": d.get("day"), "title": d.get("title", "")} for d in t.get("days") or []]}
+
+
+@bp.route("/api/books")
+def books_api():
+    from .refs import BOOKS
+    return {"books": list(BOOKS)}
+
+
 @bp.route("/api/community/<path:path>", methods=["GET", "POST", "DELETE"])
 def community_api(path):
     if not COMMUNITY_PATHS.match(path):

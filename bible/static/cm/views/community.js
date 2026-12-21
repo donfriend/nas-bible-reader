@@ -1,0 +1,338 @@
+// Community: a feed of posts from friends (and, if you like, everyone), your friends list and
+// finding people. Posts can be plain text, a verse with a note, a verse image or a prayer request.
+import { tidy, splitLinks, linkCard, REACTIONS, reactionState } from "../postlinks.js";
+import { $$, el, clear, toast, prefs } from "../util.js";
+import { api, state } from "../account.js";
+import { markMember } from "../welcome.js";
+import { draw } from "../everyday.js";
+import { go } from "../main.js";
+
+const BG = window.NBRBackgrounds;
+const TABS = [["friends", "Friends"], ["public", "Everyone"], ["mine", "My posts"], ["people", "People"]];
+
+function ago(iso) {
+  const s = (Date.now() - Date.parse(iso)) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)}m`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h`;
+  if (s < 7 * 86400) return `${Math.floor(s / 86400)}d`;
+  return new Date(iso).toLocaleDateString();
+}
+const initial = (n) => (n || "?").trim()[0].toUpperCase();
+
+export async function render(view, { q }) {
+  const tab = TABS.some(([k]) => k === q.get("tab")) ? q.get("tab") : "friends";
+  clear(view, el("p.hint", "Loading…"));
+  let me;
+  try { me = await api("/v1/profile"); }
+  catch (e) { clear(view, el("section.panel", el("h1", "Community"), el("p", e.message))); return { title: "Community" }; }
+  if (!me.profile) return setup(view, q);
+  markMember(state().uid);
+  if (q.get("edit")) return setup(view, q, me.profile);
+
+  const tabs = el("nav.cm-tabs", { "aria-label": "Community" },
+    TABS.map(([k, label]) => el("a", { href: `/community?tab=${k}`, "aria-current": k === tab ? "page" : null }, label)));
+  const main = el("div.cm-main");
+  clear(view, el("div.cm",
+    el("header.cm-head", el("h1.page-title", "Community"),
+      el("p.cm-me", el("span.acct-badge", initial(me.profile.name)), ` ${me.profile.name} `, el("span.cm-handle", "@" + me.profile.handle),
+        " ", el("button.linkbtn", { type: "button", onclick: () => setup(view, q, me.profile) }, "Edit"))),
+    tabs, main));
+  if (tab === "people") await people(main, me.profile);
+  else {
+    if (tab !== "mine") main.appendChild(composer(() => go(`/community?tab=${tab}`, { replace: true }), { collapsed: true, name: me.profile.name }));
+    await feed(main, tab);
+    // From a notification: bring that post into view (and open its comments).
+    const pid = q.get("post"), card = pid && document.getElementById(`post-${pid}`);
+    if (card) {
+      card.classList.add("cm-flash"); card.scrollIntoView({ block: "center" });
+      if (q.get("open") === "comments") { const b = card.querySelector(".cm-comment-btn"); if (b) b.click(); }
+    }
+    import("../notify.js").then((n) => n.refresh()).catch(() => {});
+  }
+  return { title: "Community" };
+}
+
+// ---------- first visit: choose a name and @handle ----------
+function setup(view, q, current) {
+  const name = el("input", { type: "text", maxlength: 40, required: true, autocomplete: "name", value: current ? current.name : "" });
+  const handle = el("input", { type: "text", maxlength: 20, required: true, pattern: "[a-z0-9_]{3,20}", autocapitalize: "none", spellcheck: "false",
+    value: current ? current.handle : "", oninput: () => { handle.value = handle.value.toLowerCase().replace(/[^a-z0-9_]/g, ""); } });
+  const msg = el("p.auth-msg", { role: "status" });
+  clear(view, el("div.auth-wrap", el("section.panel.auth-card",
+    el("h1", current ? "Edit your profile" : "Join the community"),
+    el("p.auth-intro", "Choose the name your friends will see and a @handle they can find you by."),
+    el("form.auth-form", { onsubmit: async (e) => {
+      e.preventDefault(); msg.className = "auth-msg"; msg.textContent = "Saving…";
+      try { await api("/v1/profile", { method: "POST", body: { name: name.value, handle: handle.value } }); go("/community", { replace: true }); }
+      catch (err) { msg.className = "auth-msg error"; msg.textContent = err.message; }
+    } },
+      el("label.auth-field", el("span", "Your name"), name),
+      el("label.auth-field", el("span", "@handle"), handle, el("span.hint", "3 to 20 lowercase letters, numbers or _")),
+      el("button.primary.auth-submit", { type: "submit" }, current ? "Save" : "Continue"), msg))));
+  name.focus();
+  return { title: "Community" };
+}
+
+// ---------- writing a post ----------
+export function composer(done, preset = {}) {
+  const kind = preset.kind || "text";
+  // A link to this site (from Share) shows as a card, not raw text; it's added back when posting.
+  const pre = splitLinks(preset.body || "");
+  let urls = pre.urls;
+  const body = el("textarea.cm-text", { rows: 3, maxlength: 2000, placeholder: kind === "prayer" ? "What can your friends pray about?" : preset.data || urls.length ? "Add a thought (optional)" : "Share something encouraging…" });
+  if (pre.text) body.value = pre.text;
+  const cards = urls.length ? el("div.cm-links", pre.links.map((path, i) => linkCard(path, () => { urls = urls.filter((u) => u !== pre.urls[i]); cards.children[i].hidden = true; }))) : null;
+  const type = el("select", { "aria-label": "Kind of post" },
+    el("option", { value: "text", selected: kind === "text" }, "Post"), el("option", { value: "prayer", selected: kind === "prayer" }, "Prayer request"));
+  const vis = el("select", { "aria-label": "Who can see it" },
+    el("option", { value: "friends" }, "Friends"), el("option", { value: "public", selected: prefs.get("postVis", "friends") === "public" }, "Everyone"));
+  const msg = el("p.auth-msg", { role: "status" });
+  const submit = el("button.primary", { type: "submit" }, "Post");
+  const preview = preset.data ? postAttachment({ kind: preset.kind, data: preset.data }) : null;
+  // On the Community page the composer starts as one slim row, so the feed comes first.
+  const cancel = preset.collapsed ? el("button", { type: "button", onclick: () => close() }, "Cancel") : null;
+  const form = el("form.panel.cm-compose", { onsubmit: async (e) => {
+    e.preventDefault(); submit.disabled = true; msg.textContent = "";
+    const k = preset.data ? preset.kind : type.value;
+    try {
+      const text = [body.value.trim(), ...urls].filter(Boolean).join("\n");
+      if (!text && !preset.data) { msg.className = "auth-msg error"; msg.textContent = "Write something first."; submit.disabled = false; return; }
+      await api("/v1/posts", { method: "POST", body: { kind: k, body: text, visibility: vis.value, data: preset.data } });
+      prefs.set("postVis", vis.value); body.value = ""; toast(vis.value === "public" ? "Posted for everyone" : "Posted for your friends"); done && done();
+    } catch (err) { msg.className = "auth-msg error"; msg.textContent = err.code === "profile_required" ? "Open Community to choose your name first." : err.message; }
+    submit.disabled = false;
+  } }, preview, body, cards, el("div.cm-compose-row", preset.data ? null : type, el("label.cm-vis", "Who sees it ", vis), cancel, submit), msg);
+  if (!preset.collapsed) return form;
+  form.id = "cm-compose"; form.hidden = true;
+  const pill = el("button.cm-pill", { type: "button", "aria-expanded": "false", "aria-controls": "cm-compose", onclick: () => open() },
+    "Share something encouraging…");
+  const bar = el("div.panel.cm-start", el("span.acct-badge", { "aria-hidden": "true" }, initial(preset.name || "")), pill);
+  function open() { bar.hidden = true; form.hidden = false; pill.setAttribute("aria-expanded", "true"); body.focus(); }
+  function close() { form.hidden = true; bar.hidden = false; body.value = ""; msg.textContent = ""; pill.setAttribute("aria-expanded", "false"); pill.focus(); }
+  return el("div.cm-composer", bar, form);
+}
+
+// ---------- the feed ----------
+const TRANSLATION_NAMES = { kjv: "King James Version", web: "World English Bible", asv: "American Standard Version" };
+export function translationName(d) {
+  return d.translation_name || TRANSLATION_NAMES[String(d.translation || "kjv").toLowerCase()] || String(d.translation || "KJV").toUpperCase();
+}
+function postAttachment(p) {
+  const d = p.data || {};
+  if (p.kind === "verse") {
+    return el("blockquote.cm-verse", el("p", `“${d.text}”`), el("cite", el("a", { href: `/read/${d.book}/${d.chapter}#v${d.verse}` }, d.ref || `${d.book}:${d.chapter}:${d.verse}`)));
+  }
+  if (p.kind === "image" && BG) {
+    const c = el("canvas.cm-image", { "aria-label": `Verse image: ${d.ref}` });
+    // Same settings and the same translation line as the poster's preview, so it's the same picture.
+    try { draw(c, d.text, d.ref, BG.list[d.style] || BG.list[0], d.square !== false, translationName(d)); } catch (e) { /* drawn on next view */ }
+    return el("a.cm-image-link", { href: `/read/${d.book}/${d.chapter}#v${d.verse}` }, c);
+  }
+  return null;
+}
+
+function reactionsRow(p) {
+  const st = reactionState(p);
+  const row = el("div.cm-reacts", { role: "group", "aria-label": "Reactions" });
+  const paint = () => {
+    clear(row, REACTIONS.map(([k, emoji, label]) => {
+      const on = st.reaction === k, n = st.counts[k];
+      return el("button.cm-react", { type: "button", "aria-pressed": String(on), "aria-label": `${label}${n ? `, ${n}` : ""}`, title: label,
+        onclick: () => send(k, !on) }, el("span.cm-emoji", { "aria-hidden": "true" }, emoji), n ? el("span.cm-count", String(n)) : null);
+    }), p.kind === "prayer" ? el("button.cm-react.cm-prayed", { type: "button", "aria-pressed": String(st.prayed), onclick: () => send("prayed", !st.prayed) },
+      "I prayed", st.counts.prayed ? el("span.cm-count", String(st.counts.prayed)) : null) : null);
+  };
+  async function send(kind, on) {
+    row.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+    try {
+      const r = await api(`/v1/posts/${p.id}/react`, { method: "POST", body: { kind, on } });
+      if (r.counts) { Object.assign(st.counts, r.counts); st.reaction = r.reaction; }
+      else { st.counts[kind] = r.count; if (kind !== "prayed") st.reaction = r.on ? kind : null; }
+      if (kind === "prayed") st.prayed = r.on;
+    } catch (err) { toast(err.message); }
+    paint();
+  }
+  paint();
+  return row;
+}
+
+// ---------- comments ----------
+const commentLabel = (n) => (n ? `${n} comment${n === 1 ? "" : "s"}` : "Comment");
+
+function commentsBlock(p) {
+  let total = p.comments || 0, open = false, loaded = false;
+  const toggle = el("button.cm-react.cm-comment-btn", { type: "button", "aria-expanded": "false", onclick: () => (open ? hide() : show()) }, "💬 ", el("span", commentLabel(total)));
+  const list = el("ol.cm-comments");
+  const allBtn = el("button.linkbtn", { type: "button", hidden: true, onclick: () => load(true) }, "View all comments");
+  const input = el("input.cm-reply", { type: "text", maxlength: 1000, placeholder: "Write a comment…", "aria-label": "Write a comment",
+    onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendIt(); } } });
+  const send = el("button.primary.small", { type: "button", onclick: () => sendIt() }, "Send");
+  const panel = el("div.cm-thread", { hidden: true }, allBtn, list, el("div.cm-reply-row", input, send));
+  const label = () => { toggle.lastChild.textContent = commentLabel(total); };
+  function show() { open = true; panel.hidden = false; toggle.setAttribute("aria-expanded", "true"); if (!loaded) load(false); input.focus(); }
+  function hide() { open = false; panel.hidden = true; toggle.setAttribute("aria-expanded", "false"); }
+  async function load(all) {
+    try {
+      const d = await api(`/v1/posts/${p.id}/comments${all ? "" : "?last=3"}`);
+      loaded = true; total = d.total; label();
+      clear(list, d.comments.map(row));
+      allBtn.hidden = all || d.total <= d.comments.length;
+      allBtn.textContent = `View all ${d.total} comments`;
+    } catch (err) { clear(list, el("li.auth-msg.error", err.message)); }
+  }
+  async function sendIt() {
+    const text = input.value.trim();
+    if (!text) return;
+    send.disabled = true; input.disabled = true;
+    try {
+      const r = await api(`/v1/posts/${p.id}/comments`, { method: "POST", body: { body: text } });
+      list.appendChild(row(r.comment)); input.value = ""; total += 1; label();
+    } catch (err) { toast(err.message); }
+    send.disabled = false; input.disabled = false; input.focus();
+  }
+  function row(c) {
+    const drop = () => { li.remove(); total = Math.max(0, total - 1); label(); };
+    let del = null;
+    if (c.mine && c.can_delete) del = el("button.linkbtn.cm-comment-del", { type: "button", "aria-label": "Delete comment", onclick: async () => {
+      if (!window.confirm("Delete this comment?")) return;
+      try { await api(`/v1/comments/${c.id}`, { method: "DELETE" }); drop(); } catch (err) { toast(err.message); }
+    } }, "Delete");
+    else if (c.can_moderate) {
+      // Someone else's comment: removing it lives behind ⋯, never as a plain Delete.
+      const asMod = !p.mine, what = asMod ? "Remove comment (moderator)" : "Remove comment";
+      del = moreMenu([el("button.linkbtn", { type: "button", onclick: async () => {
+        if (!window.confirm(`Remove ${c.author.name}'s comment? This removes someone else's comment${asMod ? " as a moderator" : " from your post"}.`)) return;
+        try { await api(`/v1/comments/${c.id}`, { method: "DELETE" }); drop(); toast("Comment removed"); } catch (err) { toast(err.message); }
+      } }, what)], "More for this comment");
+    }
+    const li = el("li.cm-comment", el("span.acct-badge.small", { "aria-hidden": "true" }, initial(c.author.name)),
+      el("div.cm-comment-main",
+        el("div.cm-comment-head", el("strong", c.author.name), " ", el("span.cm-handle", "@" + c.author.handle), " ", el("span.cm-meta", ago(c.created_at)), del),
+        tidy(c.body, "p.cm-comment-body")));
+    return li;
+  }
+  return { toggle, panel };
+}
+
+// A small "⋯" button that opens a list of less-common actions.
+function moreMenu(items, label) {
+  const list = el("div.cm-more-menu", { role: "menu", hidden: true }, items);
+  const btn = el("button.linkbtn.cm-more-btn", { type: "button", "aria-label": label, "aria-haspopup": "menu", "aria-expanded": "false", onclick: (e) => {
+    e.stopPropagation(); const open = list.hidden; list.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+    if (open) setTimeout(() => document.addEventListener("click", () => { list.hidden = true; btn.setAttribute("aria-expanded", "false"); }, { once: true }));
+  } }, "⋯");
+  return el("span.cm-more-wrap", btn, list);
+}
+
+function postCard(p, refresh) {
+  const menu = [];
+  // Delete is only ever shown on your own post.
+  if (p.mine && p.can_delete) menu.push(el("button.linkbtn", { type: "button", onclick: async () => {
+    if (!window.confirm("Delete this post?")) return;
+    try { await api(`/v1/posts/${p.id}`, { method: "DELETE" }); toast("Post deleted"); refresh(); } catch (err) { toast(err.message); }
+  } }, "Delete"));
+  if (!p.mine) {
+    const extra = [el("button.linkbtn", { type: "button", onclick: async () => {
+      if (!window.confirm("Report this post for review? Posts reported by several people are hidden.")) return;
+      try { await api(`/v1/posts/${p.id}/report`, { method: "POST", body: { reason: "" } }); toast("Thanks. The post was reported."); } catch (err) { toast(err.message); }
+    } }, "Report")];
+    if (p.can_moderate) extra.push(el("button.linkbtn.cm-mod", { type: "button", onclick: async () => {
+      if (!window.confirm(`Remove ${p.author.name}'s post? This removes someone else's post, as a moderator, for everyone. It can't be undone.`)) return;
+      try { await api(`/v1/posts/${p.id}`, { method: "DELETE" }); toast("Post removed"); refresh(); } catch (err) { toast(err.message); }
+    } }, "Remove post (moderator)"));
+    menu.push(moreMenu(extra, "More for this post"));
+  }
+  const comments = commentsBlock(p);
+  return el("article.panel.cm-post", { id: `post-${p.id}` },
+    el("header.cm-post-head", el("span.acct-badge", initial(p.author.name)),
+      el("div", el("strong", p.author.name), " ", el("span.cm-handle", "@" + p.author.handle),
+        el("div.cm-meta", ago(p.created_at), " · ", p.visibility === "public" ? "Everyone" : "Friends", p.kind === "prayer" ? " · Prayer request" : ""))),
+    p.body ? tidy(p.body) : null,
+    postAttachment(p),
+    el("footer.cm-actions", reactionsRow(p), comments.toggle, el("span.cm-spacer"), menu),
+    comments.panel);
+}
+
+async function feed(main, scope) {
+  const list = el("div.cm-feed"); main.appendChild(list);
+  const more = el("button", { type: "button", hidden: true }, "Show older posts");
+  main.appendChild(el("p.cm-more", more));
+  let before = "";
+  const refresh = () => { clear(list); before = ""; load(); };
+  async function load() {
+    more.disabled = true;
+    try {
+      const d = await api(`/v1/feed?scope=${scope}${before ? "&before=" + before : ""}`);
+      if (!d.posts.length && !before) list.appendChild(el("section.panel.cm-empty",
+        el("p", scope === "friends" ? "Nothing here yet. Add some friends from People, or write the first post." : scope === "mine" ? "You haven't posted yet." : "No public posts yet.")));
+      d.posts.forEach((p) => list.appendChild(postCard(p, refresh)));
+      before = d.next || ""; more.hidden = !d.next;
+    } catch (err) { list.appendChild(el("p.auth-msg.error", err.message)); }
+    more.disabled = false;
+  }
+  more.addEventListener("click", load);
+  await load();
+}
+
+// ---------- people: friends, requests, search ----------
+async function people(main, me) {
+  const box = el("div.cm-people"); main.appendChild(box);
+  const results = el("div.cm-results");
+  const search = el("input", { type: "search", placeholder: "Find people by name or @handle", "aria-label": "Find people", autocapitalize: "none" });
+  let t = null;
+  search.addEventListener("input", () => {
+    clearTimeout(t);
+    t = setTimeout(async () => {
+      const q = search.value.trim();
+      if (q.length < 2) { clear(results); return; }
+      try {
+        const d = await api(`/v1/users?q=${encodeURIComponent(q)}`);
+        clear(results, d.users.length ? d.users.map((u) => personRow(u, [["Add friend", "primary", async () => {
+          const r = await api("/v1/friends/request", { method: "POST", body: { handle: u.handle } });
+          toast(r.status === "friends" ? `You and ${u.name} are now friends` : `Friend request sent to ${u.name}`); draw2();
+        }]])) : el("p.hint", "Nobody found."));
+      } catch (err) { clear(results, el("p.auth-msg.error", err.message)); }
+    }, 250);
+  });
+  const lists = el("div");
+  const invite = `${location.origin}/community?tab=people&add=${me.handle}`;
+  box.append(el("section.panel",
+    el("h2", "Find friends"), search, results,
+    el("p.hint", "Or share your @handle: ", el("strong", "@" + me.handle), ". ",
+      el("button.linkbtn", { type: "button", onclick: () => navigator.clipboard && navigator.clipboard.writeText(invite).then(() => toast("Invite link copied")) }, "Copy an invite link"))),
+    lists);
+  const add = new URLSearchParams(location.search).get("add");
+  if (add && add !== me.handle) { search.value = add; search.dispatchEvent(new Event("input")); }
+
+  async function draw2() {
+    let d;
+    try { d = await api("/v1/friends"); } catch (err) { clear(lists, el("p.auth-msg.error", err.message)); return; }
+    const respond = (u, accept) => async () => {
+      await api("/v1/friends/respond", { method: "POST", body: { handle: u.handle, accept } });
+      toast(accept ? `You and ${u.name} are now friends` : "Request declined"); draw2();
+    };
+    clear(lists,
+      d.incoming.length ? el("section.panel", el("h2", "Friend requests"),
+        d.incoming.map((u) => personRow(u, [["Accept", "primary", respond(u, true)], ["Decline", "", respond(u, false)]]))) : null,
+      el("section.panel", el("h2", `Friends (${d.friends.length})`),
+        d.friends.length ? d.friends.map((u) => personRow(u, [["Remove", "", async () => {
+          if (!window.confirm(`Remove ${u.name} from your friends?`)) return;
+          await api(`/v1/friends/${u.handle}`, { method: "DELETE" }); toast("Removed"); draw2();
+        }], ["Block", "", async () => {
+          if (!window.confirm(`Block ${u.name}? You won't see each other's posts and they can't add you.`)) return;
+          await api("/v1/blocks", { method: "POST", body: { handle: u.handle } }); toast("Blocked"); draw2();
+        }]])) : el("p.hint", "No friends yet. Find people above.")),
+      d.outgoing.length ? el("section.panel", el("h2", "Waiting for them to accept"), d.outgoing.map((u) => personRow(u, []))) : null);
+  }
+  await draw2();
+}
+
+function personRow(u, actions) {
+  return el("div.cm-person", el("span.acct-badge", initial(u.name)),
+    el("div.cm-person-name", el("strong", u.name), el("span.cm-handle", "@" + u.handle)),
+    el("div.cm-person-actions", actions.map(([label, cls, fn]) => el(cls ? `button.${cls}` : "button", { type: "button", onclick: async (e) => {
+      e.currentTarget.disabled = true;
+      try { await fn(); } catch (err) { toast(err.message); e.currentTarget && (e.currentTarget.disabled = false); }
+    } }, label))));
+}

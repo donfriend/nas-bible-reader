@@ -1,5 +1,6 @@
 """NAS Bible Reader: a self-hosted Bible reader and study notebook."""
 import logging
+import mimetypes
 import os
 import threading
 from datetime import timedelta
@@ -9,7 +10,12 @@ from flask import Flask, render_template, request, g
 from . import auth, db
 from .refs import BOOKS, SHORT, format_ref
 
-__version__ = "2.17.8"
+# The shared Community code loads as JavaScript modules, which browsers refuse unless they're served as
+# JavaScript. Windows can map .js to text/plain in its registry, so say it outright.
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
+
+__version__ = "2.17.9"
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 

@@ -1,0 +1,106 @@
+export const $ = (sel, root = document) => root.querySelector(sel);
+export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+// el("div.cls#id", {attrs}, children...) — builds DOM without innerHTML (strict CSP, no injection).
+export function el(spec, attrs, ...kids) {
+  const m = /^([a-z0-9]+)?((?:[.#][\w-]+)*)$/i.exec(spec) || [];
+  const node = document.createElement(m[1] || "div");
+  for (const part of (m[2] || "").match(/[.#][\w-]+/g) || []) {
+    if (part[0] === ".") node.classList.add(part.slice(1)); else node.id = part.slice(1);
+  }
+  if (attrs && (typeof attrs !== "object" || attrs instanceof Node || Array.isArray(attrs))) { kids.unshift(attrs); attrs = null; }
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
+    else if (k === "text") node.textContent = v;
+    else if (k === "dataset") Object.assign(node.dataset, v);
+    else node.setAttribute(k, v === true ? "" : v);
+  }
+  add(node, kids);
+  return node;
+}
+function add(node, kids) {
+  for (const k of kids) {
+    if (k == null || k === false) continue;
+    if (Array.isArray(k)) add(node, k);
+    else node.appendChild(k instanceof Node ? k : document.createTextNode(String(k)));
+  }
+}
+export function clear(node, ...kids) { node.textContent = ""; add(node, kids); return node; }
+
+export function toast(msg, ms = 2800) {
+  const t = $("#toast"); if (!t) return;
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), ms);
+}
+
+export const prefs = {
+  get(k, d) { try { const v = localStorage.getItem("nbr." + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("nbr." + k, v); } catch (e) { /* private mode */ } },
+};
+
+export const pad = (n) => (n < 10 ? "0" : "") + n;
+export function todayISO(d = new Date()) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+export function dayIndex(d = new Date()) {   // 0..365, Feb 29 = 59 every year (as the desktop app)
+  return Math.round((Date.UTC(2024, d.getMonth(), d.getDate()) - Date.UTC(2024, 0, 1)) / 86400000);
+}
+
+export function setTitle(t) { document.title = (t ? t + " · " : "") + "The Holy Bible"; }
+
+const SVG = "http://www.w3.org/2000/svg";
+const ICONS = {
+  read: ["M2.5 5.5C5 4 8.5 4 12 6c3.5-2 7-2 9.5-.5V19c-2.5-1.5-6-1.5-9.5.5-3.5-2-7-2-9.5-.5z", "M12 6v13.5"],
+  search: [["circle", { cx: 11, cy: 11, r: 6.5 }], "m20 20-4.2-4.2"],
+  study: ["M6.5 3.5h11v17l-5.5-3.8-5.5 3.8z"],
+  devo: ["M3 18.5h18", "M7 18.5a5 5 0 0 1 10 0", "M12 7v3M5.6 11.6l1.8 1.5M18.4 11.6l-1.8 1.5"],
+  topics: ["M4 6.5h16M4 12h16M4 17.5h10", ["circle", { cx: 19, cy: 17.5, r: 2.2 }]],
+  plans: [["rect", { x: 3.5, y: 5, width: 17, height: 15.5, rx: 2.5 }], "M3.5 10h17M8 3v4M16 3v4", "m9 15 2 2 4-4"],
+  me: [["circle", { cx: 12, cy: 8.5, r: 3.8 }], "M4.5 20.5c1.3-3.6 4.2-5.5 7.5-5.5s6.2 1.9 7.5 5.5"],
+  // verse tools
+  hl: ["m14.5 4.5 5 5L10 19H5v-5z", "M4 21h16"],
+  bm: ["M6.5 3.5h11v17l-5.5-3.8-5.5 3.8z"],
+  note: ["M4 20h4L19 9l-4-4L4 16z", "m13.5 6.5 4 4"],
+  share: [["rect", { x: 3.5, y: 4.5, width: 17, height: 15, rx: 2.5 }], "m3.5 16 5-5 4 4 3-3 5 5", ["circle", { cx: 15, cy: 9, r: 1.6 }]],
+  copy: [["rect", { x: 8, y: 8, width: 12, height: 12, rx: 2 }], "M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"],
+  play: ["M8 5.5v13l10-6.5z"],
+  related: ["M7 7h11m0 0-3-3m3 3-3 3", "M17 17H6m0 0 3-3m-3 3 3 3"],
+  words: ["M3.5 19 8 6l4.5 13M5.2 14.5h5.6", "M15.5 10.5c.5-1 1.5-1.5 2.7-1.5 1.7 0 2.8 1 2.8 2.7V19", "M21 14c-3 0-5.5.4-5.5 2.6 0 1.4 1 2.4 2.5 2.4s3-1 3-3"],
+  link: ["M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L11.5 6.8", "M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.4-1.4"],
+  star: ["m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"],
+  bell: ["M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z", "M10 20.5a2 2 0 0 0 4 0"],
+  people: [["circle", { cx: 9, cy: 8.5, r: 3.3 }], "M2.8 19.5c1-3.2 3.4-4.8 6.2-4.8s5.2 1.6 6.2 4.8", ["circle", { cx: 16.8, cy: 9.5, r: 2.6 }], "M16.5 14.7c2.2.1 3.9 1.5 4.7 4"],
+};
+export function icon(name) {
+  const s = document.createElementNS(SVG, "svg");
+  for (const [k, v] of Object.entries({ class: "ico", viewBox: "0 0 24 24", width: 22, height: 22, "aria-hidden": "true",
+    focusable: "false", fill: "none", stroke: "currentColor", "stroke-width": 1.7, "stroke-linecap": "round", "stroke-linejoin": "round" })) s.setAttribute(k, v);
+  for (const p of ICONS[name] || []) {
+    const [tag, at] = typeof p === "string" ? ["path", { d: p }] : p;
+    const n = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(at)) n.setAttribute(k, v);
+    s.appendChild(n);
+  }
+  return s;
+}
+
+// Lexicon definitions may contain only <b>, <i>, <br> and <a data-ref="b/c/v">; build them as DOM.
+export function safeDefinition(html) {
+  const out = document.createDocumentFragment();
+  const re = /<(\/?)(b|i|br|a)(?:\s+data-ref="(\d+)\/(\d+)\/(\d+)")?\s*\/?>/g;
+  const stack = [out];
+  let last = 0, m;
+  const text = (s) => stack[stack.length - 1].appendChild(document.createTextNode(
+    s.replace(/<[^>]*>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&")));
+  while ((m = re.exec(html))) {
+    text(html.slice(last, m.index)); last = re.lastIndex;
+    const [, close, tag, b, c, v] = m;
+    if (tag === "br") { stack[stack.length - 1].appendChild(document.createElement("br")); continue; }
+    if (close) { if (stack.length > 1) stack.pop(); continue; }
+    let node;
+    if (tag === "a") { if (!b) continue; node = el("a", { href: `/read/${b}/${c}#v${v}`, dataset: { ref: `${b}/${c}/${v}`, to: v } }); }
+    else node = document.createElement(tag);
+    stack[stack.length - 1].appendChild(node); stack.push(node);
+  }
+  text(html.slice(last));
+  return out;
+}

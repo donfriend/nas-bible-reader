@@ -1,0 +1,30 @@
+{
+  "community.css": {
+    "sha256": "5db2d49f16f1e14c1a332dc7afc8a59d7aad258deb6b4b301c7abf097239d31e",
+    "web": "web/src/community.css"
+  },
+  "everyday.js": {
+    "sha256": "1547227ee281f93885286b928e02f0bc3c3b197238e26e5b3a97ae1cafe58c8c",
+    "web": "web/src/app/everyday.js"
+  },
+  "notify.js": {
+    "sha256": "40b5f800a9233cd27241b0d0fc87dd76b4c822730c2a18bb376028fac159fd2f",
+    "web": "web/src/app/notify.js"
+  },
+  "postlinks.js": {
+    "sha256": "d6f70be62b8e79f5c074451fced15159ef1d638bc2d30ef63c2e57842421855a",
+    "web": "web/src/app/postlinks.js"
+  },
+  "util.js": {
+    "sha256": "5c8eafbd80f72e085b155cc16ae51f91d174bf10df1f60bdec1af16c0d680642",
+    "web": "web/src/app/util.js"
+  },
+  "views/community.js": {
+    "sha256": "3db372fe4c3dc7abb54189a6bab52185fc1a255b595ab694af316eb4f7e38347",
+    "web": "web/src/app/views/community.js"
+  },
+  "welcome.js": {
+    "sha256": "fd7ba846e3f8e3117faed5f58168c71d50c9fb069643dabd8072cd12fdfa6ab4",
+    "web": "web/src/app/welcome.js"
+  }
+}

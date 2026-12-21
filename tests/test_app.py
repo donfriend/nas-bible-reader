@@ -1271,7 +1271,7 @@ def test_community_needs_an_account_and_passes_calls_through(data_dir, cloudfake
     c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
     assert 'href="/community"' in c.get("/read/43/3").get_data(as_text=True)
     page = c.get("/community").get_data(as_text=True)
-    assert 'id="community"' in page and "community.js" in page
+    assert 'id="view" data-community' in page and "cm/boot.js" in page and "cm/community.css" in page
     d = c.get("/api/community/feed?scope=friends").get_json()
     assert d["profile"]["handle"] == "nathan"
     assert seen[-1][1].endswith("/v1/feed?scope=friends") and seen[-1][3] == "Bearer tok"
@@ -1560,10 +1560,13 @@ def test_signed_out_menu_and_community_tab(data_dir, cloudfake):
     assert ">Settings</span>" not in page and 'href="/devotionals"' in page
 
 
+def _cm(name):
+    return open(os.path.join(ROOT, "bible", "static", "cm", name), encoding="utf-8").read()
+
+
 def test_community_composer_starts_as_a_slim_row():
-    js = open(os.path.join(ROOT, "bible", "static", "community.js"), encoding="utf-8").read()
-    css = open(os.path.join(ROOT, "bible", "static", "community.css"), encoding="utf-8").read()
-    assert 'composer(function () { go(tab); }, me.profile.name)' in js
+    js, css = _cm("views/community.js"), _cm("community.css")
+    assert "composer(() => go(`/community?tab=${tab}`, { replace: true }), { collapsed: true, name: me.profile.name })" in js
     assert 'el("button.cm-pill", { type: "button", "aria-expanded": "false", "aria-controls": "cm-compose"' in js
     assert 'form.hidden = true' in js and '"Cancel"' in js and "body.focus()" in js and "pill.focus()" in js
     assert ".cm-compose[hidden], .cm-start[hidden] { display: none; }" in css and "min-height: 44px" in css
@@ -1884,10 +1887,9 @@ def test_verse_image_posts_draw_the_same_picture(client):
     assert 'data-trans-name="King James Version"' in page
     js = open(os.path.join(ROOT, "bible", "static", "everyday.js"), encoding="utf-8").read()
     assert "window.NBRDrawVerseImage = draw" in js and 'kind: "image"' in js and "translation_name: transName" in js
-    cm = open(os.path.join(ROOT, "bible", "static", "community.js"), encoding="utf-8").read()
-    assert 'p.kind === "image"' in cm and "NBRDrawVerseImage" in cm and "canvas.cm-image" in cm
-    css = open(os.path.join(ROOT, "bible", "static", "community.css"), encoding="utf-8").read()
-    assert ".cm-image {" in css
+    cm = _cm("views/community.js")
+    assert 'p.kind === "image"' in cm and 'import { draw } from "../everyday.js"' in cm and "canvas.cm-image" in cm
+    assert ".cm-image {" in _cm("community.css")
 
 
 def test_quick_tour_is_wired_on_desktop(client):
@@ -1930,7 +1932,7 @@ def test_community_comments_reactions_and_link_cards(data_dir, cloudfake):
     tok = csrf(c)
     c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
     page = c.get("/community").get_data(as_text=True)
-    assert page.index("postlinks.js") < page.index("community.js")
+    assert "cm/boot.js" in page and 'data-acct data-cloud="me@example.org"' in page
     # Comments and the new reactions pass through to the API.
     assert c.get("/api/community/posts/7/comments?last=3").get_json()["total"] == 1
     assert post_json(c, "/api/community/posts/7/comments", {"body": "Praying for you"}, tok).status_code == 200
@@ -1948,6 +1950,12 @@ def test_community_comments_reactions_and_link_cards(data_dir, cloudfake):
     assert info("/devotionals")["title"] == "Devotionals"
     assert info("/somewhere")["title"] == "Open in The Holy Bible"
     assert info("/devotionals/no-such-one/day/1")["title"] == "Open in The Holy Bible"
+    # The shared link cards (bible/static/cm/data.js) read titles and book names from this app.
+    d = c.get("/api/devotional-info/the-turn").get_json()
+    assert d["title"] == "The Turn" and d["days"][2]["day"] == 3 and d["days"][2]["title"]
+    assert c.get("/api/devotional-info/no-such-one").status_code == 404
+    assert c.get("/api/devotional-info/..%2Fsecret").status_code == 404
+    assert c.get("/api/books").get_json()["books"][42] == "John"
     # The share composer on devotional pages uses the same link cards.
     assert "postlinks.js" in c.get("/devotionals").get_data(as_text=True)
 
@@ -1968,20 +1976,20 @@ def test_notifications_bell_and_moderator_removal(data_dir, cloudfake):
     app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "test", "REQUIRE_ACCOUNT": True})
     c = app.test_client()
     tok = csrf(c)
-    assert "data-notif-bell" not in c.get("/account/sign-in").get_data(as_text=True)
+    assert "data-cloud" not in c.get("/account/sign-in").get_data(as_text=True)
     c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
     page = c.get("/read/43/3").get_data(as_text=True)
-    assert "data-notif-bell" in page and "notifications.js" in page and "notifications.css" in page
+    assert "data-acct data-cloud=" in page and "cm/boot.js" in page and "cm/community.css" in page
     assert c.get("/api/community/notifications").get_json()["unread"] == 1
     assert post_json(c, "/api/community/notifications/seen", {}, tok).status_code == 200
     assert [m for m, _ in seen] == ["GET", "POST"] and seen[-1][1].endswith("/v1/notifications/seen")
     assert c.get("/api/community/notifications/other").status_code == 404
-    js = open(os.path.join(ROOT, "bible", "static", "notifications.js"), encoding="utf-8").read()
+    js = _cm("notify.js")
     assert "friends/respond" in js and "Mark all read" in js and "has-dot" in js and "60 * 1000" in js
-    cm = open(os.path.join(ROOT, "bible", "static", "community.js"), encoding="utf-8").read()
+    cm = _cm("views/community.js")
     assert "p.mine && p.can_delete" in cm and "c.mine && c.can_delete" in cm
     assert "Remove post (moderator)" in cm and "Remove comment (moderator)" in cm and "someone else's post" in cm
-    assert 'params.get("open") === "comments"' in cm
+    assert 'q.get("open") === "comments"' in cm
 
 
 def test_devotionals_come_from_the_api_first_then_the_website(data_dir, monkeypatch):
@@ -2012,3 +2020,37 @@ def test_devotionals_come_from_the_api_first_then_the_website(data_dir, monkeypa
         assert devotionals.refresh_now()
     assert calls[0].startswith(dmod.API_REMOTE) and any(u == dmod.REMOTE + "/index.json" for u in calls)
     assert "Be Still (just published)" not in html.unescape(c.get("/devotionals").get_data(as_text=True))
+
+
+def test_community_code_is_the_websites_byte_for_byte():
+    """The desktop Community page runs the website's own Community code and styles. bible/static/cm holds
+    exact copies (scripts/sync_community.py refreshes them from the website); SHARED.json records each
+    file's hash, so a hand edit here fails until it's made on the website and synced back."""
+    import hashlib
+    import json as _json
+    cm = os.path.join(ROOT, "bible", "static", "cm")
+    shared = _json.load(open(os.path.join(cm, "SHARED.json"), encoding="utf-8"))
+    assert set(shared) == {"views/community.js", "postlinks.js", "util.js", "welcome.js", "everyday.js", "notify.js", "community.css"}
+    for name, meta in shared.items():
+        with open(os.path.join(cm, name), "rb") as f:
+            assert hashlib.sha256(f.read()).hexdigest() == meta["sha256"], f"{name} differs from the website's {meta['web']}"
+    # Only the small adapters are the desktop's own; every module the shared code imports is here.
+    own = {"account.js", "main.js", "data.js", "boot.js"}
+    present = {os.path.relpath(os.path.join(d, n), cm).replace(os.sep, "/") for d, _, ns in os.walk(cm) for n in ns}
+    assert present == set(shared) | own | {"SHARED.json"}
+    for name in shared:
+        if name.endswith(".js"):
+            for imp in re.findall(r'(?:from |import\()"(\.{1,2}/[^"]+)"', _cm(name)):
+                target = os.path.normpath(os.path.join(os.path.dirname(name), imp)).replace(os.sep, "/")
+                assert target in present, f"{name} imports {imp}"
+    # The adapters talk to this app's server, never straight to the website or the API.
+    adapters = "".join(_cm(n) for n in own)
+    assert "/api/community/" in adapters and "workers.dev" not in adapters and "supabase" not in adapters
+
+
+def test_shared_community_modules_are_served_as_javascript(client):
+    for path in ("/static/cm/boot.js", "/static/cm/views/community.js", "/static/cm/community.css"):
+        r = client.get(path)
+        assert r.status_code == 200, path
+        assert r.mimetype == ("text/css" if path.endswith(".css") else "text/javascript"), path
+        r.close()
