@@ -28,6 +28,16 @@ function saveSession(s) {
 }
 
 let syncing = false, lastError = "";
+// When a sign-in runs out (the server turns the refresh token down, or answers 401), the
+// app is told so it can go straight back to the sign-in page.
+let expiredHandler = null;
+export function onExpired(fn) { expiredHandler = fn; }
+function expire() {
+  const had = !!session();
+  saveSession(null);
+  lastError = "Your sign-in expired. Please sign in again."; emit();
+  if (had && expiredHandler) { try { expiredHandler(); } catch (e) { console.warn(e); } }
+}
 // Reading is open to everyone; study tools (bookmarks, highlights, notes, plans, prayer list,
 // streaks, backups) need a free account.
 export function signedIn() { return !!session(); }
@@ -75,6 +85,23 @@ export async function newPassword(password) {
   if (!t) throw new Error("Please sign in again.");
   await auth("user", { password }, t);
 }
+// Sign in with Google: Supabase sends the reader to Google and back to this site with the
+// session in the address, which handleRedirect() picks up. The button only shows once Google
+// is switched on in Supabase.
+let providers = null;
+export async function googleEnabled() {
+  if (providers) return !!providers.google;
+  try {
+    const r = await fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: SUPABASE_KEY } });
+    providers = ((await r.json()) || {}).external || {};
+  } catch (e) { providers = {}; }
+  return !!providers.google;
+}
+export function signInWithGoogle(next = "/") {
+  const back = location.origin + (next && next.startsWith("/") ? next : "/");
+  location.assign(SUPABASE_URL + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(back));
+}
+
 export async function signOut() {
   const s = session();
   if (s) { auth("logout", {}, s.access_token).catch(() => {}); }
@@ -89,7 +116,7 @@ async function token() {
   if (s.expires_at - 60 > Date.now() / 1000) return s.access_token;
   if (!navigator.onLine) return null;
   try { saveSession(await auth("token?grant_type=refresh_token", { refresh_token: s.refresh_token })); }
-  catch (e) { if (/refresh|invalid|expired|not found/i.test(e.message)) { saveSession(null); lastError = "Your sign-in expired. Please sign in again."; emit(); } return null; }
+  catch (e) { if (/refresh|invalid|expired|not found/i.test(e.message)) expire(); return null; }
   return session().access_token;
 }
 
@@ -126,7 +153,7 @@ export async function sync() {
         body: JSON.stringify({ since, changes: first ? changes : {} }),
       });
       const d = await res.json().catch(() => ({}));
-      if (res.status === 401) { t = null; saveSession(null); throw new Error("Your sign-in expired. Please sign in again."); }
+      if (res.status === 401) { t = null; expire(); return; }
       if (!res.ok) throw new Error((d.error && d.error.message) || "Couldn't sync just now.");
       for (const [c, rows] of Object.entries(d.changes || {})) store.mergeRemote(c, rows);
       since = d.cursor; more = !!d.more; first = false;
@@ -162,6 +189,7 @@ export async function api(path, { method = "GET", body } = {}) {
       body: body ? JSON.stringify(body) : undefined });
   } catch (e) { throw Object.assign(new Error("Can't reach the community right now. Check your connection."), { code: "offline" }); }
   const d = await res.json().catch(() => ({}));
+  if (res.status === 401) { expire(); throw Object.assign(new Error("Your sign-in expired. Please sign in again."), { code: "signed_out", status: 401 }); }
   if (!res.ok) throw Object.assign(new Error((d.error && d.error.message) || "Something went wrong."), { code: d.error && d.error.code, status: res.status });
   return d;
 }

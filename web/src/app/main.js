@@ -268,6 +268,11 @@ async function start() {
       }
     };
     a.onAccount(paint); paint(a.state());
+    // A sign-in that has run out goes straight back to the sign-in page, then returns here.
+    a.onExpired(() => {
+      if (/^\/(signin|signup|forgot|reset-password)(\/|$)/.test(location.pathname)) return;
+      go("/signin?expired=1&next=" + encodeURIComponent(location.pathname + location.search), { replace: true });
+    });
     a.startAutoSync();
   }).catch((e) => console.warn("Sync unavailable", e));
   if ("serviceWorker" in navigator && location.protocol === "https:" || location.hostname === "localhost") {
