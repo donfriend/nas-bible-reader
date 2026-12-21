@@ -93,8 +93,10 @@ export function composer(done, preset = {}) {
   const type = el("select", { "aria-label": "Kind of post" },
     el("option", { value: "text", selected: kind === "text" }, "Post"), el("option", { value: "prayer", selected: kind === "prayer" }, "Prayer request"));
   // In a church: "Church only", plus "Everyone" when the church lets members share out.
-  const church = preset.church || null;
-  const vis = church
+  const church = preset.church || null, group = preset.group || null;
+  const vis = group
+    ? el("select", { "aria-label": "Who can see it" }, el("option", { value: "friends" }, group.name))
+    : church
     ? el("select", { "aria-label": "Who can see it" }, el("option", { value: "friends" }, church.name), church.share_out ? el("option", { value: "public" }, "Everyone") : null)
     : el("select", { "aria-label": "Who can see it" },
       el("option", { value: "friends" }, "Friends"), el("option", { value: "public", selected: prefs.get("postVis", "friends") === "public" }, "Everyone"));
@@ -109,16 +111,16 @@ export function composer(done, preset = {}) {
     try {
       const text = [body.value.trim(), ...urls].filter(Boolean).join("\n");
       if (!text && !preset.data) { msg.className = "auth-msg error"; msg.textContent = "Write something first."; submit.disabled = false; return; }
-      await api("/v1/posts", { method: "POST", body: { kind: k, body: text, visibility: vis.value, data: preset.data, church: church ? church.id : undefined } });
+      await api("/v1/posts", { method: "POST", body: { kind: k, body: text, visibility: vis.value, data: preset.data, church: church ? church.id : undefined, group: group ? group.id : undefined } });
       if (!church) prefs.set("postVis", vis.value);
-      body.value = ""; toast(vis.value === "public" ? "Posted for everyone" : church ? `Posted to ${church.name}` : "Posted for your friends"); done && done();
+      body.value = ""; toast(vis.value === "public" ? "Posted for everyone" : group ? `Posted to ${group.name}` : church ? `Posted to ${church.name}` : "Posted for your friends"); done && done();
     } catch (err) { msg.className = "auth-msg error"; msg.textContent = err.code === "profile_required" ? "Open Community to choose your name first." : err.message; }
     submit.disabled = false;
   } }, preview, mentionField(body), cards, el("div.cm-compose-row", preset.data ? null : type, el("label.cm-vis", "Who sees it ", vis), cancel, submit), msg);
   if (!preset.collapsed) return form;
   form.id = "cm-compose"; form.hidden = true;
   const pill = el("button.cm-pill", { type: "button", "aria-expanded": "false", "aria-controls": "cm-compose", onclick: () => open() },
-    church ? `Share something with ${church.name}…` : "Share something encouraging…");
+    group ? `Share something with ${group.name}…` : church ? `Share something with ${church.name}…` : "Share something encouraging…");
   const bar = el("div.panel.cm-start", el("span.acct-badge", { "aria-hidden": "true" }, initial(preset.name || "")), pill);
   function open() { bar.hidden = true; form.hidden = false; pill.setAttribute("aria-expanded", "true"); body.focus(); }
   function close() { form.hidden = true; bar.hidden = false; body.value = ""; msg.textContent = ""; pill.setAttribute("aria-expanded", "false"); pill.focus(); }
@@ -259,7 +261,7 @@ function postCard(p, refresh) {
   return el("article.panel.cm-post", { id: `post-${p.id}` },
     el("header.cm-post-head", el("span.acct-badge", initial(p.author.name)),
       el("div", el("strong", p.author.name), " ", el("span.cm-handle", "@" + p.author.handle),
-        el("div.cm-meta", ago(p.created_at), " · ", p.church ? (p.visibility === "public" ? `${p.church.name} · Everyone` : p.church.name) : p.visibility === "public" ? "Everyone" : "Friends",
+        el("div.cm-meta", ago(p.created_at), " · ", p.group ? `${p.church ? p.church.name + " · " : ""}${p.group.name}` : p.church ? (p.visibility === "public" ? `${p.church.name} · Everyone` : p.church.name) : p.visibility === "public" ? "Everyone" : "Friends",
           p.kind === "prayer" ? " · Prayer request" : ""))),
     p.body ? tidy(p.body) : null,
     postAttachment(p),
@@ -276,10 +278,10 @@ async function feed(main, scope, extra = {}) {
   async function load() {
     more.disabled = true;
     try {
-      const d = await api(`/v1/feed?scope=${scope}${extra.church ? "&church=" + extra.church.id : ""}${before ? "&before=" + before : ""}`);
+      const d = await api(`/v1/feed?scope=${scope}${extra.church ? "&church=" + extra.church.id : ""}${extra.group ? "&group=" + extra.group.id : ""}${before ? "&before=" + before : ""}`);
       if (!d.posts.length && !before) list.appendChild(el("section.panel.cm-empty",
         el("p", scope === "friends" ? "Nothing here yet. Add some friends from People, or write the first post." : scope === "mine" ? "You haven't posted yet."
-          : scope === "church" ? "No posts yet. Write the first one for your church." : "No public posts yet.")));
+          : scope === "church" ? (extra.group ? "No posts yet. Write the first one for your group." : "No posts yet. Write the first one for your church.") : "No public posts yet.")));
       d.posts.forEach((p) => list.appendChild(postCard(p, refresh)));
       before = d.next || ""; more.hidden = !d.next;
     } catch (err) { list.appendChild(el("p.auth-msg.error", err.message)); }

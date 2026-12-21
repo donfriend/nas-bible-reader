@@ -28,6 +28,7 @@ FILES = {
     "notify.js": "app/notify.js",
     "mentions.js": "app/mentions.js",
     "churches.js": "app/churches.js",
+    "churchlife.js": "app/churchlife.js",
     "community.css": "community.css",
 }
 

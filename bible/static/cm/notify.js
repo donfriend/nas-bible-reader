@@ -18,6 +18,15 @@ export function describe(n) {
   if (n.type === "comment") return `${who} commented: “${n.text}”`;
   if (n.type === "church_request") return `${who} asked to join ${n.church.name}`;
   if (n.type === "mention") return n.comment ? `${who} tagged you in a comment: “${n.text}”` : `${who} tagged you in a post: “${n.text}”`;
+  if (n.type === "prayed") {
+    const others = (n.count || 1) - 1;
+    return others ? `${who} and ${others} other${others === 1 ? "" : "s"} prayed for your request` : `${who} prayed for your request`;
+  }
+  if (n.type === "prayer_answered") return `${n.from ? n.from.name + "'s" : "A"} prayer request you prayed for was answered`;
+  if (n.type === "prayer_update") return `${n.from ? n.from.name : "Someone"} shared an update on a request you prayed for`;
+  if (n.type === "private_prayer") return `${who} shared a prayer request with the pastors of ${n.church.name}`;
+  if (n.type === "church_event") return `New at ${n.church.name}: ${n.title}, ${when(n.starts_at)}`;
+  if (n.type === "event_soon") return `Coming up: ${n.title}, ${when(n.starts_at)}`;
   if (n.type === "reaction") {
     const others = (n.count || 1) - 1;
     if (!others) return `${who} ${ONE[n.kind] || "reacted to"} your post`;
@@ -25,7 +34,14 @@ export function describe(n) {
   }
   return "Something new in Community";
 }
+function when(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + " " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
 export function hrefFor(n) {
+  const church = n.church ? `/community?tab=church&church=${n.church.id}` : "";
+  if (["prayed", "prayer_answered", "prayer_update", "private_prayer"].includes(n.type)) return `${church}&view=prayer${n.type === "prayer_answered" ? "&show=answered" : ""}`;
+  if (n.type === "church_event" || n.type === "event_soon") return `${church}&view=events&item=${n.event}`;
   if (n.type === "comment") return `/community?tab=mine&post=${n.post}&open=comments`;
   if (n.type === "church_request") return `/community?tab=church&church=${n.church.id}&manage=1`;
   if (n.type === "mention") return `/community?tab=${n.tab || "friends"}&post=${n.post}${n.comment ? "&open=comments" : ""}`;

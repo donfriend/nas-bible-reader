@@ -2033,7 +2033,7 @@ def test_community_code_is_the_websites_byte_for_byte():
     import json as _json
     cm = os.path.join(ROOT, "bible", "static", "cm")
     shared = _json.load(open(os.path.join(cm, "SHARED.json"), encoding="utf-8"))
-    assert set(shared) == {"views/community.js", "postlinks.js", "util.js", "welcome.js", "everyday.js", "notify.js", "mentions.js", "churches.js", "community.css"}
+    assert set(shared) == {"views/community.js", "postlinks.js", "util.js", "welcome.js", "everyday.js", "notify.js", "mentions.js", "churches.js", "churchlife.js", "community.css"}
     for name, meta in shared.items():
         with open(os.path.join(cm, name), "rb") as f:
             assert hashlib.sha256(f.read()).hexdigest() == meta["sha256"], f"{name} differs from the website's {meta['web']}"
@@ -2057,3 +2057,15 @@ def test_shared_community_modules_are_served_as_javascript(client):
         assert r.status_code == 200, path
         assert r.mimetype == ("text/css" if path.endswith(".css") else "text/javascript"), path
         r.close()
+
+
+def test_community_proxy_reaches_churches_and_church_life():
+    """The desktop's Community runs the website's church pages, so their API paths go through."""
+    from bible.cloud import COMMUNITY_PATHS as P
+    for ok in ("churches", "churches/all", "churches/lookup", "churches/join", "churches/12/members", "churches/12/settings",
+               "churches/12/home", "churches/12/prayers", "churches/12/prayers/5/pray", "churches/12/events/3/rsvp",
+               "churches/12/groups/4/members", "churches/12/plans/2/days/7/comments", "churches/12/plans/2/comments/9",
+               "churches/12/sermons/1/notes", "churches/12/serve/8/withdraw"):
+        assert P.match(ok), ok
+    for bad in ("churches/../admin", "churches/12/events/3/rsvp/../../x", "admin/users", "churches/x"):
+        assert not P.match(bad), bad

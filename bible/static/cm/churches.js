@@ -4,6 +4,7 @@
 import { el, clear, toast } from "./util.js";
 import { api } from "./account.js";
 import { go } from "./main.js";
+import { sectionNav, sectionView } from "./churchlife.js";
 
 const LAST = "nbr.church";
 const remember = (id) => { try { localStorage.setItem(LAST, String(id)); } catch (e) { /* private mode */ } };
@@ -39,7 +40,11 @@ export async function churchTab(main, q, helpers) {
       el("button.linkbtn", { type: "button", onclick: () => copy(joinLink(c), "Invite link copied") }, "Copy invite link"), " · ",
       el("button.linkbtn", { type: "button", onclick: () => go("/community?tab=church&join=new") }, "Join another church")),
     waiting.length ? el("p.hint", "Waiting for approval: ", waiting.map((w) => w.name).join(", ")) : null));
-  main.appendChild(helpers.composer(() => go(`/community?tab=church&church=${c.id}`, { replace: true }),
+  // The church's sections: Home, Feed, Prayer, Events, Groups, Reading, Sermons, Serve.
+  const view = q.get("view") || "home";
+  main.append(sectionNav(c, view));
+  if (view !== "feed") return sectionView(main, c, view, q, helpers);
+  main.appendChild(helpers.composer(() => go(`/community?tab=church&church=${c.id}&view=feed`, { replace: true }),
     { collapsed: true, name: helpers.me.name, church: c }));
   await helpers.feed(main, "church", { church: c });
 }

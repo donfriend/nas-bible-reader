@@ -140,3 +140,66 @@
 .cm-add-person { margin-top: 12px; }
 @media (max-width: 480px) { .cm-tabs { gap: 2px; padding: 3px; } .cm-tabs a { padding: 8px 4px; font-size: 13px; } }
 .cm-pill { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+/* ---------- church life: sections, prayer wall, events, groups, reading plans, sermons, serving ---------- */
+.cl-nav { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 14px; padding: 2px 0 6px; scrollbar-width: thin; }
+.cl-nav a { flex: none; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 550; background: var(--panel); }
+.cl-nav a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.cl-home { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.cl-home .panel { margin: 0; }
+.cl-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cl-card-head h2 { font-size: 17px; margin: 0 0 8px; }
+.cl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cl-badge { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; background: var(--brand-soft); color: var(--gold-ink); font-size: 12px; font-weight: 650; vertical-align: middle; }
+.cl-new { width: 100%; justify-content: center; border-style: dashed; margin-bottom: 12px; min-height: 44px; }
+.cl-new[hidden] { display: none; }
+.cl-form h2 { margin-top: 0; }
+.cl-toggle { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+.cl-toggle a { color: var(--muted); }
+.cl-toggle a[aria-current="page"] { color: var(--ink); font-weight: 650; text-decoration: none; }
+.cl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+.cl-tools { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.cl-tools > div { flex-basis: 100%; }
+.cl-danger { color: #a33a2b; }
+.cl-body { white-space: pre-wrap; font-size: 16px; line-height: 1.55; margin: 6px 0; }
+.cl-prayer { padding: 16px 18px; }
+.cl-pray { min-height: 38px; border-radius: 999px; padding: 6px 16px; }
+.cl-pray[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--gold); }
+.cl-updates { margin: 6px 0; padding-left: 18px; font-size: 15px; }
+.cl-answer { margin: 8px 0; padding: 10px 14px; border-radius: 10px; background: var(--brand-soft); }
+.cl-events, .cl-plans, .cl-sermons, .cl-groups, .cl-needs { display: grid; gap: 10px; }
+.cl-event, .cl-plan, .cl-sermon { display: flex; gap: 14px; align-items: flex-start; text-decoration: none; color: inherit; margin: 0; }
+.cl-plan, .cl-sermon { display: block; }
+.cl-event:hover, .cl-plan:hover, .cl-sermon:hover { box-shadow: var(--shadow-1); border-color: var(--gold); }
+.cl-event p, .cl-plan p, .cl-sermon p { margin: 4px 0 0; }
+.cl-date { flex: none; width: 54px; text-align: center; border: 1px solid var(--line); border-radius: 10px; padding: 4px 0; background: var(--panel-2); }
+.cl-date span { display: block; font-size: 12px; text-transform: uppercase; color: var(--gold-ink); font-weight: 700; }
+.cl-date strong { font-size: 20px; }
+.cl-rsvp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.cl-rsvp button { min-width: 72px; }
+.cl-guest-label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; }
+.cl-guests { width: 64px; }
+.cl-people ul { margin: 8px 0 0; padding-left: 18px; }
+.cl-staff { border-style: dashed; }
+.cl-staff h2, .cl-staff summary { font-size: 15px; color: var(--muted); }
+.cl-staff summary { cursor: pointer; }
+.cl-staff h3 { font-size: 14px; margin: 14px 0 4px; }
+.cl-group h2 { font-size: 18px; margin: 0 0 4px; }
+.cl-progress { height: 6px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; margin-top: 10px; }
+.cl-progress span { display: block; height: 100%; width: 0; background: var(--gold); }
+.cl-days { list-style: none; margin: 0; padding: 0; }
+.cl-day { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 6px; border-top: 1px solid var(--line); }
+.cl-day:first-child { border-top: 0; }
+.cl-day.is-today { background: var(--brand-soft); border-radius: 10px; }
+.cl-day-n { width: 56px; color: var(--muted); font-size: 13px; }
+.cl-day-talk { margin-left: auto; font-size: 14px; }
+.cl-comments { list-style: none; margin: 0 0 12px; padding: 0; }
+.cl-comments li { padding: 10px 0; border-top: 1px solid var(--line); }
+.cl-comments li:first-child { border-top: 0; }
+.cl-comments p { margin: 4px 0; white-space: pre-wrap; }
+.cl-reply { display: grid; gap: 8px; }
+.cl-reply button { justify-self: end; }
+.cl-video { position: relative; aspect-ratio: 16 / 9; margin: 12px 0; border-radius: 12px; overflow: hidden; background: #000; }
+.cl-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.cl-outline { padding-left: 22px; line-height: 1.6; }
+.cl-need h2 { font-size: 18px; margin: 0 0 4px; }
+@media (max-width: 560px) { .cl-home { grid-template-columns: 1fr; } .cl-day-talk { margin-left: 66px; } }
