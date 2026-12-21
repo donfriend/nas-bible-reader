@@ -7,8 +7,10 @@
 {% endmacro %}
 {% macro join(what) %}<p class="turn-join"><a href="{{ url_for('cloud.page', mode='up', need='Your devotional progress', next=request.full_path) }}">Create a free account</a> to save {{ what }}. <a href="{{ url_for('cloud.page', next=request.full_path) }}">Sign in</a></p>{% endmacro %}
 {% macro vref(r) %}{% if r.href %}<a href="{{ r.href }}" data-ref="{{ r.ref }}" data-to="{{ r.to }}">{{ r.label }}</a>{% else %}{{ r.label }}{% endif %}{% endmacro %}
+{% macro sharerow(s, label) %}<p class="devo-share"><button type="button" class="devo-share-btn" data-devo-share data-title="{{ s.title }}" data-text="{{ s.text }}" data-url="{{ s.url }}">{{ label }}</button>{% if has_account() %}<button type="button" class="devo-share-btn" data-devo-post data-title="{{ s.title }}" data-text="{{ s.text }}" data-url="{{ s.url }}">Post to friends</button>{% endif %}</p>{% endmacro %}
 {% block title %}{% if page == 'hub' %}Devotionals{% elif page == 'turn' %}{{ t.title }}{% elif page == 'prose' %}{{ part.title }} · {{ t.title }}{% else %}Day {{ n }}: {{ d.title }} · {{ t.title }}{% endif %}{% endblock %}
 {% block content %}
+<script src="{{ url_for('static', filename='devoshare.js', v=version) }}" defer></script>
 {% if page == 'hub' %}
 <section class="devos">
   <header class="devos-head">
@@ -28,6 +30,7 @@
         {% else %}<a class="btn primary" href="{{ url_for('devotionals.prose', which='end') }}">Read the closing</a>{% endif %}
         <a class="btn" href="{{ url_for('devotionals.overview') }}">All 31 days</a>
       </p>
+      {{ sharerow(share, 'Share this devotional') }}
       <p class="hint devos-by">By {{ t.author }}</p>
     </article>
     <article class="panel devos-card">
@@ -55,6 +58,8 @@
       {% else %}<a class="btn primary" href="{{ url_for('devotionals.prose', which='end') }}">Read the closing</a>{% endif %}
       <a class="btn" href="{{ url_for('devotionals.prose', which='begin') }}">{{ t.introduction.title }}</a>
     </p>
+    {{ sharerow(share, 'Share this devotional') }}
+    {% if has_account() and pr.count %}<div class="devo-share-progress"><span class="hint">Your progress</span>{{ sharerow(share_pr, 'Share my progress') }}</div>{% endif %}
     {% if not has_account() %}{{ join('your progress and notes') }}{% endif %}
   </header>
   <section class="panel turn-why">
@@ -108,6 +113,15 @@
     <figure class="turn-card key"><figcaption>Today’s verse</figcaption><blockquote><p>“{{ d.keyVerse.text }}”</p></blockquote><p class="turn-ref">{{ vref(key_ref) }}</p></figure>
     <figure class="turn-card jesus"><figcaption>The words of Jesus</figcaption><blockquote><p>“{{ d.jesus.text }}”</p></blockquote><p class="turn-ref">{{ vref(jesus_ref) }}</p></figure>
   </div>
+  {% if d.audio %}
+  <section class="panel turn-audio" aria-label="Listen">
+    <button type="button" class="primary turn-audio-btn" aria-expanded="false" data-narration>▶ Listen to today’s devotional</button>
+    <div class="turn-audio-player" hidden>
+      <audio controls preload="none" src="{{ url_for('static', filename=d.audio.lstrip('/')) }}" aria-label="Narration of Day {{ n }}"></audio>
+      {% if d.audioNote %}<p class="hint">{{ d.audioNote }}</p>{% endif %}
+    </div>
+  </section>
+  {% endif %}
   <div class="panel turn-guide">
     <ol class="turn-stepper" aria-label="Steps for today">
       {% for k, long, short in steps %}
@@ -119,7 +133,7 @@
       {% if key == 'pray1' %}
         <p class="turn-prayer">{{ t.openingPrayer }}</p>
       {% elif key == 'read' %}
-        <div class="turn-readbar"><h2>Proverbs {{ d.chapter }}</h2><a class="btn" href="{{ url_for('main.read', book=20, chapter=d.chapter) }}">▶ Listen in the reader</a></div>
+        <div class="turn-readbar"><h2>Proverbs {{ d.chapter }}</h2></div>
         <div class="verses turn-verses">{% for num, text in verses %}<span class="verse" data-v="{{ num }}" id="pv{{ num }}"><sup class="vn">{{ num }}</sup><span class="vtext">{{ text }}</span> </span>{% else %}<p>This chapter isn’t in this copy of the Bible text. <a href="{{ url_for('main.read', book=20, chapter=d.chapter) }}">Open it in the reader</a>.</p>{% endfor %}</div>
       {% elif key == 'reflect' %}
         <div class="turn-reflection">{% for p in d.reflection %}<p>{{ p }}</p>{% endfor %}</div>
@@ -149,6 +163,7 @@
             <button type="submit" class="primary turn-complete{% if rec.done %} is-done{% endif %}" aria-pressed="{{ 'true' if rec.done else 'false' }}">{% if rec.done %}✓ Day complete{% else %}Mark day complete{% endif %}</button></form>
           {% else %}{{ join('your progress') }}{% endif %}
         </div>
+        {% if has_account() and rec.done %}<div class="devo-share-done"><span class="hint">Nice work. Want to tell someone?</span>{{ sharerow(share_done, 'Share my progress') }}</div>{% endif %}
         <p class="devos-actions center">{% if next_day %}<a class="btn" href="{{ url_for('devotionals.day', n=n + 1) }}">Next: Day {{ n + 1 }}, {{ next_day.title }} ›</a>{% else %}<a class="btn" href="{{ url_for('devotionals.prose', which='end') }}">Read the closing: {{ t.closing.title }} ›</a>{% endif %}</p>
       {% endif %}
     </div>
@@ -162,6 +177,7 @@
     <a class="btn" href="{{ url_for('devotionals.overview') }}">All days</a>
     {% if next_day %}<a class="btn" href="{{ url_for('devotionals.day', n=n + 1) }}" rel="next">Day {{ n + 1 }} ›</a>{% else %}<a class="btn" href="{{ url_for('devotionals.prose', which='end') }}">{{ t.closing.title }} ›</a>{% endif %}
   </nav>
+  {{ sharerow(share, 'Share this day') }}
   <p class="hint turn-credit">Scripture quotations are from the King James Version.</p>
 </section>
 {% endif %}

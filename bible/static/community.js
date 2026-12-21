@@ -56,6 +56,17 @@
     if (s < 7 * 86400) return Math.floor(s / 86400) + "d";
     return new Date(iso).toLocaleDateString();
   }
+  // Links to the website inside a post open the same page in this app. Other text stays text.
+  function siteLinks(text) {
+    var re = /https:\/\/nas-bible-reader\.pages\.dev(\/[A-Za-z0-9\-._~\/?#=&%]*)?/g, out = [], last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) out.push(text.slice(last, m.index));
+      out.push(el("a", { href: m[1] || "/" }, m[0].replace(/^https:\/\//, "")));
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) out.push(text.slice(last));
+    return out;
+  }
   function initial(n) { return (n || "?").trim().charAt(0).toUpperCase() || "?"; }
   function pref(k, d) { try { return localStorage.getItem("nbr-" + k) || d; } catch (e) { return d; } }
   function setPref(k, v) { try { localStorage.setItem("nbr-" + k, v); } catch (e) { /* private mode */ } }
@@ -155,7 +166,7 @@
       el("header.cm-post-head", el("span.acct-badge", initial(p.author.name)),
         el("div", el("strong", p.author.name), " ", el("span.cm-handle", "@" + p.author.handle),
           el("div.cm-meta", ago(p.created_at) + " · " + (p.visibility === "public" ? "Everyone" : "Friends") + (p.kind === "prayer" ? " · Prayer request" : "")))),
-      p.body ? el("p.cm-body", p.body) : null,
+      p.body ? el("p.cm-body", siteLinks(p.body)) : null,
       attachment(p),
       el("footer.cm-actions", p.kind === "prayer" ? reactBtn("prayed", "🙏 I prayed") : reactBtn("amen", "Amen"), el("span.cm-spacer"), menu));
   }
