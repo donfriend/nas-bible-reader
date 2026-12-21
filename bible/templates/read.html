@@ -10,6 +10,21 @@
 
 <div class="reader">
 <div class="reader-main">
+{% if welcome %}<section class="panel welcome-card" aria-labelledby="welcome-title">
+  <h2 id="welcome-title">Welcome to The Holy Bible</h2>
+  <ul class="welcome-list">
+    <li><strong>Tap a verse</strong> to highlight, bookmark, write a note or share it.</li>
+    <li><strong>Listen</strong> to any chapter read aloud.</li>
+    <li><strong>Devotionals</strong> guide you through Scripture a day at a time.</li>
+    <li><strong>Community</strong> lets you share encouragement and prayer with friends.</li>
+  </ul>
+  <form class="welcome-actions" method="post" action="{{ url_for('main.welcome_dismiss') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
+    <a class="btn primary" href="{{ url_for('main.help_page', **{'from': 'welcome'}) }}">Take the quick tour</a>
+    <button type="submit">Got it</button>
+  </form>
+</section>{% endif %}
 <div class="readbar">
   <form class="chapnav" action="{{ url_for('main.index') }}" method="get" data-autonav>
     <select name="book" aria-label="Book" data-book>
@@ -54,6 +69,7 @@
         <button type="button" class="more-item" data-xrefs-toggle aria-pressed="false" title="Show related verses under each verse">Cross-references under each verse</button>
         <button type="button" class="more-item" data-history-open title="Historical background and archaeology for this chapter">History of this chapter</button>
         <button type="button" class="more-item" data-reading-toggle aria-pressed="false">Reading mode</button>
+        <a class="more-item" href="{{ url_for('main.help_page') }}">How to use The Holy Bible</a>
         {% if videos %}<button type="button" class="more-item" data-overview="{{ videos|tojson|forceescape }}" data-book-name="{{ book_name }}">▷ Watch the {{ book_name }} overview (BibleProject)</button>{% endif %}
       </div>
     </div>

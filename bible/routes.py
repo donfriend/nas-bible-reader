@@ -1,6 +1,7 @@
 """All pages and JSON endpoints."""
 import json
 import logging
+import os
 import re
 import sqlite3
 import threading
@@ -101,7 +102,8 @@ def read(book, chapter):
         book=book, chapter=chapter, book_name=BOOKS[book - 1], verses=verses,
         parallel=parallel, code=code, par=par, bookmarked=bm, highlights=hl, notes=notes,
         rendered=rendered, prev=prev, next=nxt, colors=study.COLORS, related=related,
-        has_words=words.available(), has_topics=topics.available(), videos=overview_videos(book)))
+        has_words=words.available(), has_topics=topics.available(), videos=overview_videos(book),
+        welcome=not _welcomed()))
     resp.set_cookie("last", f"{book}/{chapter}", max_age=YEAR, samesite="Lax")
     if "t" in request.args:
         resp.set_cookie("trans", code, max_age=YEAR, samesite="Lax")
@@ -689,6 +691,53 @@ def login(user_id):
 def logout():
     session.pop("uid", None)
     return redirect(url_for("main.profiles"))
+
+
+# ---------------------------------------------------------------- how to use, and the welcome card
+
+_HELP = {"data": None}
+
+
+def help_data():
+    if _HELP["data"] is None:
+        with open(os.path.join(os.path.dirname(__file__), "data", "help.json"), encoding="utf-8") as f:
+            _HELP["data"] = json.load(f)
+    return _HELP["data"]
+
+
+def _welcome_key():
+    u = auth.current_user()
+    return f"welcomed:{u['id']}" if u else None
+
+
+def _welcomed():
+    """The welcome card shows once to each profile, until "Got it" or the tour."""
+    k = _welcome_key()
+    if not k:
+        return True
+    return bool(db.study().execute("SELECT 1 FROM app_settings WHERE key=?", (k,)).fetchone())
+
+
+def _mark_welcomed():
+    k = _welcome_key()
+    if k:
+        con = db.study()
+        con.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, '1')", (k,))
+        con.commit()
+
+
+@bp.route("/help")
+def help_page():
+    if request.args.get("from") == "welcome":
+        _mark_welcomed()
+    return render_template("help.html", h=help_data())
+
+
+@bp.post("/welcome/dismiss")
+def welcome_dismiss():
+    _mark_welcomed()
+    nxt = request.form.get("next") or "/"
+    return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else "/")
 
 
 @bp.route("/settings", methods=["GET", "POST"])
