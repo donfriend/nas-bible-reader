@@ -924,3 +924,12 @@ a.ch-chip { text-decoration: none; color: inherit; }
 .find-card p { font-size: 15px; }
 .find-why { color: var(--ink); }
 .find-links { margin-top: auto; padding-top: 6px; }
+
+/* archaeology markers on the verses a find relates to */
+.find-marks { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 6px; vertical-align: 2px; }
+.find-mark { min-height: 0; padding: 2px 9px 2px 7px; border-radius: 999px; font: 600 12px/1.5 var(--sans); letter-spacing: 0;
+  background: var(--brand-soft); border: 1px solid var(--line-strong); color: var(--gold-ink); box-shadow: none; }
+.find-mark span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom; }
+.find-mark:hover { background: var(--gold); color: #fff; border-color: var(--gold); }
+:root[data-reading="1"] .find-marks { display: none; }
+@media (max-width: 760px) { .find-mark span { max-width: 120px; } }

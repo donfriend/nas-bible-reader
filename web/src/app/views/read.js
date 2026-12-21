@@ -107,6 +107,24 @@ export async function render(view, p, id, alive) {
   if (!alive()) return {};
   const chNote = hist && hist.chapters && hist.chapters[String(chapter)];
   const finds = chNote && chNote.finds ? chNote.finds.length : 0;
+  // A small marker on each verse an archaeological find relates to; tap it to read about the find.
+  for (const f of (chNote && chNote.finds) || []) {
+    for (const v of f.verses || []) {
+      const node = verseNodes.find((n) => +n.dataset.v === v);
+      if (!node) continue;
+      let box = node.querySelector(".find-marks");
+      if (!box) { box = el("span.find-marks"); node.querySelector(".vtext").after(box); }
+      if ([...box.children].some((b) => b.dataset.find === f.name)) continue;
+      box.appendChild(el("button.find-mark", { type: "button", "data-find": f.name, title: f.name, "aria-label": `Archaeology: ${f.name}`,
+        onclick: (e) => { e.stopPropagation(); findPop(f, e.currentTarget); } }, "🏛 ", el("span", f.name)));
+    }
+  }
+  function findPop(f, btn) {
+    const s = sheet(f.name);
+    s.body.append(el("p", f.what), f.why ? el("p", el("strong", "Why it matters: "), f.why) : null, f.where ? el("p.hint", "📍 ", f.where) : null,
+      el("p", el("button", { type: "button", onclick: () => { s.close(); sheets.historyOpen(book, chapter, btn); } }, `History of ${title}`), " ",
+        el("a.btn", { href: "/finds" }, "All archaeology")));
+  }
   const extras = el("div.ch-extras",
     videos ? el("button.ch-chip.ch-video", { type: "button", onclick: () => overviewSheet(name, videos) },
       el("span.ch-chip-icon", "▶"), el("span", el("strong", `Watch: ${name} overview`), el("small", "Animated video · BibleProject"))) : null,
