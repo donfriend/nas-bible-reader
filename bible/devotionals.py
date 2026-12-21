@@ -1,25 +1,36 @@
 """Devotionals: a hub, and guided journeys by Nathan, Friend Family Ministries: "The Turn"
 (31 days in Proverbs) and "Overcoming Anxiety" (7 days).
 
-The words ship in bible/data/devotionals/<id>.json (the website uses the same files); each day's
-reading is read from this app's own KJV text. Reading is open to everyone. Progress and
+The words ship in bible/data/devotionals/<id>.json (the website uses the same files). New and
+updated devotionals published with Devotional Studio come from the public website
+(data/devotionals/index.json and <id>.json): fetched in the background at most every 10 minutes,
+kept in the data folder for offline use, and checked before use; the bundled files are the
+fallback. Each day's reading is read from this app's own KJV text. Reading is open to everyone. Progress and
 what the reader writes are kept per profile in study.sqlite and sync as the "devotionals"
 collection, with the same ids as the website (dv-the-turn-5).
 """
 import datetime
 import json
 import os
+import re
 import sqlite3
+import threading
+import time
+import urllib.request
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, has_app_context, redirect, render_template, request, url_for
 
 from . import auth, db
 from .refs import parse_reference
 
 bp = Blueprint("devotionals", __name__)
 
-# The guided devotionals, in the order the hub shows them.
+# The guided devotionals bundled with the app, in the order the hub shows them (the fallback list).
 DEVOS = ["the-turn", "overcoming-anxiety"]
+REMOTE = "https://nas-bible-reader.pages.dev/data/devotionals"
+REFRESH_EVERY = 600          # seconds between checks of the website
+TIMEOUT = 3                  # seconds per request
+ID = re.compile(r"^[a-z0-9-]{2,60}$")
 PROVERBS = 20
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "devotionals")
 DATA_FILE = os.path.join(DATA_DIR, "the-turn.json")
@@ -43,7 +54,9 @@ CREATE TABLE IF NOT EXISTS devotional_days (
     PRIMARY KEY (user_id, devotional, day)
 );
 """
-_cache = {}
+_cache = {}                  # bundled devotionals, read once
+_remote = {"order": None, "items": {}, "last": 0.0, "dir": None, "loaded": False, "busy": False}
+_lock = threading.Lock()
 
 
 def init(path):
@@ -53,21 +66,201 @@ def init(path):
         con.commit()
     finally:
         con.close()
+    with _lock:
+        _remote.update(order=None, items={}, last=0.0, loaded=False, busy=False,
+                       dir=os.path.join(os.path.dirname(os.path.abspath(path)), "devotionals-cache"))
 
 
 def _file(dv):
     return os.path.join(DATA_DIR, f"{dv}.json")
 
 
+# ---------------------------------------------------------------- devotionals from the website
+
+def _str(x):
+    return isinstance(x, str) and x.strip() != ""
+
+
+def valid(t, dv):
+    """True when t is a devotional this app can show safely (the shape Devotional Studio writes)."""
+    try:
+        if not isinstance(t, dict) or t.get("id") != dv or not all(_str(t.get(k)) for k in ("title", "subtitle", "tagline", "lede", "author")):
+            return False
+        days = t.get("days")
+        if not isinstance(days, list) or not 1 <= len(days) <= 366:
+            return False
+        for i, d in enumerate(days, 1):
+            if not isinstance(d, dict) or d.get("day") != i:
+                return False
+            if not all(_str(d.get(k)) for k in ("title", "theme", "question", "turn", "todo", "prayer")):
+                return False
+            if not all(isinstance(d.get(k), dict) and _str(d[k].get("ref")) and _str(d[k].get("text")) for k in ("keyVerse", "jesus")):
+                return False
+            if not isinstance(d.get("reflection"), list) or not d["reflection"] or not all(_str(x) for x in d["reflection"]):
+                return False
+            r = d.get("reading")
+            if r is not None:
+                if not (isinstance(r, dict) and _str(r.get("label")) and isinstance(r.get("book"), int) and 1 <= r["book"] <= 66
+                        and isinstance(r.get("chapter"), int) and r["chapter"] >= 1):
+                    return False
+                if any(k in r and not isinstance(r[k], int) for k in ("from", "to")):
+                    return False
+            elif not isinstance(d.get("chapter"), int):
+                return False
+            a = d.get("audio")
+            if a is not None and not (isinstance(a, str) and re.fullmatch(r"/audio/[A-Za-z0-9/_.-]+\.mp3", a) and ".." not in a):
+                return False
+        for k in ("introduction", "closing"):
+            part = t.get(k)
+            if part is not None and not (isinstance(part, dict) and _str(part.get("title")) and isinstance(part.get("paragraphs"), list)):
+                return False
+        if t.get("parts") is not None and not isinstance(t["parts"], dict):
+            return False
+        return True
+    except Exception:
+        return False
+
+
+def _fetch(url):
+    """GET a JSON document from the website (patched in tests)."""
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "Cache-Control": "no-cache"})
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        return json.loads(r.read(2_000_000).decode("utf-8"))
+
+
+def _remote_on():
+    if not has_app_context():
+        return False
+    return bool(current_app.config.get("DEVOTIONALS_REMOTE", not current_app.config.get("TESTING")))
+
+
+def _read_disk():
+    """The last good copy from the website, kept in the data folder."""
+    d = _remote["dir"]
+    if not d:
+        return
+    try:
+        with open(os.path.join(d, "index.json"), encoding="utf-8") as f:
+            order = [x for x in json.load(f).get("devotionals", []) if isinstance(x, str) and ID.fullmatch(x)]
+    except (OSError, ValueError, AttributeError):
+        return
+    items = {}
+    for dv in order:
+        try:
+            with open(os.path.join(d, f"{dv}.json"), encoding="utf-8") as f:
+                t = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if valid(t, dv):
+            items[dv] = t
+    with _lock:
+        _remote["order"], _remote["items"] = order, items
+
+
+def _write_disk(order, items):
+    d = _remote["dir"]
+    if not d:
+        return
+    try:
+        os.makedirs(d, exist_ok=True)
+        for name, value in [(f"{dv}.json", t) for dv, t in items.items()] + [("index.json", {"devotionals": order})]:
+            tmp = os.path.join(d, name + ".tmp")
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(value, f, ensure_ascii=False)
+            os.replace(tmp, os.path.join(d, name))
+    except OSError:
+        pass
+
+
+def refresh_now():
+    """Fetch the list and each devotional from the website. Keeps the previous copy of anything that fails."""
+    try:
+        idx = _fetch(f"{REMOTE}/index.json")
+        order = [x for x in (idx.get("devotionals") if isinstance(idx, dict) else None) or [] if isinstance(x, str) and ID.fullmatch(x)]
+    except Exception:
+        return False
+    if not order:
+        return False
+    with _lock:
+        items = dict(_remote["items"])
+    for dv in order:
+        try:
+            t = _fetch(f"{REMOTE}/{dv}.json")
+        except Exception:
+            continue
+        if valid(t, dv):
+            items[dv] = t
+    items = {dv: t for dv, t in items.items() if dv in order}
+    with _lock:
+        _remote["order"], _remote["items"] = order, items
+    _write_disk(order, items)
+    return True
+
+
+def _refresh():
+    """At most every 10 minutes. The first time, use the saved copy; only with none at all wait on the
+    website once (up to a few seconds). Every later check runs in the background."""
+    if not _remote_on():
+        return
+    now = time.time()
+    with _lock:
+        first = not _remote["loaded"]
+        due = now - _remote["last"] >= REFRESH_EVERY and not _remote["busy"]
+        if first:
+            _remote["loaded"] = True
+        if due:
+            _remote["last"], _remote["busy"] = now, True
+    if first:
+        _read_disk()
+    if not due:
+        return
+
+    def run():
+        try:
+            refresh_now()
+        finally:
+            with _lock:
+                _remote["busy"] = False
+    if first and not _remote["items"]:
+        run()
+    else:
+        threading.Thread(target=run, name="devotionals-refresh", daemon=True).start()
+
+
+def ids():
+    """The devotionals to show, in hub order: the website's list (what this app can show of it), else the bundled list."""
+    _refresh()
+    with _lock:
+        order, items = _remote["order"], dict(_remote["items"])
+    if order:
+        shown = [dv for dv in order if dv in items or os.path.exists(_file(dv))]
+        if shown:
+            return shown
+    return [dv for dv in DEVOS if os.path.exists(_file(dv))]
+
+
 def available(dv="the-turn"):
-    return dv in DEVOS and os.path.exists(_file(dv))
+    return bool(isinstance(dv, str) and ID.fullmatch(dv)) and dv in ids()
 
 
 def load(dv):
+    with _lock:
+        t = _remote["items"].get(dv)
+    if t is not None:
+        return t
     if dv not in _cache:
         with open(_file(dv), encoding="utf-8") as f:
             _cache[dv] = json.load(f)
     return _cache[dv]
+
+
+def audio_src(d):
+    """A narration bundled with the app plays from here; one published since plays from the website."""
+    a = d.get("audio")
+    if not a:
+        return None
+    static = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", a.lstrip("/"))
+    return url_for("static", filename=a.lstrip("/")) if os.path.exists(static) else SITE + a
 
 
 def turn():
@@ -178,13 +371,13 @@ def _need(dv):
 @bp.route("/devotionals")
 def hub():
     uid = auth.uid()
-    items = [{"t": t, "pr": progress(uid, t), "share": share_journey(t)} for t in (load(x) for x in DEVOS if available(x))]
+    items = [{"t": t, "pr": progress(uid, t), "share": share_journey(t)} for t in (load(x) for x in ids())]
     if not items:
         abort(404)
     return render_template("devotionals.html", page="hub", items=items)
 
 
-@bp.route("/devotionals/<any('the-turn', 'overcoming-anxiety'):dv>")
+@bp.route("/devotionals/<dv>")
 def overview(dv):
     t = _need(dv)
     src = t.get("parts") or {"1": "The days"}
@@ -198,7 +391,7 @@ def overview(dv):
                            share=share_journey(t), share_pr=share_progress(t, pr["count"]))
 
 
-@bp.route("/devotionals/<any('the-turn', 'overcoming-anxiety'):dv>/<any(begin, end):which>")
+@bp.route("/devotionals/<dv>/<any(begin, end):which>")
 def prose(dv, which):
     t = _need(dv)
     part = t.get("introduction") if which == "begin" else t.get("closing")
@@ -207,7 +400,7 @@ def prose(dv, which):
     return render_template("devotionals.html", page="prose", t=t, dv=dv, part=part, which=which)
 
 
-@bp.route("/devotionals/<any('the-turn', 'overcoming-anxiety'):dv>/day/<int:n>")
+@bp.route("/devotionals/<dv>/day/<int:n>")
 def day(dv, n):
     t = _need(dv)
     if not 1 <= n <= len(t["days"]):
@@ -232,11 +425,11 @@ def day(dv, n):
     return render_template("devotionals.html", page="day", t=t, dv=dv, d=d, n=n, rec=rec, step=step, steps=STEPS,
                            key=STEPS[step - 1][0], verses=verses, reading=r, part=_part(t, n), pr=progress(auth.uid(), t),
                            key_ref=_ref(d["keyVerse"]["ref"]), jesus_ref=_ref(d["jesus"]["ref"]),
-                           next_day=t["days"][n] if n < len(t["days"]) else None,
+                           next_day=t["days"][n] if n < len(t["days"]) else None, audio=audio_src(d),
                            share=share_day(t, d, bool(rec["done"])), share_done=share_day(t, d, True))
 
 
-@bp.route("/devotionals/<any('the-turn', 'overcoming-anxiety'):dv>/day/<int:n>", methods=["POST"])
+@bp.route("/devotionals/<dv>/day/<int:n>", methods=["POST"])
 def day_save(dv, n):
     t = _need(dv)
     if not 1 <= n <= len(t["days"]):

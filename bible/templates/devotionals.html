@@ -119,7 +119,7 @@
   <section class="panel turn-audio" aria-label="Listen">
     <button type="button" class="primary turn-audio-btn" aria-expanded="false" data-narration>▶ Listen to today’s devotional</button>
     <div class="turn-audio-player" hidden>
-      <audio controls preload="none" src="{{ url_for('static', filename=d.audio.lstrip('/')) }}" aria-label="Narration of Day {{ n }}"></audio>
+      <audio controls preload="none" src="{{ audio }}" aria-label="Narration of Day {{ n }}"></audio>
       {% if d.audioNote %}<p class="hint">{{ d.audioNote }}</p>{% endif %}
     </div>
   </section>

@@ -1603,3 +1603,72 @@ def test_overcoming_anxiety_devotional(tmp_path, cloudfake):
     assert [tuple(r) for r in rows] == [("overcoming-anxiety", 1, 1)]                  # progress per devotional
     assert "1 of 7 days complete" in c.get("/devotionals/overcoming-anxiety").get_data(as_text=True)
     assert "0 of 31 days complete" in c.get("/devotionals/the-turn").get_data(as_text=True)
+
+
+# ---------------------------------------------------------------- devotionals published from the website
+
+def _new_devo(dv="be-still", days=2):
+    day = lambda n: {"day": n, "title": f"Quiet Day {n}", "theme": "Rest", "reading": {"label": "John 3:16", "book": 43, "chapter": 3, "from": 16, "to": 16},
+                     "keyVerse": {"ref": "John 3:16", "text": "For God so loved the world"}, "jesus": {"ref": "John 3:16", "text": "For God so loved"},
+                     "reflection": ["A short reflection."], "question": "Q?", "turn": "Turn.", "todo": "Do.", "prayer": "Amen.",
+                     **({"audio": f"/audio/devotionals/{dv}/day-01.mp3"} if n == 1 else {})}
+    return {"id": dv, "title": "Be Still", "subtitle": "Rest in Him.", "tagline": "A 2-day journey", "lede": "Two quiet days.",
+            "source": "", "author": "Nathan, Friend Family Ministries", "days": [day(n) for n in range(1, days + 1)]}
+
+
+class FakeSite:
+    def __init__(self, docs):
+        self.docs, self.calls, self.down = docs, [], False
+
+    def __call__(self, url):
+        self.calls.append(url)
+        if self.down:
+            raise OSError("offline")
+        name = url.rsplit("/", 1)[1]
+        if name not in self.docs:
+            raise OSError("404")
+        return json.loads(json.dumps(self.docs[name]))
+
+
+def _devo_app(data_dir, monkeypatch, site):
+    from bible import devotionals
+    monkeypatch.setattr(devotionals, "_fetch", site)
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "test", "DEVOTIONALS_REMOTE": True})
+    return app, devotionals
+
+
+def test_a_devotional_published_on_the_website_appears_in_the_app(data_dir, monkeypatch):
+    site = FakeSite({"index.json": {"devotionals": ["be-still", "the-turn", "bad id!", "broken"]},
+                     "be-still.json": _new_devo(), "broken.json": {"id": "broken", "title": "No days"}})
+    app, devotionals = _devo_app(data_dir, monkeypatch, site)
+    c = app.test_client()
+    hub = html.unescape(c.get("/devotionals").get_data(as_text=True))
+    assert hub.index("Be Still") < hub.index("The Turn")                 # the website's order
+    assert "broken" not in hub and "Overcoming Anxiety" not in hub       # malformed skipped; only listed ones
+    assert c.get("/devotionals/broken").status_code == 404
+    day = html.unescape(c.get("/devotionals/be-still/day/1?step=2").get_data(as_text=True))
+    assert "Quiet Day 1" in day and "John 3:16" in day
+    assert 'src="https://nas-bible-reader.pages.dev/audio/devotionals/be-still/day-01.mp3"' in day   # narration from the website
+    assert "https://nas-bible-reader.pages.dev" in c.get("/devotionals").headers["Content-Security-Policy"].split("media-src")[1].split(";")[0]
+    # Kept in the data folder for offline use.
+    saved = json.load(open(os.path.join(str(data_dir), "devotionals-cache", "index.json")))
+    assert saved["devotionals"][0] == "be-still"
+    # Checked again at most every 10 minutes, in the background.
+    n = len(site.calls)
+    c.get("/devotionals")
+    assert len(site.calls) == n
+
+
+def test_offline_uses_the_saved_copy_then_the_bundled_devotionals(data_dir, monkeypatch):
+    site = FakeSite({"index.json": {"devotionals": ["be-still", "the-turn"]}, "be-still.json": _new_devo()})
+    app, devotionals = _devo_app(data_dir, monkeypatch, site)
+    app.test_client().get("/devotionals")                                 # first run online: saved to disk
+    site.down = True
+    app2 = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "test", "DEVOTIONALS_REMOTE": True})
+    hub = html.unescape(app2.test_client().get("/devotionals").get_data(as_text=True))
+    assert "Be Still" in hub and "The Turn" in hub                        # offline: the saved copy
+    import shutil
+    shutil.rmtree(os.path.join(str(data_dir), "devotionals-cache"))
+    app3 = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "test", "DEVOTIONALS_REMOTE": True})
+    hub = html.unescape(app3.test_client().get("/devotionals").get_data(as_text=True))
+    assert "Be Still" not in hub and "The Turn" in hub and "Overcoming Anxiety" in hub   # nothing saved: bundled
