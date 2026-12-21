@@ -1,4 +1,5 @@
 """Tests for NAS Bible Reader. Run: python -m pytest tests"""
+import html
 import json
 import os
 import re
@@ -1472,3 +1473,63 @@ def test_verse_tools_are_a_compact_icon_bar(client):
     assert 'class="ab-tools"' in page and 'class="ab-tool"' in page
     assert "create a free account</a>" not in page.split('id="actionbar"')[1].split("</div>")[0]
     assert 'data-act="copy"' in page and 'data-share-image' in page and 'data-act="link"' in page
+
+
+# ---------------------------------------------------------------- sign in with Google (desktop)
+
+def test_google_sign_in_opens_the_browser_and_comes_back(app, client, cloudfake):
+    import base64, hashlib, urllib.parse
+    from bible import cloud
+    page = client.get("/account").get_data(as_text=True)
+    assert "Continue with Google" in page and "/account/google" in page
+    assert "Sign up with Google" in client.get("/account?mode=up").get_data(as_text=True)
+
+    wait = client.get("/account/google?next=/read/43/3").get_data(as_text=True)
+    assert "Open Google in my browser" in wait and 'target="_blank"' in wait and "google-signin.js" in wait
+    url = html.unescape(re.search(r'id="google-open" href="([^"]+)"', wait).group(1))
+    assert url.startswith(cloud.SUPABASE_URL + "/auth/v1/authorize?")
+    q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+    assert q["provider"] == ["google"] and q["code_challenge_method"] == ["s256"]
+    back = q["redirect_to"][0]
+    assert back.startswith("http://127.0.0.1") and "/account/google/done/" in back
+    state = back.rsplit("/", 1)[1]
+    status_url = f"/account/google/status/{state}"
+    assert client.get(status_url).get_json() == {"ok": True, "done": False, "error": "", "next": "/read/43/3"}
+
+    seen = {}
+    def fake(method, u, body=None, headers=None):
+        if "grant_type=pkce" in u:
+            seen.update(body)
+            return 200, {"access_token": "gtok", "refresh_token": "gref", "expires_in": 3600,
+                         "user": {"email": "nathan@example.org"}}
+        return cloudfake(method, u, body, headers)
+    cloud._http = fake
+
+    browser = app.test_client()                       # the computer's browser: no profile sign-in
+    r = browser.get(f"/account/google/done/{state}?code=one-time-code")
+    assert r.status_code == 200 and "You're signed in" in html.unescape(r.get_data(as_text=True))
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(seen["code_verifier"].encode()).digest()).rstrip(b"=").decode()
+    assert seen["auth_code"] == "one-time-code" and challenge == q["code_challenge"][0]
+    assert browser.get(f"/account/google/done/{state}?code=again").status_code == 400   # one use only
+
+    s = client.get(status_url).get_json()
+    assert s["done"] and not s["error"] and s["next"] == "/read/43/3"
+    assert client.get(status_url).get_json().get("gone")                              # forgotten once read
+    assert "Signed in as <strong>nathan@example.org</strong>" in client.get("/account").get_data(as_text=True)
+
+
+def test_google_sign_in_errors_and_other_devices(app, client, cloudfake):
+    import urllib.parse
+    wait = client.get("/account/google").get_data(as_text=True)
+    url = html.unescape(re.search(r'id="google-open" href="([^"]+)"', wait).group(1))
+    state = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["redirect_to"][0].rsplit("/", 1)[1]
+    r = app.test_client().get(f"/account/google/done/{state}?error=access_denied&error_description=You+cancelled")
+    assert r.status_code == 400 and "You cancelled" in r.get_data(as_text=True)
+    s = client.get(f"/account/google/status/{state}").get_json()
+    assert s["done"] and "You cancelled" in s["error"]
+    assert app.test_client().get("/account/google/done/made-up").status_code == 400
+    # Opened from another device on the network, Google can't come back here, so it isn't offered.
+    lan = app.test_client()
+    page = lan.get("/account", base_url="http://192.168.1.20:5001").get_data(as_text=True)
+    assert "Continue with Google" not in page
+    assert lan.get("/account/google", base_url="http://192.168.1.20:5001").status_code == 302

@@ -25,6 +25,12 @@
   {% elif mode == 'up' %}It's free, always. Your notes, highlights, plans and prayer list will sync with the website and your other devices.
   {% elif mode == 'forgot' %}Enter your account's email and we'll send you a link to choose a new password.
   {% else %}Sign in to keep your notes, highlights, plans and prayer list in step on all your devices.{% endif %}</p>
+  {% if mode in ('in', 'up') and google %}
+  <div class="auth-google">
+    <a class="auth-google-btn" href="{{ url_for('cloud.google_start', next=next or None) }}">{% include "_g_logo.html" %} {{ 'Sign up with Google' if mode == 'up' else 'Continue with Google' }}</a>
+    <p class="auth-or"><span>or use your email</span></p>
+  </div>
+  {% endif %}
   <form method="post" class="auth-form" action="{{ url_for('cloud.' ~ {'in': 'sign_in_post', 'up': 'sign_up_post', 'forgot': 'forgot_post'}[mode]) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="next" value="{{ next }}">

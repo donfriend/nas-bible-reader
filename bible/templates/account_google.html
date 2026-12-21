@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Continue with Google{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+<section class="panel auth-card" id="google-wait" data-status="{{ url_for('cloud.google_status', state=state) }}">
+  <img class="auth-logo" src="{{ url_for('static', filename='icon.svg') }}" alt="" width="44" height="44">
+  <h1>Continue with Google</h1>
+  <p class="auth-intro">Google signs you in in your web browser, not in this window. Choose the button below, pick your Google account, then come back here. This page moves on by itself.</p>
+  <div class="auth-google">
+    <a class="auth-google-btn" id="google-open" href="{{ url }}" target="_blank" rel="noopener">{% include "_g_logo.html" %} Open Google in my browser</a>
+  </div>
+  <p class="auth-msg" id="google-msg" role="status" aria-live="polite">Waiting for you to finish in your browser…</p>
+  <p class="auth-note"><a href="{{ url_for('cloud.page') }}">Use email and password instead</a></p>
+</section>
+</div>
+<script src="{{ url_for('static', filename='google-signin.js', v=version) }}" defer></script>
+{% endblock %}
