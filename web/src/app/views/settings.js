@@ -24,7 +24,7 @@ export async function render(view) {
     try {
       const n = store.importBackup(JSON.parse(await f.text()));
       result.textContent = `Imported ${n.bookmarks} bookmarks, ${n.highlights} highlights, ${n.notes} notes, ${n.plans} plans` +
-        (n.prayer ? `, ${n.prayer} prayer requests` : "") + (n.reading_days ? `, ${n.reading_days} reading days` : "") + ".";
+        (n.prayer ? `, ${n.prayer} prayer requests` : "") + (n.reading_days ? `, ${n.reading_days} reading days` : "") + (n.devotionals ? `, ${n.devotionals} devotional days` : "") + ".";
       toast("Backup imported");
     } catch (err) {
       result.textContent = err instanceof SyntaxError ? "That file isn't valid JSON. Choose the .json backup file." : err.message;

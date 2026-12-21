@@ -484,6 +484,118 @@ mark { background: var(--hl-yellow); color: inherit; padding: 0 1px; border-radi
   .devo-head h1 { font-size: 26px; }
 }
 
+/* ---------- devotionals hub and The Turn (31 days in Proverbs) ---------- */
+:root { --jesus: #a3261c; }
+:root[data-theme="dark"] { --jesus: #ec8b7f; }
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] { --jesus: #ec8b7f; } }
+.turn-crumbs { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+.devos, .turn { max-width: 820px; margin: 0 auto; }
+.devos-head { margin: 4px 0 18px; }
+.devos-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .devos { max-width: 1040px; } .devos-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: stretch; } }
+.devos-card { margin: 0; display: flex; flex-direction: column; }
+.panel.devos-card h2 { margin: 2px 0 4px; font-size: 26px; }
+.devos-card h2 a { color: var(--ink); text-decoration: none; }
+.devos-card.featured { border-top: 4px solid var(--gold); }
+.panel.devos-card.featured h2 { font-size: 34px; }
+.devos-sub, .turn-sub { font: italic 19px/1.4 var(--serif); color: var(--muted); margin: 0 0 12px; }
+.devos-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.devos-actions.center { justify-content: center; margin: 18px 0; }
+.devos-by { margin: auto 0 0; padding-top: 14px; }
+.turn-progress { margin: 12px 0 0; }
+.turn-progress .hint { margin: 6px 0 0; }
+.turn-progress progress::-webkit-progress-value { background: var(--gold); border-radius: var(--r-pill); }
+.turn-progress progress::-moz-progress-bar { background: var(--gold); border-radius: var(--r-pill); }
+.turn-join { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+.turn-hero { text-align: center; margin: 8px 0 22px; }
+.turn-hero h1 { font-size: 44px; margin: 4px 0 6px; }
+.turn-hero .devos-actions { justify-content: center; }
+.turn-lede { font: 18px/1.6 var(--serif); max-width: 36em; margin: 0 auto 8px; }
+.turn-why p { font: 17px/1.7 var(--serif); }
+.turn-pillars { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin: 16px 0 0; }
+.turn-pillars > div { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.turn-pillars dt { font-weight: 600; margin-bottom: 4px; }
+.turn-pillars dd { margin: 0; color: var(--muted); font-size: 15px; }
+.turn-part { font-size: 20px; margin: 26px 0 10px; }
+.turn-days { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.turn-days a { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); color: var(--ink); text-decoration: none; box-shadow: var(--shadow-1); }
+.turn-days a:hover { border-color: var(--line-strong); }
+.turn-num { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 600 14px var(--sans); background: var(--panel-2); border: 1px solid var(--line-strong); color: var(--muted); }
+.turn-days .is-done .turn-num { background: var(--gold); border-color: var(--gold); color: #fff; }
+.turn-days .is-next a { border-color: var(--gold); }
+.turn-dtext { display: grid; gap: 2px; min-width: 0; }
+.turn-dtext strong { font: 600 17px/1.3 var(--serif); }
+.turn-dtext span { color: var(--muted); font-size: 14px; }
+.turn-ch { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.turn-closing-link { text-align: center; margin: 24px 0 8px; }
+.turn-credit { text-align: center; margin: 18px 0 28px; }
+.panel.turn-essay { padding: 30px 36px; }
+.turn-essay h1 { font-size: 34px; }
+.turn-essay > p:not(.hint):not(.devo-kicker) { font: 18px/1.75 var(--serif); margin: 0 0 14px; }
+.turn-dayhead { text-align: center; margin: 0 0 18px; }
+.turn-dayhead h1 { font-size: 36px; margin: 4px 0 6px; }
+.turn-theme { font: italic 19px/1.45 var(--serif); color: var(--muted); margin: 0 auto 14px; max-width: 32em; }
+.turn-track { display: grid; justify-items: center; gap: 6px; }
+.turn-dots { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 0; margin: 0; max-width: 560px; }
+.turn-dots a { display: block; width: 13px; height: 13px; border-radius: 50%; background: var(--line); border: 1px solid var(--line-strong); }
+.turn-dots a.done { background: var(--gold); border-color: var(--gold); }
+.turn-dots a.here { outline: 2px solid var(--ink); outline-offset: 2px; }
+.turn-cards { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); margin: 0 0 16px; }
+@media (min-width: 760px) { .turn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.turn-card { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 20px; box-shadow: var(--shadow-1); border-left: 4px solid var(--gold); }
+.turn-card.jesus { border-left-color: var(--jesus); }
+.turn-card figcaption { font: 600 12px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.turn-card blockquote { margin: 0; }
+.turn-card blockquote p { margin: 0; font: 19px/1.55 var(--serif); color: var(--verse); }
+.turn-card.jesus blockquote p { color: var(--jesus); }
+.turn-ref { margin: 8px 0 0; font-size: 14px; font-weight: 600; }
+.panel.turn-guide { padding: 0; overflow: hidden; }
+.turn-stepper { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; padding: 0; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+.turn-stepper button { width: 100%; border: 0; border-radius: 0; background: transparent; display: grid; justify-items: center; gap: 4px; padding: 12px 4px; color: var(--muted); font-size: 13px; min-height: 64px; }
+.turn-stepper button:hover { filter: none; color: var(--ink); }
+.turn-snum { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-strong); font: 600 13px var(--sans); background: var(--panel); }
+.turn-stepper button.seen .turn-snum { background: var(--brand-soft); }
+.turn-stepper button[aria-current="step"] { color: var(--ink); box-shadow: inset 0 -3px 0 var(--gold); background: var(--panel); }
+.turn-stepper button[aria-current="step"] .turn-snum { background: var(--gold); border-color: var(--gold); color: #fff; }
+.turn-sshort { display: none; }
+.turn-step { padding: 22px 28px 8px; scroll-margin-top: 90px; }
+.turn-stitle { font-size: 24px; margin: 0 0 14px; }
+.turn-stitle span { display: block; font: 600 12px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.turn-prayer { font: italic 19px/1.7 var(--serif); margin: 0 0 14px; }
+.turn-reflection p { font: 18px/1.75 var(--serif); margin: 0 0 14px; }
+.turn-question { font: 600 19px/1.5 var(--serif); margin: 0 0 12px; }
+.turn-the-turn { font: 600 22px/1.4 var(--serif); margin: 0 0 10px; color: var(--gold-ink); }
+.turn-todo { font: 17px/1.65 var(--serif); margin: 0 0 12px; }
+.turn-write textarea { width: 100%; min-height: 140px; font: 17px/1.6 var(--serif); }
+.turn-saved { display: inline-block; min-height: 1.4em; margin-top: 4px; }
+.turn-did { margin: 8px 0 4px; }
+.turn-finish { text-align: center; margin: 18px 0 4px; }
+.turn-complete { min-width: 220px; }
+.turn-complete.is-done { background: var(--panel-2); color: var(--ink); border-color: var(--gold); }
+.turn-readbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+.turn-readbar h2 { margin: 0 auto 0 0; font-size: 20px; }
+.turn-verses { max-width: none; font-size: 19px; }
+.turn-verses .verse { cursor: auto; }
+.turn-stepnav { display: flex; justify-content: space-between; gap: 10px; padding: 14px 28px 20px; border-top: 1px solid var(--line); }
+.turn-stepnav button[hidden] { display: none; }
+.turn-stepnav .primary { margin-left: auto; }
+.turn-daynav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 18px 0 0; }
+@media (max-width: 640px) {
+  .turn-hero h1 { font-size: 36px; }
+  .turn-dayhead h1 { font-size: 28px; }
+  .turn-slong { display: none; }
+  .turn-sshort { display: inline; font-size: 12px; }
+  .turn-stepper button { padding: 10px 2px; min-height: 58px; }
+  .turn-step { padding: 18px 16px 6px; }
+  .turn-stepnav { padding: 12px 16px 16px; }
+  .panel.turn-essay { padding: 20px 18px; }
+  .turn-days a { grid-template-columns: 34px minmax(0, 1fr); }
+  .turn-ch { display: none; }
+  .turn-daynav .btn { flex: 1 1 30%; text-align: center; }
+  .panel.devos-card.featured h2 { font-size: 28px; }
+}
+
 /* ---------- print ---------- */
 @media print {
   .top, .readbar, .pager, .actionbar, .foot, .update-bar, .xmodal, .hmodal, .studypanel, .toast { display: none !important; }

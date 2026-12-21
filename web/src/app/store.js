@@ -1,5 +1,5 @@
 // The one storage interface for everything a reader creates: bookmarks, highlights, notes,
-// plan progress, prayer requests and reading days.
+// plan progress, prayer requests, reading days and devotional progress.
 //
 // Phase 1 keeps it in this browser (localStorage). Every record carries the fields a sync
 // backend needs, so phase 2 can swap in Supabase behind the same functions:
@@ -9,7 +9,7 @@
 // The rest of the app never touches localStorage for these; it calls the functions below.
 
 const PREFIX = "nbr.store.";
-export const COLLECTIONS = ["bookmarks", "highlights", "notes", "plans", "prayer", "reading_days"];
+export const COLLECTIONS = ["bookmarks", "highlights", "notes", "plans", "prayer", "reading_days", "devotionals"];
 export const COLORS = ["yellow", "green", "blue", "pink", "purple"];
 export const MAX_NOTE = 20000;
 
@@ -152,6 +152,23 @@ export function answerPrayer(id, date, note) {
   return put("prayer", { id, answered_on: date || null, answer_note: date ? String(note || "").slice(0, 2000) : "" });
 }
 
+// ---------- devotional progress (The Turn and any later guided devotionals) ----------
+// One record per day, with an id the desktop app shares: dv-the-turn-5.
+//   done (day complete), step (last step reached), journal, turn_note, did (did today's turn)
+export const devoId = (dv, day) => `dv-${dv}-${day}`;
+export function devoDay(dv, day) { return get("devotionals", devoId(dv, day)); }
+export function devoDays(dv) { return list("devotionals", (r) => r.devotional === dv); }
+export function saveDevoDay(dv, day, fields) {
+  const ex = devoDay(dv, day) || {};
+  const clean = {};
+  if ("done" in fields) clean.done = !!fields.done;
+  if ("did" in fields) clean.did = !!fields.did;
+  if ("step" in fields) clean.step = Math.max(1, Math.min(7, +fields.step || 1));
+  if ("journal" in fields) clean.journal = String(fields.journal || "").slice(0, MAX_NOTE);
+  if ("turn_note" in fields) clean.turn_note = String(fields.turn_note || "").slice(0, MAX_NOTE);
+  return put("devotionals", { done: false, did: false, step: 1, journal: "", turn_note: "", ...ex, ...clean, id: devoId(dv, day), devotional: dv, day: +day });
+}
+
 // ---------- reading days and streak ----------
 export function markDay(date, kind = "read") {
   if (list("reading_days", (r) => r.date === date).length) return false;
@@ -196,7 +213,7 @@ export function exportAll() {
 // Merges: an item that already exists for the same verse/plan is updated only if the backup is newer.
 export function importBackup(data) {
   if (!data || typeof data !== "object" || data.app !== "nas-bible-reader") throw new Error("That isn’t a Holy Bible backup file.");
-  const n = { bookmarks: 0, highlights: 0, notes: 0, plans: 0, prayer: 0, reading_days: 0 };
+  const n = { bookmarks: 0, highlights: 0, notes: 0, plans: 0, prayer: 0, reading_days: 0, devotionals: 0 };
   const int = (x) => (Number.isInteger(+x) && +x > 0 ? +x : 0);
   const verse = (r) => {
     const b = int(r.book_id), c = int(r.chapter), v = int(r.verse);
@@ -235,6 +252,11 @@ export function importBackup(data) {
       tags: cleanTags(r.tags), answered_on: /^\d{4}-\d\d-\d\d$/.test(r.answered_on || "") ? r.answered_on : null,
       answer_note: String(r.answer_note || "").slice(0, 2000), created_at: r.created_at || now() });
     n.prayer++;
+  }
+  for (const r of rows("devotionals")) {
+    if (!r || typeof r.devotional !== "string" || !/^[a-z0-9-]{1,40}$/.test(r.devotional) || !int(r.day)) continue;
+    const ex = devoDay(r.devotional, int(r.day));
+    if (newer(ex, r.updated_at)) { saveDevoDay(r.devotional, int(r.day), r); n.devotionals++; }
   }
   for (const r of rows("reading_days").concat(rows("streak"))) {
     const d = typeof r === "string" ? r : r && (r.date || r.day);

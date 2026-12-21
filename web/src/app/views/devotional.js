@@ -29,6 +29,7 @@ export async function render(view, p, id, alive) {
     toast("Well done. Today counts towards your reading streak.");
   } }, "✓ I've read today's devotional");
   clear(view, el("section.devotional",
+    el("p.turn-crumbs", el("a", { href: "/devotionals" }, "← Devotionals")),
     el("header.devo-head",
       el("p.devo-kicker", "Spurgeon’s Morning and Evening"),
       el("h1", label(key)),

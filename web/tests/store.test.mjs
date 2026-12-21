@@ -49,7 +49,7 @@ test("imports the desktop app's backup (format 2)", () => {
     plans: [{ plan_id: "bible-year", start_date: "2026-01-01", days_done: [1, 2, 3] }],
   };
   const n = store.importBackup(desktop);
-  assert.deepEqual(n, { bookmarks: 1, highlights: 1, notes: 1, plans: 1, prayer: 0, reading_days: 0 });
+  assert.deepEqual(n, { bookmarks: 1, highlights: 1, notes: 1, plans: 1, prayer: 0, reading_days: 0, devotionals: 0 });
   assert.equal(store.importBackup(desktop).bookmarks, 0);       // no duplicates on a second import
   assert.deepEqual(store.planState("bible-year").days_done, [1, 2, 3]);
   assert.throws(() => store.importBackup({ app: "something-else" }));
