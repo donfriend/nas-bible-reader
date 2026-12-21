@@ -16,6 +16,7 @@ export function describe(n) {
   if (n.type === "friend_request") return `${who} wants to be friends`;
   if (n.type === "friend_accepted") return `${who} accepted your friend request`;
   if (n.type === "comment") return `${who} commented: “${n.text}”`;
+  if (n.type === "church_request") return `${who} asked to join ${n.church.name}`;
   if (n.type === "mention") return n.comment ? `${who} tagged you in a comment: “${n.text}”` : `${who} tagged you in a post: “${n.text}”`;
   if (n.type === "reaction") {
     const others = (n.count || 1) - 1;
@@ -26,6 +27,7 @@ export function describe(n) {
 }
 export function hrefFor(n) {
   if (n.type === "comment") return `/community?tab=mine&post=${n.post}&open=comments`;
+  if (n.type === "church_request") return `/community?tab=church&church=${n.church.id}&manage=1`;
   if (n.type === "mention") return `/community?tab=${n.tab || "friends"}&post=${n.post}${n.comment ? "&open=comments" : ""}`;
   if (n.type === "reaction") return `/community?tab=mine&post=${n.post}`;
   return "/community?tab=people";
@@ -81,7 +83,7 @@ async function openPanel() {
     }
     return el(n.unread ? "li.notif.unread" : "li.notif",
       el("a.notif-link", { href: hrefFor(n), onclick: () => box.close() }, el("span.notif-icon", { "aria-hidden": "true" },
-        n.type === "comment" ? "💬" : n.type === "mention" ? "@" : n.type === "reaction" ? (KIND_ICON[n.kind] || "🙏") : "👥"), el("div.notif-main", text, meta)));
+        n.type === "comment" ? "💬" : n.type === "mention" ? "@" : n.type === "church_request" ? "⛪" : n.type === "reaction" ? (KIND_ICON[n.kind] || "🙏") : "👥"), el("div.notif-main", text, meta)));
   }
   function draw() {
     if (!last) { clear(list, el("li.notif-empty", "Join the Community to get notifications.")); return; }
