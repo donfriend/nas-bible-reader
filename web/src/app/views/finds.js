@@ -40,7 +40,7 @@ export async function render(view, { q }) {
         f.why ? el("p.find-why", el("strong", "Why it matters: "), f.why) : null,
         f.where ? el("p.hint", "📍 ", f.where) : null,
         el("p.find-links", el("a.btn", { href: `/read/${b}/${f.chapter || 1}` },
-          `Read ${meta.books[b - 1]}${f.chapter ? " " + f.chapter : ""} →`))))))) : el("section.panel", el("p.empty", "No finds match that search."))),
+          `Read ${meta.books[b - 1]}${f.chapter ? " " + f.chapter : ""} →`))))))) : el("section.panel", el("p.empty", "No finds match that search.")),
     el("p.hint", "From the history notes prepared for this app by Claude (Anthropic), with sources listed in each chapter's History. A study aid, not an authority."));
   return { title: "Archaeology", gotoValue: "" };
 }
