@@ -90,7 +90,7 @@ export async function render(view) {
         el("p", el("a", { href: meta.credits.topics_url, target: "_blank", rel: "noopener" }, meta.credits.topics)),
         el("p", meta.credits.devotional),
         el("p", meta.credits.xrefs),
-        el("p", "History notes prepared for this app by Claude (Anthropic), with sources listed on each note. A study aid, not an authority.")))));
+        el("p", "History notes compiled for this app, with sources listed on each note. A study aid, not an authority.")))));
   syncDisplay();
   return { title: "Settings" };
 }

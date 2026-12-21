@@ -112,7 +112,7 @@ async function doctrinePage(view, did, alive) {
   clear(view,
     el("article.panel.doctrine-page",
       el("p.devo-kicker", el("a", { href: "/topics" }, "Topics"), " · Doctrine overview"),
-      el("h1", d.name), el("p.hm-label", "Prepared by Claude (Anthropic) · a study aid"),
+      el("h1", d.name), el("p.hm-label", "A study aid"),
       d.text.map((x) => el("p", x)),
       el("h2", "Key verses"),
       el("ul.topic-refs", d.verses.map(([b, c, v, v2, label]) => el("li", refLink(label, b, c, v, v2 || v), " ", el("span", text(b, c, v, v2))))),
