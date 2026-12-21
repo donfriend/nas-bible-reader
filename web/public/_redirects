@@ -21,3 +21,5 @@
 /account     /  200
 /community   /  200
 /finds       /  200
+/studio      /  200
+/studio/*    /  200

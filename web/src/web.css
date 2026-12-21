@@ -163,3 +163,50 @@ button[disabled][aria-disabled="true"] { cursor: not-allowed; }
 .cm-more-menu .linkbtn { text-align: left; padding: 8px 10px; white-space: nowrap; }
 .cm-more-menu .cm-mod { color: #c0392b; }
 .cm-comment-head .cm-more-menu { bottom: auto; top: calc(100% + 4px); }
+
+/* Devotional Studio (/studio, administrators only) */
+.studio { max-width: 980px; margin: 0 auto; }
+.st-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin: 0 0 16px; }
+.st-tabs a { padding: 10px 14px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
+.st-tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--brand); font-weight: 600; }
+.st-bar, .st-actions, .st-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.st-bar input[type="search"] { flex: 1; min-width: 180px; }
+.st-inline input { flex: 1; min-width: 140px; }
+.st-list { display: flex; flex-direction: column; gap: 6px; }
+.st-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--ink); text-decoration: none; }
+.st-row:hover { border-color: var(--line-strong); }
+.st-row-main { min-width: 0; }
+.st-badge { display: inline-block; padding: 2px 10px; border-radius: var(--r-pill); font-size: 12px; font-weight: 600; white-space: nowrap; margin: 2px 4px 2px 0; }
+.st-ok { background: var(--brand-soft); color: var(--brand); }
+.st-warn { background: #fdecc8; color: #7a4b00; }
+.st-draft { background: var(--line); color: var(--muted); }
+.st-field { display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; }
+.st-field input, .st-field textarea, .st-field select, .st-verse input, .st-verse textarea { width: 100%; box-sizing: border-box; font: inherit; }
+.st-label { font-weight: 600; font-size: 14px; }
+.st-verse { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 10px 10px; margin: 0 0 12px; }
+.st-verse legend { font-weight: 600; font-size: 14px; padding: 0 4px; }
+.st-day > summary { cursor: pointer; padding: 4px 0 10px; }
+.st-days { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.st-status { color: var(--muted); min-height: 1.2em; margin: 0 0 8px; }
+.st-todo, .st-check, .st-note { border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: var(--r-sm); padding: 8px 14px; margin: 0 0 12px; background: var(--panel); }
+.st-json { width: 100%; box-sizing: border-box; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; }
+.st-tablewrap { overflow-x: auto; }
+.st-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.st-table th, .st-table td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.st-table tbody tr { cursor: pointer; }
+.st-table tbody tr:hover { background: var(--brand-soft); }
+.st-items { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.st-items > li { border-bottom: 1px solid var(--line); padding: 6px 0; }
+.st-pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; max-height: 300px; overflow: auto; }
+.st-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0 0 12px; }
+.st-dl dt { color: var(--muted); }
+.st-dl dd { margin: 0; word-break: break-word; }
+.st-sec > summary { cursor: pointer; }
+.linkish { background: none; border: 0; padding: 0; min-height: 0; color: var(--brand); text-decoration: underline; cursor: pointer; font: inherit; }
+.st-previewcard blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid var(--gold); }
+[data-theme="dark"] .st-warn { background: #4a3a10; color: #fde7b0; }
+@media (max-width: 640px) {
+  .st-table th:nth-child(2), .st-table td:nth-child(2) { display: none; }
+  .st-dl { grid-template-columns: 1fr; }
+  .st-row { flex-direction: column; align-items: flex-start; }
+}
