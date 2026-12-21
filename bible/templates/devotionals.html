@@ -8,25 +8,16 @@
 {% macro join(what) %}<p class="turn-join"><a href="{{ url_for('cloud.page', mode='up', need='Your devotional progress', next=request.full_path) }}">Create a free account</a> to save {{ what }}. <a href="{{ url_for('cloud.page', next=request.full_path) }}">Sign in</a></p>{% endmacro %}
 {% macro vref(r) %}{% if r.href %}<a href="{{ r.href }}" data-ref="{{ r.ref }}" data-to="{{ r.to }}">{{ r.label }}</a>{% else %}{{ r.label }}{% endif %}{% endmacro %}
 {% macro sharerow(s, label) %}<p class="devo-share"><button type="button" class="devo-share-btn" data-devo-share data-title="{{ s.title }}" data-text="{{ s.text }}" data-url="{{ s.url }}">{{ label }}</button>{% if has_account() %}<button type="button" class="devo-share-btn" data-devo-post data-title="{{ s.title }}" data-text="{{ s.text }}" data-url="{{ s.url }}">Post to friends</button>{% endif %}</p>{% endmacro %}
-{% block title %}{% if page == 'hub' %}Devotionals{% elif page == 'turn' %}{{ t.title }}{% elif page == 'prose' %}{{ part.title }} · {{ t.title }}{% else %}Day {{ n }}: {{ d.title }} · {{ t.title }}{% endif %}{% endblock %}
-{% block content %}
-<script src="{{ url_for('static', filename='devoshare.js', v=version) }}" defer></script>
-{% if page == 'hub' %}
-<section class="devos">
-  <header class="devos-head">
-    <h1>Devotionals</h1>
-    <p class="hint">Guided journeys and daily readings to keep you in the Word.</p>
-  </header>
-  <div class="devos-grid">
-    {% for it in items %}{% set t = it.t %}{% set pr = it.pr %}{% set dv = t.id %}
-    <article class="panel devos-card{% if loop.first %} featured{% endif %}">
+{% macro startlink(t, pr) %}{% set dv = t.id %}{% if pr.count and pr.next %}{{ url_for('devotionals.day', dv=dv, n=pr.next) }}{% elif pr.count %}{{ url_for('devotionals.overview', dv=dv) }}{% elif t.introduction %}{{ url_for('devotionals.prose', dv=dv, which='begin') }}{% else %}{{ url_for('devotionals.day', dv=dv, n=1) }}{% endif %}{% endmacro %}
+{% macro bigcard(it) %}{% set t = it.t %}{% set pr = it.pr %}{% set dv = t.id %}
+    <article class="panel devos-card featured" data-devo-card data-section="{{ it.section }}" data-words="{{ it.words }}">
       <p class="devo-kicker">{{ t.tagline }}</p>
       <h2><a href="{{ url_for('devotionals.overview', dv=dv) }}">{{ t.title }}</a></h2>
       <p class="devos-sub">{{ t.subtitle }}</p>
       <p>{{ t.lede }}</p>
       {% if pr.count %}{{ progressbar(pr) }}{% endif %}
       <p class="devos-actions">
-        {% if not pr.count %}<a class="btn primary" href="{{ url_for('devotionals.prose', dv=dv, which='begin') if t.introduction else url_for('devotionals.day', dv=dv, n=1) }}">Begin the journey</a>
+        {% if not pr.count %}<a class="btn primary" href="{{ startlink(t, pr) }}">Begin the journey</a>
         {% elif pr.next %}<a class="btn primary" href="{{ url_for('devotionals.day', dv=dv, n=pr.next) }}">Continue: Day {{ pr.next }}</a>
         {% elif t.closing %}<a class="btn primary" href="{{ url_for('devotionals.prose', dv=dv, which='end') }}">Read the closing</a>{% endif %}
         <a class="btn" href="{{ url_for('devotionals.overview', dv=dv) }}">All {{ t.days|length }} days</a>
@@ -34,14 +25,100 @@
       {{ sharerow(it.share, 'Share this devotional') }}
       <p class="hint devos-by">By {{ t.author }}</p>
     </article>
-    {% endfor %}
-    <article class="panel devos-card">
-      <p class="devo-kicker">Every morning and evening</p>
-      <h2><a href="{{ url_for('main.devotional_page') }}">Spurgeon’s Morning and Evening</a></h2>
-      <p>Charles Spurgeon’s classic: a short reading to begin and end each day, with the day’s verse.</p>
-      <p class="devos-actions"><a class="btn primary" href="{{ url_for('main.devotional_page') }}">Read today’s</a> <a class="btn" href="{{ url_for('main.devotional_page') }}#evening">Tonight’s reading</a></p>
+{% endmacro %}
+{% macro minicard(it) %}{% set t = it.t %}{% set dv = t.id %}
+    <article class="panel devos-mini" data-devo-card data-section="{{ it.section }}" data-words="{{ it.words }}">
+      {% if it.daily %}
+      <p class="devo-kicker">{{ t.tagline or 'Every day' }}</p>
+      <h3><a href="{{ url_for('devotionals.overview', dv=dv) }}">{{ t.title }}</a></h3>
+      {% if t.subtitle %}<p class="devos-mini-sub">{{ t.subtitle }}</p>{% endif %}
+      <p class="devos-mini-foot"><span class="hint">{{ t.author }}{% if t.year %}, {{ t.year }}{% endif %}</span><a class="btn small" href="{{ url_for('devotionals.overview', dv=dv) }}">Today’s reading</a></p>
+      {% else %}{% set pr = it.pr %}
+      <p class="devo-kicker">{{ t.tagline or (pr.total ~ ' days') }}</p>
+      <h3><a href="{{ url_for('devotionals.overview', dv=dv) }}">{{ t.title }}</a></h3>
+      {% if t.subtitle %}<p class="devos-mini-sub">{{ t.subtitle }}</p>{% endif %}
+      {% if pr.count %}<progress class="devos-mini-bar" max="{{ pr.total }}" value="{{ pr.count }}" aria-label="{{ pr.count }} of {{ pr.total }} days complete"></progress>{% endif %}
+      <p class="devos-mini-foot"><span class="hint">{% if pr.count %}{{ pr.count }} of {{ pr.total }} days{% else %}{{ pr.total }} days{% endif %}</span><a class="btn small" href="{{ startlink(t, pr) }}">{% if not pr.count %}Start{% elif pr.next %}Day {{ pr.next }}{% else %}Done ✓{% endif %}</a></p>
+      {% endif %}
     </article>
+{% endmacro %}
+{% block title %}{% if page == 'hub' %}Devotionals{% elif page == 'daily' %}{{ t.title }}: {{ label }}{% elif page == 'turn' %}{{ t.title }}{% elif page == 'prose' %}{{ part.title }} · {{ t.title }}{% else %}Day {{ n }}: {{ d.title }} · {{ t.title }}{% endif %}{% endblock %}
+{% block content %}
+<script src="{{ url_for('static', filename='devoshare.js', v=version) }}" defer></script>
+{% if page == 'hub' %}<script src="{{ url_for('static', filename='devosearch.js', v=version) }}" defer></script>{% endif %}
+{% if page == 'hub' %}
+<section class="devos">
+  <header class="devos-head">
+    <h1>Devotionals</h1>
+    <p class="hint">Guided journeys and daily readings to keep you in the Word.</p>
+  </header>
+  <div class="devos-find" data-devo-find>
+    <input class="devos-search" type="search" placeholder="Search devotionals: worry, grief, Christmas, Psalms…" aria-label="Search devotionals" autocomplete="off">
+    <div class="devos-chips" role="group" aria-label="Show">{% for name in ['All'] + section_names %}<button type="button" class="devos-chip" data-section="{{ name }}" aria-pressed="{{ 'true' if name == 'All' else 'false' }}">{{ name }}</button>{% endfor %}</div>
   </div>
+  <p class="hint devos-count" data-devo-count hidden aria-live="polite"></p>
+  <div class="panel devos-none" data-devo-none hidden><p>No devotionals match.</p><button type="button" data-devo-clear>Clear search</button></div>
+  {% if season %}<div class="devos-season"><span class="devo-kicker">In season</span>{% for t in season %}<a class="btn" href="{{ url_for('devotionals.overview', dv=t.id) }}">{{ t.title }}</a>{% endfor %}</div>{% endif %}
+  {% for name, its in sections %}
+  {% if name == 'Featured' %}{% set first = its[0] %}{% set rest = its[1:] %}
+  <section class="devos-section" aria-label="Featured">
+    <div class="devos-grid">
+      {% if not first.daily and (first.t.id == 'the-turn' or not rest) %}{{ bigcard(first) }}{% else %}{{ minicard(first) }}{% endif %}
+      {% if rest %}<div class="devos-stack">{% for it in rest %}{{ minicard(it) }}{% endfor %}</div>{% endif %}
+    </div>
+  </section>
+  {% else %}
+  <section class="devos-section">
+    <h2 class="devos-sechead">{{ name }}</h2>
+    <div class="devos-minis">
+      {% for it in its %}{{ minicard(it) }}{% endfor %}
+      {% if name == 'Classics' %}
+      <article class="panel devos-mini" data-devo-card data-section="Classics" data-words="{{ spurgeon_words }}">
+        <p class="devo-kicker">Every morning and evening</p>
+        <h3><a href="{{ url_for('main.devotional_page') }}">Spurgeon’s Morning and Evening</a></h3>
+        <p class="devos-mini-sub">A short reading to begin and end each day.</p>
+        <p class="devos-mini-foot"><span class="hint">Charles H. Spurgeon, 1865</span><a class="btn small" href="{{ url_for('main.devotional_page') }}">Today’s reading</a></p>
+      </article>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+  {% endfor %}
+</section>
+
+{% elif page == 'daily' %}
+<section class="turn daily">
+  <p class="turn-crumbs"><a href="{{ url_for('devotionals.hub') }}">← Devotionals</a></p>
+  <header class="turn-hero">
+    <p class="devo-kicker">{{ t.tagline or 'Every day' }}</p>
+    <h1>{{ t.title }}</h1>
+    {% if t.subtitle %}<p class="turn-sub">{{ t.subtitle }}</p>{% endif %}
+    <p class="hint">By {{ t.author }}{% if t.year %}, {{ t.year }}{% endif %}</p>
+  </header>
+  <nav class="daily-nav" aria-label="Choose a day">
+    <a class="btn" rel="prev" href="{{ url_for('devotionals.overview', dv=dv, date=prev, part=part) }}">‹ Previous</a>
+    <strong class="daily-date">{{ label }}</strong>
+    <a class="btn" rel="next" href="{{ url_for('devotionals.overview', dv=dv, date=next_key, part=part) }}">Next ›</a>
+  </nav>
+  <form class="daily-pick" method="get" action="{{ url_for('devotionals.overview', dv=dv) }}">
+    <label class="sr-only" for="dm">Month</label>
+    <select id="dm" name="m">{% for name in months %}<option value="{{ loop.index }}"{% if loop.index == mm %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+    <label class="sr-only" for="dd">Day</label>
+    <select id="dd" name="d">{% for x in range(1, 32) %}<option value="{{ x }}"{% if x == dd %} selected{% endif %}>{{ x }}</option>{% endfor %}</select>
+    {% if part %}<input type="hidden" name="part" value="{{ part }}">{% endif %}
+    <button type="submit">Go</button>
+  </form>
+  {% if key != today %}<p class="daily-today"><a href="{{ url_for('devotionals.overview', dv=dv) }}">Back to today</a></p>{% endif %}
+  {% if parts|length > 1 %}<div class="daily-tabs" role="tablist">{% for p in parts %}<a class="daily-tab" role="tab" href="{{ url_for('devotionals.overview', dv=dv, date=key, part=p) }}" aria-selected="{{ 'true' if p == part else 'false' }}"{% if p == part %} aria-current="page"{% endif %}>{{ 'Morning' if p == 'morning' else 'Evening' }}</a>{% endfor %}</div>{% endif %}
+  {% if entry %}
+  <article class="panel daily-entry">
+    {% if entry.title %}<h2>{{ entry.title }}</h2>{% endif %}
+    {% if entry.verse %}<figure class="turn-card key"><blockquote><p>“{{ entry.verse.text }}”</p></blockquote><p class="turn-ref">{{ vref(entry.verse.r) }}</p></figure>{% endif %}
+    {% for p in entry.paragraphs or [] %}<p>{{ p }}</p>{% endfor %}
+    {% if entry.passages %}<div class="daily-passages">{% for q in entry.passages %}<p><span class="daily-text">{{ q.text }}</span> <span class="daily-ref">{{ vref(q.r) }}</span></p>{% endfor %}</div>{% endif %}
+  </article>
+  {% else %}<p class="panel">This reading couldn’t be loaded. Check your connection and try again.</p>{% endif %}
+  {% if t.source %}<p class="hint turn-credit">{{ t.source }}</p>{% endif %}
 </section>
 
 {% elif page == 'turn' %}

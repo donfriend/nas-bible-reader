@@ -1,0 +1,25 @@
+{
+ "id": "daily-light",
+ "type": "daily",
+ "category": "Classics",
+ "title": "Daily Light on the Daily Path",
+ "subtitle": "Scripture alone, morning and evening.",
+ "tagline": "Every morning and evening",
+ "lede": "A beloved classic woven entirely from Scripture: a theme verse for each morning and evening, followed by passages from across the Bible that speak to it.",
+ "author": "Samuel Bagster & Sons",
+ "year": 1875,
+ "tags": [
+  "daily",
+  "classic",
+  "scripture",
+  "morning and evening",
+  "bible verses",
+  "promises",
+  "comfort"
+ ],
+ "source": "Daily Light on the Daily Path (1875) is in the public domain. All Scripture is from the King James Version.",
+ "parts": [
+  "morning",
+  "evening"
+ ]
+}

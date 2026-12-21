@@ -26,7 +26,7 @@ from .refs import parse_reference
 bp = Blueprint("devotionals", __name__)
 
 # The guided devotionals bundled with the app, in the order the hub shows them (the fallback list).
-DEVOS = ["the-turn", "overcoming-anxiety"]
+DEVOS = ["the-turn", "overcoming-anxiety", "daily-light", "faiths-checkbook"]
 REMOTE = "https://nas-bible-reader.pages.dev/data/devotionals"
 REFRESH_EVERY = 600          # seconds between checks of the website
 TIMEOUT = 3                  # seconds per request
@@ -81,8 +81,44 @@ def _str(x):
     return isinstance(x, str) and x.strip() != ""
 
 
+def valid_daily(t, dv):
+    """A classic daily reading's description ({type: "daily"}); its months live in <id>/MM.json."""
+    return (isinstance(t, dict) and t.get("id") == dv and t.get("type") == "daily"
+            and all(_str(t.get(k)) for k in ("title", "author"))
+            and all(t.get(k) is None or _str(t[k]) for k in ("subtitle", "tagline", "lede", "source", "category"))
+            and (t.get("year") is None or isinstance(t["year"], int)))
+
+
+def valid_part(x):
+    if not isinstance(x, dict):
+        return False
+    v = x.get("verse")
+    if v is not None and not (isinstance(v, dict) and _str(v.get("ref")) and _str(v.get("text"))):
+        return False
+    paras, passages = x.get("paragraphs") or [], x.get("passages") or []
+    if not isinstance(paras, list) or not all(_str(p) for p in paras):
+        return False
+    if not isinstance(passages, list) or not all(isinstance(q, dict) and _str(q.get("ref")) and _str(q.get("text")) for q in passages):
+        return False
+    return bool(paras or passages or v) and (x.get("title") is None or _str(x["title"]))
+
+
+def valid_month(m):
+    if not isinstance(m, dict) or not 1 <= len(m) <= 31:
+        return False
+    for k, e in m.items():
+        if not re.fullmatch(r"\d\d", k) or not isinstance(e, dict):
+            return False
+        parts = [e[p] for p in ("morning", "evening") if p in e] or [e]
+        if not all(valid_part(x) for x in parts):
+            return False
+    return True
+
+
 def valid(t, dv):
     """True when t is a devotional this app can show safely (the shape Devotional Studio writes)."""
+    if isinstance(t, dict) and t.get("type") == "daily":
+        return valid_daily(t, dv)
     try:
         if not isinstance(t, dict) or t.get("id") != dv or not all(_str(t.get(k)) for k in ("title", "subtitle", "tagline", "lede", "author")):
             return False
@@ -254,6 +290,159 @@ def load(dv):
     return _cache[dv]
 
 
+def daily_month(dv, mm):
+    """One month of a daily reading: bundled with the app, else the saved copy, else from the website."""
+    if not (ID.fullmatch(dv) and re.fullmatch(r"(0[1-9]|1[0-2])", mm)):
+        return None
+    key = (dv, mm)
+    if key in _cache:
+        return _cache[key]
+    m = None
+    for base in (DATA_DIR, _remote["dir"]):
+        if not base:
+            continue
+        try:
+            with open(os.path.join(base, dv, f"{mm}.json"), encoding="utf-8") as f:
+                m = json.load(f)
+            break
+        except (OSError, ValueError):
+            m = None
+    if m is None and _remote_on():
+        try:
+            m = _fetch(f"{REMOTE}/{dv}/{mm}.json")
+        except Exception:
+            m = None
+        if valid_month(m) and _remote["dir"]:
+            try:
+                os.makedirs(os.path.join(_remote["dir"], dv), exist_ok=True)
+                with open(os.path.join(_remote["dir"], dv, f"{mm}.json"), "w", encoding="utf-8") as f:
+                    json.dump(m, f, ensure_ascii=False)
+            except OSError:
+                pass
+    if not valid_month(m):
+        return None
+    _cache[key] = m
+    return m
+
+
+# ---------------------------------------------------------------- the library: sections, seasons, dates
+# The same rules as the website (web/src/app/devolib.js).
+SECTIONS = ["Featured", "Topics", "Seasons", "Bible journeys", "Classics"]
+
+
+def section_of(t):
+    c = t.get("category")
+    return c if c in SECTIONS and c != "Featured" else "Featured"
+
+
+def group_library(items):
+    """items: [{"t": devotional, ...}] -> [(section, [items])] in SECTIONS order, empty ones left out."""
+    out = [(name, [it for it in items if section_of(it["t"]) == name]) for name in SECTIONS]
+    return [(name, its) for name, its in out if its]
+
+
+def easter(year):
+    a, b, c = year % 19, year // 100, year % 100
+    d, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l_ = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l_) // 451
+    return datetime.date(year, (h + l_ - 7 * m + 114) // 31, (h + l_ - 7 * m + 114) % 31 + 1)
+
+
+SEASONS = {
+    "advent": lambda y: (datetime.date(y, 11, 25), datetime.date(y, 12, 25)),
+    "holy-week": lambda y: (easter(y) - datetime.timedelta(days=10), easter(y) + datetime.timedelta(days=1)),
+    "fresh-start": lambda y: (datetime.date(y, 1, 1), datetime.date(y, 1, 14)),
+}
+
+
+def in_season(t, today=None):
+    span = SEASONS.get(t.get("id"))
+    if not span:
+        return False
+    today = today or datetime.date.today()
+    lo, hi = span(today.year)
+    return lo <= today <= hi
+
+
+LEAP = 2024
+MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+
+def valid_key(k):
+    m = re.fullmatch(r"(\d\d)-(\d\d)", k or "")
+    if not m:
+        return False
+    try:
+        datetime.date(LEAP, int(m.group(1)), int(m.group(2)))
+        return True
+    except ValueError:
+        return False
+
+
+def key_of(d):
+    return f"{d.month:02d}-{d.day:02d}"
+
+
+def step_key(k, by):
+    mm, dd = (int(x) for x in k.split("-"))
+    return key_of(datetime.date(LEAP, mm, dd) + datetime.timedelta(days=by))
+
+
+def key_label(k):
+    mm, dd = (int(x) for x in k.split("-"))
+    return f"{MONTH_NAMES[mm - 1]} {dd}"
+
+
+# ---------------------------------------------------------------- search (same rules as web/src/app/devolib.js)
+
+def fold(s):
+    import unicodedata
+    s = unicodedata.normalize("NFD", str(s or ""))
+    s = "".join(ch for ch in s if not unicodedata.combining(ch)).lower().replace("’", "").replace("'", "")
+    return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
+def stem(w):
+    if len(w) > 4 and (w.endswith("ies") or w.endswith("ied")):
+        return w[:-3] + "y"
+    if len(w) > 5 and w.endswith("ying"):
+        return w[:-3]
+    if len(w) > 5 and w.endswith("ing"):
+        return re.sub(r"(.)\1$", r"\1", w[:-3])
+    if len(w) > 4 and w.endswith("ed"):
+        return re.sub(r"(.)\1$", r"\1", w[:-2])
+    if len(w) > 4 and re.search(r"(sh|ch|x|ss)es$", w):
+        return w[:-2]
+    if len(w) > 3 and w.endswith("s") and not w.endswith("ss") and not w.endswith("us"):
+        return w[:-1]
+    return w
+
+
+def search_words(t):
+    days = " ".join(f"{d.get('title', '')} {d.get('theme', '')}" for d in t["days"]) if isinstance(t.get("days"), list) else (t.get("terms") or "")
+    text = " ".join(str(x or "") for x in (t.get("title"), t.get("subtitle"), t.get("tagline"), t.get("lede"), t.get("category"),
+                                           t.get("author"), " ".join(t.get("tags") or []), days))
+    out = []
+    for w in fold(text).split():
+        for x in (w, stem(w)):
+            if x not in out:
+                out.append(x)
+    return out
+
+
+def matches(t, query):
+    q = fold(query).split()
+    if not q:
+        return True
+    have = search_words(t)
+    return all(any(h.startswith(w) or h.startswith(stem(w)) or stem(h) == stem(w) for h in have) for w in q)
+
+
 def audio_src(d):
     """A narration bundled with the app plays from here; one published since plays from the website."""
     a = d.get("audio")
@@ -347,7 +536,8 @@ def share_day(t, d, done):
 # ---------------------------------------------------------------- pages
 
 def _ref(text):
-    r = parse_reference(text)
+    # "Mark 10:13,16" links to its first verse; the label keeps the whole reference.
+    r = parse_reference(re.sub(r"(\d)\s*,[\d,\s\u2013-]*$", r"\1", text))
     if not r or not r.get("verse"):
         return {"label": text, "href": None}
     return {"label": text, "href": url_for("main.read", book=r["book"], chapter=r["chapter"]) + f"#v{r['verse']}",
@@ -362,24 +552,69 @@ def _part(t, n):
     return name
 
 
-def _need(dv):
+def _need(dv, guided=False):
     if not available(dv):
         abort(404)
-    return load(dv)
+    t = load(dv)
+    if guided and t.get("type") == "daily":
+        abort(404)
+    return t
 
 
 @bp.route("/devotionals")
 def hub():
     uid = auth.uid()
-    items = [{"t": t, "pr": progress(uid, t), "share": share_journey(t)} for t in (load(x) for x in ids())]
+    items = []
+    for x in ids():
+        t = load(x)
+        it = {"t": t, "words": " ".join(search_words(t)), "section": section_of(t)}
+        if t.get("type") == "daily":
+            it["daily"] = True
+        else:
+            it.update(pr=progress(uid, t), share=share_journey(t))
+        items.append(it)
     if not items:
         abort(404)
-    return render_template("devotionals.html", page="hub", items=items)
+    sections = group_library(items)
+    if not any(name == "Classics" for name, _ in sections):
+        sections.append(("Classics", []))
+    season = [it["t"] for it in items if in_season(it["t"])]
+    spurgeon = " ".join(search_words({"title": "Spurgeon’s Morning and Evening", "tagline": "Every morning and evening", "category": "Classics",
+                                      "author": "Charles H. Spurgeon", "tags": ["daily", "classic", "morning and evening", "spurgeon"]}))
+    return render_template("devotionals.html", page="hub", items=items, sections=sections, season=season,
+                           section_names=SECTIONS, spurgeon_words=spurgeon)
+
+
+def daily_page(dv, t):
+    want = request.args.get("date", "")
+    if request.args.get("m", "").isdigit() and request.args.get("d", "").isdigit():   # the month/day picker
+        want = f"{int(request.args['m']):02d}-{int(request.args['d']):02d}"
+    key = want if valid_key(want) else key_of(datetime.date.today())
+    mm, dd = key.split("-")
+    month = daily_month(dv, mm)
+    entry = (month or {}).get(dd)
+    parts = [p for p in ("morning", "evening") if entry and p in entry] if entry else []
+    part = request.args.get("part")
+    if parts and part not in parts:
+        part = "evening" if "evening" in parts and datetime.datetime.now().hour >= 17 else parts[0]
+    if not parts:
+        part = None
+    shown = (entry.get(part) if part else entry) if entry else None
+    if shown:
+        shown = dict(shown)
+        if shown.get("verse"):
+            shown["verse"] = dict(shown["verse"], r=_ref(shown["verse"]["ref"]))
+        shown["passages"] = [dict(q, r=_ref(q["ref"])) for q in shown.get("passages") or []]
+    return render_template("devotionals.html", page="daily", t=t, dv=dv, key=key, label=key_label(key),
+                           prev=step_key(key, -1), next_key=step_key(key, 1), today=key_of(datetime.date.today()),
+                           parts=parts, part=part, entry=shown, mm=int(mm), dd=int(dd), months=MONTH_NAMES)
 
 
 @bp.route("/devotionals/<dv>")
 def overview(dv):
     t = _need(dv)
+    if t.get("type") == "daily":
+        return daily_page(dv, t)
     src = t.get("parts") or {"1": "The days"}
     keys = [int(k) for k in src]
     parts = []
@@ -394,6 +629,8 @@ def overview(dv):
 @bp.route("/devotionals/<dv>/<any(begin, end):which>")
 def prose(dv, which):
     t = _need(dv)
+    if t.get("type") == "daily":
+        abort(404)
     part = t.get("introduction") if which == "begin" else t.get("closing")
     if not part:
         abort(404)
@@ -402,7 +639,7 @@ def prose(dv, which):
 
 @bp.route("/devotionals/<dv>/day/<int:n>")
 def day(dv, n):
-    t = _need(dv)
+    t = _need(dv, guided=True)
     if not 1 <= n <= len(t["days"]):
         abort(404)
     d = t["days"][n - 1]
@@ -431,7 +668,7 @@ def day(dv, n):
 
 @bp.route("/devotionals/<dv>/day/<int:n>", methods=["POST"])
 def day_save(dv, n):
-    t = _need(dv)
+    t = _need(dv, guided=True)
     if not 1 <= n <= len(t["days"]):
         abort(404)
     f = request.form

@@ -502,6 +502,41 @@ mark { background: var(--hl-yellow); color: inherit; padding: 0 1px; border-radi
 .devos-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
 .devos-actions.center { justify-content: center; margin: 18px 0; }
 .devos-by { margin: auto 0 0; padding-top: 14px; }
+/* the library: sections of compact cards; classic daily readings */
+.devos-find { display: grid; gap: 10px; margin: 0 0 18px; }
+.devos-search { width: 100%; font-size: 17px; padding: 12px 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); }
+.devos-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.devos-chip { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); font-weight: 600; font-size: 14px; min-height: 0; }
+.devos-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.devos-count { margin: 0 0 10px; }
+.panel.devos-none { text-align: center; }
+.devos-section { margin: 0 0 26px; }
+.devos-sechead { font-size: 21px; margin: 8px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.devos-minis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.devos-stack { display: grid; gap: 12px; align-content: start; }
+.panel.devos-mini { margin: 0; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
+.devos-mini h3 { margin: 2px 0 0; font-size: 19px; line-height: 1.25; }
+.devos-mini h3 a { color: var(--ink); text-decoration: none; }
+.devos-mini h3 a:hover { text-decoration: underline; }
+.devos-mini-sub { margin: 0; font: italic 16px/1.4 var(--serif); color: var(--muted); }
+.devos-mini-bar { width: 100%; height: 6px; margin-top: 6px; accent-color: var(--gold); }
+.devos-mini-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; margin: auto 0 0; padding-top: 10px; }
+.devos-mini-foot .hint { flex: 1 1 9em; }
+.devos-mini-foot .btn { flex: none; white-space: nowrap; }
+.btn.small { padding: 6px 12px; min-height: 0; font-size: 14px; }
+.devos-season { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; padding: 10px 14px; border-radius: var(--r-lg);
+  background: var(--panel-2); border: 1px solid var(--line); }
+.daily-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 8px; }
+.daily-date { font: 600 20px var(--serif); }
+.daily-today { text-align: center; margin: 0 0 10px; }
+.daily-pick { display: flex; justify-content: center; gap: 6px; margin: 0 0 10px; }
+.daily-tabs { display: flex; justify-content: center; gap: 6px; margin: 4px 0 14px; }
+.daily-tab { padding: 8px 18px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink); text-decoration: none; font-weight: 600; }
+.daily-tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.daily-entry > p { font: 18px/1.75 var(--serif); margin: 0 0 14px; }
+.daily-entry h2 { margin: 0 0 12px; }
+.daily-passages p { font: 18px/1.7 var(--serif); margin: 0 0 12px; }
+.daily-ref { font: 600 14px var(--sans); white-space: nowrap; }
 .turn-progress { margin: 12px 0 0; }
 .turn-progress .hint { margin: 6px 0 0; }
 .turn-progress progress::-webkit-progress-value { background: var(--gold); border-radius: var(--r-pill); }
