@@ -1187,7 +1187,7 @@ def test_study_tools_need_an_account_but_reading_does_not(data_dir, cloudfake):
     tok = csrf(c)
     r = post_json(c, "/api/bookmark", {"book": 43, "chapter": 3, "verse": 16}, tok)
     assert r.status_code == 403 and r.get_json()["error"] == "account_required"
-    assert c.get("/search?q=love").status_code == 200 and c.get("/devotional").status_code == 200
+    assert c.get("/search?q=love").status_code == 200 and c.get("/devotional").status_code == 302   # devotionals need an account
     assert c.get("/export/json").status_code == 302
     # After signing in, everything opens up.
     c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
@@ -1377,10 +1377,20 @@ def turn_dir(tmp_path):
     return tmp_path
 
 
-def test_devotionals_hub_and_the_turn_are_open_but_saving_needs_an_account(turn_dir, cloudfake):
+def test_devotionals_need_an_account(turn_dir, cloudfake):
     from bible import cloud
     app = create_app({"DATA_DIR": str(turn_dir), "TESTING": True, "SECRET_KEY": "test", "REQUIRE_ACCOUNT": True})
     c = app.test_client()
+    for path in ("/devotionals", "/devotional", "/devotionals/the-turn", "/devotionals/the-turn/begin",
+                 "/devotionals/the-turn/day/3?step=2"):
+        r = c.get(path)
+        assert r.status_code == 302 and "need=Devotionals" in r.headers["Location"], path
+    gate = html.unescape(c.get(c.get("/devotionals").headers["Location"]).get_data(as_text=True))
+    assert "Devotionals are part of a free account" in gate
+    assert 'href="/devotionals"' not in gate                             # no Devotional tab while signed out
+    assert ">Settings</span>" in gate                                    # not the profile's name
+    tok = re.search(r'name="csrf_token" value="([^"]+)"', gate).group(1)
+    c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
     hub = c.get("/devotionals").get_data(as_text=True)
     assert "The Turn" in hub and "Spurgeon’s Morning and Evening" in hub and 'href="/devotionals"' in hub
     assert c.get("/devotional").status_code == 200                       # Spurgeon keeps its address
@@ -1392,12 +1402,8 @@ def test_devotionals_hub_and_the_turn_are_open_but_saving_needs_an_account(turn_
     assert "Lean Not" in day and "lean not unto thine own understanding" in day and "The words of Jesus" in day
     assert "Proverbs 3:5" in day and 'aria-current="step"' in day
     assert c.get("/devotionals/the-turn/day/32").status_code == 404
-    tok = re.search(r'name="csrf_token" value="([^"]+)"', c.get("/devotionals/the-turn/day/3?step=4").get_data(as_text=True)).group(1)
-    r = c.post("/devotionals/the-turn/day/3", data={"csrf_token": tok, "step": "4", "journal": "Lord, teach me."})
-    assert r.status_code == 302 and "/account?mode=up" in r.headers["Location"]
 
     # Signed in: what you write and finishing the day are kept, and count for the streak.
-    c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
     r = c.post("/devotionals/the-turn/day/3", data={"csrf_token": tok, "step": "4", "journal": "Lord, teach me."})
     assert r.headers["Location"].endswith("/devotionals/the-turn/day/3?step=4")
     assert "Lord, teach me." in c.get("/devotionals/the-turn/day/3?step=4").get_data(as_text=True)
@@ -1429,14 +1435,18 @@ def test_sharing_the_turn_and_day_1_narration(turn_dir, cloudfake):
     app = create_app({"DATA_DIR": str(turn_dir), "TESTING": True, "SECRET_KEY": "test", "REQUIRE_ACCOUNT": True})
     c = app.test_client()
     site = "https://nas-bible-reader.pages.dev/devotionals/the-turn"
-    # Signed out: Share only (no posting), on the hub, the overview and each day.
+    assert c.get("/devotionals").status_code == 302                       # signed out: sign in first
+    gate = c.get(c.get("/devotionals").headers["Location"]).get_data(as_text=True)
+    tok = re.search(r'name="csrf_token" value="([^"]+)"', gate).group(1)
+    c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
+    # Share and Post to friends, on the hub, the overview and each day.
     hub = c.get("/devotionals").get_data(as_text=True)
-    assert "Share this devotional" in hub and f'data-url="{site}"' in hub and "data-devo-post" not in hub
+    assert "Share this devotional" in hub and f'data-url="{site}"' in hub and "data-devo-post" in hub
     over = c.get("/devotionals/the-turn").get_data(as_text=True)
     assert "Share this devotional" in over and "Share my progress" not in over and "devoshare.js" in over
     day3 = c.get("/devotionals/the-turn/day/3").get_data(as_text=True)
     assert "Share this day" in day3 and f'data-url="{site}/day/3"' in day3
-    assert "Listen to today" in day3 and "day-03.mp3" in day3          # every day now has its narration
+    assert "Listen to today" in day3 and "day-03.mp3" in day3          # every day has its narration
     assert "in the reader</a></div>" not in c.get("/devotionals/the-turn/day/3?step=2").get_data(as_text=True)
     # Day 1 has Nathan's narration, served from this app.
     day1 = html.unescape(c.get("/devotionals/the-turn/day/1").get_data(as_text=True))
@@ -1445,9 +1455,8 @@ def test_sharing_the_turn_and_day_1_narration(turn_dir, cloudfake):
     r = c.get("/static/audio/devotionals/the-turn/day-01.mp3")
     assert r.status_code == 200 and r.content_length > 1_000_000
     r.close()
-    # Signed in, after finishing a day: Post to friends, and Share my progress.
+    # After finishing a day: Post to friends, and Share my progress.
     tok = re.search(r'name="csrf-token" content="([^"]+)"', day3).group(1)
-    c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
     c.post("/devotionals/the-turn/day/3", data={"csrf_token": tok, "step": "6", "done": "1"})
     done = html.unescape(c.get("/devotionals/the-turn/day/3?step=6").get_data(as_text=True))
     assert "data-devo-post" in done and "I just finished Day 3 of 31 in The Turn" in done
@@ -1533,3 +1542,17 @@ def test_google_sign_in_errors_and_other_devices(app, client, cloudfake):
     page = lan.get("/account", base_url="http://192.168.1.20:5001").get_data(as_text=True)
     assert "Continue with Google" not in page
     assert lan.get("/account/google", base_url="http://192.168.1.20:5001").status_code == 302
+
+
+def test_signed_out_menu_and_community_tab(data_dir, cloudfake):
+    app = create_app({"DATA_DIR": str(data_dir), "TESTING": True, "SECRET_KEY": "test", "REQUIRE_ACCOUNT": True})
+    c = app.test_client()
+    page = c.get("/read/43/3").get_data(as_text=True)
+    assert ">Settings</span>" in page and 'href="/devotionals"' not in page
+    r = c.get("/community")
+    gate = c.get(r.headers["Location"]).get_data(as_text=True)
+    assert 'data-on="community"' in gate                                  # the Community tab lights up
+    tok = re.search(r'name="csrf_token" value="([^"]+)"', gate).group(1)
+    c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
+    page = c.get("/read/43/3").get_data(as_text=True)
+    assert ">Settings</span>" not in page and 'href="/devotionals"' in page
