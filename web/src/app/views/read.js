@@ -19,6 +19,8 @@ export async function render(view, p, id, alive) {
     p = { ...p, book: b, chapter: c };
   }
   const { book, chapter } = p;
+  // The reader also opens at "/" (the last chapter read), so other tools read the place from here.
+  document.body.dataset.book = book; document.body.dataset.chapter = chapter;
   if (!(book >= 1 && book <= 66) || !(chapter >= 1 && chapter <= data.chapterCount(book))) {
     clear(view, el("section.panel", el("h1", "No such chapter"), el("p", el("a.btn", { href: "/" }, "Back to reading"))));
     return { title: "Not found" };

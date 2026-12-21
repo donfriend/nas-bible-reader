@@ -116,7 +116,8 @@ export function shareImage(start, bookTitle, translation, verseText) {
   if (signedInNow()) {
     s.foot.appendChild(el("button", { type: "button", onclick: () => {
       const a = +verses[0].dataset.v, b = +verses[verses.length - 1].dataset.v;
-      const [book, chapter] = location.pathname.split("/").slice(2, 4).map(Number);
+      const fromPath = location.pathname.split("/").slice(2, 4).map(Number);
+      const book = +document.body.dataset.book || fromPath[0], chapter = +document.body.dataset.chapter || fromPath[1];
       const data = { book, chapter, verse: a, verse_end: b > a ? b : null, text: verses.map(verseText).join(" "), ref: label(),
         translation: (new URLSearchParams(location.search).get("t") || prefs.get("translation", "kjv")), style: BG.list.indexOf(style), square };
       s.close();
