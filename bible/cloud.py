@@ -1047,13 +1047,53 @@ def sign_out_post():
 # The page talks to these local routes, which add the account's sign-in and pass the call on to
 # the API, so the app's content security policy stays limited to this computer.
 COMMUNITY_PATHS = re.compile(r"^(profile|users|feed|blocks|friends(/request|/respond|/[a-z0-9_]{1,20})?"
-                             r"|posts(/[0-9]{1,12}(/react|/report)?)?)$")
+                             r"|posts(/[0-9]{1,12}(/react|/report|/comments)?)?|comments/[0-9]{1,12}|notifications(/seen)?)$")
 
 
 @bp.route("/community")
 def community_page():
     acct = account(g.user["id"])
     return render_template("community.html", acct=acct)
+
+
+# Links to the website inside posts show as small cards: what they point to, looked up here so it
+# works offline and without reaching the website (a devotional and its day, or a verse).
+LINK_DEVO = re.compile(r"^/devotionals/([a-z0-9-]{2,60})(?:/day/([0-9]{1,3}))?/?$")
+LINK_READ = re.compile(r"^/read/([0-9]{1,2})/([0-9]{1,3})/?$")
+
+
+def link_info(path):
+    from . import devotionals
+    from .refs import BOOKS
+    p, _, frag = str(path or "/").partition("#")
+    p = p.split("?")[0]
+    m = LINK_DEVO.match(p)
+    if m:
+        try:
+            t = devotionals.load(m.group(1))
+        except Exception:
+            t = None
+        if t:
+            if m.group(2):
+                n = int(m.group(2))
+                d = next((x for x in t.get("days") or [] if x.get("day") == n), None)
+                return {"kind": "devo-day", "title": t.get("title", "Devotional"), "sub": f"Day {n}: {d['title']}" if d else f"Day {n}"}
+            return {"kind": "devo", "title": t.get("title", "Devotional"), "sub": t.get("tagline") or t.get("subtitle") or "Devotional"}
+    if re.match(r"^/devotionals?/?$", p):
+        return {"kind": "devos", "title": "Devotionals", "sub": "Guided journeys and daily readings"}
+    m = LINK_READ.match(p)
+    if m and 1 <= int(m.group(1)) <= 66:
+        v = re.match(r"^v([0-9]{1,3})", frag)
+        ref = f"{BOOKS[int(m.group(1)) - 1]} {int(m.group(2))}" + (f":{int(v.group(1))}" if v else "")
+        return {"kind": "verse", "title": ref, "sub": "Read in The Holy Bible"}
+    if p.startswith("/community"):
+        return {"kind": "community", "title": "Community", "sub": "Open in The Holy Bible"}
+    return {"kind": "page", "title": "Open in The Holy Bible", "sub": ""}
+
+
+@bp.route("/api/link-info")
+def link_info_api():
+    return link_info(request.args.get("path", "/")[:300])
 
 
 @bp.route("/api/community/<path:path>", methods=["GET", "POST", "DELETE"])

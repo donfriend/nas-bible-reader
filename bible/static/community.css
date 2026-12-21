@@ -44,3 +44,47 @@
 .cm-image-link { display: block; margin: 6px 0 10px; }
 .cm-image { display: block; width: 100%; max-width: 420px; height: auto; border-radius: 12px; box-shadow: var(--shadow-1); }
 .sheet .cm-compose .cm-image { margin: 0 auto 10px; max-width: 280px; }
+
+/* Community: links to this site as small cards, reactions and comments. */
+.cm-links { display: grid; gap: 8px; margin: 4px 0 10px; }
+.cm-link-wrap { position: relative; }
+.cm-link { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2);
+  color: var(--ink); text-decoration: none; }
+.cm-link:hover { border-color: var(--gold); }
+.cm-link-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--brand-soft); color: var(--gold-ink); font-size: 18px; }
+.cm-link-text { display: grid; min-width: 0; }
+.cm-link-text strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-link-sub { color: var(--muted); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-link-sub[hidden] { display: none; }
+.cm-link-x { position: absolute; top: 6px; right: 6px; min-height: 0; width: 28px; height: 28px; padding: 0; border-radius: 999px; font-size: 16px; line-height: 1; }
+.cm-link-wrap[hidden], .cm-link-wrap:has(> .cm-link[hidden]) { display: none; }
+.cm-actions { flex-wrap: wrap; row-gap: 8px; }
+.cm-reacts { display: flex; flex-wrap: wrap; gap: 6px; }
+.cm-reacts .cm-react { padding: 4px 10px; min-width: 44px; }
+.cm-emoji { font-size: 16px; line-height: 1; }
+.cm-reacts .cm-count { margin-left: 4px; }
+.cm-comment-btn span { font-weight: 550; }
+.cm-thread { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; display: grid; gap: 8px; }
+.cm-thread[hidden] { display: none; }
+.cm-thread > .linkbtn { justify-self: start; font-size: 14px; }
+.cm-comments { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cm-comment { display: flex; gap: 8px; align-items: flex-start; }
+.cm-comment .acct-badge { width: 28px; height: 28px; font-size: 13px; flex: none; }
+.cm-comment-main { flex: 1; min-width: 0; background: var(--panel-2); border-radius: 12px; padding: 8px 12px; }
+.cm-comment-head { font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; }
+.cm-comment-del { margin-left: auto; font-size: 13px; }
+.cm-comment-body { white-space: pre-wrap; margin: 2px 0 0; font-size: 15px; line-height: 1.5; }
+.cm-comment-main .cm-links { margin: 6px 0 0; }
+.cm-reply-row { display: flex; gap: 8px; }
+.cm-reply { flex: 1; min-width: 0; min-height: 40px; border-radius: 999px; padding: 0 14px; font-size: 15px; }
+
+/* "⋯" menu for less-common actions (report, moderator removal). */
+.cm-more-wrap { position: relative; display: inline-block; }
+.cm-more-btn { font-size: 18px; line-height: 1; padding: 4px 8px; }
+.cm-more-menu { position: absolute; right: 0; bottom: calc(100% + 4px); z-index: 20; display: grid; min-width: 200px; padding: 6px; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow-2, 0 8px 24px rgba(0,0,0,.25)); }
+.cm-more-menu[hidden] { display: none; }
+.cm-more-menu .linkbtn { text-align: left; padding: 8px 10px; white-space: nowrap; }
+.cm-more-menu .cm-mod { color: #c0392b; }
+.cm-comment-head .cm-more-menu { bottom: auto; top: calc(100% + 4px); }
+.cm-flash { box-shadow: 0 0 0 2px var(--gold), var(--shadow-1); }

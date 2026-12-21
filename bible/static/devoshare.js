@@ -54,19 +54,22 @@
   function post(s) {
     var box = sheet("Post to friends");
     var form = el("form", "panel cm-compose");
-    var text = el("textarea", "cm-text"); text.rows = 4; text.maxLength = 2000; text.value = asPost(s); text.setAttribute("aria-label", "Your post");
+    // The link shows as a card (what it points to), not raw text; it's added back when posting.
+    var PL = window.NBRPostLinks, pre = PL ? PL.split(asPost(s)) : { text: asPost(s), links: [], urls: [] }, urls = pre.urls.slice();
+    var text = el("textarea", "cm-text"); text.rows = 3; text.maxLength = 2000; text.value = pre.text; text.setAttribute("aria-label", "Your post");
+    var linkCards = PL && pre.links.length ? PL.cards(pre.links, function (i) { urls = urls.filter(function (u) { return u !== pre.urls[i]; }); }) : null;
     var vis = el("select"); vis.setAttribute("aria-label", "Who can see it");
     [["friends", "Friends"], ["public", "Everyone"]].forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; vis.appendChild(op); });
     var row = el("div", "cm-compose-row"), lab = el("label", "cm-vis", "Who sees it ");
     var submit = el("button", "primary", "Post"); submit.type = "submit";
     var msg = el("p", "auth-msg"); msg.setAttribute("role", "status");
     lab.appendChild(vis); row.appendChild(lab); row.appendChild(submit);
-    form.appendChild(text); form.appendChild(row); form.appendChild(msg);
+    form.appendChild(text); if (linkCards) form.appendChild(linkCards); form.appendChild(row); form.appendChild(msg);
     form.addEventListener("submit", function (e) {
       e.preventDefault(); submit.disabled = true; msg.textContent = "";
       fetch("/api/community/posts", { method: "POST", credentials: "same-origin",
         headers: { "X-CSRF-Token": csrf, "Accept": "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "text", body: text.value, visibility: vis.value }) })
+        body: JSON.stringify({ kind: "text", body: [text.value.trim()].concat(urls).filter(Boolean).join("\n"), visibility: vis.value }) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) { var er = new Error(d.error || "Something went wrong."); er.code = d.code; throw er; } return d; }); },
               function () { throw new Error("Can't reach the community right now. Check your connection."); })
         .then(function () { toast(vis.value === "public" ? "Posted for everyone" : "Posted for your friends"); box.close(); },
