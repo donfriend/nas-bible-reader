@@ -979,3 +979,9 @@ a.ch-chip { text-decoration: none; color: inherit; }
   .mode { min-height: 40px; padding: 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .modes::before { transition: none; } }
+
+/* Privacy policy and other plain legal pages */
+.legal { max-width: 760px; }
+.legal h2 { font-size: 20px; margin: 26px 0 8px; }
+.legal ul { padding-left: 20px; }
+.legal li { margin: 6px 0; }

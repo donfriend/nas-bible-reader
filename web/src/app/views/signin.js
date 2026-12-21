@@ -76,7 +76,7 @@ export async function render(view, { mode = "in", q }) {
   clear(view, el("div.auth-wrap", el("section.panel.auth-card",
     el("img.auth-logo", { src: "/static/icon.svg", alt: "", width: 44, height: 44 }),
     el("h1", title), el("p.auth-intro", intro), mode === "in" || mode === "up" ? google : null, form, swap,
-    el("p.auth-note", "Signing in is optional. Without an account, everything stays in this browser."))));
+    el("p.auth-note", "Signing in is optional. Without an account, everything stays in this browser. ", el("a", { href: "/privacy" }, "Privacy policy")))));
   (mode === "reset" ? pw : email).focus();
   return { title };
 }
