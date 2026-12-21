@@ -120,3 +120,23 @@
 .mention-list[hidden] { display: none; }
 .mention-item { padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 15px; }
 .mention-item[aria-selected="true"], .mention-item:hover { background: var(--brand-soft); }
+
+/* Church spaces */
+.cm-church-head { display: grid; gap: 6px; }
+.cm-church-title { display: flex; align-items: center; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
+.cm-church-title h2 { margin: 0; }
+.cm-church-pick { font: 600 18px var(--serif, inherit); min-height: 40px; max-width: 100%; }
+.cm-church-meta { margin: 0; }
+.cm-church-join h2 { margin-top: 0; }
+.cm-inline-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.cm-inline-form input { flex: 1 1 180px; min-width: 0; }
+.cm-check { display: flex; gap: 10px; align-items: center; font-size: 15px; margin: 4px 0; }
+.cm-check input { width: 20px; height: 20px; flex: none; }
+.cm-person { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.cm-person:first-of-type { border-top: 0; }
+.cm-person-main { flex: 1; min-width: 0; }
+.cm-person-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.cm-role { font-size: 13px; color: var(--muted); }
+.cm-add-person { margin-top: 12px; }
+@media (max-width: 480px) { .cm-tabs { gap: 2px; padding: 3px; } .cm-tabs a { padding: 8px 4px; font-size: 13px; } }
+.cm-pill { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }

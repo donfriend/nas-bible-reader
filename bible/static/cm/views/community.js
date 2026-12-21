@@ -9,7 +9,7 @@ import { draw } from "../everyday.js";
 import { go } from "../main.js";
 
 const BG = window.NBRBackgrounds;
-const TABS = [["friends", "Friends"], ["public", "Everyone"], ["mine", "My posts"], ["people", "People"]];
+const TABS = [["friends", "Friends"], ["church", "Church"], ["public", "Everyone"], ["mine", "My posts"], ["people", "People"]];
 
 function ago(iso) {
   const s = (Date.now() - Date.parse(iso)) / 1000;
@@ -38,18 +38,26 @@ export async function render(view, { q }) {
     el("header.cm-head", el("h1.page-title", "Community")),
     tabs, main));
   if (tab === "people") await people(main, me.profile);
-  else {
+  else if (tab === "church") {
+    const { churchTab } = await import("../churches.js");
+    await churchTab(main, q, { feed, composer, me: me.profile });
+    focusPost(q);
+    import("../notify.js").then((n) => n.refresh()).catch(() => {});
+  } else {
     if (tab !== "mine") main.appendChild(composer(() => go(`/community?tab=${tab}`, { replace: true }), { collapsed: true, name: me.profile.name }));
     await feed(main, tab);
-    // From a notification: bring that post into view (and open its comments).
-    const pid = q.get("post"), card = pid && document.getElementById(`post-${pid}`);
-    if (card) {
-      card.classList.add("cm-flash"); card.scrollIntoView({ block: "center" });
-      if (q.get("open") === "comments") { const b = card.querySelector(".cm-comment-btn"); if (b) b.click(); }
-    }
+    focusPost(q);
     import("../notify.js").then((n) => n.refresh()).catch(() => {});
   }
   return { title: "Community" };
+}
+
+// From a notification: bring that post into view (and open its comments).
+function focusPost(q) {
+  const pid = q.get("post"), card = pid && document.getElementById(`post-${pid}`);
+  if (!card) return;
+  card.classList.add("cm-flash"); card.scrollIntoView({ block: "center" });
+  if (q.get("open") === "comments") { const b = card.querySelector(".cm-comment-btn"); if (b) b.click(); }
 }
 
 // ---------- first visit: choose a name and @handle ----------
@@ -84,8 +92,12 @@ export function composer(done, preset = {}) {
   const cards = urls.length ? el("div.cm-links", pre.links.map((path, i) => linkCard(path, () => { urls = urls.filter((u) => u !== pre.urls[i]); cards.children[i].hidden = true; }))) : null;
   const type = el("select", { "aria-label": "Kind of post" },
     el("option", { value: "text", selected: kind === "text" }, "Post"), el("option", { value: "prayer", selected: kind === "prayer" }, "Prayer request"));
-  const vis = el("select", { "aria-label": "Who can see it" },
-    el("option", { value: "friends" }, "Friends"), el("option", { value: "public", selected: prefs.get("postVis", "friends") === "public" }, "Everyone"));
+  // In a church: "Church only", plus "Everyone" when the church lets members share out.
+  const church = preset.church || null;
+  const vis = church
+    ? el("select", { "aria-label": "Who can see it" }, el("option", { value: "friends" }, church.name), church.share_out ? el("option", { value: "public" }, "Everyone") : null)
+    : el("select", { "aria-label": "Who can see it" },
+      el("option", { value: "friends" }, "Friends"), el("option", { value: "public", selected: prefs.get("postVis", "friends") === "public" }, "Everyone"));
   const msg = el("p.auth-msg", { role: "status" });
   const submit = el("button.primary", { type: "submit" }, "Post");
   const preview = preset.data ? postAttachment({ kind: preset.kind, data: preset.data }) : null;
@@ -97,15 +109,16 @@ export function composer(done, preset = {}) {
     try {
       const text = [body.value.trim(), ...urls].filter(Boolean).join("\n");
       if (!text && !preset.data) { msg.className = "auth-msg error"; msg.textContent = "Write something first."; submit.disabled = false; return; }
-      await api("/v1/posts", { method: "POST", body: { kind: k, body: text, visibility: vis.value, data: preset.data } });
-      prefs.set("postVis", vis.value); body.value = ""; toast(vis.value === "public" ? "Posted for everyone" : "Posted for your friends"); done && done();
+      await api("/v1/posts", { method: "POST", body: { kind: k, body: text, visibility: vis.value, data: preset.data, church: church ? church.id : undefined } });
+      if (!church) prefs.set("postVis", vis.value);
+      body.value = ""; toast(vis.value === "public" ? "Posted for everyone" : church ? `Posted to ${church.name}` : "Posted for your friends"); done && done();
     } catch (err) { msg.className = "auth-msg error"; msg.textContent = err.code === "profile_required" ? "Open Community to choose your name first." : err.message; }
     submit.disabled = false;
   } }, preview, mentionField(body), cards, el("div.cm-compose-row", preset.data ? null : type, el("label.cm-vis", "Who sees it ", vis), cancel, submit), msg);
   if (!preset.collapsed) return form;
   form.id = "cm-compose"; form.hidden = true;
   const pill = el("button.cm-pill", { type: "button", "aria-expanded": "false", "aria-controls": "cm-compose", onclick: () => open() },
-    "Share something encouraging…");
+    church ? `Share something with ${church.name}…` : "Share something encouraging…");
   const bar = el("div.panel.cm-start", el("span.acct-badge", { "aria-hidden": "true" }, initial(preset.name || "")), pill);
   function open() { bar.hidden = true; form.hidden = false; pill.setAttribute("aria-expanded", "true"); body.focus(); }
   function close() { form.hidden = true; bar.hidden = false; body.value = ""; msg.textContent = ""; pill.setAttribute("aria-expanded", "false"); pill.focus(); }
@@ -246,14 +259,15 @@ function postCard(p, refresh) {
   return el("article.panel.cm-post", { id: `post-${p.id}` },
     el("header.cm-post-head", el("span.acct-badge", initial(p.author.name)),
       el("div", el("strong", p.author.name), " ", el("span.cm-handle", "@" + p.author.handle),
-        el("div.cm-meta", ago(p.created_at), " · ", p.visibility === "public" ? "Everyone" : "Friends", p.kind === "prayer" ? " · Prayer request" : ""))),
+        el("div.cm-meta", ago(p.created_at), " · ", p.church ? (p.visibility === "public" ? `${p.church.name} · Everyone` : p.church.name) : p.visibility === "public" ? "Everyone" : "Friends",
+          p.kind === "prayer" ? " · Prayer request" : ""))),
     p.body ? tidy(p.body) : null,
     postAttachment(p),
     el("footer.cm-actions", reactionsRow(p), comments.toggle, el("span.cm-spacer"), menu),
     comments.panel);
 }
 
-async function feed(main, scope) {
+async function feed(main, scope, extra = {}) {
   const list = el("div.cm-feed"); main.appendChild(list);
   const more = el("button", { type: "button", hidden: true }, "Show older posts");
   main.appendChild(el("p.cm-more", more));
@@ -262,9 +276,10 @@ async function feed(main, scope) {
   async function load() {
     more.disabled = true;
     try {
-      const d = await api(`/v1/feed?scope=${scope}${before ? "&before=" + before : ""}`);
+      const d = await api(`/v1/feed?scope=${scope}${extra.church ? "&church=" + extra.church.id : ""}${before ? "&before=" + before : ""}`);
       if (!d.posts.length && !before) list.appendChild(el("section.panel.cm-empty",
-        el("p", scope === "friends" ? "Nothing here yet. Add some friends from People, or write the first post." : scope === "mine" ? "You haven't posted yet." : "No public posts yet.")));
+        el("p", scope === "friends" ? "Nothing here yet. Add some friends from People, or write the first post." : scope === "mine" ? "You haven't posted yet."
+          : scope === "church" ? "No posts yet. Write the first one for your church." : "No public posts yet.")));
       d.posts.forEach((p) => list.appendChild(postCard(p, refresh)));
       before = d.next || ""; more.hidden = !d.next;
     } catch (err) { list.appendChild(el("p.auth-msg.error", err.message)); }
