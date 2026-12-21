@@ -21,12 +21,12 @@ if (!existsSync(join(PUB, "data", "meta.json"))) {
 cpSync(PUB, DIST, { recursive: true });
 cpSync(SRC, DIST, { recursive: true });
 mkdirSync(join(DIST, "static"), { recursive: true });
-for (const f of ["app.css", "prefs.js", "icon.svg", "icon-192.png", "icon-512.png"]) cpSync(join(DESK, f), join(DIST, "static", f));
+for (const f of ["app.css", "prefs.js", "backgrounds.js", "icon.svg", "icon-192.png", "icon-512.png"]) cpSync(join(DESK, f), join(DIST, "static", f));
 
 const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const shell = ["/", "/web.css", "/manifest.webmanifest",
   ...walk(join(DIST, "app")).map((p) => "/" + relative(DIST, p).split("\\").join("/")),
-  "/static/app.css", "/static/prefs.js", "/static/icon.svg", "/static/icon-192.png",
+  "/static/app.css", "/static/prefs.js", "/static/backgrounds.js", "/static/icon.svg", "/static/icon-192.png",
   "/data/meta.json", "/data/votd.json"];
 
 for (const f of ["index.html", "sw.js"]) {

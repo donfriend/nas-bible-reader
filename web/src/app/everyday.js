@@ -19,12 +19,7 @@ export function sheet(title) {
 }
 
 // ---------- verse images ----------
-const STYLES = [
-  { name: "Parchment", bg: ["#f6efe0", "#e9dcc0"], ink: "#3a2c1a", accent: "#8a5a1c" },
-  { name: "Walnut", bg: ["#4a3a26", "#2c2217"], ink: "#f6eedd", accent: "#e0c08f" },
-  { name: "Dawn", bg: ["#f3d9b8", "#c98b62"], ink: "#2f2016", accent: "#5a3313" },
-  { name: "Night", bg: ["#1d2533", "#0f141d"], ink: "#eef1f6", accent: "#d9b779" },
-];
+const BG = window.NBRBackgrounds;   // shared with the desktop app: /static/backgrounds.js
 function wrapLines(ctx, text, width) {
   const lines = []; let line = "";
   for (const w of text.split(" ")) {
@@ -37,8 +32,7 @@ function wrapLines(ctx, text, width) {
 export function draw(canvas, text, ref, style, square, translation) {
   const W = 1080, H = square ? 1080 : 1350, ctx = canvas.getContext("2d");
   canvas.width = W; canvas.height = H;
-  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, style.bg[0]); g.addColorStop(1, style.bg[1]);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  BG.paint(ctx, W, H, style);
   ctx.strokeStyle = style.accent; ctx.globalAlpha = 0.35; ctx.lineWidth = 3; ctx.strokeRect(48, 48, W - 96, H - 96); ctx.globalAlpha = 1;
   const serif = 'Georgia, "Times New Roman", serif', margin = 130;
   let size = 64, lines;
@@ -46,6 +40,7 @@ export function draw(canvas, text, ref, style, square, translation) {
   while (lines.length * size * 1.45 > H - 420 && size > 26);
   size += 2;
   const lh = size * 1.45, top = (H - lines.length * lh - 120) / 2 + size;
+  BG.scrim(ctx, margin - 56, top - size - 40, W - (margin - 56) * 2, lines.length * lh + 130, style);
   ctx.fillStyle = style.ink; ctx.textAlign = "center";
   lines.forEach((l, i) => ctx.fillText(l, W / 2, top + i * lh));
   ctx.fillStyle = style.accent; ctx.font = `600 40px ${serif}`;
@@ -60,22 +55,23 @@ export function shareImage(start, bookTitle, translation, verseText) {
   if (!start) return;
   const verses = [start], s = sheet("Share as image");
   const canvas = el("canvas.ev-canvas", { "aria-label": "Preview of the verse image" });
-  let styleIdx = +prefs.get("imgStyle", "0") || 0, square = prefs.get("imgShape", "square") === "square";
-  const styles = el("div.ev-styles", { role: "group", "aria-label": "Background" },
-    STYLES.map((st, i) => el("button", { type: "button", class: "ev-style ev-style-" + i, onclick: () => { styleIdx = i; prefs.set("imgStyle", i); paint(); } }, st.name)));
+  let style = null, ready = false, square = prefs.get("imgShape", "square") === "square";
+  // A different design each time the sheet opens; arrows, swiping the preview, Surprise me,
+  // or a design and then a colour to choose.
+  const pick = BG.picker(canvas, BG.randomIndex(), (st) => { style = st; if (ready) paint(); });
   const shape = el("button", { type: "button", onclick: () => { square = !square; prefs.set("imgShape", square ? "square" : "portrait"); paint(); } });
   const more = el("button", { type: "button", onclick: () => { const n = nextVerse(verses[verses.length - 1]); if (n) { verses.push(n); paint(); } } }, "+ Next verse");
   const fewer = el("button", { type: "button", onclick: () => { if (verses.length > 1) { verses.pop(); paint(); } } }, "− Last verse");
   s.body.appendChild(canvas);
-  s.body.appendChild(el("div.ev-controls", styles, shape, more, fewer));
+  s.body.appendChild(pick.el);
+  s.body.appendChild(el("div.ev-controls", shape, more, fewer));
   const label = () => {
     const a = +verses[0].dataset.v, b = +verses[verses.length - 1].dataset.v;
     return `${bookTitle}:${a}${b > a ? "–" + b : ""}`;
   };
   function paint() {
-    draw(canvas, verses.map(verseText).join(" "), label(), STYLES[styleIdx], square, translation);
+    draw(canvas, verses.map(verseText).join(" "), label(), style, square, translation);
     shape.textContent = square ? "Square" : "Portrait";
-    $$(".ev-style", styles).forEach((b, i) => b.setAttribute("aria-pressed", String(i === styleIdx)));
     fewer.disabled = verses.length < 2;
     more.disabled = !nextVerse(verses[verses.length - 1]) || verses.length >= 6;
   }
@@ -99,7 +95,7 @@ export function shareImage(start, bookTitle, translation, verseText) {
       catch (e) { toast("Couldn't copy the image here. Use Download instead."); }
     } }, "Copy image"));
   }
-  paint();
+  ready = true; paint();
 }
 
 // ---------- read aloud ----------
