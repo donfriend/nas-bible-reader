@@ -77,6 +77,7 @@
     var tab = TABS.some(function (t) { return t[0] === params.get("tab"); }) ? params.get("tab") : "friends";
     api("profile").then(function (me) {
       if (!me.profile) return setup();
+      if (params.get("edit")) return setup(me.profile);
       var main = el("div.cm-main");
       clear(root, el("div.cm",
         el("header.cm-head", el("h1.page-title", "Community"),

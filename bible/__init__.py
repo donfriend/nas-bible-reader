@@ -117,6 +117,7 @@ def create_app(test_config=None):
             "desktop": app.config["DESKTOP"],
             "cloud_account": lambda: cloud.account(g.user["id"]) if g.get("user") else None,
             "has_account": cloud.has_account,
+            "cm_reminder": cloud.reminder_due,
         }
 
     def error(code, title):

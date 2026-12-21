@@ -24,7 +24,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-from flask import (Blueprint, current_app, flash, g, jsonify, redirect, render_template, request, url_for)
+from flask import (Blueprint, current_app, flash, g, jsonify, redirect, render_template, request, session, url_for)
 
 from . import db
 
@@ -587,7 +587,7 @@ def _dismiss(uid):
     con.commit()
 
 
-PROMPT_SKIP = {"cloud.page", "cloud.google_start", "cloud.google_done", "cloud.google_status", "cloud.sign_in_post", "cloud.sign_up_post", "cloud.forgot_post", "cloud.skip",
+PROMPT_SKIP = {"cloud.welcome", "cloud.welcome_join", "cloud.welcome_later", "cloud.welcome_check", "cloud.page", "cloud.google_start", "cloud.google_done", "cloud.google_status", "cloud.sign_in_post", "cloud.sign_up_post", "cloud.forgot_post", "cloud.skip",
                "static", "main.profiles", "main.login", "main.create_profile", "main.unlock", "main.manifest",
                "main.service_worker", "main.health", "main.offline"}
 
@@ -736,6 +736,10 @@ def google_done(state):
             con.close()
         _clear_expired(st["uid"])
         _dismiss(st["uid"])
+        um = (d.get("user") or {}).get("user_metadata") or {}
+        if um.get("full_name") or um.get("name"):
+            _cm_save(st["uid"], name=um.get("full_name") or um.get("name"))
+        st["next"] = after_sign_in(st["uid"], st["next"])
         sync_soon(st["uid"], delay=0.5)
     except CloudError as e:
         with _google_lock:
@@ -744,6 +748,201 @@ def google_done(state):
     with _google_lock:
         st.update(done=True, error="")
     return _google_page("You're signed in", "You can close this tab and go back to The Holy Bible app.", True)
+
+
+# ---------------------------------------------------------------- joining the Community
+# After the first sign-in, an account with no Community profile sees a one-time welcome that
+# offers to join in one tap (name and @handle worked out for them). People who say "Not now"
+# get a small reminder on the reader or the Devotionals page now and then: at most every
+# 7 days, at most 4 times, never in the same session as "Not now". Remembered per account.
+
+REMIND_EVERY, REMIND_MAX = 7 * 86400, 4
+HANDLE_RE = re.compile(r"^[a-z0-9_]{3,20}$")
+
+
+def suggest_name(email="", name=""):
+    n = " ".join(str(name or "").split())
+    if n:
+        return n[:40]
+    words = [w for w in re.split(r"[._\-+\d]+", str(email or "").split("@")[0]) if w]
+    return " ".join(w[:1].upper() + w[1:].lower() for w in words)[:40] or "Friend"
+
+
+def suggest_handle(name="", email=""):
+    import unicodedata
+    def clean(s):
+        s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
+        return re.sub(r"[^a-z0-9]+", "", s)
+    h = clean(name) or clean(str(email or "").split("@")[0])
+    if len(h) < 3:
+        h = (h + "friend")[:20]
+    return h[:20]
+
+
+def handle_try(base, n, rnd=None):
+    if not n:
+        return base
+    import random
+    r = (rnd or random.random)()
+    digits = "2" if n < 2 else str(int(10 ** min(n, 4) * (0.1 + 0.9 * r)))
+    return base[:20 - len(digits)] + digits
+
+
+def should_remind(m, now, declined_now=False):
+    m = m or {}
+    if m.get("member") or declined_now:
+        return False
+    if (m.get("reminders") or 0) >= REMIND_MAX:
+        return False
+    return now - (m.get("lastShown") or m.get("declinedAt") or 0) >= REMIND_EVERY
+
+
+def _cm(uid):
+    row = db.study().execute("SELECT value FROM app_settings WHERE key=?", (f"community:{uid}",)).fetchone()
+    try:
+        return json.loads(row["value"]) if row else {}
+    except (ValueError, TypeError):
+        return {}
+
+
+def _cm_save(uid, **patch):
+    m = {**_cm(uid), **patch}
+    con = db.study()
+    con.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)", (f"community:{uid}", json.dumps(m)))
+    con.commit()
+    return m
+
+
+def _welcome_on():
+    return current_app.config.get("COMMUNITY_WELCOME", not current_app.config.get("TESTING"))
+
+
+def _cm_call(uid, method, path, body=None):
+    """Call the Community API for this profile's account. Returns (status, data); status 0 = unreachable."""
+    con = _connect()
+    try:
+        token = _token(con, uid)
+    finally:
+        con.close()
+    if not token:
+        return 0, {}
+    try:
+        return _http(method, f"{API}/v1/{path}", body, {"Authorization": f"Bearer {token}"})
+    except Exception:   # offline, or the API is down: never stand in the way of reading
+        return 0, {}
+
+
+def community_profile(uid):
+    """(known, profile): known is False when the API couldn't be asked."""
+    status, d = _cm_call(uid, "GET", "profile")
+    if status != 200 or not isinstance(d, dict):
+        return False, None
+    if d.get("profile"):
+        _cm_save(uid, member=True)
+    return True, d.get("profile")
+
+
+def join_community(uid, name, handle, auto=True):
+    tries = 6 if auto else 1
+    err = "Couldn't join right now. Please try again."
+    for n in range(tries):
+        h = handle_try(handle, n) if auto else handle
+        status, d = _cm_call(uid, "POST", "profile", {"name": name, "handle": h})
+        if 200 <= status < 300:
+            _cm_save(uid, member=True)
+            return (d or {}).get("profile") or {"name": name, "handle": h}
+        e = (d or {}).get("error") if isinstance(d, dict) else None
+        code = e.get("code") if isinstance(e, dict) else None
+        err = (e.get("message") if isinstance(e, dict) else None) or ("Can't reach the internet right now." if not status else err)
+        if code != "handle_taken":
+            break
+    raise CloudError(err)
+
+
+def after_sign_in(uid, nxt):
+    """Where to go after signing in: the welcome, the first time an account has no Community profile."""
+    if not _welcome_on():
+        return nxt
+    m = _cm(uid)
+    if m.get("member") or m.get("welcomed"):
+        return nxt
+    known, prof = community_profile(uid)
+    if not known or prof:
+        return nxt
+    return url_for("cloud.welcome", next=nxt)
+
+
+def _suggestions(uid):
+    acct = account(uid)
+    name = suggest_name(acct["email"] if acct else "", _cm(uid).get("name", ""))
+    return name, suggest_handle(name, acct["email"] if acct else "")
+
+
+@bp.route("/welcome")
+def welcome():
+    uid = g.user["id"]
+    nxt = _safe_next(request.args.get("next"))
+    if not account(uid):
+        return redirect(nxt)
+    _cm_save(uid, welcomed=True)
+    name, handle = _suggestions(uid)
+    return render_template("welcome.html", name=name, handle=handle, next=nxt, joined=None)
+
+
+@bp.post("/welcome/join")
+def welcome_join():
+    uid = g.user["id"]
+    if request.is_json:   # the reminder card: one tap, everything worked out
+        name, handle = _suggestions(uid)
+        try:
+            return {"ok": True, "profile": join_community(uid, name, handle)}
+        except CloudError as e:
+            return {"ok": False, "error": str(e)}, 400
+    nxt = _safe_next(request.form.get("next"))
+    name = " ".join(request.form.get("name", "").split())[:40]
+    handle = request.form.get("handle", "").strip().lstrip("@").lower()
+    suggested = request.form.get("suggested", "")
+    if not name or not HANDLE_RE.match(handle):
+        flash("Please enter your name and a @handle of 3 to 20 lowercase letters, numbers or _.", "error")
+        return render_template("welcome.html", name=name or _suggestions(uid)[0], handle=handle, next=nxt, joined=None)
+    try:
+        prof = join_community(uid, name, handle, auto=handle == suggested)
+    except CloudError as e:
+        flash(str(e), "error")
+        return render_template("welcome.html", name=name, handle=handle, next=nxt, joined=None)
+    return render_template("welcome.html", name=name, handle=handle, next=nxt, joined=prof)
+
+
+@bp.post("/welcome/later")
+def welcome_later():
+    uid = g.user["id"]
+    session["cm_later"] = True
+    if request.is_json:
+        return {"ok": True}
+    _cm_save(uid, declinedAt=time.time(), welcomed=True)
+    return redirect(_safe_next(request.form.get("next")))
+
+
+@bp.post("/welcome/check")
+def welcome_check():
+    """The reminder card asks whether to show itself (and it's counted once it does)."""
+    uid = g.user["id"]
+    if not should_remind(_cm(uid), time.time(), session.get("cm_later")):
+        return {"show": False}
+    known, prof = community_profile(uid)
+    if not known or prof:
+        return {"show": False}
+    m = _cm(uid)
+    _cm_save(uid, lastShown=time.time(), reminders=(m.get("reminders") or 0) + 1)
+    return {"show": True}
+
+
+def reminder_due():
+    """For the page template: may this page carry the reminder card? (The card checks the API itself.)"""
+    if not g.get("user") or not _welcome_on() or request.endpoint not in ("main.index", "main.read", "devotionals.hub"):
+        return False
+    uid = g.user["id"]
+    return bool(account(uid)) and should_remind(_cm(uid), time.time(), session.get("cm_later"))
 
 
 # ---------------------------------------------------------------- pages
@@ -779,7 +978,7 @@ def sign_in_post():
     _dismiss(g.user["id"])
     msg = sync(g.user["id"])
     flash("Signed in. " + ("Your notes are synced." if msg == "Synced." else msg))
-    return redirect(nxt)
+    return redirect(after_sign_in(g.user["id"], nxt))
 
 
 @bp.post("/account/sign-up")
@@ -802,7 +1001,7 @@ def sign_up_post():
         return redirect(url_for("cloud.page", mode="in"))
     sync(g.user["id"])
     flash("Welcome! Your account is ready and your notes are synced.")
-    return redirect(nxt)
+    return redirect(after_sign_in(g.user["id"], nxt))
 
 
 @bp.post("/account/forgot")

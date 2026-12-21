@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<div class="auth-wrap cm-welcome"><section class="panel auth-card">
+  <img class="auth-logo" src="{{ url_for('static', filename='icon.svg') }}" alt="" width="44" height="44">
+{% if joined %}
+  <h1>You're in</h1>
+  <p class="auth-intro">Your friends can find you as <strong>{{ joined.name }}</strong> <span class="cm-handle">@{{ joined.handle }}</span>.</p>
+  <div class="auth-form">
+    <a class="btn primary auth-submit" href="{{ url_for('cloud.community_page', tab='people') }}">Find friends</a>
+    <button type="button" class="auth-submit" data-copy-invite="https://nas-bible-reader.pages.dev/community?tab=people&amp;add={{ joined.handle }}">Copy an invite link</button>
+    <a class="btn auth-submit" href="{{ next }}">Start reading</a>
+  </div>
+  <p class="auth-note"><a href="/help">See how the app works</a></p>
+  <p class="auth-note"><a href="{{ url_for('cloud.community_page', edit=1) }}">Edit profile</a> any time to change your name or @handle.</p>
+{% else %}
+  <h1>Welcome to The Holy Bible</h1>
+  <p class="auth-intro">You're signed in, and your notes, highlights and progress now follow you to every device.</p>
+  <div class="cm-welcome-box">
+    <h2>Join the Community</h2>
+    <p>Share encouragement and prayer requests with your friends. You choose who sees each post, and you can change your name or leave this for later.</p>
+    <p class="cm-welcome-who" data-cm-who>You'll join as <strong>{{ name }}</strong> <span class="cm-handle">@{{ handle }}</span> <button type="button" class="linkbtn" data-cm-change>Change</button></p>
+  </div>
+  <form method="post" class="auth-form" action="{{ url_for('cloud.welcome_join') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <input type="hidden" name="suggested" value="{{ handle }}">
+    <div class="cm-welcome-fields" data-cm-fields hidden>
+      <label class="auth-field"><span>Your name</span><input type="text" name="name" maxlength="40" required autocomplete="name" value="{{ name }}"></label>
+      <label class="auth-field"><span>@handle</span><input type="text" name="handle" maxlength="20" required pattern="[a-z0-9_]{3,20}" autocapitalize="none" spellcheck="false" value="{{ handle }}"><span class="hint">3 to 20 lowercase letters, numbers or _</span></label>
+    </div>
+    <button type="submit" class="primary auth-submit">Join the Community</button>
+  </form>
+  <form method="post" class="auth-form" action="{{ url_for('cloud.welcome_later') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="auth-submit cm-later">Not now</button>
+  </form>
+  <p class="auth-note"><a href="/help">See how the app works</a></p>
+{% endif %}
+</section></div>
+<script src="{{ url_for('static', filename='welcome.js', v=version) }}" defer></script>
+{% endblock %}

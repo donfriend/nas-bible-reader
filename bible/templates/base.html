@@ -61,6 +61,11 @@
 {% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}
   <div class="flash" role="status">{% for cat, m in msgs %}<p{% if cat == 'error' %} class="warn"{% endif %}>{{ m }}</p>{% endfor %}</div>
 {% endif %}{% endwith %}
+{% if cm_reminder() %}<aside class="panel cm-remind" data-cm-remind hidden role="region" aria-label="Join the Community">
+  <div class="cm-remind-text"><strong>Join the Community</strong><span>Share encouragement and prayer requests with friends.</span></div>
+  <div class="cm-remind-actions"><button type="button" class="primary" data-cm-join>Join</button><button type="button" data-cm-later>Not now</button></div>
+</aside>
+<script src="{{ url_for('static', filename='welcome.js', v=version) }}" defer></script>{% endif %}
 {% block content %}{% endblock %}
 {% if desktop %}
 <div class="xmodal" id="rnmodal" hidden data-current="{{ version }}">

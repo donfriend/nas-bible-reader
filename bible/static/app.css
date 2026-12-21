@@ -1225,3 +1225,16 @@ a.ch-chip { text-decoration: none; color: inherit; }
   .side-help { display: block; margin-top: auto; padding: 8px 12px; font-size: 13px; color: rgba(255, 255, 255, .72); text-decoration: none; }
   .side-help:hover { color: #fff; text-decoration: underline; }
 }
+/* ---------- joining the Community: welcome after the first sign-in, and the occasional reminder ---------- */
+.cm-welcome-box { text-align: left; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-lg, 14px); padding: 16px 18px; margin: 18px 0 6px; }
+.cm-welcome-box h2 { margin: 0 0 6px; font-size: 19px; }
+.cm-welcome-box p { margin: 0 0 8px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.cm-welcome-box .cm-welcome-who { color: var(--ink); margin: 10px 0 0; }
+.cm-welcome-fields { text-align: left; }
+.cm-later { background: transparent; border-color: transparent; color: var(--muted); }
+.cm-remind { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 16px; margin: 0 0 16px;
+  border-left: 3px solid var(--gold, #b8862b); }
+.cm-remind-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cm-remind-text span { color: var(--muted); font-size: 14.5px; }
+.cm-remind-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 600px) { .cm-remind-actions { width: 100%; } .cm-remind-actions > * { flex: 1; } .cm-remind-actions .linkbtn { flex: none; } }
