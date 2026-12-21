@@ -1140,3 +1140,24 @@ def test_sync_offline_keeps_changes_for_later(client, cloudfake, monkeypatch):
     monkeypatch.setattr(cloud, "_http", cloudfake)
     assert cloud.sync(uid) == "Synced."
     assert ("bookmarks", "bm-1-1-1") in cloudfake.records
+
+
+def test_sync_calls_use_the_bundled_certificates(monkeypatch):
+    """Frozen apps have no system CA store; every sync request must pass the certifi-based context."""
+    from bible import cloud, updater
+    seen = {}
+
+    class Resp:
+        status = 200
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b'{"ok": true}'
+
+    def fake_urlopen(req, timeout=None, context=None):
+        seen["context"] = context
+        return Resp()
+    monkeypatch.setattr(cloud.urllib.request, "urlopen", fake_urlopen)
+    sentinel = object()
+    monkeypatch.setattr(updater, "_ssl_context", lambda: sentinel)
+    assert cloud._http("GET", "https://example.org") == (200, {"ok": True})
+    assert seen["context"] is sentinel
