@@ -7,6 +7,13 @@
 .cm-tabs a { flex: 1; text-align: center; padding: 8px 10px; border-radius: 9px; text-decoration: none; color: var(--muted); font-weight: 550; font-size: 15px; }
 .cm-tabs a[aria-current="page"] { background: var(--panel); color: var(--ink); box-shadow: var(--shadow-1); }
 .cm-compose { display: grid; gap: 10px; }
+.cm-compose[hidden], .cm-start[hidden] { display: none; }
+.cm-start { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+.cm-start .acct-badge { flex: none; }
+.cm-pill { flex: 1; min-width: 0; min-height: 44px; padding: 0 16px; border-radius: 999px; text-align: left; justify-content: flex-start;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); font: inherit;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.cm-pill:hover { background: var(--panel); color: var(--ink); }
 .cm-text { width: 100%; resize: vertical; font-size: 16px; }
 .cm-compose-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .cm-compose-row .primary { margin-left: auto; min-width: 96px; }

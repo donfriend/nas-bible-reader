@@ -87,7 +87,7 @@
         })),
         main));
       if (tab === "people") people(main, me.profile);
-      else { if (tab !== "mine") main.appendChild(composer(function () { go(tab); })); feed(main, tab); }
+      else { if (tab !== "mine") main.appendChild(composer(function () { go(tab); }, me.profile.name)); feed(main, tab); }
     }, function (err) { clear(root, el("section.panel", el("h1", "Community"), el("p", err.message))); });
   }
 
@@ -112,7 +112,9 @@
   }
 
   /* ---------- writing a post ---------- */
-  function composer(done) {
+  // Starts as one slim row (your initial and a "Share something encouraging…" pill), so the feed comes
+  // first; tapping it opens the full composer, and Cancel or posting folds it away again.
+  function composer(done, name) {
     var body = el("textarea.cm-text", { rows: "3", maxlength: "2000", placeholder: "Share something encouraging…" });
     var type = el("select", { "aria-label": "Kind of post", onchange: function () {
       body.placeholder = type.value === "prayer" ? "What can your friends pray about?" : "Share something encouraging…";
@@ -121,13 +123,21 @@
       el("option", { value: "friends" }, "Friends"), el("option", { value: "public", selected: pref("postVis", "friends") === "public" }, "Everyone"));
     var msg = el("p.auth-msg", { role: "status" });
     var submit = el("button.primary", { type: "submit" }, "Post");
-    return el("form.panel.cm-compose", { onsubmit: function (e) {
+    var cancel = el("button", { type: "button", onclick: function () { close(); } }, "Cancel");
+    var form = el("form.panel.cm-compose", { onsubmit: function (e) {
       e.preventDefault(); submit.disabled = true; msg.textContent = "";
       api("posts", { method: "POST", body: { kind: type.value, body: body.value, visibility: vis.value } }).then(function () {
         setPref("postVis", vis.value); body.value = "";
         toast(vis.value === "public" ? "Posted for everyone" : "Posted for your friends"); if (done) done();
       }, function (err) { msg.className = "auth-msg error"; msg.textContent = err.message; submit.disabled = false; });
-    } }, body, el("div.cm-compose-row", type, el("label.cm-vis", "Who sees it ", vis), submit), msg);
+    } }, body, el("div.cm-compose-row", type, el("label.cm-vis", "Who sees it ", vis), cancel, submit), msg);
+    form.id = "cm-compose"; form.hidden = true;
+    var pill = el("button.cm-pill", { type: "button", "aria-expanded": "false", "aria-controls": "cm-compose",
+      onclick: function () { open(); } }, "Share something encouraging…");
+    var bar = el("div.panel.cm-start", el("span.acct-badge", { "aria-hidden": "true" }, initial(name)), pill);
+    function open() { bar.hidden = true; form.hidden = false; pill.setAttribute("aria-expanded", "true"); body.focus(); }
+    function close() { form.hidden = true; bar.hidden = false; body.value = ""; msg.textContent = ""; pill.setAttribute("aria-expanded", "false"); pill.focus(); }
+    return el("div.cm-composer", bar, form);
   }
 
   /* ---------- the feed ---------- */
