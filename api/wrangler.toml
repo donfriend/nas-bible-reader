@@ -7,7 +7,8 @@ workers_dev = true
 directory = "./public"
 binding = "ASSETS"
 # Static files answer first; only these paths run the Worker.
-run_worker_first = ["/", "/v1", "/v1/", "/v1/search", "/v1/passage", "/v1/me", "/v1/sync", "/v1/health"]
+run_worker_first = ["/", "/v1", "/v1/", "/v1/search", "/v1/passage", "/v1/me", "/v1/sync", "/v1/health",
+  "/v1/profile", "/v1/users", "/v1/friends", "/v1/friends/*", "/v1/blocks", "/v1/feed", "/v1/posts", "/v1/posts/*"]
 not_found_handling = "none"
 
 [[d1_databases]]
@@ -19,6 +20,8 @@ migrations_dir = "migrations"
 [vars]
 # Set to the Supabase project URL (https://<ref>.supabase.co) to switch accounts on.
 SUPABASE_URL = "https://rkapitlyvpdyhltctrax.supabase.co"
+# Accounts that can take down any post (comma-separated emails).
+ADMIN_EMAILS = "nfriend.developer@gmail.com,nathan@dynappsolutions.com"
 
 [observability]
 enabled = true

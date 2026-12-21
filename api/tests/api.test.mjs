@@ -169,3 +169,76 @@ test("sync between two devices, newest change wins, deletes sync, users are sepa
   [, b] = await post("/v1/sync", { since: 0 }, me);
   assert.deepEqual(b.changes, {});
 });
+
+test("friends and the post feed", async () => {
+  const id = () => "user-" + randomUUID();
+  const a = token(id(), { email: "ann@example.org" }), b = token(id(), { email: "ben@example.org" }), c = token(id(), { email: "cal@example.org" });
+  const H = (t) => ({ Authorization: `Bearer ${t}` });
+  const call = (t, method, path, body) => get(path, { method, headers: { ...H(t), "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const tag = randomUUID().slice(0, 6);
+
+  // Profiles first.
+  let [s, j] = await call(a, "GET", "/v1/feed");
+  assert.equal(s, 409); assert.equal(j.error.code, "profile_required");
+  [s] = await call(a, "POST", "/v1/profile", { handle: "x", name: "Ann" });
+  assert.equal(s, 400);
+  assert.equal((await call(a, "POST", "/v1/profile", { handle: "ann_" + tag, name: "Ann" }))[0], 200);
+  assert.equal((await call(b, "POST", "/v1/profile", { handle: "ben_" + tag, name: "Ben" }))[0], 200);
+  assert.equal((await call(c, "POST", "/v1/profile", { handle: "cal_" + tag, name: "Cal" }))[0], 200);
+  [s, j] = await call(c, "POST", "/v1/profile", { handle: "ann_" + tag, name: "Copy" });
+  assert.equal(s, 409);
+
+  // Find and add a friend.
+  [, j] = await call(a, "GET", "/v1/users?q=ben_" + tag);
+  assert.equal(j.users[0].handle, "ben_" + tag);
+  [, j] = await call(a, "POST", "/v1/friends/request", { handle: "ben_" + tag });
+  assert.equal(j.status, "requested");
+  [, j] = await call(b, "GET", "/v1/friends");
+  assert.equal(j.incoming[0].handle, "ann_" + tag);
+  [, j] = await call(b, "POST", "/v1/friends/respond", { handle: "ann_" + tag, accept: true });
+  assert.equal(j.status, "friends");
+
+  // Posts: friends-only reaches friends, not strangers; public reaches everyone.
+  [s, j] = await call(a, "POST", "/v1/posts", { kind: "verse", body: "Love this", data: { book: 43, chapter: 3, verse: 16, text: "For God so loved the world", ref: "John 3:16" } });
+  assert.equal(s, 201);
+  const friendPost = j.id;
+  [, j] = await call(a, "POST", "/v1/posts", { kind: "prayer", body: "Pray for my mum", visibility: "public" });
+  const publicPost = j.id;
+  [, j] = await call(b, "GET", "/v1/feed");
+  assert.deepEqual(j.posts.map((p) => p.id).filter((x) => x === friendPost || x === publicPost).sort(), [friendPost, publicPost].sort());
+  [, j] = await call(c, "GET", "/v1/feed");
+  assert.ok(!j.posts.some((p) => p.id === friendPost));
+  [, j] = await call(c, "GET", "/v1/feed?scope=public");
+  assert.ok(j.posts.some((p) => p.id === publicPost) && !j.posts.some((p) => p.id === friendPost));
+  [s] = await call(c, "POST", `/v1/posts/${friendPost}/react`, { kind: "amen" });
+  assert.equal(s, 404);                                   // can't react to what you can't see
+
+  // Reactions.
+  [, j] = await call(b, "POST", `/v1/posts/${publicPost}/react`, { kind: "prayed" });
+  assert.equal(j.count, 1);
+  [, j] = await call(a, "GET", "/v1/feed?scope=mine");
+  assert.equal(j.posts.find((p) => p.id === publicPost).prayed, 1);
+
+  // Only the author deletes; blocking hides both ways and ends the friendship.
+  [s] = await call(b, "DELETE", `/v1/posts/${friendPost}`);
+  assert.equal(s, 403);
+  await call(b, "POST", "/v1/blocks", { handle: "ann_" + tag });
+  [, j] = await call(b, "GET", "/v1/feed?scope=public");
+  assert.ok(!j.posts.some((p) => p.id === publicPost));
+  [, j] = await call(a, "GET", "/v1/friends");
+  assert.equal(j.friends.length, 0);
+  [s] = await call(a, "POST", "/v1/friends/request", { handle: "ben_" + tag });
+  assert.equal(s, 404);
+
+  // Reports hide a public post after three people report it.
+  const d = token(id()), e = token(id());
+  await call(d, "POST", "/v1/profile", { handle: "dee_" + tag, name: "Dee" });
+  await call(e, "POST", "/v1/profile", { handle: "eve_" + tag, name: "Eve" });
+  for (const t of [c, d, e]) await call(t, "POST", `/v1/posts/${publicPost}/report`, { reason: "spam" });
+  [, j] = await call(c, "GET", "/v1/feed?scope=public");
+  assert.ok(!j.posts.some((p) => p.id === publicPost));
+
+  // Author removes their own post.
+  [s] = await call(a, "DELETE", `/v1/posts/${friendPost}`);
+  assert.equal(s, 200);
+});

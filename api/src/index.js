@@ -9,6 +9,7 @@ import { passage } from "./content.js";
 import { search } from "./search.js";
 import { requireUser } from "./auth.js";
 import { sync, summary, deleteAll, COLLECTIONS } from "./sync.js";
+import * as community from "./community.js";
 
 const VERSION = "1.0.0";
 
@@ -39,6 +40,12 @@ function index(url) {
       "GET /v1/me": "Your account and how many items you have (sign-in required)",
       "POST /v1/sync": "Send changes made on this device and get changes from your other devices (sign-in required)",
       "DELETE /v1/me": "Delete everything you've saved (sign-in required)",
+      "GET|POST /v1/profile": "Your name and @handle",
+      "GET /v1/users?q=": "Find people by @handle or name",
+      "GET /v1/friends, POST /v1/friends/request|respond, DELETE /v1/friends/{handle}": "Friends",
+      "POST|DELETE /v1/blocks": "Block or unblock someone",
+      "GET /v1/feed?scope=friends|public|mine&before=": "Posts",
+      "POST /v1/posts, DELETE /v1/posts/{id}, POST /v1/posts/{id}/react|report": "Write, delete, react to or report a post",
     },
     collections: COLLECTIONS,
   };
@@ -74,6 +81,32 @@ async function route(request, env, url) {
     const body = await readJson(request, 4 * 1024 * 1024);
     return json(await sync(env, user, body), 200, { "Cache-Control": "no-store" });
   }
+  // ---------- friends and the feed ----------
+  const NO_STORE = { "Cache-Control": "no-store" };
+  if (p === "/v1/profile") {
+    const user = await requireUser(env, request);
+    if (m === "GET") return json(await community.getProfile(env, user), 200, NO_STORE);
+    if (m === "POST") return json(await community.putProfile(env, user, await readJson(request, 8192)), 200, NO_STORE);
+    fail(405, "method", "Use GET or POST.");
+  }
+  if (p === "/v1/users" && m === "GET") return json(await community.searchUsers(env, await requireUser(env, request), url), 200, NO_STORE);
+  if (p === "/v1/friends" && m === "GET") return json(await community.friends(env, await requireUser(env, request)), 200, NO_STORE);
+  if (p === "/v1/friends/request" && m === "POST") { const u = await requireUser(env, request); return json(await community.requestFriend(env, u, await readJson(request, 4096)), 200, NO_STORE); }
+  if (p === "/v1/friends/respond" && m === "POST") { const u = await requireUser(env, request); return json(await community.respondFriend(env, u, await readJson(request, 4096)), 200, NO_STORE); }
+  let mm = /^\/v1\/friends\/@?([A-Za-z0-9_]{3,20})$/.exec(p);
+  if (mm && m === "DELETE") return json(await community.removeFriend(env, await requireUser(env, request), mm[1]), 200, NO_STORE);
+  if (p === "/v1/blocks" && (m === "POST" || m === "DELETE")) { const u = await requireUser(env, request); return json(await community.block(env, u, await readJson(request, 4096), m === "POST"), 200, NO_STORE); }
+  if (p === "/v1/feed" && m === "GET") return json(await community.feed(env, await requireUser(env, request), url), 200, NO_STORE);
+  if (p === "/v1/posts" && m === "POST") { const u = await requireUser(env, request); return json(await community.createPost(env, u, await readJson(request, 16384)), 201, NO_STORE); }
+  mm = /^\/v1\/posts\/(\d+)(?:\/(react|report))?$/.exec(p);
+  if (mm) {
+    const u = await requireUser(env, request);
+    if (!mm[2] && m === "DELETE") return json(await community.deletePost(env, u, mm[1]), 200, NO_STORE);
+    if (mm[2] === "react" && m === "POST") return json(await community.react(env, u, mm[1], await readJson(request, 1024)), 200, NO_STORE);
+    if (mm[2] === "report" && m === "POST") return json(await community.report(env, u, mm[1], await readJson(request, 2048)), 200, NO_STORE);
+    fail(405, "method", "That isn't allowed here.");
+  }
+
   // Anything else under /v1 is a static content file; the assets layer answers it before this
   // Worker runs, so reaching here means it doesn't exist.
   fail(404, "not_found", "There's nothing at that address. See /v1 for what's available.");

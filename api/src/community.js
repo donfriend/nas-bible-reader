@@ -1,0 +1,267 @@
+// Friends and the post feed.
+//
+// Everyone picks a @handle and a display name. Friends are added by request and accept.
+// Posts are text, a verse with a note, a verse image (stored as the verse and the design, and
+// drawn again on each device, so no image files are kept) or a prayer request. Each post is for
+// friends only (the default) or public. Friends can say "Amen" or "I prayed". Anyone can report a
+// public post; three reports hide it until someone looks at it. Blocking someone hides them both
+// ways and ends the friendship.
+
+import { fail, int } from "./http.js";
+
+const HANDLE = /^[a-z0-9_]{3,20}$/;
+const REPORTS_TO_HIDE = 3, POSTS_PER_DAY = 40, PAGE = 20;
+const now = () => new Date().toISOString();
+
+function admins(env) {
+  return String(env.ADMIN_EMAILS || "").toLowerCase().split(/[\s,]+/).filter(Boolean);
+}
+const isAdmin = (env, user) => !!user.email && admins(env).includes(String(user.email).toLowerCase());
+
+export async function profileOf(env, userId) {
+  return env.DB.prepare("SELECT user_id, handle, name FROM profiles WHERE user_id = ?1").bind(userId).first();
+}
+
+async function needProfile(env, user) {
+  const p = await profileOf(env, user.id);
+  if (!p) fail(409, "profile_required", "Choose a name and @handle first.");
+  return p;
+}
+
+async function byHandle(env, handle) {
+  const h = String(handle || "").replace(/^@/, "").toLowerCase();
+  if (!HANDLE.test(h)) fail(400, "bad_handle", "That isn't a valid @handle.");
+  const p = await env.DB.prepare("SELECT user_id, handle, name FROM profiles WHERE handle = ?1").bind(h).first();
+  if (!p) fail(404, "no_such_user", `Nobody has the handle @${h}.`);
+  return p;
+}
+
+const pub = (p) => p && { handle: p.handle, name: p.name };
+
+// ---------- profile ----------
+export async function getProfile(env, user) {
+  const p = await profileOf(env, user.id);
+  return { profile: pub(p), admin: isAdmin(env, user) };
+}
+
+export async function putProfile(env, user, body) {
+  const handle = String(body.handle || "").replace(/^@/, "").trim().toLowerCase();
+  const name = String(body.name || "").replace(/\s+/g, " ").trim().slice(0, 40);
+  if (!HANDLE.test(handle)) fail(400, "bad_handle", "A @handle is 3 to 20 letters, numbers or underscores.");
+  if (name.length < 1) fail(400, "bad_name", "Add your name.");
+  const taken = await env.DB.prepare("SELECT user_id FROM profiles WHERE handle = ?1").bind(handle).first();
+  if (taken && taken.user_id !== user.id) fail(409, "handle_taken", `@${handle} is taken. Try another.`);
+  await env.DB.prepare(
+    "INSERT INTO profiles (user_id, handle, name, created_at) VALUES (?1, ?2, ?3, ?4) " +
+    "ON CONFLICT (user_id) DO UPDATE SET handle = ?2, name = ?3"
+  ).bind(user.id, handle, name, now()).run();
+  return { profile: { handle, name } };
+}
+
+export async function searchUsers(env, user, url) {
+  await needProfile(env, user);
+  const q = String(url.searchParams.get("q") || "").replace(/^@/, "").trim().toLowerCase();
+  if (q.length < 2) return { users: [] };
+  const like = q.replace(/[%_\\]/g, "\\$&") + "%";
+  const { results } = await env.DB.prepare(
+    "SELECT handle, name FROM profiles WHERE (handle LIKE ?1 ESCAPE '\\' OR name LIKE ?1 ESCAPE '\\') AND user_id != ?2 " +
+    "AND user_id NOT IN (SELECT blocked FROM blocks WHERE blocker = ?2) AND user_id NOT IN (SELECT blocker FROM blocks WHERE blocked = ?2) " +
+    "ORDER BY handle LIMIT 10"
+  ).bind(like, user.id).all();
+  return { users: results };
+}
+
+// ---------- friends ----------
+export async function friends(env, user) {
+  const me = await needProfile(env, user);
+  const { results } = await env.DB.prepare(
+    "SELECT f.requester, f.addressee, f.status, p.handle, p.name FROM friendships f " +
+    "JOIN profiles p ON p.user_id = CASE WHEN f.requester = ?1 THEN f.addressee ELSE f.requester END " +
+    "WHERE f.requester = ?1 OR f.addressee = ?1 ORDER BY p.name"
+  ).bind(user.id).all();
+  const out = { me: pub(me), friends: [], incoming: [], outgoing: [] };
+  for (const r of results) {
+    const who = { handle: r.handle, name: r.name };
+    if (r.status === "accepted") out.friends.push(who);
+    else if (r.addressee === user.id) out.incoming.push(who);
+    else out.outgoing.push(who);
+  }
+  return out;
+}
+
+async function blockedEither(env, a, b) {
+  return !!(await env.DB.prepare("SELECT 1 FROM blocks WHERE (blocker = ?1 AND blocked = ?2) OR (blocker = ?2 AND blocked = ?1)").bind(a, b).first());
+}
+
+export async function requestFriend(env, user, body) {
+  await needProfile(env, user);
+  const them = await byHandle(env, body.handle);
+  if (them.user_id === user.id) fail(400, "self", "That's you!");
+  if (await blockedEither(env, user.id, them.user_id)) fail(404, "no_such_user", "You can't add that person.");
+  const back = await env.DB.prepare("SELECT status FROM friendships WHERE requester = ?1 AND addressee = ?2").bind(them.user_id, user.id).first();
+  if (back) {   // they already asked: this accepts
+    await env.DB.prepare("UPDATE friendships SET status = 'accepted' WHERE requester = ?1 AND addressee = ?2").bind(them.user_id, user.id).run();
+    return { status: "friends" };
+  }
+  const pending = await env.DB.prepare("SELECT count(*) AS n FROM friendships WHERE requester = ?1 AND status = 'pending'").bind(user.id).first();
+  if (pending.n >= 100) fail(429, "too_many", "You have a lot of requests waiting. Try again once some are answered.");
+  await env.DB.prepare("INSERT OR IGNORE INTO friendships (requester, addressee, status, created_at) VALUES (?1, ?2, 'pending', ?3)")
+    .bind(user.id, them.user_id, now()).run();
+  return { status: "requested" };
+}
+
+export async function respondFriend(env, user, body) {
+  await needProfile(env, user);
+  const them = await byHandle(env, body.handle);
+  if (body.accept) {
+    const r = await env.DB.prepare("UPDATE friendships SET status = 'accepted' WHERE requester = ?1 AND addressee = ?2 AND status = 'pending'")
+      .bind(them.user_id, user.id).run();
+    if (!r.meta.changes) fail(404, "no_request", "There's no request from that person.");
+    return { status: "friends" };
+  }
+  await env.DB.prepare("DELETE FROM friendships WHERE requester = ?1 AND addressee = ?2").bind(them.user_id, user.id).run();
+  return { status: "declined" };
+}
+
+export async function removeFriend(env, user, handle) {
+  await needProfile(env, user);
+  const them = await byHandle(env, handle);
+  await env.DB.prepare("DELETE FROM friendships WHERE (requester = ?1 AND addressee = ?2) OR (requester = ?2 AND addressee = ?1)")
+    .bind(user.id, them.user_id).run();
+  return { status: "removed" };
+}
+
+export async function block(env, user, body, on) {
+  await needProfile(env, user);
+  const them = await byHandle(env, body.handle);
+  if (on) {
+    await env.DB.batch([
+      env.DB.prepare("INSERT OR IGNORE INTO blocks (blocker, blocked, created_at) VALUES (?1, ?2, ?3)").bind(user.id, them.user_id, now()),
+      env.DB.prepare("DELETE FROM friendships WHERE (requester = ?1 AND addressee = ?2) OR (requester = ?2 AND addressee = ?1)").bind(user.id, them.user_id),
+    ]);
+  } else {
+    await env.DB.prepare("DELETE FROM blocks WHERE blocker = ?1 AND blocked = ?2").bind(user.id, them.user_id).run();
+  }
+  return { blocked: !!on };
+}
+
+// ---------- posts ----------
+const KINDS = ["text", "verse", "image", "prayer"];
+
+function cleanData(kind, d) {
+  d = d && typeof d === "object" ? d : {};
+  const out = {};
+  if (kind === "verse" || kind === "image") {
+    const b = int(d.book, { min: 1, max: 66 }), c = int(d.chapter, { min: 1, max: 150 }), v = int(d.verse, { min: 1, max: 176 });
+    const v2 = int(d.verse_end, { min: 1, max: 176, fallback: null });
+    if ([b, c, v].some((x) => !x)) fail(400, "bad_verse", "Choose a verse to share.");
+    Object.assign(out, { book: b, chapter: c, verse: v, verse_end: Number.isNaN(v2) || !v2 || v2 < v ? null : v2 });
+    out.translation = /^[a-z]{2,5}$/.test(d.translation || "") ? d.translation : "kjv";
+    out.ref = String(d.ref || "").slice(0, 60);
+    out.text = String(d.text || "").replace(/\s+/g, " ").trim().slice(0, 1500);
+    if (!out.text) fail(400, "bad_verse", "The verse text is missing.");
+  }
+  if (kind === "image") {
+    out.style = int(d.style, { min: 0, max: 999, fallback: 0 }) || 0;
+    out.square = d.square !== false;
+  }
+  return out;
+}
+
+export async function createPost(env, user, body) {
+  await needProfile(env, user);
+  const kind = KINDS.includes(body.kind) ? body.kind : null;
+  if (!kind) fail(400, "bad_kind", "Unknown kind of post.");
+  const visibility = body.visibility === "public" ? "public" : "friends";
+  const text = String(body.body || "").replace(/\r/g, "").trim().slice(0, 2000);
+  if ((kind === "text" || kind === "prayer") && !text) fail(400, "empty", "Write something first.");
+  const data = cleanData(kind, body.data);
+  const day = new Date(Date.now() - 86400000).toISOString();
+  const recent = await env.DB.prepare("SELECT count(*) AS n FROM posts WHERE user_id = ?1 AND created_at > ?2").bind(user.id, day).first();
+  if (recent.n >= POSTS_PER_DAY) fail(429, "too_many", "That's a lot of posts today. Try again tomorrow.");
+  const r = await env.DB.prepare(
+    "INSERT INTO posts (user_id, kind, visibility, body, data, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6) RETURNING id"
+  ).bind(user.id, kind, visibility, text, JSON.stringify(data), now()).first();
+  return { id: r.id };
+}
+
+export async function deletePost(env, user, id) {
+  const pid = int(id, { min: 1 });
+  if (!pid || Number.isNaN(pid)) fail(400, "bad_id", "Unknown post.");
+  const post = await env.DB.prepare("SELECT user_id FROM posts WHERE id = ?1").bind(pid).first();
+  if (!post) fail(404, "not_found", "That post is gone.");
+  if (post.user_id !== user.id && !isAdmin(env, user)) fail(403, "not_yours", "You can only delete your own posts.");
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM posts WHERE id = ?1").bind(pid),
+    env.DB.prepare("DELETE FROM reactions WHERE post_id = ?1").bind(pid),
+    env.DB.prepare("DELETE FROM reports WHERE post_id = ?1").bind(pid),
+  ]);
+  return { deleted: true };
+}
+
+export async function feed(env, user, url) {
+  await needProfile(env, user);
+  const scope = url.searchParams.get("scope") === "public" ? "public" : url.searchParams.get("scope") === "mine" ? "mine" : "friends";
+  const before = int(url.searchParams.get("before"), { min: 1, fallback: 2 ** 53 - 1 });
+  if (Number.isNaN(before)) fail(400, "bad_cursor", "Bad page.");
+  const notBlocked = "p.user_id NOT IN (SELECT blocked FROM blocks WHERE blocker = ?1) AND p.user_id NOT IN (SELECT blocker FROM blocks WHERE blocked = ?1)";
+  const friendIds = "SELECT CASE WHEN requester = ?1 THEN addressee ELSE requester END FROM friendships WHERE status = 'accepted' AND (requester = ?1 OR addressee = ?1)";
+  let where;
+  if (scope === "public") where = `p.visibility = 'public' AND p.hidden = 0 AND ${notBlocked}`;
+  else if (scope === "mine") where = "p.user_id = ?1";
+  else where = `p.hidden = 0 AND (p.user_id = ?1 OR p.user_id IN (${friendIds})) AND ${notBlocked}`;
+  const { results } = await env.DB.prepare(
+    `SELECT p.id, p.kind, p.visibility, p.body, p.data, p.created_at, p.user_id, pr.handle, pr.name,
+       (SELECT count(*) FROM reactions r WHERE r.post_id = p.id AND r.kind = 'amen') AS amens,
+       (SELECT count(*) FROM reactions r WHERE r.post_id = p.id AND r.kind = 'prayed') AS prayed,
+       (SELECT group_concat(kind) FROM reactions r WHERE r.post_id = p.id AND r.user_id = ?1) AS mine
+     FROM posts p JOIN profiles pr ON pr.user_id = p.user_id
+     WHERE p.id < ?2 AND ${where} ORDER BY p.id DESC LIMIT ${PAGE + 1}`
+  ).bind(user.id, before).all();
+  const more = results.length > PAGE;
+  const admin = isAdmin(env, user);
+  const posts = results.slice(0, PAGE).map((r) => ({
+    id: r.id, kind: r.kind, visibility: r.visibility, body: r.body, data: JSON.parse(r.data || "{}"), created_at: r.created_at,
+    author: { handle: r.handle, name: r.name }, mine: r.user_id === user.id, can_delete: r.user_id === user.id || admin,
+    amens: r.amens, prayed: r.prayed, reacted: String(r.mine || "").split(",").filter(Boolean),
+  }));
+  return { scope, posts, next: more ? posts[posts.length - 1].id : null };
+}
+
+async function visiblePost(env, user, pid) {
+  const p = await env.DB.prepare("SELECT id, user_id, visibility, hidden FROM posts WHERE id = ?1").bind(pid).first();
+  if (!p || p.hidden) fail(404, "not_found", "That post is gone.");
+  if (p.user_id === user.id) return p;
+  if (await blockedEither(env, user.id, p.user_id)) fail(404, "not_found", "That post is gone.");
+  if (p.visibility === "public") return p;
+  const f = await env.DB.prepare(
+    "SELECT 1 FROM friendships WHERE status = 'accepted' AND ((requester = ?1 AND addressee = ?2) OR (requester = ?2 AND addressee = ?1))"
+  ).bind(user.id, p.user_id).first();
+  if (!f) fail(404, "not_found", "That post is gone.");
+  return p;
+}
+
+export async function react(env, user, id, body) {
+  await needProfile(env, user);
+  const pid = int(id, { min: 1 });
+  if (!pid || Number.isNaN(pid)) fail(400, "bad_id", "Unknown post.");
+  const kind = body.kind === "prayed" ? "prayed" : "amen";
+  await visiblePost(env, user, pid);
+  if (body.on === false) await env.DB.prepare("DELETE FROM reactions WHERE post_id = ?1 AND user_id = ?2 AND kind = ?3").bind(pid, user.id, kind).run();
+  else await env.DB.prepare("INSERT OR IGNORE INTO reactions (post_id, user_id, kind, created_at) VALUES (?1, ?2, ?3, ?4)").bind(pid, user.id, kind, now()).run();
+  const c = await env.DB.prepare("SELECT count(*) AS n FROM reactions WHERE post_id = ?1 AND kind = ?2").bind(pid, kind).first();
+  return { kind, on: body.on !== false, count: c.n };
+}
+
+export async function report(env, user, id, body) {
+  await needProfile(env, user);
+  const pid = int(id, { min: 1 });
+  if (!pid || Number.isNaN(pid)) fail(400, "bad_id", "Unknown post.");
+  const p = await visiblePost(env, user, pid);
+  if (p.user_id === user.id) fail(400, "self", "That's your own post. You can delete it instead.");
+  await env.DB.prepare("INSERT OR IGNORE INTO reports (post_id, user_id, reason, created_at) VALUES (?1, ?2, ?3, ?4)")
+    .bind(pid, user.id, String(body.reason || "").slice(0, 300), now()).run();
+  const n = (await env.DB.prepare("SELECT count(*) AS n FROM reports WHERE post_id = ?1").bind(pid).first()).n;
+  if (n >= REPORTS_TO_HIDE || isAdmin(env, user)) await env.DB.prepare("UPDATE posts SET hidden = 1 WHERE id = ?1").bind(pid).run();
+  return { reported: true };
+}

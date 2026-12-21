@@ -76,6 +76,12 @@ export async function deleteAll(env, user) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM records WHERE user_id = ?1").bind(user.id),
     env.DB.prepare("DELETE FROM users WHERE id = ?1").bind(user.id),
+    env.DB.prepare("DELETE FROM reactions WHERE user_id = ?1 OR post_id IN (SELECT id FROM posts WHERE user_id = ?1)").bind(user.id),
+    env.DB.prepare("DELETE FROM reports WHERE user_id = ?1 OR post_id IN (SELECT id FROM posts WHERE user_id = ?1)").bind(user.id),
+    env.DB.prepare("DELETE FROM posts WHERE user_id = ?1").bind(user.id),
+    env.DB.prepare("DELETE FROM friendships WHERE requester = ?1 OR addressee = ?1").bind(user.id),
+    env.DB.prepare("DELETE FROM blocks WHERE blocker = ?1 OR blocked = ?1").bind(user.id),
+    env.DB.prepare("DELETE FROM profiles WHERE user_id = ?1").bind(user.id),
   ]);
   return { deleted: true };
 }
