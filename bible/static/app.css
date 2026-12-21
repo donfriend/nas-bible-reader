@@ -933,3 +933,22 @@ a.ch-chip { text-decoration: none; color: inherit; }
 .find-mark:hover { background: var(--gold); color: #fff; border-color: var(--gold); }
 :root[data-reading="1"] .find-marks { display: none; }
 @media (max-width: 760px) { .find-mark span { max-width: 120px; } }
+
+/* Continue with Google on the sign-in page */
+.auth-google[hidden] { display: none; }
+.auth-google-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px;
+  background: #fff; color: #1f1f1f; border: 1px solid #c8c3ba; border-radius: 10px; font: 600 15px/1.2 var(--sans); cursor: pointer; }
+.auth-google-btn:hover { background: #f7f5f1; }
+.g-logo { display: inline-flex; }
+.auth-or { display: flex; align-items: center; gap: 12px; margin: 16px 0 4px; color: var(--muted); font-size: 13px; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--line, #e2ddd3); }
+
+/* Wide screens: the overview video and archaeology/History chips live at the top of the
+   Study column instead of under the chapter title. Narrower screens keep them under the title. */
+.sp-extras { display: none; }
+@media (min-width: 1280px) {
+  .scripture .ch-extras { display: none; }
+  .sp-extras { display: flex; flex-direction: column; gap: 8px; margin: -4px 0 18px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .sp-extras .ch-chip { width: 100%; background: var(--panel); }
+  .sp-extras .ch-chip small { max-width: none; white-space: normal; }
+}

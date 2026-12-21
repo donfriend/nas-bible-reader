@@ -2,6 +2,12 @@
 {% block title %}{{ book_name }} {{ chapter }}{% endblock %}
 {% block body_class %}page-read{% endblock %}
 {% block content %}
+{% macro chapter_chips() %}
+    {% if videos %}<button type="button" class="ch-chip ch-video" data-overview="{{ videos|tojson|forceescape }}" data-book-name="{{ book_name }}"><span class="ch-chip-icon" aria-hidden="true">▶</span><span><strong>Watch: {{ book_name }} overview</strong><small>Animated video · BibleProject</small></span></button>{% endif %}
+    {% if ch_finds %}<button type="button" class="ch-chip ch-dig" data-history-open><span class="ch-chip-icon" aria-hidden="true">🏛</span><span><strong>{{ ch_finds|length }} archaeological find{{ '' if ch_finds|length == 1 else 's' }}</strong><small>{{ ch_title or "From this chapter's world" }}</small></span></button>
+    {% elif ch_title %}<button type="button" class="ch-chip ch-dig" data-history-open><span class="ch-chip-icon" aria-hidden="true">📜</span><span><strong>History</strong><small>{{ ch_title }}</small></span></button>{% endif %}
+{% endmacro %}
+
 <div class="reader">
 <div class="reader-main">
 <div class="readbar">
@@ -58,11 +64,9 @@
 <article class="scripture" data-book="{{ book }}" data-chapter="{{ chapter }}" data-code="{{ code }}" data-strongs="{{ 1 if has_strongs and code == 'kjv' else 0 }}">
   <h1>{{ book_name }} {{ chapter }}</h1>
   <p class="trans-label">{{ translations[code][0] }}{% if par %} · compared with {{ translations[par][0] }}{% endif %}</p>
+  {# Overview video and archaeology/History: under the title on narrower screens, at the top of the Study column on wide ones (CSS decides). #}
   {% if videos or ch_finds or ch_title %}<div class="ch-extras">
-    {% if videos %}<button type="button" class="ch-chip ch-video" data-overview="{{ videos|tojson|forceescape }}" data-book-name="{{ book_name }}"><span class="ch-chip-icon" aria-hidden="true">▶</span><span><strong>Watch: {{ book_name }} overview</strong><small>Animated video · BibleProject</small></span></button>{% endif %}
-    {% if ch_finds %}<button type="button" class="ch-chip ch-dig" data-history-open><span class="ch-chip-icon" aria-hidden="true">🏛</span><span><strong>{{ ch_finds|length }} archaeological find{{ '' if ch_finds|length == 1 else 's' }}</strong><small>{{ ch_title or "From this chapter's world" }}</small></span></button>
-    {% elif ch_title %}<button type="button" class="ch-chip ch-dig" data-history-open><span class="ch-chip-icon" aria-hidden="true">📜</span><span><strong>History</strong><small>{{ ch_title }}</small></span></button>{% endif %}
-  </div>{% endif %}
+{{ chapter_chips() }}  </div>{% endif %}
   <div class="verses">
   {% for num, text in verses %}
     <div class="verse{% if num in highlights %} hl-{{ highlights[num] }}{% endif %}{% if num in bookmarked %} is-bm{% endif %}{% if num in notes %} has-note{% endif %}"
@@ -87,6 +91,8 @@
 </div>
 <aside class="studypanel" id="studypanel" aria-label="Study panel">
   <div class="sp-empty">
+    {% if videos or ch_finds or ch_title %}<div class="sp-extras">
+{{ chapter_chips() }}    </div>{% endif %}
     <h2>Study</h2>
     {% if has_account() %}<p>Tap a verse to bookmark it, highlight it, write a note or see related verses. Cross-references and History open here, beside the text.</p>
     {% else %}<p>Tap a verse to see related verses, original words and topics, or to copy and share it. Cross-references and History open here, beside the text.</p>
