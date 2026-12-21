@@ -17,3 +17,4 @@
 /forgot      /  200
 /reset-password  /  200
 /account     /  200
+/community   /  200

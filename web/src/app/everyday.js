@@ -37,6 +37,7 @@ export function overviewSheet(bookName, v) {
 
 // ---------- verse images ----------
 const BG = window.NBRBackgrounds;   // shared with the desktop app: /static/backgrounds.js
+const signedInNow = () => { try { return !!localStorage.getItem("nbr.session"); } catch (e) { return false; } };
 function wrapLines(ctx, text, width) {
   const lines = []; let line = "";
   for (const w of text.split(" ")) {
@@ -111,6 +112,17 @@ export function shareImage(start, bookTitle, translation, verseText) {
       try { await navigator.clipboard.write([new window.ClipboardItem({ "image/png": blob() })]); toast("Image copied. Paste it into a message or post."); }
       catch (e) { toast("Couldn't copy the image here. Use Download instead."); }
     } }, "Copy image"));
+  }
+  if (signedInNow()) {
+    s.foot.appendChild(el("button", { type: "button", onclick: () => {
+      const a = +verses[0].dataset.v, b = +verses[verses.length - 1].dataset.v;
+      const [book, chapter] = location.pathname.split("/").slice(2, 4).map(Number);
+      const data = { book, chapter, verse: a, verse_end: b > a ? b : null, text: verses.map(verseText).join(" "), ref: label(),
+        translation: (new URLSearchParams(location.search).get("t") || prefs.get("translation", "kjv")), style: BG.list.indexOf(style), square };
+      s.close();
+      const s2 = sheet("Post to friends");
+      import("./views/community.js").then((m) => s2.body.appendChild(m.composer(() => s2.close(), { kind: "image", data })));
+    } }, "Post to friends"));
   }
   ready = true; paint();
 }

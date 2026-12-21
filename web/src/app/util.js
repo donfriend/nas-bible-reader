@@ -56,6 +56,7 @@ const ICONS = {
   topics: ["M4 6.5h16M4 12h16M4 17.5h10", ["circle", { cx: 19, cy: 17.5, r: 2.2 }]],
   plans: [["rect", { x: 3.5, y: 5, width: 17, height: 15.5, rx: 2.5 }], "M3.5 10h17M8 3v4M16 3v4", "m9 15 2 2 4-4"],
   me: [["circle", { cx: 12, cy: 8.5, r: 3.8 }], "M4.5 20.5c1.3-3.6 4.2-5.5 7.5-5.5s6.2 1.9 7.5 5.5"],
+  people: [["circle", { cx: 9, cy: 8.5, r: 3.3 }], "M2.8 19.5c1-3.2 3.4-4.8 6.2-4.8s5.2 1.6 6.2 4.8", ["circle", { cx: 16.8, cy: 9.5, r: 2.6 }], "M16.5 14.7c2.2.1 3.9 1.5 4.7 4"],
 };
 export function icon(name) {
   const s = document.createElementNS(SVG, "svg");

@@ -9,6 +9,7 @@ const NAV = [
   ["/devotional", "devo", "Devotional", "Daily", /^\/devotional/],
   ["/topics", "topics", "Topics", null, /^\/(topics|topic\/|doctrine\/|word\/)/],
   ["/plans", "plans", "Plans", null, /^\/plans/, true],
+  ["/community", "people", "Community", "Friends", /^\/community/, true],
   ["/settings", "me", "Settings", null, /^\/settings/],
 ];
 
@@ -26,6 +27,7 @@ const ROUTES = [
   [/^\/study\/?$/, () => import("./views/study.js"), (m, q) => ({ page: "study", q })],
   [/^\/prayer\/?$/, () => import("./views/study.js"), (m, q) => ({ page: "prayer", q })],
   [/^\/settings\/?$/, () => import("./views/settings.js"), (m, q) => ({ q })],
+  [/^\/community\/?$/, () => import("./views/community.js"), (m, q) => ({ q })],
   [/^\/signin\/?$/, () => import("./views/signin.js"), (m, q) => ({ mode: "in", q })],
   [/^\/signup\/?$/, () => import("./views/signin.js"), (m, q) => ({ mode: "up", q })],
   [/^\/forgot\/?$/, () => import("./views/signin.js"), (m, q) => ({ mode: "forgot", q })],
@@ -51,7 +53,7 @@ function markNav(path) {
     if (n && n[4].test(path)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
 }
-const NEEDS_ACCOUNT = /^\/(study|prayer|plans)(\/|$)/;
+const NEEDS_ACCOUNT = /^\/(study|prayer|plans|community)(\/|$)/;
 
 async function render() {
   const id = ++renderId;

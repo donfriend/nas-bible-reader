@@ -4,7 +4,7 @@ import { $, $$, el, clear, toast, prefs } from "../util.js";
 import * as data from "../data.js";
 import * as store from "../store.js";
 import { go, syncDisplay } from "../main.js";
-import { shareImage, Listener, overviewSheet } from "../everyday.js";
+import { shareImage, Listener, overviewSheet, sheet } from "../everyday.js";
 import { studySheet } from "../sheets.js";
 import { renderNote, votdCard, countReadingDay } from "../common.js";
 
@@ -142,6 +142,7 @@ export async function render(view, p, id, alive) {
       el("button", { type: "button", "data-act": "related" }, "Related"),
       el("button", { type: "button", "data-act": "copy" }, "Copy"),
       el("button", { type: "button", "data-act": "share" }, "Share as image"),
+      signedIn() ? el("button", { type: "button", "data-act": "post" }, "Post to friends") : null,
       listenFrom,
       el("button", { type: "button", "data-act": "link" }, "Link")),
     noteForm);
@@ -229,6 +230,11 @@ export async function render(view, p, id, alive) {
       else if (act === "copy") copy(`“${verseText(current)}” — ${refText(v)} (${code.toUpperCase()})`, "Verse copied");
       else if (act === "link") copy(`${location.origin}/read/${book}/${chapter}#v${v}`, "Link copied");
       else if (act === "share") shareImage(current, title, meta.translations[code][0], verseText);
+      else if (act === "post") {
+        const s = sheet("Post to friends");
+        import("./community.js").then((m) => s.body.appendChild(m.composer(() => { s.close(); }, { kind: "verse",
+          data: { book, chapter, verse: +v, text: verseText(current), ref: refText(v), translation: code } })));
+      }
       else if (act === "listen-from") listener && listener.start(current);
       else if (act === "related") {
         const a = el("a", { href: `/read/${book}/${chapter}#v${v}`, dataset: { ref: `${book}/${chapter}/${v}`, to: String(v) } }, refText(v));

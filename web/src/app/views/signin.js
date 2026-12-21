@@ -106,7 +106,7 @@ function accountPage(view, next) {
 
 // Shown instead of My Study, the prayer list or plans when nobody is signed in.
 export function renderGate(view, path) {
-  const what = /^\/plans/.test(path) ? "Reading plans" : /^\/prayer/.test(path) ? "Your prayer list" : "My Study";
+  const what = /^\/plans/.test(path) ? "Reading plans" : /^\/prayer/.test(path) ? "Your prayer list" : /^\/community/.test(path) ? "Friends and posts" : "My Study";
   const q = "?next=" + encodeURIComponent(path);
   clear(view, el("div.auth-wrap", el("section.panel.auth-card",
     el("img.auth-logo", { src: "/static/icon.svg", alt: "", width: 44, height: 44 }),

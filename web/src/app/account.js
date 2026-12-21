@@ -151,3 +151,17 @@ export function startAutoSync() {
   setInterval(() => { if (document.visibilityState === "visible") sync(); }, 5 * 60 * 1000);
   sync();
 }
+
+// Calls to the API that need the reader signed in (friends, the feed).
+export async function api(path, { method = "GET", body } = {}) {
+  const t = await token();
+  if (!t) throw Object.assign(new Error(navigator.onLine ? "Please sign in again." : "You're offline."), { code: "signed_out" });
+  let res;
+  try {
+    res = await fetch(API + path, { method, headers: { Authorization: "Bearer " + t, ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined });
+  } catch (e) { throw Object.assign(new Error("Can't reach the community right now. Check your connection."), { code: "offline" }); }
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error((d.error && d.error.message) || "Something went wrong."), { code: d.error && d.error.code, status: res.status });
+  return d;
+}
