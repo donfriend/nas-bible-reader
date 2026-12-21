@@ -1097,3 +1097,44 @@ a.ch-chip { text-decoration: none; color: inherit; }
 .legal h2 { font-size: 20px; margin: 26px 0 8px; }
 .legal ul { padding-left: 20px; }
 .legal li { margin: 6px 0; }
+
+/* ---------- verse tools: a slim icon bar ---------- */
+.ab-tools { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.ab-tools::-webkit-scrollbar { display: none; }
+.ab-tool { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-width: 56px; min-height: 52px; padding: 6px 6px 4px; border: 0; background: none; border-radius: 12px; box-shadow: none;
+  color: var(--ink); font: 500 11.5px/1.1 var(--sans); text-decoration: none; cursor: pointer; }
+.ab-tool:hover { background: var(--btnbg); }
+.ab-tool .ico { width: 22px; height: 22px; }
+.ab-tool[aria-expanded="true"] { background: var(--brand-soft); }
+.ab-tool.is-on { color: var(--gold-ink); }
+.ab-tool.is-on .ico { fill: var(--gold); stroke: var(--gold-ink); }
+.ab-save { color: var(--gold-ink); }
+.ab-head { margin-bottom: 4px; }
+.ab-ref { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 2px 6px; border: 0; background: none; box-shadow: none;
+  border-radius: var(--r-sm); color: var(--ink); cursor: pointer; }
+.ab-ref strong { font: 600 16px var(--serif); }
+.ab-x { color: var(--muted); font-size: 13px; }
+.ab-pop { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.ab-pop[hidden] { display: none; }
+.ab-pop .sw { width: 34px; height: 34px; }
+
+/* Floating (not docked in the Study column): one compact row, the reference on the left. */
+@media (max-width: 1279px) {
+  .actionbar:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 2px;
+    padding: 6px 6px 6px 8px; border-radius: 18px; }
+  .actionbar > .ab-head { margin: 0; }
+  .actionbar > .ab-pop, .actionbar > .ab-note { grid-column: 1 / -1; }
+  .actionbar .ab-ref { flex-direction: column; align-items: flex-start; gap: 0; max-width: 78px; padding: 4px 6px; min-height: 48px; justify-content: center; }
+  .actionbar .ab-ref strong { font-size: 14px; line-height: 1.15; }
+  .actionbar .ab-x { font-size: 11px; }
+  .actionbar .ab-ref::after { content: "close"; font: 500 10.5px var(--sans); color: var(--muted); }
+  .actionbar .ab-x { display: none; }
+  .actionbar .ab-tools { border-left: 1px solid var(--line); padding-left: 2px; }
+}
+@media (max-width: 760px) {
+  .actionbar { width: calc(100% - 12px); bottom: calc(70px + env(safe-area-inset-bottom)); }
+}
+/* Docked in the Study column on wide screens: the same tools, wrapped. */
+.studypanel .ab-tools { flex-wrap: wrap; overflow: visible; }
+.studypanel .ab-tool { min-width: 64px; }

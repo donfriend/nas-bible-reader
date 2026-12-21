@@ -1,6 +1,6 @@
 // The reader: one chapter, with verse tools, cross-references, History, original words and topics.
 import { signedIn } from "../account.js";
-import { $, $$, el, clear, toast, prefs } from "../util.js";
+import { $, $$, el, clear, toast, prefs, icon } from "../util.js";
 import * as data from "../data.js";
 import * as store from "../store.js";
 import { go, syncDisplay } from "../main.js";
@@ -158,7 +158,16 @@ export async function render(view, p, id, alive) {
       signedIn() ? null : el("p.hint", el("a", { href: "/signup" }, "Create a free account"), " to bookmark, highlight, take notes and follow reading plans on all your devices."),
       el("p", el("button", { type: "button", "data-history-open": true }, `History of ${title}`))));
 
-  const abRef = el("strong#ab-ref"), abBm = el("button#ab-bm", { type: "button", "data-act": "bookmark" }, "☆ Bookmark");
+  // Verse tools: a slim bar of icon buttons (one scrolling row on phones); highlight colours and
+  // the note editor open only when asked for.
+  const tool = (act, ic, label, attrs = {}) => el("button.ab-tool", { type: "button", "data-act": act, "aria-label": attrs.aria || label, title: attrs.title || label, ...attrs.more },
+    icon(ic), el("span.ab-lbl", label));
+  const abRef = el("strong#ab-ref");
+  const abBm = tool("bookmark", "bm", "Bookmark");
+  const abHl = tool("hl-menu", "hl", "Highlight", { more: { "aria-expanded": "false", "aria-controls": "ab-colors" } });
+  const colors = el("div.ab-pop#ab-colors", { hidden: true, role: "group", "aria-label": "Highlight colour" },
+    store.COLORS.map((c) => el("button", { type: "button", class: `sw sw-${c}`, "data-act": "hl", "data-color": c, "aria-label": "Highlight " + c })),
+    el("button.sw.sw-none", { type: "button", "data-act": "hl", "data-color": "", "aria-label": "Remove highlight" }, "⌀"));
   const noteText = el("textarea#note-text", { rows: 4, maxlength: store.MAX_NOTE });
   const noteTags = el("input#note-tags", { type: "text", maxlength: 400, autocomplete: "off", placeholder: "faith prayer promises" });
   const noteForm = el("form.ab-note#ab-note", { hidden: true },
@@ -166,24 +175,21 @@ export async function render(view, p, id, alive) {
     el("label", { for: "note-tags" }, "Tags ", el("span.hint", "separate with spaces or commas")), noteTags,
     el("div.ab-row", el("button.primary", { type: "submit" }, "Save note"),
       el("button", { type: "button", "data-act": "note-delete" }, "Delete note"), el("button", { type: "button", "data-act": "note-cancel" }, "Cancel")));
-  const listenFrom = el("button", { type: "button", "data-act": "listen-from", hidden: true }, "▶ Listen from here");
-  const bar = el("div.actionbar#actionbar", { hidden: true, role: "dialog", "aria-label": "Study tools" },
-    el("div.ab-head", abRef, el("button.ab-close", { type: "button", "data-act": "close", "aria-label": "Close" }, "✕")),
-    el("div.ab-row", ...(signedIn() ? [abBm,
-      el("span.swatches", { role: "group", "aria-label": "Highlight" },
-        store.COLORS.map((c) => el("button", { type: "button", class: `sw sw-${c}`, "data-act": "hl", "data-color": c, "aria-label": "Highlight " + c })),
-        el("button.sw.sw-none", { type: "button", "data-act": "hl", "data-color": "", "aria-label": "Remove highlight" }, "⌀")),
-      el("button", { type: "button", "data-act": "note" }, "✎ Note")]
-      : [el("a.btn.primary.ab-signin", { href: `/signup?next=${encodeURIComponent(location.pathname)}` }, "☆ Bookmark, highlight or add a note: create a free account")]),
-      el("button", { type: "button", "data-act": "original", title: "Hebrew, Aramaic or Greek words of this verse" }, "Original words"),
-      el("button", { type: "button", "data-act": "topics", title: "Topics and doctrines that include this verse" }, "Topics"),
-      el("button", { type: "button", "data-act": "related" }, "Related"),
-      el("button", { type: "button", "data-act": "copy" }, "Copy"),
-      el("button", { type: "button", "data-act": "share" }, "Share as image"),
-      signedIn() ? el("button", { type: "button", "data-act": "post" }, "Post to friends") : null,
+  const listenFrom = tool("listen-from", "play", "Listen", { aria: "Listen from this verse", more: { hidden: true } });
+  const saveLink = el("a.ab-tool.ab-save", { href: `/signup?next=${encodeURIComponent(location.pathname)}`, title: "Bookmark, highlight or add a note: create a free account",
+    "aria-label": "Save: create a free account to bookmark, highlight and add notes" }, icon("star"), el("span.ab-lbl", "Save"));
+  const bar = el("div.actionbar#actionbar", { hidden: true, role: "dialog", "aria-label": "Verse tools" },
+    el("div.ab-head", el("button.ab-ref", { type: "button", "data-act": "close", "aria-label": "Close verse tools" }, abRef, el("span.ab-x", { "aria-hidden": "true" }, "✕"))),
+    el("div.ab-tools", ...(signedIn() ? [abHl, abBm, tool("note", "note", "Note")] : [saveLink]),
+      tool("share", "share", "Share", { aria: "Share as image" }),
+      tool("copy", "copy", "Copy"),
       listenFrom,
-      el("button", { type: "button", "data-act": "link" }, "Link")),
-    noteForm);
+      signedIn() ? tool("post", "people", "Post", { aria: "Post to friends" }) : null,
+      tool("related", "related", "Related", { aria: "Related verses" }),
+      tool("original", "words", "Words", { aria: "Original words", title: "Hebrew, Aramaic or Greek words of this verse" }),
+      tool("topics", "topics", "Topics", { title: "Topics and doctrines that include this verse" }),
+      tool("link", "link", "Link", { aria: "Copy link" })),
+    colors, noteForm);
 
   const sheets = studySheet();      // #hmodal (History) and #smodal (original words, topics)
 
@@ -210,8 +216,22 @@ export async function render(view, p, id, alive) {
     if (current) current.classList.remove("selected");
     current = node; node.classList.add("selected");
     abRef.textContent = refText(node.dataset.v);
-    abBm.textContent = node.classList.contains("is-bm") ? "★ Bookmarked" : "☆ Bookmark";
-    noteForm.hidden = true; bar.hidden = false;
+    setBm(node.classList.contains("is-bm"));
+    noteForm.hidden = true; colors.hidden = true; abHl.setAttribute("aria-expanded", "false"); bar.hidden = false;
+    keepVisible(node);
+  }
+  function setBm(on) {
+    abBm.classList.toggle("is-on", on); abBm.setAttribute("aria-pressed", String(on));
+    abBm.querySelector(".ab-lbl").textContent = on ? "Saved" : "Bookmark";
+  }
+  // On phones the bar floats over the text: make sure the chosen verse isn't hidden under it.
+  function keepVisible(node) {
+    if (getComputedStyle(panel).display !== "contents") return;
+    requestAnimationFrame(() => {
+      const top = bar.getBoundingClientRect().top, r = node.getBoundingClientRect();
+      if (r.bottom > top - 12) window.scrollBy({ top: r.bottom - top + 24, behavior: "smooth" });
+      else if (r.top < 70) window.scrollBy({ top: r.top - 90, behavior: "smooth" });
+    });
   }
   function closeBar() { if (current) current.classList.remove("selected"); current = null; bar.hidden = true; }
   list.addEventListener("click", (e) => {
@@ -253,16 +273,19 @@ export async function render(view, p, id, alive) {
     try {
       if (act === "bookmark") {
         const on = store.toggleBookmark(book, chapter, v);
-        current.classList.toggle("is-bm", on); abBm.textContent = on ? "★ Bookmarked" : "☆ Bookmark";
+        current.classList.toggle("is-bm", on); setBm(on);
         toast(on ? "Bookmarked" : "Bookmark removed");
+      } else if (act === "hl-menu") {
+        colors.hidden = !colors.hidden; noteForm.hidden = true; b.setAttribute("aria-expanded", String(!colors.hidden));
       } else if (act === "hl") {
         const c = store.setHighlight(book, chapter, v, b.dataset.color || null);
         current.className = current.className.replace(/\bhl-\w+/g, "").trim();
         if (c) current.classList.add("hl-" + c);
+        colors.hidden = true; abHl.setAttribute("aria-expanded", "false");
       } else if (act === "note") {
         const n = store.chapterMarks(book, chapter).notes.get(v) || { note: "", tags: "" };
         noteText.value = n.note; noteTags.value = (n.tags || "").split(",").filter(Boolean).join(" ");
-        noteForm.hidden = false; noteText.focus();
+        colors.hidden = true; noteForm.hidden = false; noteText.focus();
       } else if (act === "note-cancel") noteForm.hidden = true;
       else if (act === "note-delete") saveNote("", "");
       else if (act === "copy") copy(`“${verseText(current)}” — ${refText(v)} (${code.toUpperCase()})`, "Verse copied");
