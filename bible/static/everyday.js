@@ -87,6 +87,27 @@
     return { body: body, foot: foot, close: close };
   }
 
+  /* ---------- archaeology markers on verses ---------- */
+  $$("[data-find]").forEach(function (b) {
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var f; try { f = JSON.parse(b.getAttribute("data-find")); } catch (err) { return; }
+      var s = sheet(f.name);
+      s.body.appendChild(el("p", "", f.what));
+      if (f.why) { var w = el("p", ""); w.appendChild(el("strong", "", "Why it matters: ")); w.appendChild(document.createTextNode(f.why)); s.body.appendChild(w); }
+      if (f.where) s.body.appendChild(el("p", "hint", "📍 " + f.where));
+      var art = document.querySelector("article.scripture h1");
+      var row = el("p", "");
+      var hist = el("button", "", "History of " + (art ? art.textContent : "this chapter")); hist.type = "button";
+      hist.addEventListener("click", function () {
+        s.close(); var h = document.querySelector(".sp-empty [data-history-open], [data-history-open]"); if (h) h.click();
+      });
+      var all = el("a", "btn", "All archaeology"); all.href = "/finds";
+      row.appendChild(hist); row.appendChild(document.createTextNode(" ")); row.appendChild(all);
+      s.body.appendChild(row);
+    });
+  });
+
   /* ---------- book overview videos (BibleProject, embedded from YouTube) ---------- */
   $$("[data-overview]").forEach(function (b) {
     b.addEventListener("click", function () {

@@ -58,11 +58,16 @@
 <article class="scripture" data-book="{{ book }}" data-chapter="{{ chapter }}" data-code="{{ code }}" data-strongs="{{ 1 if has_strongs and code == 'kjv' else 0 }}">
   <h1>{{ book_name }} {{ chapter }}</h1>
   <p class="trans-label">{{ translations[code][0] }}{% if par %} · compared with {{ translations[par][0] }}{% endif %}</p>
+  {% if videos or ch_finds or ch_title %}<div class="ch-extras">
+    {% if videos %}<button type="button" class="ch-chip ch-video" data-overview="{{ videos|tojson|forceescape }}" data-book-name="{{ book_name }}"><span class="ch-chip-icon" aria-hidden="true">▶</span><span><strong>Watch: {{ book_name }} overview</strong><small>Animated video · BibleProject</small></span></button>{% endif %}
+    {% if ch_finds %}<button type="button" class="ch-chip ch-dig" data-history-open><span class="ch-chip-icon" aria-hidden="true">🏛</span><span><strong>{{ ch_finds|length }} archaeological find{{ '' if ch_finds|length == 1 else 's' }}</strong><small>{{ ch_title or "From this chapter's world" }}</small></span></button>
+    {% elif ch_title %}<button type="button" class="ch-chip ch-dig" data-history-open><span class="ch-chip-icon" aria-hidden="true">📜</span><span><strong>History</strong><small>{{ ch_title }}</small></span></button>{% endif %}
+  </div>{% endif %}
   <div class="verses">
   {% for num, text in verses %}
     <div class="verse{% if num in highlights %} hl-{{ highlights[num] }}{% endif %}{% if num in bookmarked %} is-bm{% endif %}{% if num in notes %} has-note{% endif %}"
          id="v{{ num }}" data-v="{{ num }}" tabindex="0" role="button" aria-label="Verse {{ num }}, select for study tools">
-      <span class="vtext"><sup class="vn">{{ num }}</sup>{{ text }}</span><span class="marks" aria-hidden="true"><span class="m-bm">★</span><span class="m-note">✎</span></span>
+      <span class="vtext"><sup class="vn">{{ num }}</sup>{{ text }}</span>{% if find_marks.get(num) %}<span class="find-marks">{% for f in find_marks[num] %}<button type="button" class="find-mark" data-find="{{ f|tojson|forceescape }}" title="{{ f.name }}" aria-label="Archaeology: {{ f.name }}">🏛 <span>{{ f.name }}</span></button>{% endfor %}</span>{% endif %}<span class="marks" aria-hidden="true"><span class="m-bm">★</span><span class="m-note">✎</span></span>
       {% if par and parallel.get(num) %}<span class="par"><abbr>{{ translations[par][1] }}</abbr> {{ parallel[num] }}</span>{% endif %}
       {% if related.get(num) %}<span class="xrefs" aria-label="Cross-references">{% for label, tb, tc, tv, note, tv2 in related[num] %}<a href="{{ url_for('main.read', book=tb, chapter=tc) }}#v{{ tv }}" data-ref="{{ tb }}/{{ tc }}/{{ tv }}" data-to="{{ tv2 }}" data-note="{{ note }}"{% if note %} title="{{ note }}"{% endif %}>{{ label }}</a>{% endfor %}</span>{% endif %}
     </div>

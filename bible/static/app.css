@@ -895,3 +895,41 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
 @media (max-width: 760px) {
   .tts-bar { left: auto; right: 10px; top: calc(64px + env(safe-area-inset-top)); bottom: auto; max-width: calc(100vw - 20px); }
 }
+
+/* ---------- chapter extras: overview video and archaeology, under the chapter title ---------- */
+.ch-extras { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: -8px 0 24px; }
+.ch-chip { display: inline-flex; align-items: center; gap: 10px; text-align: left; padding: 8px 14px 8px 8px; min-height: 52px; border-radius: 14px;
+  background: var(--panel-2); border: 1px solid var(--line); box-shadow: none; max-width: 100%; }
+.ch-chip:hover { background: var(--brand-soft); border-color: var(--line-strong); }
+.ch-chip > span:last-child { display: grid; line-height: 1.25; min-width: 0; }
+.ch-chip strong { font-size: 14.5px; font-weight: 650; color: var(--ink); }
+.ch-chip small { font-size: 12.5px; color: var(--muted); font-weight: 450; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+.ch-chip-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; flex: none; font-size: 15px; }
+.ch-video .ch-chip-icon { background: #d8442f; color: #fff; }
+.ch-dig .ch-chip-icon { background: var(--brand-soft); font-size: 18px; }
+:root[data-reading="1"] .ch-extras { display: none; }
+@media (max-width: 760px) { .ch-extras { margin-top: -4px; } .ch-chip { flex: 1 1 100%; } }
+
+/* ---------- archaeology page ---------- */
+a.ch-chip { text-decoration: none; color: inherit; }
+.topics-finds { margin: 4px 0 14px; }
+.lede { color: var(--muted); font-size: 17px; max-width: 680px; margin: -8px 0 18px; }
+.finds-search { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.finds-search input { flex: 1 1 240px; }
+.finds-book h2 { margin: 26px 0 12px; }
+.finds-book h2 .count { color: var(--faint); font-family: var(--sans); font-size: 15px; font-weight: 500; }
+.finds-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.find-card { margin: 0; display: flex; flex-direction: column; }
+.find-card h3 { margin: 0 0 8px; font-size: 18px; }
+.find-card p { font-size: 15px; }
+.find-why { color: var(--ink); }
+.find-links { margin-top: auto; padding-top: 6px; }
+
+/* archaeology markers on the verses a find relates to */
+.find-marks { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 6px; vertical-align: 2px; }
+.find-mark { min-height: 0; padding: 2px 9px 2px 7px; border-radius: 999px; font: 600 12px/1.5 var(--sans); letter-spacing: 0;
+  background: var(--brand-soft); border: 1px solid var(--line-strong); color: var(--gold-ink); box-shadow: none; }
+.find-mark span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom; }
+.find-mark:hover { background: var(--gold); color: #fff; border-color: var(--gold); }
+:root[data-reading="1"] .find-marks { display: none; }
+@media (max-width: 760px) { .find-mark span { max-width: 120px; } }

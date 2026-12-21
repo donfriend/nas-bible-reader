@@ -4,6 +4,7 @@
 <section class="panel topics-head">
   <h1>Topics</h1>
   <p class="hint">{{ "{:,}".format(total) }} Bible topics from Torrey's and Nave's topical Bibles, and overviews of major doctrines.</p>
+  <a class="ch-chip ch-dig topics-finds" href="{{ url_for('main.finds_page') }}"><span class="ch-chip-icon" aria-hidden="true">🏛</span><span><strong>Archaeology</strong><small>Discoveries that shed light on the Bible, by book</small></span></a>
   <form method="get" action="{{ url_for('main.topics_page') }}" class="topic-search" role="search">
     <label class="sr-only" for="topic-q">Search topics</label>
     <input type="search" id="topic-q" name="q" value="{{ q }}" placeholder="Search topics, e.g. faith, prayer, Abraham" autocomplete="off">

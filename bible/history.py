@@ -113,3 +113,28 @@ def counts():
     data = _builtin()
     return {"books": len(data.get("books", {})), "chapters": len(data.get("chapters", {})),
             "finds": len(data.get("finds", {}))}
+
+
+# ---------------------------------------------------------------- archaeology finds
+
+FINDS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "finds.json")
+
+
+def finds():
+    """Every archaeological find in the notes: {book, chapter, name, what, where, why, note, verses}."""
+    if "finds-list" not in _cache:
+        try:
+            with open(FINDS_FILE, encoding="utf-8") as f:
+                _cache["finds-list"] = json.load(f).get("finds", [])
+        except (OSError, ValueError):
+            _cache["finds-list"] = []
+    return _cache["finds-list"]
+
+
+def finds_for_chapter(book, chapter):
+    return [f for f in finds() if f.get("book") == book and f.get("chapter") == chapter]
+
+
+def chapter_title(book, chapter):
+    c = _builtin().get("chapters", {}).get(f"{book}:{chapter}")
+    return str(c.get("title") or "") if c else None
