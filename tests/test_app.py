@@ -1338,3 +1338,7 @@ def test_offline_refresh_keeps_you_signed_in(client, app, monkeypatch):
         assert cloud.account(uid, con) is not None
         assert not cloud.expired(uid)
         con.close()
+def test_chapter_chips_also_in_study_column(client):
+    html = client.get("/read/43/3").get_data(as_text=True)
+    assert 'class="sp-extras"' in html
+    assert html.count("Watch: John overview") >= 2   # under the title and in the Study column
