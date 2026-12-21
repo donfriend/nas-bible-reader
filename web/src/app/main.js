@@ -305,6 +305,8 @@ async function start() {
       }
     };
     a.onAccount(paint); paint(a.state());
+    // The notifications bell (friend requests, comments and reactions on your posts).
+    import("./notify.js").then((n) => { n.start(); a.onAccount(() => n.start()); }).catch(() => {});
     // A sign-in that has run out goes straight back to the sign-in page, then returns here.
     a.onExpired(() => {
       if (/^\/(signin|signup|forgot|reset-password)(\/|$)/.test(location.pathname)) return;

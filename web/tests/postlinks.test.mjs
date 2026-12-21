@@ -43,3 +43,15 @@ test("reactions: newer and older API answers", () => {
   assert.deepEqual(old.counts, { amen: 4, love: 0, praise: 0, encouraged: 0, prayed: 1 });
   assert.equal(old.reaction, "amen"); assert.equal(old.prayed, false);
 });
+
+test("notifications read naturally and open the right place", async () => {
+  const { describe, hrefFor } = await import("../src/app/notify.js");
+  assert.equal(describe({ type: "friend_request", from: { name: "Don" } }), "Don wants to be friends");
+  assert.equal(describe({ type: "friend_accepted", from: { name: "Amy" } }), "Amy accepted your friend request");
+  assert.equal(describe({ type: "comment", from: { name: "Don" }, text: "Amen!" }), "Don commented: “Amen!”");
+  assert.equal(describe({ type: "reaction", kind: "prayed", count: 3, last_name: "Amy" }), "Amy and 2 others prayed for your post");
+  assert.equal(describe({ type: "reaction", kind: "encouraged", count: 1, last_name: "Amy" }), "Amy was encouraged 💪 by your post");
+  assert.equal(describe({ type: "reaction", kind: "encouraged", count: 2, last_name: "Amy" }), "Amy and 1 other were encouraged 💪 by your post");
+  assert.equal(hrefFor({ type: "comment", post: 9 }), "/community?tab=mine&post=9&open=comments");
+  assert.equal(hrefFor({ type: "friend_request" }), "/community?tab=people");
+});

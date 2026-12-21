@@ -126,3 +126,40 @@ button[disabled][aria-disabled="true"] { cursor: not-allowed; }
 .cm-comment-main .cm-links { margin: 6px 0 0; }
 .cm-reply-row { display: flex; gap: 8px; }
 .cm-reply { flex: 1; min-width: 0; min-height: 40px; border-radius: 999px; padding: 0 14px; font-size: 15px; }
+
+/* Notifications bell, its list, and the dot on the Community switch. */
+.notif-bell { position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .10); background: rgba(255, 255, 255, .04); color: rgba(246, 238, 224, .9); }
+.notif-bell[hidden] { display: none; }
+.notif-bell:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.notif-bell .ico { width: 22px; height: 22px; }
+.notif-badge { position: absolute; top: -3px; right: -3px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #d64545; color: #fff;
+  font: 700 11.5px/19px var(--sans); text-align: center; box-shadow: 0 0 0 2px #15110d; }
+.notif-badge[hidden] { display: none; }
+@media (min-width: 1100px) { .notif-bell { align-self: flex-start; margin-top: auto; } .notif-bell:not([hidden]) + .acct { margin-top: 0; } }
+@media (max-width: 760px) { .notif-bell { width: 36px; height: 36px; border: 0; } }
+.modes a.mode { position: relative; }
+.modes a.mode.has-dot::after { content: ""; position: absolute; top: 6px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: #d64545; box-shadow: 0 0 0 2px #15110d; }
+.notif-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.notif { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 12px; }
+.notif.unread { background: var(--brand-soft); }
+.notif-link { display: flex; gap: 10px; align-items: flex-start; color: var(--ink); text-decoration: none; flex: 1; }
+.notif-icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--panel-2); font-size: 16px; }
+.notif .acct-badge { width: 32px; height: 32px; font-size: 14px; }
+.notif-main { display: grid; gap: 2px; min-width: 0; }
+.notif-text { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.notif-meta { color: var(--faint); font-size: 13px; }
+.notif-actions { display: flex; gap: 8px; margin-top: 6px; }
+.notif-actions button { min-height: 34px; padding: 4px 14px; }
+.notif-empty { color: var(--muted); padding: 12px 4px; }
+.cm-flash { box-shadow: 0 0 0 2px var(--gold), var(--shadow-1); }
+
+/* "⋯" menu for less-common actions (report, moderator removal). */
+.cm-more-wrap { position: relative; display: inline-block; }
+.cm-more-btn { font-size: 18px; line-height: 1; padding: 4px 8px; }
+.cm-more-menu { position: absolute; right: 0; bottom: calc(100% + 4px); z-index: 20; display: grid; min-width: 200px; padding: 6px; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow-2, 0 8px 24px rgba(0,0,0,.25)); }
+.cm-more-menu[hidden] { display: none; }
+.cm-more-menu .linkbtn { text-align: left; padding: 8px 10px; white-space: nowrap; }
+.cm-more-menu .cm-mod { color: #c0392b; }
+.cm-comment-head .cm-more-menu { bottom: auto; top: calc(100% + 4px); }

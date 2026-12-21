@@ -39,7 +39,17 @@ export async function render(view, { q }) {
         " ", el("button.linkbtn", { type: "button", onclick: () => setup(view, q, me.profile) }, "Edit"))),
     tabs, main));
   if (tab === "people") await people(main, me.profile);
-  else { if (tab !== "mine") main.appendChild(composer(() => go(`/community?tab=${tab}`, { replace: true }), { collapsed: true, name: me.profile.name })); await feed(main, tab); }
+  else {
+    if (tab !== "mine") main.appendChild(composer(() => go(`/community?tab=${tab}`, { replace: true }), { collapsed: true, name: me.profile.name }));
+    await feed(main, tab);
+    // From a notification: bring that post into view (and open its comments).
+    const pid = q.get("post"), card = pid && document.getElementById(`post-${pid}`);
+    if (card) {
+      card.classList.add("cm-flash"); card.scrollIntoView({ block: "center" });
+      if (q.get("open") === "comments") { const b = card.querySelector(".cm-comment-btn"); if (b) b.click(); }
+    }
+    import("../notify.js").then((n) => n.refresh()).catch(() => {});
+  }
   return { title: "Community" };
 }
 
@@ -182,10 +192,20 @@ function commentsBlock(p) {
     send.disabled = false; input.disabled = false; input.focus();
   }
   function row(c) {
-    const del = c.can_delete ? el("button.linkbtn.cm-comment-del", { type: "button", "aria-label": "Delete comment", onclick: async () => {
+    const drop = () => { li.remove(); total = Math.max(0, total - 1); label(); };
+    let del = null;
+    if (c.mine && c.can_delete) del = el("button.linkbtn.cm-comment-del", { type: "button", "aria-label": "Delete comment", onclick: async () => {
       if (!window.confirm("Delete this comment?")) return;
-      try { await api(`/v1/comments/${c.id}`, { method: "DELETE" }); li.remove(); total = Math.max(0, total - 1); label(); } catch (err) { toast(err.message); }
-    } }, "Delete") : null;
+      try { await api(`/v1/comments/${c.id}`, { method: "DELETE" }); drop(); } catch (err) { toast(err.message); }
+    } }, "Delete");
+    else if (c.can_moderate) {
+      // Someone else's comment: removing it lives behind ⋯, never as a plain Delete.
+      const asMod = !p.mine, what = asMod ? "Remove comment (moderator)" : "Remove comment";
+      del = moreMenu([el("button.linkbtn", { type: "button", onclick: async () => {
+        if (!window.confirm(`Remove ${c.author.name}'s comment? This removes someone else's comment${asMod ? " as a moderator" : " from your post"}.`)) return;
+        try { await api(`/v1/comments/${c.id}`, { method: "DELETE" }); drop(); toast("Comment removed"); } catch (err) { toast(err.message); }
+      } }, what)], "More for this comment");
+    }
     const li = el("li.cm-comment", el("span.acct-badge.small", { "aria-hidden": "true" }, initial(c.author.name)),
       el("div.cm-comment-main",
         el("div.cm-comment-head", el("strong", c.author.name), " ", el("span.cm-handle", "@" + c.author.handle), " ", el("span.cm-meta", ago(c.created_at)), del),
@@ -195,16 +215,34 @@ function commentsBlock(p) {
   return { toggle, panel };
 }
 
+// A small "⋯" button that opens a list of less-common actions.
+function moreMenu(items, label) {
+  const list = el("div.cm-more-menu", { role: "menu", hidden: true }, items);
+  const btn = el("button.linkbtn.cm-more-btn", { type: "button", "aria-label": label, "aria-haspopup": "menu", "aria-expanded": "false", onclick: (e) => {
+    e.stopPropagation(); const open = list.hidden; list.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+    if (open) setTimeout(() => document.addEventListener("click", () => { list.hidden = true; btn.setAttribute("aria-expanded", "false"); }, { once: true }));
+  } }, "⋯");
+  return el("span.cm-more-wrap", btn, list);
+}
+
 function postCard(p, refresh) {
   const menu = [];
-  if (p.can_delete) menu.push(el("button.linkbtn", { type: "button", onclick: async () => {
+  // Delete is only ever shown on your own post.
+  if (p.mine && p.can_delete) menu.push(el("button.linkbtn", { type: "button", onclick: async () => {
     if (!window.confirm("Delete this post?")) return;
     try { await api(`/v1/posts/${p.id}`, { method: "DELETE" }); toast("Post deleted"); refresh(); } catch (err) { toast(err.message); }
   } }, "Delete"));
-  if (!p.mine) menu.push(el("button.linkbtn", { type: "button", onclick: async () => {
-    if (!window.confirm("Report this post for review? Posts reported by several people are hidden.")) return;
-    try { await api(`/v1/posts/${p.id}/report`, { method: "POST", body: { reason: "" } }); toast("Thanks. The post was reported."); } catch (err) { toast(err.message); }
-  } }, "Report"));
+  if (!p.mine) {
+    const extra = [el("button.linkbtn", { type: "button", onclick: async () => {
+      if (!window.confirm("Report this post for review? Posts reported by several people are hidden.")) return;
+      try { await api(`/v1/posts/${p.id}/report`, { method: "POST", body: { reason: "" } }); toast("Thanks. The post was reported."); } catch (err) { toast(err.message); }
+    } }, "Report")];
+    if (p.can_moderate) extra.push(el("button.linkbtn.cm-mod", { type: "button", onclick: async () => {
+      if (!window.confirm(`Remove ${p.author.name}'s post? This removes someone else's post, as a moderator, for everyone. It can't be undone.`)) return;
+      try { await api(`/v1/posts/${p.id}`, { method: "DELETE" }); toast("Post removed"); refresh(); } catch (err) { toast(err.message); }
+    } }, "Remove post (moderator)"));
+    menu.push(moreMenu(extra, "More for this post"));
+  }
   const comments = commentsBlock(p);
   return el("article.panel.cm-post", { id: `post-${p.id}` },
     el("header.cm-post-head", el("span.acct-badge", initial(p.author.name)),
