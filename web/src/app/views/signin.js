@@ -103,3 +103,18 @@ function accountPage(view, next) {
   draw(account.state());
   return { title: "Your account", cleanup: () => off && off() };
 }
+
+// Shown instead of My Study, the prayer list or plans when nobody is signed in.
+export function renderGate(view, path) {
+  const what = /^\/plans/.test(path) ? "Reading plans" : /^\/prayer/.test(path) ? "Your prayer list" : "My Study";
+  const q = "?next=" + encodeURIComponent(path);
+  clear(view, el("div.auth-wrap", el("section.panel.auth-card",
+    el("img.auth-logo", { src: "/static/icon.svg", alt: "", width: 44, height: 44 }),
+    el("h1", what),
+    el("p.auth-intro", "Bookmarks, highlights, notes, reading plans, your prayer list and reading streak are kept in a free account, so they're with you on your phone, tablet and computer."),
+    el("div.auth-form",
+      el("a.btn.primary.auth-submit", { href: "/signup" + q }, "Create a free account"),
+      el("a.btn.auth-submit", { href: "/signin" + q }, "Sign in")),
+    el("p.auth-note", "Reading, searching, listening, cross-references, history notes, original words, topics and the devotional are free for everyone, no account needed."))));
+  return { title: what };
+}

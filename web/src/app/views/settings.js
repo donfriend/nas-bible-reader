@@ -1,4 +1,5 @@
 // Settings: display, backup (export and import, including the desktop app's backup), credits.
+import { signedIn } from "../account.js";
 import { el, clear, toast, prefs, todayISO } from "../util.js";
 import * as data from "../data.js";
 import * as store from "../store.js";
@@ -56,7 +57,7 @@ export async function render(view) {
           el("button", { type: "button", "data-layout-set": "verse" }, "Verses"), el("button", { type: "button", "data-layout-set": "para" }, "Paragraph"))),
         el("label", "Translation ", trSel))),
     el("div.settings-col",
-      el("section.panel#backup",
+      signedIn() ?       el("section.panel#backup",
         el("h2", "Backup"),
         el("p", `On this device: ${counts.bookmarks} bookmarks, ${counts.highlights} highlights, ${counts.notes} notes, ${counts.plans} plans, ${counts.prayer} prayer requests and ${counts.reading_days} reading days.`),
         el("div.btnrow", el("button.primary", { type: "button", onclick: doExport }, "Export backup (JSON)")),
@@ -67,7 +68,10 @@ export async function render(view) {
           el("button", { type: "submit" }, "Import")),
         result,
         el("h3", "Start over"),
-        el("p", el("button.danger", { type: "button", onclick: wipe }, "Delete everything on this device"))),
+        el("p", el("button.danger", { type: "button", onclick: wipe }, "Delete everything on this device"))) : el("section.panel#backup",
+        el("h2", "Backup"),
+        el("p", "With a free account, your notes, highlights, bookmarks, plans and prayer list are saved to your account and kept in step on all your devices. You can also export them or bring in a backup from the desktop app."),
+        el("div.btnrow", el("a.btn.primary", { href: "/signup?next=/settings" }, "Create a free account"), el("a.btn", { href: "/signin?next=/settings" }, "Sign in"))),
       el("section.panel",
         el("h2", "About and credits"),
         el("p", "NAS Bible Reader is free and always will be, from Friend Family Ministries."),

@@ -1,4 +1,5 @@
 // Small pieces several pages share.
+import { signedIn } from "./account.js";
 import { el, todayISO, dayIndex, prefs } from "./util.js";
 import * as data from "./data.js";
 import * as store from "./store.js";
@@ -62,6 +63,7 @@ export async function votdCard(dismissable) {
 
 // Count today towards the reading streak. Returns true the first time each day.
 export function countReadingDay(kind = "read") {
+  if (!signedIn()) return false;
   try { return store.markDay(todayISO(), kind); } catch (e) { return false; }
 }
 

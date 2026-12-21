@@ -28,6 +28,9 @@ function saveSession(s) {
 }
 
 let syncing = false, lastError = "";
+// Reading is open to everyone; study tools (bookmarks, highlights, notes, plans, prayer list,
+// streaks, backups) need a free account.
+export function signedIn() { return !!session(); }
 export function state() {
   const s = session();
   return { signedIn: !!s, email: s && s.user && s.user.email, lastSync: get(K_LAST), syncing, error: lastError };

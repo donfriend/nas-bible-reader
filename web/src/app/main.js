@@ -5,10 +5,10 @@ import * as data from "./data.js";
 const NAV = [
   ["/", "read", "Read", null, /^\/(read\/|$)/],
   ["/search", "search", "Search", null, /^\/search/],
-  ["/study", "study", "My Study", "Study", /^\/(study|prayer)/],
+  ["/study", "study", "My Study", "Study", /^\/(study|prayer)/, true],
   ["/devotional", "devo", "Devotional", "Daily", /^\/devotional/],
   ["/topics", "topics", "Topics", null, /^\/(topics|topic\/|doctrine\/|word\/)/],
-  ["/plans", "plans", "Plans", null, /^\/plans/],
+  ["/plans", "plans", "Plans", null, /^\/plans/, true],
   ["/settings", "me", "Settings", null, /^\/settings/],
 ];
 
@@ -35,16 +35,23 @@ const ROUTES = [
 
 let cleanup = null, renderId = 0;
 
+// My Study and Plans are for signed-in readers; everyone else sees the reading tools only.
+let navSignedIn = null;
+function signedInNow() { try { return !!localStorage.getItem("nbr.session"); } catch (e) { return false; } }
 function buildNav() {
   const nav = $("nav.mainnav");
-  clear(nav, NAV.map(([href, ic, long, short]) => el("a", { href }, icon(ic),
+  navSignedIn = signedInNow();
+  clear(nav, NAV.filter((n) => !n[5] || navSignedIn).map(([href, ic, long, short]) => el("a", { href }, icon(ic),
     short ? el("span", el("span.nav-long", long), el("span.nav-short", short)) : el("span", long))));
+  markNav(location.pathname);
 }
 function markNav(path) {
-  $$("nav.mainnav a").forEach((a, i) => {
-    if (NAV[i][4].test(path)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  $$("nav.mainnav a").forEach((a) => {
+    const n = NAV.find((x) => x[0] === a.getAttribute("href"));
+    if (n && n[4].test(path)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
 }
+const NEEDS_ACCOUNT = /^\/(study|prayer|plans)(\/|$)/;
 
 async function render() {
   const id = ++renderId;
@@ -59,6 +66,12 @@ async function render() {
   for (const r of ROUTES) { m = r[0].exec(path); if (m) { route = r; break; } }
   try {
     if (!route) { notFound(view); return; }
+    if (NEEDS_ACCOUNT.test(path) && !signedInNow()) {
+      const gate = await import("./views/signin.js");
+      if (id !== renderId) return;
+      const res = gate.renderGate(view, path);
+      setTitle(res.title); window.scrollTo(0, 0); return;
+    }
     const mod = await route[1]();
     if (id !== renderId) return;
     const res = (await mod.render(view, route[2](m, url.searchParams), id, () => id === renderId)) || {};
@@ -237,6 +250,7 @@ async function start() {
   await render();
   import("./account.js").then((a) => {
     const paint = (st) => {
+      if (st.signedIn !== navSignedIn) { buildNav(); if (NEEDS_ACCOUNT.test(location.pathname) || /^\/settings/.test(location.pathname)) render(); }
       const link = $("[data-acct]");
       if (!link) return;
       if (st.signedIn) {

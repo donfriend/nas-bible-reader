@@ -1,4 +1,5 @@
 // Spurgeon's Morning and Evening, one day at a time.
+import { signedIn } from "../account.js";
 import { el, clear, pad, toast } from "../util.js";
 import * as data from "../data.js";
 import { go } from "../main.js";
@@ -22,7 +23,7 @@ export async function render(view, p, id, alive) {
     el("h2", period === "morning" ? "Morning" : "Evening"),
     el("blockquote.devo-verse", el("p", `“${e.verse}”`), el("cite", e.at ? refLink(e.ref, e.at[0], e.at[1], e.at[2], e.at[3]) : e.ref)),
     e.body.map((x) => el("p", x)));
-  const doneBtn = el("button.primary", { type: "button", onclick: () => {
+  const doneBtn = !signedIn() ? el("a.btn", { href: "/signup?next=/devotional" }, "Create a free account to track your reading streak") : el("button.primary", { type: "button", onclick: () => {
     countReadingDay("devotional");
     doneBtn.textContent = "✓ Counted towards your reading streak"; doneBtn.disabled = true;
     toast("Well done. Today counts towards your reading streak.");

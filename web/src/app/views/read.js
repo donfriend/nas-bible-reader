@@ -1,4 +1,5 @@
 // The reader: one chapter, with verse tools, cross-references, History, original words and topics.
+import { signedIn } from "../account.js";
 import { $, $$, el, clear, toast, prefs } from "../util.js";
 import * as data from "../data.js";
 import * as store from "../store.js";
@@ -107,7 +108,9 @@ export async function render(view, p, id, alive) {
   // ---------- study panel, verse tools and sheets ----------
   const panel = el("aside.studypanel#studypanel", { "aria-label": "Study panel" },
     el("div.sp-empty", el("h2", "Study"),
-      el("p", "Tap a verse to bookmark it, highlight it, write a note or see related verses. Cross-references and History open here, beside the text."),
+      el("p", signedIn() ? "Tap a verse to bookmark it, highlight it, write a note or see related verses. Cross-references and History open here, beside the text."
+        : "Tap a verse to see related verses, original words and topics, or to copy and share it. Cross-references and History open here, beside the text."),
+      signedIn() ? null : el("p.hint", el("a", { href: "/signup" }, "Create a free account"), " to bookmark, highlight, take notes and follow reading plans on all your devices."),
       el("p", el("button", { type: "button", "data-history-open": true }, `History of ${title}`))));
 
   const abRef = el("strong#ab-ref"), abBm = el("button#ab-bm", { type: "button", "data-act": "bookmark" }, "☆ Bookmark");
@@ -121,11 +124,12 @@ export async function render(view, p, id, alive) {
   const listenFrom = el("button", { type: "button", "data-act": "listen-from", hidden: true }, "▶ Listen from here");
   const bar = el("div.actionbar#actionbar", { hidden: true, role: "dialog", "aria-label": "Study tools" },
     el("div.ab-head", abRef, el("button.ab-close", { type: "button", "data-act": "close", "aria-label": "Close" }, "✕")),
-    el("div.ab-row", abBm,
+    el("div.ab-row", ...(signedIn() ? [abBm,
       el("span.swatches", { role: "group", "aria-label": "Highlight" },
         store.COLORS.map((c) => el("button", { type: "button", class: `sw sw-${c}`, "data-act": "hl", "data-color": c, "aria-label": "Highlight " + c })),
         el("button.sw.sw-none", { type: "button", "data-act": "hl", "data-color": "", "aria-label": "Remove highlight" }, "⌀")),
-      el("button", { type: "button", "data-act": "note" }, "✎ Note"),
+      el("button", { type: "button", "data-act": "note" }, "✎ Note")]
+      : [el("a.btn.primary.ab-signin", { href: `/signup?next=${encodeURIComponent(location.pathname)}` }, "☆ Bookmark, highlight or add a note: create a free account")]),
       el("button", { type: "button", "data-act": "original", title: "Hebrew, Aramaic or Greek words of this verse" }, "Original words"),
       el("button", { type: "button", "data-act": "topics", title: "Topics and doctrines that include this verse" }, "Topics"),
       el("button", { type: "button", "data-act": "related" }, "Related"),
