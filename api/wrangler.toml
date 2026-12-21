@@ -21,7 +21,7 @@ migrations_dir = "migrations"
 # Set to the Supabase project URL (https://<ref>.supabase.co) to switch accounts on.
 SUPABASE_URL = "https://rkapitlyvpdyhltctrax.supabase.co"
 # Accounts that can take down any post (comma-separated emails).
-ADMIN_EMAILS = "nfriend.developer@gmail.com,nathan@dynappsolutions.com"
+ADMIN_EMAILS = "nfriend.developer@gmail.com"
 
 [observability]
 enabled = true
