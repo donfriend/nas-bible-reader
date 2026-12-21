@@ -1161,3 +1161,12 @@ def test_sync_calls_use_the_bundled_certificates(monkeypatch):
     monkeypatch.setattr(updater, "_ssl_context", lambda: sentinel)
     assert cloud._http("GET", "https://example.org") == (200, {"ok": True})
     assert seen["context"] is sentinel
+
+
+def test_share_image_backgrounds_and_no_double_tap_zoom(client):
+    js = client.get("/static/backgrounds.js").get_data(as_text=True)
+    assert "NBRBackgrounds" in js and "picker" in js and "randomIndex" in js
+    html = client.get("/read/43/3").get_data(as_text=True)
+    assert html.index("backgrounds.js") < html.index("everyday.js")
+    assert "maximum-scale=1" in html
+    assert "touch-action: manipulation" in client.get("/static/app.css").get_data(as_text=True)

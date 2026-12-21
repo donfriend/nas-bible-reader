@@ -88,12 +88,7 @@
   }
 
   /* ---------- verse images ---------- */
-  var STYLES = [
-    { name: "Parchment", bg: ["#f6efe0", "#e9dcc0"], ink: "#3a2c1a", accent: "#8a5a1c" },
-    { name: "Walnut", bg: ["#4a3a26", "#2c2217"], ink: "#f6eedd", accent: "#e0c08f" },
-    { name: "Dawn", bg: ["#f3d9b8", "#c98b62"], ink: "#2f2016", accent: "#5a3313" },
-    { name: "Night", bg: ["#1d2533", "#0f141d"], ink: "#eef1f6", accent: "#d9b779" }
-  ];
+  var BG = window.NBRBackgrounds;
   function verseText(v) {
     var t = v.querySelector(".vtext"); if (!t) return "";
     var c = t.cloneNode(true); $$("sup", c).forEach(function (s) { s.remove(); });
@@ -111,8 +106,7 @@
   function draw(canvas, text, ref, style, square) {
     var W = 1080, H = square ? 1080 : 1350, ctx = canvas.getContext("2d");
     canvas.width = W; canvas.height = H;
-    var g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, style.bg[0]); g.addColorStop(1, style.bg[1]);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    BG.paint(ctx, W, H, style);
     ctx.strokeStyle = style.accent; ctx.globalAlpha = .35; ctx.lineWidth = 3; ctx.strokeRect(48, 48, W - 96, H - 96); ctx.globalAlpha = 1;
     var size = 64, lines, margin = 130, serif = 'Georgia, "Times New Roman", serif';
     do {
@@ -122,6 +116,7 @@
     } while (lines.length * size * 1.45 > H - 420 && size > 26);
     size += 2;
     var lh = size * 1.45, top = (H - lines.length * lh - 120) / 2 + size;
+    BG.scrim(ctx, margin - 56, top - size - 40, W - (margin - 56) * 2, lines.length * lh + 130, style);
     ctx.fillStyle = style.ink; ctx.textAlign = "center";
     lines.forEach(function (l, i) { ctx.fillText(l, W / 2, top + i * lh); });
     ctx.fillStyle = style.accent; ctx.font = "600 40px " + serif;
@@ -134,27 +129,22 @@
     var book = $("h1", art) ? $("h1", art).textContent.trim() : "";
     var verses = [start], s = sheet("Share as image");
     var canvas = el("canvas", "ev-canvas"); canvas.setAttribute("aria-label", "Preview of the verse image");
-    var styleIdx = +load("imgStyle", "0") || 0, square = load("imgShape", "square") === "square";
+    var style = null, square = load("imgShape", "square") === "square";
     var controls = el("div", "ev-controls");
-    var styles = el("div", "ev-styles"); styles.setAttribute("role", "group"); styles.setAttribute("aria-label", "Background");
-    STYLES.forEach(function (st, i) {
-      var b = el("button", "ev-style ev-style-" + i, st.name); b.type = "button";
-      b.addEventListener("click", function () { styleIdx = i; store("imgStyle", i); render(); });
-      styles.appendChild(b);
-    });
+    var ready = false;   // a different design each time the sheet opens
+    var pick = BG.picker(canvas, BG.randomIndex(), function (st) { style = st; if (ready) render(); });
     var shape = el("button", "", ""); shape.type = "button";
     var more = el("button", "", "+ Next verse"); more.type = "button";
     var fewer = el("button", "", "− Last verse"); fewer.type = "button";
-    controls.appendChild(styles); controls.appendChild(shape); controls.appendChild(more); controls.appendChild(fewer);
-    s.body.appendChild(canvas); s.body.appendChild(controls);
+    controls.appendChild(shape); controls.appendChild(more); controls.appendChild(fewer);
+    s.body.appendChild(canvas); s.body.appendChild(pick.el); s.body.appendChild(controls);
     var label = function () {
       var a = +verses[0].dataset.v, b = +verses[verses.length - 1].dataset.v;
       return book + ":" + a + (b > a ? "\u2013" + b : "");
     };
     function render() {
-      draw(canvas, verses.map(verseText).join(" "), label(), STYLES[styleIdx], square);
+      draw(canvas, verses.map(verseText).join(" "), label(), style, square);
       shape.textContent = square ? "Square" : "Portrait";
-      $$(".ev-style", styles).forEach(function (b, i) { b.setAttribute("aria-pressed", i === styleIdx ? "true" : "false"); });
       fewer.disabled = verses.length < 2;
       var next = verses[verses.length - 1].parentNode && nextVerse(verses[verses.length - 1]);
       more.disabled = !next || verses.length >= 6;
@@ -185,7 +175,7 @@
       });
       s.foot.appendChild(copy);
     }
-    render();
+    ready = true; render();
   }
   $$("[data-share-image]").forEach(function (b) {
     b.addEventListener("click", function () { shareImage($(".verse.selected")); });
