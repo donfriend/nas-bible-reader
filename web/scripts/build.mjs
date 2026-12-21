@@ -25,7 +25,7 @@ for (const f of ["app.css", "prefs.js", "backgrounds.js", "tour.js", "icon.svg",
 cpSync(join(DESK, "fonts"), join(DIST, "static", "fonts"), { recursive: true });
 
 const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
-const shell = ["/", "/web.css", "/manifest.webmanifest",
+const shell = ["/", "/web.css", "/community.css", "/manifest.webmanifest",
   ...walk(join(DIST, "app")).map((p) => "/" + relative(DIST, p).split("\\").join("/")),
   "/static/app.css", "/static/prefs.js", "/static/backgrounds.js", "/static/tour.js", "/static/fonts/inter.woff2", "/static/fonts/source-serif.woff2", "/static/fonts/source-serif-italic.woff2", "/static/icon.svg", "/static/icon-192.png",
   "/data/meta.json", "/data/votd.json"];

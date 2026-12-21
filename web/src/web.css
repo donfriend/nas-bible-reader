@@ -42,47 +42,6 @@ button[disabled][aria-disabled="true"] { cursor: not-allowed; }
 .auth-note { margin: 16px 0 0; font-size: 13px; color: var(--muted); }
 .auth-card .btnrow { justify-content: center; }
 
-/* ---------- community ---------- */
-.cm { max-width: 720px; margin: 0 auto; }
-.cm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.cm-me { display: flex; align-items: center; gap: 6px; color: var(--muted); margin: 0; }
-.cm-handle { color: var(--muted); font-size: 14px; }
-.cm-tabs { display: flex; gap: 4px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; margin: 0 0 16px; }
-.cm-tabs a { flex: 1; text-align: center; padding: 8px 10px; border-radius: 9px; text-decoration: none; color: var(--muted); font-weight: 550; font-size: 15px; }
-.cm-tabs a[aria-current="page"] { background: var(--panel); color: var(--ink); box-shadow: var(--shadow-1); }
-.cm-compose { display: grid; gap: 10px; }
-.cm-compose[hidden], .cm-start[hidden] { display: none; }
-.cm-start { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
-.cm-start .acct-badge { flex: none; }
-.cm-pill { flex: 1; min-width: 0; min-height: 44px; padding: 0 16px; border-radius: 999px; text-align: left; justify-content: flex-start;
-  border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); font: inherit;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.cm-pill:hover { background: var(--panel); color: var(--ink); }
-.cm-text { width: 100%; resize: vertical; font-size: 16px; }
-.cm-compose-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.cm-compose-row .primary { margin-left: auto; min-width: 96px; }
-.cm-vis { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
-.cm-post { padding: 18px 20px; }
-.cm-post-head { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
-.cm-post-head .acct-badge, .cm-person .acct-badge, .cm-me .acct-badge { width: 36px; height: 36px; font-size: 16px; }
-.cm-meta { color: var(--faint); font-size: 13px; }
-.cm-body { white-space: pre-wrap; font-size: 16px; line-height: 1.55; margin: 4px 0 10px; }
-.cm-verse { margin: 6px 0 10px; padding: 12px 16px; border-left: 3px solid var(--gold); background: var(--panel-2); border-radius: 0 10px 10px 0; }
-.cm-verse p { font-family: var(--serif); font-size: 18px; margin: 0 0 6px; }
-.cm-verse cite { font-style: normal; font-weight: 600; font-size: 14px; }
-.cm-image-link { display: block; margin: 6px 0 10px; }
-.cm-image { display: block; width: 100%; max-width: 420px; height: auto; border-radius: 12px; box-shadow: var(--shadow-1); }
-.cm-actions { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
-.cm-spacer { flex: 1; }
-.cm-react { min-height: 34px; padding: 5px 14px; border-radius: 999px; font-size: 14px; }
-.cm-react[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--gold); }
-.cm-count { margin-left: 6px; font-weight: 700; color: var(--gold-ink); }
-.cm-more { text-align: center; }
-.cm-person { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
-.cm-person:first-of-type { border-top: 0; }
-.cm-person-name { display: grid; flex: 1; min-width: 0; }
-.cm-person-actions { display: flex; gap: 6px; }
-.cm-people input[type="search"] { width: 100%; margin: 4px 0 8px; }
 
 /* "Get the desktop app" at the foot of the side menu: computers only (wide screens, not phones or tablets). */
 .get-desktop { display: none; }
@@ -94,83 +53,6 @@ button[disabled][aria-disabled="true"] { cursor: not-allowed; }
   .get-desktop-links a:hover { background: rgba(255, 255, 255, .08); }
 }
 
-/* Community: links to this site as small cards, reactions and comments. */
-.cm-links { display: grid; gap: 8px; margin: 4px 0 10px; }
-.cm-link-wrap { position: relative; }
-.cm-link { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2);
-  color: var(--ink); text-decoration: none; }
-.cm-link:hover { border-color: var(--gold); }
-.cm-link-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--brand-soft); color: var(--gold-ink); font-size: 18px; }
-.cm-link-text { display: grid; min-width: 0; }
-.cm-link-text strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cm-link-sub { color: var(--muted); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cm-link-sub[hidden] { display: none; }
-.cm-link-x { position: absolute; top: 6px; right: 6px; min-height: 0; width: 28px; height: 28px; padding: 0; border-radius: 999px; font-size: 16px; line-height: 1; }
-.cm-link-wrap[hidden], .cm-link-wrap:has(> .cm-link[hidden]) { display: none; }
-.cm-actions { flex-wrap: wrap; row-gap: 8px; }
-.cm-reacts { display: flex; flex-wrap: wrap; gap: 6px; }
-.cm-reacts .cm-react { padding: 4px 10px; min-width: 44px; }
-.cm-emoji { font-size: 16px; line-height: 1; }
-.cm-reacts .cm-count { margin-left: 4px; }
-.cm-comment-btn span { font-weight: 550; }
-.cm-thread { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; display: grid; gap: 8px; }
-.cm-thread[hidden] { display: none; }
-.cm-thread > .linkbtn { justify-self: start; font-size: 14px; }
-.cm-comments { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.cm-comment { display: flex; gap: 8px; align-items: flex-start; }
-.cm-comment .acct-badge { width: 28px; height: 28px; font-size: 13px; flex: none; }
-.cm-comment-main { flex: 1; min-width: 0; background: var(--panel-2); border-radius: 12px; padding: 8px 12px; }
-.cm-comment-head { font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; }
-.cm-comment-del { margin-left: auto; font-size: 13px; }
-.cm-comment-body { white-space: pre-wrap; margin: 2px 0 0; font-size: 15px; line-height: 1.5; }
-.cm-comment-main .cm-links { margin: 6px 0 0; }
-.cm-reply-row { display: flex; gap: 8px; }
-.cm-reply { flex: 1; min-width: 0; min-height: 40px; border-radius: 999px; padding: 0 14px; font-size: 15px; }
-
-/* Notifications bell, its list, and the dot on the Community switch. */
-.notif-bell { position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, .10); background: rgba(255, 255, 255, .04); color: rgba(246, 238, 224, .9); }
-.notif-bell[hidden] { display: none; }
-.notif-bell:hover { background: rgba(255, 255, 255, .1); color: #fff; }
-.notif-bell .ico { width: 22px; height: 22px; }
-.notif-badge { position: absolute; top: -3px; right: -3px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #d64545; color: #fff;
-  font: 700 11.5px/19px var(--sans); text-align: center; box-shadow: 0 0 0 2px #15110d; }
-.notif-badge[hidden] { display: none; }
-/* Computers: the bell sits at the top right of the page; the side menu keeps Help, the desktop app and the account at its foot. */
-@media (min-width: 1100px) {
-  .notif-bell { position: fixed; top: 14px; right: 22px; z-index: 40; color: var(--ink); background: var(--panel); border: 1px solid var(--line, #e2ddd3); box-shadow: var(--shadow-1); }
-  .notif-bell:hover { background: var(--panel-2); color: var(--ink); }
-  .notif-bell .notif-badge { box-shadow: 0 0 0 2px var(--panel); }
-  body:has(.notif-bell:not([hidden])) main { padding-top: 66px; }
-  .top .acct { margin-top: 8px; }
-  .get-desktop { margin-top: 4px; }
-}
-@media (max-width: 760px) { .notif-bell { width: 36px; height: 36px; border: 0; } }
-.modes a.mode { position: relative; }
-.modes a.mode.has-dot::after { content: ""; position: absolute; top: 6px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: #d64545; box-shadow: 0 0 0 2px #15110d; }
-.notif-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.notif { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 12px; }
-.notif.unread { background: var(--brand-soft); }
-.notif-link { display: flex; gap: 10px; align-items: flex-start; color: var(--ink); text-decoration: none; flex: 1; }
-.notif-icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--panel-2); font-size: 16px; }
-.notif .acct-badge { width: 32px; height: 32px; font-size: 14px; }
-.notif-main { display: grid; gap: 2px; min-width: 0; }
-.notif-text { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
-.notif-meta { color: var(--faint); font-size: 13px; }
-.notif-actions { display: flex; gap: 8px; margin-top: 6px; }
-.notif-actions button { min-height: 34px; padding: 4px 14px; }
-.notif-empty { color: var(--muted); padding: 12px 4px; }
-.cm-flash { box-shadow: 0 0 0 2px var(--gold), var(--shadow-1); }
-
-/* "⋯" menu for less-common actions (report, moderator removal). */
-.cm-more-wrap { position: relative; display: inline-block; }
-.cm-more-btn { font-size: 18px; line-height: 1; padding: 4px 8px; }
-.cm-more-menu { position: absolute; right: 0; bottom: calc(100% + 4px); z-index: 20; display: grid; min-width: 200px; padding: 6px; border-radius: 12px;
-  background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow-2, 0 8px 24px rgba(0,0,0,.25)); }
-.cm-more-menu[hidden] { display: none; }
-.cm-more-menu .linkbtn { text-align: left; padding: 8px 10px; white-space: nowrap; }
-.cm-more-menu .cm-mod { color: #c0392b; }
-.cm-comment-head .cm-more-menu { bottom: auto; top: calc(100% + 4px); }
 
 /* Devotional Studio (/studio, administrators only) */
 .studio { max-width: 980px; margin: 0; }
@@ -224,5 +106,15 @@ button[disabled][aria-disabled="true"] { cursor: not-allowed; }
   .modes .mode-label { display: none; }
   .modes { flex: 0 1 auto; max-width: 160px; }
   .modes .mode { padding: 0 16px; }
-  .modes a.mode.has-dot::after { top: 5px; right: 8px; }
+  .top .modes a.mode.has-dot::after { top: 5px; right: 8px; }
+}
+
+/* Computers: the bell sits at the top right of the page; the side menu keeps Help, the desktop app and the account at its foot. */
+@media (min-width: 1100px) {
+  .top .notif-bell { position: fixed; top: 14px; right: 22px; z-index: 40; color: var(--ink); background: var(--panel); border: 1px solid var(--line, #e2ddd3); box-shadow: var(--shadow-1); }
+  .top .notif-bell:hover { background: var(--panel-2); color: var(--ink); }
+  .top .notif-bell .notif-badge { box-shadow: 0 0 0 2px var(--panel); }
+  body:has(.notif-bell:not([hidden])) main { padding-top: 66px; }
+  .top .acct { margin-top: 8px; }
+  .get-desktop { margin-top: 4px; }
 }

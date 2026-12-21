@@ -12,5 +12,5 @@ test("Community opens with a slim Share row; the full composer waits for a tap",
   assert.match(c, /"Cancel"/);
   // Prefilled posts (a verse, a picture, a devotional) open ready to post.
   for (const f of ["app/devoshare.js", "app/everyday.js", "app/views/read.js"]) assert.doesNotMatch(src(f), /collapsed: true/, f);
-  assert.match(src("web.css"), /\.cm-compose\[hidden\], \.cm-start\[hidden\] \{ display: none; \}/);
+  assert.match(src("community.css"), /\.cm-compose\[hidden\], \.cm-start\[hidden\] \{ display: none; \}/);
 });
