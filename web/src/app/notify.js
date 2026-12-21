@@ -104,7 +104,7 @@ export function start() {
   check();
   if (!timer) {
     timer = setInterval(check, EVERY);
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+    if (!start.watching) { start.watching = true; document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); }); }
   }
 }
 export const refresh = check;
