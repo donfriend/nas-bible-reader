@@ -201,12 +201,12 @@ function drawMoods(box, M) {
       // What to do next, as icon buttons rather than links: read the passage, start the journey, listen to a talk.
       const go2 = (href) => (e) => { e.stopPropagation(); go(href); };
       const acts = el("div.lamp-acts",
-        el("button.lamp-act", { type: "button", onclick: go2(refHref(m.ref)) }, el("span.lamp-act-ic", { "aria-hidden": "true" }, "📖"), el("span", "Read it")),
-        M[m.dv] ? el("button.lamp-act", { type: "button", onclick: go2(`/devotionals/${m.dv}`) }, el("span.lamp-act-ic", { "aria-hidden": "true" }, "🌅"), el("span", "Journey"), el("small", M[m.dv].title)) : null);
+        el("button.lamp-act", { type: "button", onclick: go2(refHref(m.ref)) }, el("span.lamp-act-ic", icon("read")), el("span", "Read it")),
+        M[m.dv] ? el("button.lamp-act", { type: "button", onclick: go2(`/devotionals/${m.dv}`) }, el("span.lamp-act-ic", icon("devo")), el("span", "Journey"), el("small", M[m.dv].title)) : null);
       const talk = talks && talkFor(talks, id);
       if (talk) acts.append(el("button.lamp-act", { type: "button", onclick: (e) => { e.stopPropagation();
         import("../miniplayer.js").then((mp) => mp.play({ src: talk.audio, title: talk.title, href: "/talks" })); } },
-        el("span.lamp-act-ic", { "aria-hidden": "true" }, "🎧"), el("span", "Listen"), el("small", talk.title)));
+        el("span.lamp-act-ic", icon("talks")), el("span", "Listen"), el("small", talk.title)));
       card.append(acts);
       words.append(card);
     }

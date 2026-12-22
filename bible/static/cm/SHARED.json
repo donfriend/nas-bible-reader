@@ -1,6 +1,6 @@
 {
   "avatar.js": {
-    "sha256": "adae98b78e8f3112afaeb2edcdaa21e8577f3031136e8bfd91fcb6a6a2bb9c32",
+    "sha256": "39d2f1b0261f528bcf18ab37a3f8cb11eeb77bfd07e1fd9cd9bb36e07b4cc76c",
     "web": "web/src/app/avatar.js"
   },
   "checkin.js": {
@@ -16,11 +16,11 @@
     "web": "web/src/app/churchlife.js"
   },
   "community.css": {
-    "sha256": "203c5a2aba8e53758d708f146ace8317f9d501faf8ebc7ee58c8f3194effee5f",
+    "sha256": "4fc6a70dd795d8ed3504c48cc08abb276aebd3615fcaed832f552955dfd13808",
     "web": "web/src/community.css"
   },
   "everyday.js": {
-    "sha256": "cbf88981a459a3c45c618bfac2a8ff3d9ae5a87ed53122d47c6e42a2682a2fac",
+    "sha256": "ce7b58480425633866d9dba0b7aa49e9d9be9a2bcd4f39bd0c94c0dfeed0abdf",
     "web": "web/src/app/everyday.js"
   },
   "lamp.css": {
@@ -44,7 +44,7 @@
     "web": "web/src/app/notify.js"
   },
   "pages.css": {
-    "sha256": "78ddcce0113e5fb2b111211085edadab691afc01a4e766560c9ae9eb2093fa28",
+    "sha256": "ca3d76e751227f6c7d3f4a70f739a20a4c7f1dd7c8576533bee75dc20903ac44",
     "web": "web/src/pages.css"
   },
   "path.js": {
@@ -56,7 +56,7 @@
     "web": "web/src/app/postlinks.js"
   },
   "util.js": {
-    "sha256": "1081f13afa8a0b94f5bf90d23648c43ccd30ada22e6ebe4534e55d4ff798a35b",
+    "sha256": "7c09844ad2154fcadc74e811e53c21e7eeb5fcc6627b61928387971b9869d8fa",
     "web": "web/src/app/util.js"
   },
   "views/about.js": {
@@ -64,19 +64,19 @@
     "web": "web/src/app/views/about.js"
   },
   "views/community.js": {
-    "sha256": "97714e0257817c9831410638d8270657c0cc57a85889ec4a7a02f32eeb1a72b1",
+    "sha256": "eaad05e91a59efb2b70f60270683b17cd8817b97216d3896de7d6114e56e6a38",
     "web": "web/src/app/views/community.js"
   },
   "views/home.js": {
-    "sha256": "c9dd98342d1b71caf365bfff0ee7eccb18dc19733b530704c91974f017402c9a",
+    "sha256": "e8857805a42bc216fb411a5d634cd8f01dae5c653b813976e18080c5cdb1c482",
     "web": "web/src/app/views/home.js"
   },
   "views/lamp.js": {
-    "sha256": "95022ebea7fc7d69f72880fd1933244349c65f9435462892adf5c0550aa08e84",
+    "sha256": "69dde7ff24cbb5dd8fa937e34f2bb666460c7c6e4c58e5c0c1e3a3ae6df6d592",
     "web": "web/src/app/views/lamp.js"
   },
   "views/profile.js": {
-    "sha256": "fd786f5f2ba3677b866f79d48aa65c8581cf8060b3d3553c359465ec76d67c95",
+    "sha256": "96a250d38f59255385cc1a0937f3282d3b356aaff2a95dca6b074f6430711347",
     "web": "web/src/app/views/profile.js"
   },
   "views/talks.js": {

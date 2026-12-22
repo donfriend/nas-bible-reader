@@ -1,5 +1,5 @@
 // Verse images and read aloud (the device's own voices), as in the desktop app.
-import { $$, el, clear, toast, prefs } from "./util.js";
+import { $$, el, clear, toast, prefs, icon } from "./util.js";
 import { go } from "./main.js";
 
 // ---------- a simple sheet (same look as the cross-reference pop-up) ----------
@@ -81,7 +81,7 @@ export function shareImage(start, bookTitle, translation, verseText) {
   // panel at a time (Design, Colour, Size), and the actions in one tidy row at the bottom.
   const q = (c) => pick.el.querySelector(c);
   const [prevB, nextB] = pick.el.querySelectorAll(".bgp-arrow");
-  const shuffle = q(".bgp-shuffle"); shuffle.textContent = "🎲"; shuffle.setAttribute("aria-label", "Surprise me"); shuffle.title = "Surprise me";
+  const shuffle = q(".bgp-shuffle"); shuffle.textContent = ""; shuffle.appendChild(icon("shuffle")); shuffle.setAttribute("aria-label", "Surprise me"); shuffle.title = "Surprise me";
   const shapeSeg = el("div.seg.si-shape", { role: "group", "aria-label": "Shape" }, [["square", "Square"], ["portrait", "Portrait"]].map(([v, t]) =>
     el("button", { type: "button", "data-shape": v, onclick: () => { square = v === "square"; prefs.set("imgShape", v); paint(); } }, t)));
   const more = el("button.si-step", { type: "button", "aria-label": "Add the next verse", onclick: () => { const n = nextVerse(verses[verses.length - 1]); if (n) { verses.push(n); paint(); } } }, "+");
@@ -109,17 +109,17 @@ export function shareImage(start, bookTitle, translation, verseText) {
   }
   const fileName = () => label().replace(/[^A-Za-z0-9 _-]+/g, " ").trim() + ".png";
   const blob = () => new Promise((res) => canvas.toBlob(res, "image/png"));
-  const act = (ic, text, fn, primary) => el(primary ? "button.si-act.primary" : "button.si-act", { type: "button", onclick: fn }, el("span.si-ic", { "aria-hidden": "true" }, ic), el("span", text));
+  const act = (ic, text, fn, primary) => el(primary ? "button.si-act.primary" : "button.si-act", { type: "button", onclick: fn }, el("span.si-ic", icon(ic)), el("span", text));
   s.foot.classList.add("si-foot");
   if (navigator.canShare && window.File) {
-    s.foot.appendChild(act("↗", "Share", async () => {
+    s.foot.appendChild(act("share", "Share", async () => {
       const file = new File([await blob()], fileName(), { type: "image/png" });
       if (navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: label() }).catch(() => {});
       else toast("Sharing images isn't supported here. Use Save instead.");
     }, true));
   }
   if (signedInNow()) {
-    s.foot.appendChild(act("👥", "Post", () => {
+    s.foot.appendChild(act("people", "Post", () => {
       const a = +verses[0].dataset.v, b = +verses[verses.length - 1].dataset.v;
       const fromPath = location.pathname.split("/").slice(2, 4).map(Number);
       const book = +document.body.dataset.book || fromPath[0], chapter = +document.body.dataset.chapter || fromPath[1];
@@ -131,13 +131,13 @@ export function shareImage(start, bookTitle, translation, verseText) {
       import("./views/community.js").then((m) => s2.body.appendChild(m.composer(() => s2.close(), { kind: "image", data })));
     }, !(navigator.canShare && window.File)));
   }
-  s.foot.appendChild(act("⤓", "Save", async () => {
+  s.foot.appendChild(act("download", "Save", async () => {
     const url = URL.createObjectURL(await blob());
     const a = el("a", { href: url, download: fileName() }); document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }, !s.foot.children.length));
   if (navigator.clipboard && window.ClipboardItem) {
-    s.foot.appendChild(act("⧉", "Copy", async () => {
+    s.foot.appendChild(act("copy", "Copy", async () => {
       try { await navigator.clipboard.write([new window.ClipboardItem({ "image/png": blob() })]); toast("Image copied. Paste it into a message or post."); }
       catch (e) { toast("Couldn't copy the image here. Use Save instead."); }
     }));

@@ -2,7 +2,7 @@
 // finding people. Posts can be plain text, a verse with a note, a verse image or a prayer request.
 import { avatar } from "../avatar.js";
 import { tidy, splitLinks, linkCard, REACTIONS, reactionState } from "../postlinks.js";
-import { $$, el, clear, toast, prefs } from "../util.js";
+import { $$, el, clear, toast, prefs, icon } from "../util.js";
 import { api, state, API } from "../account.js";
 import { markMember } from "../welcome.js";
 import { mentionField } from "../mentions.js";
@@ -35,9 +35,10 @@ export async function render(view, { q }) {
   const tabs = el("nav.cm-tabs", { "aria-label": "Community" },
     TABS.map(([k, label]) => el("a", { href: `/community?tab=${k}`, "aria-current": k === tab ? "page" : null }, label)));
   const main = el("div.cm-main");
-  clear(view, el("div.cm",
-    el("header.cm-head", el("h1.page-title", "Community")),
-    tabs, main));
+  const side = el("aside.cm-side", { "aria-label": "You" });
+  clear(view, el("div.cm.has-side", side,
+    el("div.cm-col", el("header.cm-head", el("h1.page-title", "Community")), tabs, main)));
+  sidePanel(side, me.profile);
   if (tab === "messages") { const { messagesTab } = await import("../messages.js"); await messagesTab(main, q); import("../notify.js").then((n) => n.refresh()).catch(() => {}); }
   else if (tab === "people") await people(main, me.profile);
   else if (tab === "church") {
@@ -119,10 +120,10 @@ export function composer(done, preset = {}) {
     }
     fileIn.value = ""; paintThumbs();
   } });
-  const tb = (ic, label, fn, extra = {}) => el("button.cm-tool", { type: "button", title: label, "aria-label": label, onclick: fn, ...extra }, el("span", { "aria-hidden": "true" }, ic), el("span.cm-tool-label", label));
-  const prayBtn = tb("🙏", "Prayer request", () => { kindNow = kindNow === "prayer" ? "text" : "prayer"; prayBtn.setAttribute("aria-pressed", String(kindNow === "prayer"));
+  const tb = (ic, label, fn, extra = {}) => el("button.cm-tool", { type: "button", title: label, "aria-label": label, onclick: fn, ...extra }, icon(ic), el("span.cm-tool-label", label));
+  const prayBtn = tb("pray", "Prayer request", () => { kindNow = kindNow === "prayer" ? "text" : "prayer"; prayBtn.setAttribute("aria-pressed", String(kindNow === "prayer"));
     body.placeholder = kindNow === "prayer" ? "What can your friends pray about?" : "Share something encouraging…"; }, { "aria-pressed": String(kindNow === "prayer") });
-  const photoBtn = tb("📷", "Photo", () => { if (photos.length >= 4) { toast("Up to four photos."); return; } fileIn.click(); });
+  const photoBtn = tb("camera", "Photo", () => { if (photos.length >= 4) { toast("Up to four photos."); return; } fileIn.click(); });
   const cancel = preset.collapsed ? el("button.cm-x", { type: "button", "aria-label": "Close", onclick: () => close() }, "×") : null;
   const form = el("form.panel.cm-compose", { onsubmit: async (e) => {
     e.preventDefault(); submit.disabled = true; msg.textContent = "";
@@ -325,7 +326,7 @@ export function postCard(p, refresh) {
     el("header.cm-post-head", el("a.cm-who-pic", { href: `/u/${p.author.handle}`, "aria-label": `${p.author.name}'s profile` }, avatar(p.author)),
       el("div", el("a.cm-who", { href: `/u/${p.author.handle}` }, el("strong", p.author.name)), " ", el("span.cm-handle", "@" + p.author.handle),
         el("div.cm-meta", ago(p.created_at), " · ", p.group ? `${p.church ? p.church.name + " · " : ""}${p.group.name}` : p.church ? (p.visibility === "public" ? `${p.church.name} · Everyone` : p.church.name) : p.visibility === "public" ? "Everyone" : "Friends",
-          p.kind === "prayer" ? " · Prayer request" : "", p.edited_at ? el("span.cm-edited", " · edited") : null, p.tagged_in ? el("span.cm-tagged", "🏷️ Tagged") : null))),
+          p.kind === "prayer" ? " · Prayer request" : "", p.edited_at ? el("span.cm-edited", " · edited") : null, p.tagged_in ? el("span.cm-tagged", "Tagged") : null))),
     bodyNode,
     postPhotos(p),
     postAttachment(p),
@@ -442,4 +443,53 @@ function personRow(u, actions) {
       e.currentTarget.disabled = true;
       try { await fn(); } catch (err) { toast(err.message); e.currentTarget && (e.currentTarget.disabled = false); }
     } }, label))));
+}
+
+// The side panel on bigger screens: you, your shortcuts, and your friends' faces.
+async function sidePanel(side, me) {
+  const { avatar, avatarStack } = await import("../avatar.js");
+  const count = el("span.cm-side-count", { hidden: true }), reqs = el("span.cm-side-count", { hidden: true }), msgs = el("span.cm-side-count", { hidden: true });
+  const row = (ic, label, href, badge, sub) => el("a.cm-side-row", { href }, el("span.cm-side-ic", icon(ic)),
+    el("span.cm-side-label", label, sub || null), badge || null);
+  const churchRow = el("div");
+  const lampRow = el("div");
+  const faces = el("div.cm-side-faces");
+  const card = el("section.cm-side-me", { "data-accent": me.accent ? "" : null },
+    el("a.cm-side-who", { href: `/u/${me.handle}` }, avatar(me, "cm-side-pic"), el("span", el("strong", me.name), el("span.hint", "@" + me.handle))),
+    el("a.cm-side-view", { href: `/u/${me.handle}` }, "View your profile"));
+  if (me.accent) card.style.setProperty("--pf-accent", me.accent);
+  clear(side, card,
+    el("nav.cm-side-nav", { "aria-label": "Shortcuts" },
+      row("mail", "Messages", "/community?tab=messages", msgs),
+      row("people", "Friends", "/community?tab=people", reqs, count),
+      churchRow,
+      row("pray", "Prayer list", "/prayer"),
+      row("talks", "Talks", "/talks"),
+      lampRow),
+    faces);
+  try {
+    const f = await api("/v1/friends");
+    count.hidden = false; count.className = "hint"; count.textContent = ` · ${f.friends.length}`;
+    if (f.incoming.length) { reqs.hidden = false; reqs.textContent = String(f.incoming.length); reqs.title = "Friend requests"; }
+    if (f.friends.length) clear(faces, el("p.cm-side-title", "Your friends"), avatarStack(f.friends, { max: 8, go, onMore: () => go("/community?tab=people") }));
+  } catch (e) { /* fine */ }
+  try {
+    const n = await api("/v1/notifications");
+    const m = (n.items || []).filter((x) => x.type === "message").reduce((t, x) => t + (x.count || 1), 0);
+    if (m) { msgs.hidden = false; msgs.textContent = m > 9 ? "9+" : String(m); }
+  } catch (e) { /* fine */ }
+  try {
+    const ch = ((await api("/v1/churches")) || {}).churches || [];
+    const mine = ch.find((x) => x.status === "active");
+    clear(churchRow, mine ? row("church", mine.name, `/community?tab=church&church=${mine.id}`) : row("church", "Find your church", "/community?tab=church"));
+  } catch (e) { /* fine */ }
+  try {
+    const lamp = await import("../path.js");
+    const prof = lamp.profile();
+    if (!prof) { clear(lampRow, row("lamp", "Lamp", "/lamp/start", null, el("span.hint", " · find your path"))); return; }
+    const data = await import("../data.js");
+    const M = ((await data.json("devotionals/index.json")) || {}).meta || {};
+    const st = lamp.nextStep(prof, M);
+    clear(lampRow, st && st.id ? row("lamp", "Today in Lamp", `/devotionals/${st.id}/day/${st.day}`, null, el("span.hint.cm-side-sub", M[st.id].title)) : row("lamp", "Lamp", "/lamp"));
+  } catch (e) { clear(lampRow, row("lamp", "Lamp", "/lamp")); }
 }

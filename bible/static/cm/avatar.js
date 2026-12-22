@@ -10,3 +10,11 @@ export function avatar(u, cls = "") {
   return el(tag, { "aria-hidden": "true" }, name.trim()[0].toUpperCase());
 }
 export const profileHref = (u) => `/u/${u.handle}`;
+
+// Overlapping round faces, each one opening that person's profile; "+N" opens the whole list.
+export function avatarStack(people, { max = 8, onMore, go } = {}) {
+  const shown = people.slice(0, max);
+  const open = (u) => (e) => { e.preventDefault(); if (go) go(profileHref(u)); else location.href = profileHref(u); };
+  return el("div.av-stack", shown.map((u) => el("a.av-stack-item", { href: profileHref(u), title: u.name, "aria-label": `${u.name}'s profile`, onclick: open(u) }, avatar(u))),
+    people.length > max ? el("button.av-stack-more", { type: "button", "aria-label": `See all ${people.length}`, onclick: onMore }, `+${people.length - max}`) : null);
+}

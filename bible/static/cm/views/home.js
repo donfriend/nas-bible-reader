@@ -87,15 +87,15 @@ export async function render(view) {
     if (mine) { const h = await api(`/v1/churches/${mine.id}/home`); events = ((h && h.events) || []).slice(0, 3).map((e) => ({ ...e, church: mine })); }
   } catch (e) { /* no church */ }
   const ago = (iso) => { const m = (Date.now() - Date.parse(iso)) / 60000; return m < 1 ? "just now" : m < 60 ? `${Math.round(m)}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`; };
-  const ICON = { message: "✉️", friend_post: "✨", comment: "💬", mention: "@", reaction: "❤️", friend_request: "👋", friend_accepted: "🤝", prayed: "🙏",
-    prayer_answered: "🙌", prayer_update: "🙏", church_event: "📅", event_soon: "📅", church_request: "⛪", circle_ask: "🪔", circle_reply: "🪔", circle_closed: "🪔" };
+  const ICON = { message: "mail", friend_post: "sparkle", comment: "mail", mention: "people", reaction: "heart", friend_request: "plus", friend_accepted: "people", prayed: "pray",
+    prayer_answered: "check", prayer_update: "pray", church_event: "calendar", event_soon: "calendar", church_request: "church", circle_ask: "lamp", circle_reply: "lamp", circle_closed: "lamp" };
   const day = (iso) => { const d = new Date(iso); return [d.toLocaleDateString(undefined, { month: "short" }), d.getDate()]; };
   const rows = [
     ...events.map((e) => { const [mo, dd] = day(e.starts_at); return el("li.wn-row", el("a", { href: `/community?tab=church&church=${e.church.id}&view=events` },
       el("span.wn-date", el("small", mo), el("b", dd)),
       el("span.wn-main", el("strong", e.title), el("span.hint", [new Date(e.starts_at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }), e.place, e.church.name].filter(Boolean).join(" · "))))); }),
     ...items.filter((n) => !(events.length && (n.type === "church_event" || n.type === "event_soon"))).slice(0, 6 - events.length).map((n) => el(n.unread ? "li.wn-row.unread" : "li.wn-row", el("a", { href: hrefFor(n) },
-      el("span.wn-ic", { "aria-hidden": "true" }, ICON[n.type] || "🔔"),
+      el("span.wn-ic", icon(ICON[n.type] || "bell")),
       el("span.wn-main", el("span", describe(n)), el("span.hint", n.at ? ago(n.at) : ""))))),
   ];
   const unread = items.filter((n) => n.unread).length;
@@ -111,13 +111,13 @@ async function homeFeed(box) {
   let me = null;
   try { me = await api("/v1/profile"); } catch (e) { box.remove(); return; }
   if (!me || !me.profile) {
-    clear(box, el("a.home-share", { href: "/community" }, el("span.acct-badge", { "aria-hidden": "true" }, "✨"),
+    clear(box, el("a.home-share", { href: "/community" }, el("span.acct-badge", icon("people")),
       el("span.home-share-text", "Join the Community to share with friends and your church"), el("span.home-share-go", "Join ›")));
     return;
   }
-  const initial = (me.profile.name || "?").trim()[0].toUpperCase();
   const note = el("span.home-share-note");
-  clear(box, el("a.home-share", { href: "/community?tab=friends&compose=1" }, el("span.acct-badge", { "aria-hidden": "true" }, initial),
+  const { avatar } = await import("../avatar.js");
+  clear(box, el("a.home-share", { href: "/community?tab=friends&compose=1" }, avatar(me.profile),
     el("span.home-share-text", "Share something encouraging…"), note));
   try {
     const d = await api("/v1/feed?scope=friends");
