@@ -27,7 +27,7 @@ from .refs import parse_reference
 bp = Blueprint("devotionals", __name__)
 
 # The guided devotionals bundled with the app, in the order the hub shows them (the fallback list).
-DEVOS = ["the-turn", "overcoming-anxiety", "daily-light", "faiths-checkbook"]
+DEVOS = ["the-turn", "start-here", "return", "overcoming-anxiety", "which-way", "daily-light", "faiths-checkbook"]
 API_REMOTE = "https://gatherbible.app/v1/devotionals"   # Devotional Studio publishes here
 REMOTE = "https://gatherbible.app/data/devotionals"                  # the website's copy, if the API is down
 SOURCES = (API_REMOTE, REMOTE)

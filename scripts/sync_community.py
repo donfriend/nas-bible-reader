@@ -8,7 +8,7 @@ tests catch a hand edit. Run this after the website's Community changes, then co
     python3 scripts/sync_community.py --from ../gather-bible/web/src     # Gather Bible (use this)
     python3 scripts/sync_community.py                                   # the old web branch
 
-Only account.js, main.js, data.js and boot.js are the desktop's own (small adapters); never copy those.
+Only account.js, main.js, data.js, store.js and boot.js are the desktop's own (small adapters); never copy those.
 """
 import hashlib
 import json
@@ -30,6 +30,9 @@ FILES = {
     "churches.js": "app/churches.js",
     "churchlife.js": "app/churchlife.js",
     "community.css": "community.css",
+    "lamp.css": "lamp.css",
+    "path.js": "app/path.js",
+    "views/lamp.js": "app/views/lamp.js",
 }
 
 

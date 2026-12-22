@@ -1,0 +1,529 @@
+{
+ "id": "start-here",
+ "title": "Start Here",
+ "subtitle": "Your first steps in the Bible.",
+ "tagline": "A 10-day journey for anyone new",
+ "lede": "Never read the Bible before? Not sure what a devotional is? Start here. Ten short days, in plain, modern English: what the Bible is, who Jesus is, how to read and pray, and how to keep going. Each day also shows you one thing this app can do.",
+ "source": "Each day takes about ten minutes: a short prayer, a reading, a few thoughts, a question, one small step and a prayer. New words are explained as you go.",
+ "author": "Friend Family Ministries",
+ "category": "Start here",
+ "translation": "web",
+ "tags": [
+  "new",
+  "beginner",
+  "start",
+  "first time",
+  "new believer",
+  "how to read the bible",
+  "what is a devotional",
+  "seeker"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "title": "A Library With One Story",
+   "theme": "What the Bible is, and why it’s worth reading",
+   "reading": {
+    "label": "Luke 1:1–4",
+    "book": 42,
+    "chapter": 1,
+    "from": 1,
+    "to": 4
+   },
+   "keyVerse": {
+    "ref": "2 Timothy 3:16–17",
+    "text": "Every Scripture is God-breathed and profitable for teaching, for reproof, for correction, and for instruction in righteousness, that each person who belongs to God may be complete, thoroughly equipped for every good work."
+   },
+   "jesus": {
+    "ref": "John 5:39",
+    "text": "“You search the Scriptures, because you think that in them you have eternal life; and these are they which testify about me."
+   },
+   "openingPrayer": "God, I’m new at this. If You’re there, help me understand what I’m about to read. Amen.",
+   "reflection": [
+    "Welcome. If you’ve never opened a Bible before, you’re in the right place, and you’re in good company. Every person who loves this book started exactly where you are: on page one, not sure what to expect.",
+    "The Bible isn’t one book. It’s a library of 66 books, written over about 1,500 years by around forty people: kings, fishermen, a doctor, shepherds and prophets. There are histories, poems, letters, songs and wise sayings. And yet it tells one story from beginning to end: God making the world, people walking away from Him, and God coming after us to bring us home.",
+    "It has two big parts. The Old Testament tells the story before Jesus was born. The New Testament tells about Jesus and the first people who followed Him. Today’s reading is the very start of Luke, one of the four books about Jesus. Luke tells us he “traced the course of all things accurately from the first” so that his reader could “know the certainty” of what he’d been told. That’s why you’re here, too: to find out for yourself.",
+    "Jesus once said the Scriptures “testify about me.” That’s the best tip for reading the Bible we know of: keep looking for Jesus. Even the parts written long before He was born are pointing toward Him."
+   ],
+   "question": "What made you want to open the Bible? What do you hope to find?",
+   "turn": "Turn from wondering about the Bible to reading it for yourself.",
+   "todo": "Read the first chapter of the Gospel of John today. Don’t worry about understanding everything. Just notice one sentence that stands out.",
+   "prayer": "God, thank You for giving us Your word. Open my eyes as I read, and show me who Jesus really is. Amen.",
+   "appTip": {
+    "title": "Open any chapter",
+    "text": "Tap Read, then choose a book and a chapter at the top. Try John 1: it’s a great place to begin.",
+    "label": "Open John 1",
+    "href": "/read/43/1"
+   },
+   "words": [
+    {
+     "word": "Scripture",
+     "means": "Another name for the Bible. It means “writings.”"
+    },
+    {
+     "word": "Testament",
+     "means": "An old word for a covenant: a promise God makes with His people. The Old Testament comes before Jesus, the New Testament after."
+    },
+    {
+     "word": "Gospel",
+     "means": "“Good news.” Also the name for each of the four books about Jesus’ life: Matthew, Mark, Luke and John."
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "title": "Who Is Jesus?",
+   "theme": "The Word who became one of us",
+   "reading": {
+    "label": "John 1:1–14",
+    "book": 43,
+    "chapter": 1,
+    "from": 1,
+    "to": 14
+   },
+   "keyVerse": {
+    "ref": "John 1:14",
+    "text": "The Word became flesh and lived among us. We saw his glory, such glory as of the only born Son of the Father, full of grace and truth."
+   },
+   "jesus": {
+    "ref": "John 14:6",
+    "text": "Jesus said to him, “I am the way, the truth, and the life. No one comes to the Father, except through me."
+   },
+   "openingPrayer": "Jesus, I want to know who You really are. Show me. Amen.",
+   "reflection": [
+    "John begins his book about Jesus in a surprising way. He doesn’t start with a baby in a manger. He starts before the world began: “In the beginning was the Word, and the Word was with God, and the Word was God.”",
+    "Who is “the Word”? John tells us in verse 14: “The Word became flesh, and lived among us.” The Word is Jesus. Christians believe Jesus isn’t just a good teacher or a prophet. He’s God, come to live as a man, so that we could see what God is like.",
+    "That’s why Jesus could say something no one else ever said: “I am the way, the truth, and the life. No one comes to the Father, except through me.” He isn’t pointing to a road you have to find on your own. He says He is the road.",
+    "If that sounds like a big claim, it is. Take your time with it. Read, ask questions, and talk to Him, even if it feels strange at first. He’s not afraid of your questions."
+   ],
+   "question": "What did you think about Jesus before today? What surprised you in John chapter one?",
+   "turn": "Turn from what you’ve heard about Jesus to what He says about Himself.",
+   "todo": "Read John 1 again, slowly. Tap the verse that stands out most and highlight it.",
+   "prayer": "Jesus, You came to show us what God is like. Help me see You clearly, and help me trust You. Amen.",
+   "appTip": {
+    "title": "Highlight a verse",
+    "text": "In the reader, tap any verse. A bar appears: choose a color to highlight it. Your highlights are saved in My Study.",
+    "label": "Try it in John 1",
+    "href": "/read/43/1"
+   },
+   "words": [
+    {
+     "word": "The Word",
+     "means": "John’s name for Jesus: God speaking to us, in person."
+    },
+    {
+     "word": "Father",
+     "means": "God. Jesus called God His Father, and taught us to call Him that too."
+    }
+   ]
+  },
+  {
+   "day": 3,
+   "title": "Loved",
+   "theme": "The most famous verse in the Bible",
+   "reading": {
+    "label": "John 3:1–17",
+    "book": 43,
+    "chapter": 3,
+    "from": 1,
+    "to": 17
+   },
+   "keyVerse": {
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his only born Son, that whoever believes in him should not perish, but have eternal life."
+   },
+   "jesus": {
+    "ref": "John 3:17",
+    "text": "For God didn’t send his Son into the world to judge the world, but that the world should be saved through him."
+   },
+   "openingPrayer": "God, help me believe that You love me. Amen.",
+   "reflection": [
+    "A religious leader named Nicodemus came to Jesus at night, with questions. Jesus told him something that confused him: you must be “born anew.” In other words, following God isn’t about trying harder. It’s about a brand-new start that only God can give.",
+    "Then Jesus said the words that may be the best-known sentence in the Bible: “For God so loved the world, that he gave his only born Son, that whoever believes in him should not perish, but have eternal life.”",
+    "Notice who’s loved: the world. That includes you. Notice what God did: He gave. And notice what He asks of us: to believe, which means to trust Him with your whole life, the way you’d trust a bridge with your whole weight.",
+    "And the very next verse says God didn’t send Jesus “to judge the world, but that the world should be saved through him.” If you’ve expected God to be angry with you, hear this today. He came to rescue you."
+   ],
+   "question": "Is it easy or hard for you to believe that God loves you? Why?",
+   "turn": "Turn from wondering whether God could love you to taking Him at His word.",
+   "todo": "Write John 3:16 somewhere you’ll see it, and put your own name in place of “the world.”",
+   "prayer": "God, thank You for loving the world, and for loving me. Thank You for giving Jesus. I want to trust You. Amen.",
+   "appTip": {
+    "title": "Bookmark a verse",
+    "text": "Tap a verse, then the bookmark. Your bookmarks wait for you in My Study, so you can find favorite verses again.",
+    "label": "Open John 3",
+    "href": "/read/43/3"
+   },
+   "words": [
+    {
+     "word": "Believe",
+     "means": "In the Bible, not just agreeing that something is true, but trusting it with your life."
+    },
+    {
+     "word": "Eternal life",
+     "means": "Life with God that starts now and never ends."
+    },
+    {
+     "word": "Saved",
+     "means": "Rescued: brought back to God, forgiven and made new."
+    }
+   ]
+  },
+  {
+   "day": 4,
+   "title": "What Went Wrong",
+   "theme": "Sin, and the grace that answers it",
+   "reading": {
+    "label": "Romans 3:21–26",
+    "book": 45,
+    "chapter": 3,
+    "from": 21,
+    "to": 26
+   },
+   "keyVerse": {
+    "ref": "Romans 3:23–24",
+    "text": "for all have sinned, and fall short of the glory of God; being justified freely by his grace through the redemption that is in Christ Jesus,"
+   },
+   "jesus": {
+    "ref": "Luke 19:10",
+    "text": "For the Son of Man came to seek and to save that which was lost.”"
+   },
+   "openingPrayer": "God, show me the truth about my heart, and the truth about Your grace. Amen.",
+   "reflection": [
+    "If God is good and loves us, why is the world so broken? Why are we? The Bible’s answer is a short word: sin. Sin means missing the mark: going our own way instead of God’s. It’s the selfishness, lies and pride we see in the world, and if we’re honest, in ourselves.",
+    "Paul puts it plainly: “all have sinned, and fall short of the glory of God.” All. Not just “bad people.” That levels the ground. None of us can look down on anyone else.",
+    "But he doesn’t stop there. In the same breath he says we are “justified freely by his grace through the redemption that is in Christ Jesus.” Justified means declared right with God. Freely means you can’t pay for it. Grace means a gift you don’t deserve.",
+    "Jesus described His whole mission in one sentence: “For the Son of Man came to seek and to save that which was lost.” If you feel lost, that’s not a reason to stay away. It’s exactly who He came looking for."
+   ],
+   "question": "Where do you see the brokenness the Bible calls sin: in the world, and in your own life?",
+   "turn": "Turn from hiding what’s wrong to receiving grace for it.",
+   "todo": "Tell God, in your own words, one thing you’re sorry for. Then thank Him for His grace, out loud.",
+   "prayer": "God, I have sinned and fallen short. Thank You that Jesus came to seek and save the lost. I receive Your grace. Amen.",
+   "appTip": {
+    "title": "Listen to the Bible",
+    "text": "Tap Listen at the top of any chapter to hear it read aloud. Great for the car, a walk, or when reading is hard.",
+    "label": "Listen to Romans 3",
+    "href": "/read/45/3"
+   },
+   "words": [
+    {
+     "word": "Sin",
+     "means": "Missing the mark: anything we think, say or do that goes against God’s good ways."
+    },
+    {
+     "word": "Grace",
+     "means": "God’s kindness that we don’t earn and can’t pay back."
+    },
+    {
+     "word": "Justified",
+     "means": "Declared right with God, because of what Jesus did."
+    },
+    {
+     "word": "Son of Man",
+     "means": "A name Jesus often used for Himself."
+    }
+   ]
+  },
+  {
+   "day": 5,
+   "title": "He Is Risen",
+   "theme": "The cross and the empty tomb",
+   "reading": {
+    "label": "Luke 24:1–12",
+    "book": 42,
+    "chapter": 24,
+    "from": 1,
+    "to": 12
+   },
+   "keyVerse": {
+    "ref": "1 Corinthians 15:3–4",
+    "text": "For I delivered to you first of all that which I also received: that Christ died for our sins according to the Scriptures, that he was buried, that he was raised on the third day according to the Scriptures,"
+   },
+   "jesus": {
+    "ref": "John 11:25",
+    "text": "Jesus said to her, “I am the resurrection and the life. He who believes in me will still live, even if he dies."
+   },
+   "openingPrayer": "Jesus, help me understand what You did for me. Amen.",
+   "reflection": [
+    "Everything in the Christian faith stands or falls on what happened over one weekend. On a Friday, Jesus was crucified: nailed to a cross by the Roman authorities. He died and was buried. And on Sunday morning, the women who came to His tomb found it empty.",
+    "The angels asked them, “Why do you seek the living among the dead? He isn’t here, but is risen.” Easter isn’t a nice story about spring. It’s the claim that Jesus actually came back to life, and it’s what turned frightened followers into people who changed the world.",
+    "Paul summed up the whole message in one breath: “Christ died for our sins according to the Scriptures, that he was buried, that he was raised on the third day.” Jesus didn’t just die. He died for our sins, taking what we deserved, so that we could be forgiven.",
+    "Jesus said, “I am the resurrection and the life. He who believes in me will still live, even if he dies.” Because He lives, death isn’t the end for those who trust Him."
+   ],
+   "question": "Why does it matter whether Jesus really rose from the dead?",
+   "turn": "Turn from seeing the cross as a symbol to seeing it as something done for you.",
+   "todo": "Read Luke 23 and 24 today, the story of Jesus’ death and resurrection, start to finish.",
+   "prayer": "Jesus, You died for my sins and rose again. Thank You. I trust You with my life, and with my death. Amen.",
+   "appTip": {
+    "title": "Search the whole Bible",
+    "text": "Tap Search and type a word like “risen” or “peace.” You’ll see every verse that uses it.",
+    "label": "Search for “risen”",
+    "href": "/search?q=risen"
+   },
+   "words": [
+    {
+     "word": "Crucified",
+     "means": "Put to death on a cross, the Roman way of executing criminals."
+    },
+    {
+     "word": "Resurrection",
+     "means": "Coming back to life: Jesus rose from the dead on the third day."
+    },
+    {
+     "word": "Christ",
+     "means": "Not Jesus’ last name, but a title: the Messiah, the King God promised to send."
+    }
+   ]
+  },
+  {
+   "day": 6,
+   "title": "How to Read It",
+   "theme": "A simple way to read the Bible every day",
+   "reading": {
+    "label": "Psalm 1:1–6",
+    "book": 19,
+    "chapter": 1,
+    "from": 1,
+    "to": 6
+   },
+   "keyVerse": {
+    "ref": "Psalm 119:105",
+    "text": "Your word is a lamp to my feet, and a light for my path."
+   },
+   "jesus": {
+    "ref": "Matthew 4:4",
+    "text": "But he answered, “It is written, ‘Man shall not live by bread alone, but by every word that proceeds out of God’s mouth.’”"
+   },
+   "openingPrayer": "God, make Your word a light for me today. Amen.",
+   "reflection": [
+    "Psalm 1 describes a person who is “like a tree planted by the streams of water.” Their secret isn’t talent or luck. It’s that their “delight is in Yahweh’s law,” and they think about it “day and night.” Roots grow slowly, out of sight. So does a life with God.",
+    "Here’s a simple way to read: Pray a one-line prayer before you start. Read a short passage, maybe one chapter. Ask three questions: What does this show me about God? What does it show me about people, or about me? Is there something to trust or something to do? Then pray about what you read.",
+    "Start with the Gospels, the four books about Jesus. Mark is the shortest; John is the most personal. When you hit something confusing, don’t stop. Make a note, keep reading, and ask someone later.",
+    "Jesus said, “Man shall not live by bread alone, but by every word that proceeds out of God’s mouth.” You feed your body every day. This is food for the part of you that lasts forever."
+   ],
+   "question": "When in your day could you read for ten minutes? What usually gets in the way?",
+   "turn": "Turn from reading the Bible when you feel like it to meeting God at a set time each day.",
+   "todo": "Pick a time and a place. Then start a reading plan: The Gospels in 30 Days is a good first one.",
+   "prayer": "God, Your word is a lamp to my feet. Plant me by the streams, and help me show up every day. Amen.",
+   "appTip": {
+    "title": "Start a reading plan",
+    "text": "Tap Plans and choose one, like The Gospels in 30 Days. Each day shows what to read, and keeps track for you.",
+    "label": "See the plans",
+    "href": "/plans"
+   },
+   "words": [
+    {
+     "word": "Psalm",
+     "means": "A song or poem prayed to God. The book of Psalms has 150 of them."
+    },
+    {
+     "word": "Yahweh",
+     "means": "God’s personal name in the Old Testament. Many Bibles write it as “the LORD.”"
+    }
+   ]
+  },
+  {
+   "day": 7,
+   "title": "Talking With God",
+   "theme": "Prayer, the way Jesus taught it",
+   "reading": {
+    "label": "Matthew 6:5–13",
+    "book": 40,
+    "chapter": 6,
+    "from": 5,
+    "to": 13
+   },
+   "keyVerse": {
+    "ref": "Philippians 4:6–7",
+    "text": "In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known to God. And the peace of God, which surpasses all understanding, will guard your hearts and your thoughts in Christ Jesus."
+   },
+   "jesus": {
+    "ref": "Matthew 6:9–10",
+    "text": "Pray like this: “‘Our Father in heaven, may your name be kept holy. Let your Kingdom come. Let your will be done on earth as it is in heaven."
+   },
+   "openingPrayer": "God, teach me to pray. Amen.",
+   "reflection": [
+    "Prayer is simply talking with God. You don’t need special words or a certain posture. Jesus warned against praying to impress people, or using “vain repetitions” as if more words get more results. He said: go somewhere quiet, and talk to your Father, who already knows what you need.",
+    "Then He gave His friends a pattern. It starts with God: “Our Father in heaven, may your name be kept holy. Let your Kingdom come. Let your will be done.” Then it moves to our needs: daily bread, forgiveness, help in temptation.",
+    "Paul adds this: “In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known to God.” Everything. Big or small. And he promises the peace of God will guard your heart.",
+    "If you don’t know what to say, start with three words: thank You, sorry, please. That’s a real prayer, and God hears it."
+   ],
+   "question": "What would you like to talk to God about, but haven’t?",
+   "turn": "Turn from thinking about God to talking with Him.",
+   "todo": "Pray the Lord’s Prayer slowly today, one line at a time, putting each line in your own words.",
+   "prayer": "Our Father in heaven, may Your name be kept holy. Let Your Kingdom come, and Your will be done in my life. Give me today what I need, forgive me, and lead me. Amen.",
+   "appTip": {
+    "title": "Keep a prayer list",
+    "text": "In My Study there’s a Prayer list. Add the people and things you’re praying for, and mark them when God answers.",
+    "label": "Open My Study",
+    "href": "/study"
+   },
+   "words": [
+    {
+     "word": "Prayer",
+     "means": "Talking (and listening) to God."
+    },
+    {
+     "word": "Kingdom",
+     "means": "Wherever God is King and things are done His way."
+    },
+    {
+     "word": "Amen",
+     "means": "“So be it.” A way to end a prayer, meaning: I mean this."
+    }
+   ]
+  },
+  {
+   "day": 8,
+   "title": "What’s a Devotional?",
+   "theme": "Building a daily rhythm with God",
+   "reading": {
+    "label": "Mark 1:29–39",
+    "book": 41,
+    "chapter": 1,
+    "from": 29,
+    "to": 39
+   },
+   "keyVerse": {
+    "ref": "Lamentations 3:22–23",
+    "text": "It is because of the LORD’s loving kindnesses that we are not consumed, because his mercies don’t fail. They are new every morning. Great is your faithfulness."
+   },
+   "jesus": {
+    "ref": "John 15:5",
+    "text": "I am the vine. You are the branches. He who remains in me and I in him bears much fruit, for apart from me you can do nothing."
+   },
+   "openingPrayer": "Jesus, I want to spend time with You. Help me make room. Amen.",
+   "reflection": [
+    "You’ve been doing one for a week. A devotional is just a short guide for time with God: a reading, a few thoughts about it, a question, and a prayer. Some people call this time a “quiet time.” It isn’t a test. It’s a conversation with Someone who loves you.",
+    "Mark tells us that after a long, crowded day, Jesus got up “early in the morning, while it was still dark,” went to a quiet place “and prayed there.” If Jesus needed time alone with His Father, how much more do we?",
+    "Don’t worry if you miss a day. Jeremiah wrote that God’s mercies “are new every morning.” Tomorrow is a fresh start. The goal isn’t a perfect streak. It’s staying close.",
+    "Jesus said, “I am the vine. You are the branches. He who remains in me, and I in him, the same bears much fruit, for apart from me you can do nothing.” A daily time with Him is how a branch stays connected to the vine."
+   ],
+   "question": "What would help you keep a daily time with God: a time, a place, a reminder?",
+   "turn": "Turn from waiting to feel ready to simply showing up.",
+   "todo": "Browse the Devotionals and pick the next journey you’ll take after this one.",
+   "prayer": "Jesus, You are the vine. Help me stay close to You every day. Your mercies are new every morning. Thank You. Amen.",
+   "appTip": {
+    "title": "Find your next devotional",
+    "text": "Tap Daily (or Devotional) to browse journeys by topic: anxiety, grief, prayer, purpose and more. Your progress is saved as you go.",
+    "label": "Browse devotionals",
+    "href": "/devotionals"
+   },
+   "words": [
+    {
+     "word": "Devotional",
+     "means": "A short daily guide for time with God: Scripture, a few thoughts and a prayer."
+    },
+    {
+     "word": "Quiet time",
+     "means": "A regular, unhurried time alone with God."
+    },
+    {
+     "word": "Remain (or abide)",
+     "means": "To stay close, the way a branch stays joined to the vine."
+    }
+   ]
+  },
+  {
+   "day": 9,
+   "title": "You’re Not Alone",
+   "theme": "Why followers of Jesus gather together",
+   "reading": {
+    "label": "Acts 2:42–47",
+    "book": 44,
+    "chapter": 2,
+    "from": 42,
+    "to": 47
+   },
+   "keyVerse": {
+    "ref": "Hebrews 10:24–25",
+    "text": "Let’s consider how to provoke one another to love and good works, not forsaking our own assembling together, as the custom of some is, but exhorting one another, and so much the more as you see the Day approaching."
+   },
+   "jesus": {
+    "ref": "John 13:34–35",
+    "text": "A new commandment I give to you, that you love one another. Just as I have loved you, you also love one another. By this everyone will know that you are my disciples, if you have love for one another.”"
+   },
+   "openingPrayer": "God, thank You that I don’t have to follow You alone. Amen.",
+   "reflection": [
+    "After Jesus rose and went back to His Father, His followers didn’t scatter. They “continued steadfastly in the apostles’ teaching and fellowship, in the breaking of bread, and prayer.” They ate together, prayed together, shared what they had, and “the Lord added to the assembly day by day.”",
+    "That gathering is called the church. It’s not a building. It’s people: ordinary, imperfect people who follow Jesus together. You were never meant to do this alone.",
+    "Hebrews tells us to “consider how to provoke one another to love and good works, not forsaking our own assembling together.” We need people who will encourage us, pray for us, and tell us the truth.",
+    "Jesus said the world would know His followers by one thing: “that you have love for one another.” If you don’t have a church yet, ask God to lead you to one. If you do, find one person there to get to know this week."
+   ],
+   "question": "Who could you follow Jesus with? Who could you ask to pray for you?",
+   "turn": "Turn from going it alone to gathering with God’s people.",
+   "todo": "If your church uses Gather Bible, join it with its code in Community. Then share one prayer request.",
+   "prayer": "Lord, thank You for Your church. Lead me to people who love You, and help me love them well. Amen.",
+   "appTip": {
+    "title": "Join your church",
+    "text": "Tap Community, then Church. Enter your church’s code to see its prayer wall, events, small groups and sermons.",
+    "label": "Open Community",
+    "href": "/community?tab=church"
+   },
+   "words": [
+    {
+     "word": "Church",
+     "means": "Not a building, but the people who follow Jesus, gathered together."
+    },
+    {
+     "word": "Fellowship",
+     "means": "Sharing life together: friendship, food, prayer and help."
+    },
+    {
+     "word": "Apostles",
+     "means": "The friends Jesus sent out to tell the world about Him."
+    }
+   ]
+  },
+  {
+   "day": 10,
+   "title": "Keep Going",
+   "theme": "Your next steps with Jesus",
+   "reading": {
+    "label": "Matthew 28:16–20",
+    "book": 40,
+    "chapter": 28,
+    "from": 16,
+    "to": 20
+   },
+   "keyVerse": {
+    "ref": "Colossians 2:6–7",
+    "text": "As therefore you received Christ Jesus the Lord, walk in him, rooted and built up in him and established in the faith, even as you were taught, abounding in it in thanksgiving."
+   },
+   "jesus": {
+    "ref": "Matthew 28:20",
+    "text": "teaching them to observe all things that I commanded you. Behold, I am with you always, even to the end of the age.” Amen."
+   },
+   "openingPrayer": "Jesus, You’ve walked with me these ten days. Lead me on. Amen.",
+   "reflection": [
+    "The last words of Jesus in Matthew’s book are a commission and a promise. The commission: “Go and make disciples.” A disciple is simply a learner, someone who follows Jesus and keeps learning from Him for life. That’s what you’ve begun.",
+    "The promise is the best part: “Behold, I am with you always, even to the end of the age.” You won’t always feel it. Some days reading will be dry and prayer will feel quiet. He is still with you.",
+    "Paul gives simple advice for what comes next: “As therefore you received Christ Jesus, the Lord, walk in him, rooted and built up in him, and established in the faith.” Keep doing what you’ve been doing. Read. Pray. Gather. Grow roots.",
+    "Here are good next steps: read the Gospel of John from start to finish, start a reading plan, find a church, and tell someone what you’ve learned. And if you’ve decided to follow Jesus, tell a pastor or a Christian friend. They’ll want to celebrate with you, and help you take the next step, like baptism."
+   ],
+   "question": "What’s one thing you’ve learned in these ten days that you want to hold on to?",
+   "turn": "Turn from starting with Jesus to walking with Him for life.",
+   "todo": "Begin the Gospel of John in 21 Days tomorrow, and write a note on today’s key verse about what this week has meant to you.",
+   "prayer": "Jesus, thank You for these days. I want to follow You. Root me, build me up, and keep me close. Thank You that You are with me always. Amen.",
+   "appTip": {
+    "title": "Write a note on a verse",
+    "text": "Tap a verse, then Note. Write what it means to you. Your notes are kept in My Study, and sync to your other devices.",
+    "label": "Open Colossians 2",
+    "href": "/read/51/2"
+   },
+   "words": [
+    {
+     "word": "Disciple",
+     "means": "A learner and follower of Jesus."
+    },
+    {
+     "word": "Baptism",
+     "means": "A one-time act, with water, that shows publicly you belong to Jesus."
+    },
+    {
+     "word": "Lord",
+     "means": "Master, the One in charge. Calling Jesus Lord means trusting Him with your whole life."
+    }
+   ]
+  }
+ ]
+}

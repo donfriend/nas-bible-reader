@@ -1,0 +1,284 @@
+{
+ "id": "which-way",
+ "title": "Which Way?",
+ "subtitle": "Discerning God’s call when it isn’t clear.",
+ "tagline": "A 7-day journey",
+ "lede": "For anyone who doesn’t know what God is calling them to, or who senses a calling and isn’t sure it’s really from Him. Seven days on how God guides: His word, His character, wise counsel, open and closed doors, waiting, and the next faithful step.",
+ "source": "Each day: a reading, a reflection, a question, one practice for your discernment journal, and a prayer.",
+ "author": "Friend Family Ministries",
+ "category": "Topics",
+ "translation": "kjv",
+ "tags": [
+  "calling",
+  "discernment",
+  "guidance",
+  "decision",
+  "purpose",
+  "will of god",
+  "which way",
+  "career",
+  "ministry",
+  "direction"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "title": "He Promises to Guide",
+   "theme": "Starting with who God is, not with the decision",
+   "reading": {
+    "label": "Psalm 32:1–11",
+    "book": 19,
+    "chapter": 32,
+    "from": 1,
+    "to": 11
+   },
+   "keyVerse": {
+    "ref": "Psalm 32:8",
+    "text": "I will instruct thee and teach thee in the way which thou shalt go: I will guide thee with mine eye."
+   },
+   "jesus": {
+    "ref": "John 10:27",
+    "text": "My sheep hear my voice, and I know them, and they follow me:"
+   },
+   "openingPrayer": "Lord, I don’t know which way to go. Before I ask You for answers, help me trust You. Amen.",
+   "reflection": [
+    "When we don’t know which way to go, we tend to start with the decision: this job or that one, stay or go, yes or no. Psalm 32 starts somewhere else. It starts with a forgiven person, at peace with God: “Blessed is he whose transgression is forgiven.”",
+    "Only then does God make His promise: “I will instruct thee and teach thee in the way which thou shalt go: I will guide thee with mine eye.” Guidance flows out of relationship. The closer we walk with Him, the more clearly we see where He’s looking.",
+    "He also gives a warning: “Be ye not as the horse, or as the mule, which have no understanding: whose mouth must be held in with bit and bridle.” God would rather lead a willing friend than drag a stubborn animal.",
+    "Jesus said, “My sheep hear my voice, and I know them, and they follow me.” If you belong to Him, He hasn’t left you without a voice to follow. This week is about learning to recognize it."
+   ],
+   "question": "What decision or question about your calling is on your mind right now? Write it down as honestly as you can.",
+   "turn": "Turn from chasing an answer to drawing near to the One who guides.",
+   "todo": "Start a discernment journal: a page or a note titled “Which way?” Write today’s question at the top. Each day this week you’ll add to it.",
+   "prayer": "Lord, You promise to instruct me and teach me in the way I should go. I want to hear Your voice. Make me willing, not stubborn. Amen.",
+   "appTip": {
+    "title": "Keep your journal in the app",
+    "text": "Write in the box on today’s Think and write step: it’s saved with this day, and you can read it back any time.",
+    "label": "Open My Study",
+    "href": "/study"
+   }
+  },
+  {
+   "day": 2,
+   "title": "The Call Before the Calling",
+   "theme": "What God has already made clear",
+   "reading": {
+    "label": "Micah 6:6–8",
+    "book": 33,
+    "chapter": 6,
+    "from": 6,
+    "to": 8
+   },
+   "keyVerse": {
+    "ref": "Micah 6:8",
+    "text": "He hath shewed thee, O man, what is good; and what doth the Lord require of thee, but to do justly, and to love mercy, and to walk humbly with thy God?"
+   },
+   "jesus": {
+    "ref": "Matthew 22:37–39",
+    "text": "Jesus said unto him, Thou shalt love the Lord thy God with all thy heart, and with all thy soul, and with all thy mind. This is the first and great commandment. And the second is like unto it, Thou shalt love thy neighbour as thyself."
+   },
+   "openingPrayer": "Lord, show me what You’ve already told me to do. Amen.",
+   "reflection": [
+    "Before God calls anyone to a particular place or work, He has already called every one of us to a way of life. Micah asks what God really wants, more than any offering, and answers: “to do justly, and to love mercy, and to walk humbly with thy God.”",
+    "Jesus summed it up the same way: love God with all your heart, soul and mind, and love your neighbour as yourself. That is your calling today, whatever you do for a living, wherever you live.",
+    "This takes some pressure off. You don’t have to find a hidden plan before you can obey God. Much of His will is written down. And often, the next step of a specific calling becomes clear while we’re faithfully doing the general one.",
+    "If a possible calling would require you to stop being just, merciful or humble, that’s your answer. God doesn’t call people out of His character."
+   ],
+   "question": "Which parts of God’s will for you are already clear? Are you doing them?",
+   "turn": "Turn from waiting for a special word to obeying the words you already have.",
+   "todo": "In your journal, write two lists: what God has clearly told every believer to do, and what you’re still unsure about. Pray over the first list before the second.",
+   "prayer": "Lord, help me do justly, love mercy and walk humbly with You today, while I wait for what I don’t yet know. Amen.",
+   "appTip": {
+    "title": "Search by topic",
+    "text": "Topics lists what the whole Bible says about subjects like calling, guidance and the will of God, from Torrey’s and Nave’s topical Bibles.",
+    "label": "Open Topics",
+    "href": "/topics"
+   }
+  },
+  {
+   "day": 3,
+   "title": "Testing a Sense of Calling",
+   "theme": "Is this from God, or from me?",
+   "reading": {
+    "label": "Judges 6:11–24",
+    "book": 7,
+    "chapter": 6,
+    "from": 11,
+    "to": 24
+   },
+   "keyVerse": {
+    "ref": "1 John 4:1",
+    "text": "Beloved, believe not every spirit, but try the spirits whether they are of God: because many false prophets are gone out into the world."
+   },
+   "jesus": {
+    "ref": "Matthew 7:15–16",
+    "text": "Beware of false prophets, which come to you in sheep's clothing, but inwardly they are ravening wolves. Ye shall know them by their fruits. Do men gather grapes of thorns, or figs of thistles?"
+   },
+   "openingPrayer": "Lord, I want to know whether this is really from You. Make it clear. Amen.",
+   "reflection": [
+    "Gideon was hiding when the angel called him a “mighty man of valour.” He wasn’t sure it was true. He asked for a sign, and God patiently gave him one. Many of us are like Gideon: we sense something, and we’re not sure whether it’s God, our own wishes, or just a passing feeling.",
+    "John tells us not to believe every spirit, but to “try the spirits whether they are of God.” Testing isn’t a lack of faith. It’s what Scripture asks us to do.",
+    "Here are some honest tests. Does it agree with Scripture? Does it lead toward love, humility and holiness, or toward pride and self-promotion? Does it last over time, or fade when the feeling does? Do mature believers who know you confirm it? Do you have, or can you grow, the gifts it needs?",
+    "Jesus said we’d know people “by their fruits.” Callings can be tested the same way. Look at what this desire has produced in you so far."
+   ],
+   "question": "Run your sense of calling through those tests. Which ones does it pass? Which are you unsure about?",
+   "turn": "Turn from trusting a feeling to testing it in the light.",
+   "todo": "In your journal, write each test as a heading and your honest answer under it. Mark the ones you can’t answer yet.",
+   "prayer": "Lord, I don’t want to follow my own voice and call it Yours. Test my heart, and confirm what is from You. Amen.",
+   "appTip": {
+    "title": "Follow a verse’s connections",
+    "text": "Tap 1 John 4:1 and choose Related to see how the rest of Scripture talks about testing and discernment.",
+    "label": "Open 1 John 4",
+    "href": "/read/62/4"
+   }
+  },
+  {
+   "day": 4,
+   "title": "Wise Counsel",
+   "theme": "God guides through His people",
+   "reading": {
+    "label": "Acts 13:1–4",
+    "book": 44,
+    "chapter": 13,
+    "from": 1,
+    "to": 4
+   },
+   "keyVerse": {
+    "ref": "Proverbs 15:22",
+    "text": "Without counsel purposes are disappointed: but in the multitude of counsellors they are established."
+   },
+   "jesus": {
+    "ref": "Matthew 18:20",
+    "text": "For where two or three are gathered together in my name, there am I in the midst of them."
+   },
+   "openingPrayer": "Lord, give me humble ears to hear You through others. Amen.",
+   "reflection": [
+    "The first missionary journey didn’t start with Paul alone in a room. It started with a church fasting and praying together, when “the Holy Ghost said, Separate me Barnabas and Saul for the work whereunto I have called them.” The call was confirmed in community, and sent out with prayer.",
+    "Proverbs says, “Without counsel purposes are disappointed: but in the multitude of counsellors they are established.” We see ourselves poorly. The people who love us and love God often see what we can’t: both our gifts and our blind spots.",
+    "Good counsel doesn’t mean asking everyone until someone agrees with you. Choose a few people who know God, know Scripture and know you well. Tell them the whole story, including what scares you about it.",
+    "Jesus promised, “where two or three are gathered together in my name, there am I in the midst of them.” Seeking counsel isn’t going around God. It’s one of the ways He speaks."
+   ],
+   "question": "Who are two or three wise believers you could share your question with this week?",
+   "turn": "Turn from deciding alone to seeking wise counsel.",
+   "todo": "Ask one of those people to pray with you about your question this week. If your church uses Gather Bible, you can also share it privately with your pastors on the prayer wall.",
+   "prayer": "Lord, thank You for Your people. Lead me to the right counsellors, and give me the humility to listen. Amen.",
+   "appTip": {
+    "title": "Ask your pastors to pray",
+    "text": "On your church’s Prayer wall, tick “Only for the pastors” to share a request privately with your church’s leaders.",
+    "label": "Open your church",
+    "href": "/community?tab=church"
+   }
+  },
+  {
+   "day": 5,
+   "title": "Gifts and Desires",
+   "theme": "How God has made you",
+   "reading": {
+    "label": "Romans 12:3–8",
+    "book": 45,
+    "chapter": 12,
+    "from": 3,
+    "to": 8
+   },
+   "keyVerse": {
+    "ref": "Psalm 37:4",
+    "text": "Delight thyself also in the Lord: and he shall give thee the desires of thine heart."
+   },
+   "jesus": {
+    "ref": "Matthew 25:21",
+    "text": "His lord said unto him, Well done, thou good and faithful servant: thou hast been faithful over a few things, I will make thee ruler over many things: enter thou into the joy of thy lord."
+   },
+   "openingPrayer": "Lord, help me see myself honestly: not higher or lower than I am. Amen.",
+   "reflection": [
+    "Paul asks us to think of ourselves “soberly,” not too highly and not too lowly. Then he lists gifts: prophecy, ministry, teaching, exhorting, giving, leading, mercy. God gives different gifts to different people, on purpose, so the body works together.",
+    "What you’re good at, what others are blessed by, and what you’re drawn to are not accidents. They’re part of how God made you. A calling usually fits the shape He gave you, though He sometimes stretches it.",
+    "“Delight thyself also in the LORD; and he shall give thee the desires of thine heart.” As we delight in Him, our desires change. Then the desires He gives become a kind of compass.",
+    "Jesus’ parable of the talents ends with the master saying, “thou hast been faithful over a few things, I will make thee ruler over many things.” Faithfulness with what’s in your hands now is often the doorway to what’s next."
+   ],
+   "question": "What gifts have others seen in you? What do you find yourself drawn to again and again?",
+   "turn": "Turn from comparing your gifts to stewarding the ones you have.",
+   "todo": "Ask two people who know you well: “What do you see God doing through me?” Write their answers in your journal, word for word.",
+   "prayer": "Lord, thank You for the gifts You’ve given me. Help me delight in You first, and use what You’ve given faithfully. Amen.",
+   "appTip": {
+    "title": "Find a place to serve",
+    "text": "Your church’s Serve page lists places help is needed. Trying something is one of the best ways to discover a gift.",
+    "label": "Open your church",
+    "href": "/community?tab=church"
+   }
+  },
+  {
+   "day": 6,
+   "title": "Open and Closed Doors",
+   "theme": "Waiting, redirection and patience",
+   "reading": {
+    "label": "Acts 16:6–10",
+    "book": 44,
+    "chapter": 16,
+    "from": 6,
+    "to": 10
+   },
+   "keyVerse": {
+    "ref": "Proverbs 16:9",
+    "text": "A man's heart deviseth his way: but the Lord directeth his steps."
+   },
+   "jesus": {
+    "ref": "John 13:7",
+    "text": "Jesus answered and said unto him, What I do thou knowest not now; but thou shalt know hereafter."
+   },
+   "openingPrayer": "Lord, when a door closes, help me trust that You are still leading. Amen.",
+   "reflection": [
+    "Paul had good plans. He wanted to preach in Asia, and he was “forbidden of the Holy Ghost.” He tried Bithynia, “but the Spirit suffered them not.” Two closed doors in a row, for a man doing exactly what God wanted.",
+    "Then came the vision of a man from Macedonia: “Come over into Macedonia, and help us.” The closed doors weren’t failure. They were steering. “A man’s heart deviseth his way: but the LORD directeth his steps.”",
+    "Waiting is hard, especially when we want to be useful. But God isn’t only preparing a place for us. He’s preparing us for the place. Moses waited forty years in the desert. David waited years between his anointing and his crown.",
+    "Jesus told Peter, “What I do thou knowest not now; but thou shalt know hereafter.” Some things only make sense looking back."
+   ],
+   "question": "Has a door closed that you’ve been grieving? What might God be steering you toward instead?",
+   "turn": "Turn from forcing doors open to trusting the One who directs your steps.",
+   "todo": "In your journal, list the doors that have opened and closed so far. Look for a pattern. Then write: “Lord, direct my steps.”",
+   "prayer": "Lord, I’ve made my plans; You direct my steps. Close the doors You must, open the ones You will, and give me patience in between. Amen.",
+   "appTip": {
+    "title": "Pray it later, too",
+    "text": "Add your question to your Prayer list in My Study, so you keep praying, and can mark how God answered when He does.",
+    "label": "Open My Study",
+    "href": "/study"
+   }
+  },
+  {
+   "day": 7,
+   "title": "The Next Faithful Step",
+   "theme": "Obeying the light you have",
+   "reading": {
+    "label": "Hebrews 11:8–10",
+    "book": 58,
+    "chapter": 11,
+    "from": 8,
+    "to": 10
+   },
+   "keyVerse": {
+    "ref": "Proverbs 3:5–6",
+    "text": "Trust in the Lord with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths."
+   },
+   "jesus": {
+    "ref": "John 12:26",
+    "text": "If any man serve me, let him follow me; and where I am, there shall also my servant be: if any man serve me, him will my Father honour."
+   },
+   "openingPrayer": "Lord, I may not see the whole path. Show me the next step. Amen.",
+   "reflection": [
+    "Abraham “went out, not knowing whither he went.” He didn’t get a map. He got a promise and a direction, and he obeyed the part he could see. That is usually how calling works.",
+    "“Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.” Notice the order: trust, acknowledge, and then He directs. Not: understand everything, then trust.",
+    "If your question is still open after this week, that’s all right. Keep doing the clear things, keep testing, keep listening, keep counsel close. Take the next step that is wise, loving and faithful, even if it’s small, and expect God to steer you as you move.",
+    "Jesus said, “If any man serve me, let him follow me; and where I am, there shall also my servant be.” In the end, the calling is to Him. Wherever He leads, being with Him is the point."
+   ],
+   "question": "Looking back over your journal, what is one next step that seems wise, loving and faithful?",
+   "turn": "Turn from waiting to see everything to taking the next step you can see.",
+   "todo": "Write your next step in your journal, with a date. Tell one of your counsellors. Then take it.",
+   "prayer": "Lord, I trust You with all my heart. I acknowledge You in my ways. Direct my paths, and wherever You lead, let me be with You. Amen.",
+   "appTip": {
+    "title": "Keep going",
+    "text": "Browse the Devotionals for your next journey. Finding Purpose pairs well with this one.",
+    "label": "Browse devotionals",
+    "href": "/devotionals"
+   }
+  }
+ ]
+}

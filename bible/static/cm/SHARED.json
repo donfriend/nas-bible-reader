@@ -15,6 +15,10 @@
     "sha256": "e77a6b793f4b9e084d99ca32e3812f73c59d987f3307b7c05b099d4b7ac8f36e",
     "web": "web/src/app/everyday.js"
   },
+  "lamp.css": {
+    "sha256": "f328e5975640e7505593e04bf410e4954107b189776ae48167e932cc729aece7",
+    "web": "web/src/lamp.css"
+  },
   "mentions.js": {
     "sha256": "493398e4bdcf25c619c5d090e7f5efc2e1804773694a5f44057f1b93af066f2e",
     "web": "web/src/app/mentions.js"
@@ -22,6 +26,10 @@
   "notify.js": {
     "sha256": "7ee59c8ef87a76d2cdc7b5c321804ecc3ac1855e155708317c76862c668ad86a",
     "web": "web/src/app/notify.js"
+  },
+  "path.js": {
+    "sha256": "4af038844d98446253ffd59ba901ec7a164a78d529d3318a0a7fc0c81cbb0813",
+    "web": "web/src/app/path.js"
   },
   "postlinks.js": {
     "sha256": "685b2053dedfa7de8ecd2aff1a791301f82de74615bec0e08b030de76a7f9274",
@@ -34,6 +42,10 @@
   "views/community.js": {
     "sha256": "f8ae2b1bf49ea9bbc67a889caaedc6fe1f66310fbc6622f499943264a7c2c4f9",
     "web": "web/src/app/views/community.js"
+  },
+  "views/lamp.js": {
+    "sha256": "eedb14e8061fd47d3a39a31aa66d14e1c772624150fcb37a21034d27e27738bb",
+    "web": "web/src/app/views/lamp.js"
   },
   "welcome.js": {
     "sha256": "070e0f537ecdf28215bf6d27d7ec65a557bd34748b390d261ad69a002877656f",

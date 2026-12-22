@@ -1,0 +1,281 @@
+{
+ "id": "return",
+ "title": "Return",
+ "subtitle": "Coming back to the Word.",
+ "tagline": "A 7-day journey for those who know it well",
+ "lede": "For people who grew up with the Bible, or have read it for years, and find it has gone familiar or quiet. Seven days to slow down, go deeper and fall in love with Scripture again, using study tools that take you further than a verse a day.",
+ "source": "Each day: a longer reading, a reflection meant to get past autopilot, a question, one practice and a prayer, with a study tool to try.",
+ "author": "Friend Family Ministries",
+ "category": "Start here",
+ "translation": "kjv",
+ "tags": [
+  "returning",
+  "dry season",
+  "go deeper",
+  "bible study",
+  "familiar",
+  "renewal",
+  "first love"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "title": "Your First Love",
+   "theme": "When the Word has gone familiar",
+   "reading": {
+    "label": "Revelation 2:1–7",
+    "book": 66,
+    "chapter": 2,
+    "from": 1,
+    "to": 7
+   },
+   "keyVerse": {
+    "ref": "Psalm 51:12",
+    "text": "Restore unto me the joy of thy salvation; and uphold me with thy free spirit."
+   },
+   "jesus": {
+    "ref": "Revelation 2:4–5",
+    "text": "Nevertheless I have somewhat against thee, because thou hast left thy first love. Remember therefore from whence thou art fallen, and repent, and do the first works; or else I will come unto thee quickly, and will remove thy candlestick out of his place, except thou repent."
+   },
+   "openingPrayer": "Lord, I know these pages. I want to know You in them again. Amen.",
+   "reflection": [
+    "The church at Ephesus had a lot going for it. Jesus praised their works, their labour, their patience, their discernment. And then He said the hardest sentence in the letter: “Nevertheless I have somewhat against thee, because thou hast left thy first love.”",
+    "It’s possible to know the Bible well and still have drifted from the One it’s about. The quiet times become a habit, then a duty, then optional. The verses we know by heart stop reaching the heart.",
+    "Jesus’ remedy is three verbs: remember, repent, do. Remember where you were when the Word was alive to you. Turn from whatever crowded it out. And do the first works: go back to reading like someone hungry, not someone checking a box.",
+    "David prayed it after his worst failure: “Restore unto me the joy of thy salvation.” Not a new salvation. The joy of the one he already had. That’s the prayer of this week."
+   ],
+   "question": "When was the Bible most alive to you? What was different then?",
+   "turn": "Turn from reading out of duty to returning to your first love.",
+   "todo": "Read a whole book in one sitting this week: try Philippians or 1 John. Switch the reader to paragraphs so it reads like a letter, not a list of verses.",
+   "prayer": "Lord Jesus, I have left my first love. I remember, I turn, and I come back. Restore unto me the joy of Thy salvation. Amen.",
+   "appTip": {
+    "title": "Read in paragraphs",
+    "text": "Tap Aa in the reader and choose Paragraph layout. Long passages read the way they were written: as letters, stories and songs.",
+    "label": "Open Philippians 1",
+    "href": "/read/50/1"
+   }
+  },
+  {
+   "day": 2,
+   "title": "Familiar Isn’t Known",
+   "theme": "Letting Jesus open the Scriptures",
+   "reading": {
+    "label": "Luke 24:13–35",
+    "book": 42,
+    "chapter": 24,
+    "from": 13,
+    "to": 35
+   },
+   "keyVerse": {
+    "ref": "Luke 24:32",
+    "text": "And they said one to another, Did not our heart burn within us, while he talked with us by the way, and while he opened to us the scriptures?"
+   },
+   "jesus": {
+    "ref": "Luke 24:25–26",
+    "text": "Then he said unto them, O fools, and slow of heart to believe all that the prophets have spoken: Ought not Christ to have suffered these things, and to enter into his glory?"
+   },
+   "openingPrayer": "Lord, walk with me through the Scriptures, and let my heart burn again. Amen.",
+   "reflection": [
+    "Two disciples walked to Emmaus knowing all the facts. They could recount the crucifixion, the empty tomb, the angels. And they were sad, because the facts hadn’t come together into faith.",
+    "Then Jesus walked with them, unrecognized, and “beginning at Moses and all the prophets, he expounded unto them in all the scriptures the things concerning himself.” The same Scriptures they knew. Read with Him, they became something else.",
+    "Afterward they said, “Did not our heart burn within us, while he talked with us by the way, and while he opened to us the scriptures?” Knowledge can be cold. Christ makes it burn.",
+    "One way to practice this: follow a verse’s connections. When a New Testament verse echoes the Old, go and read the original. The Bible interprets the Bible, and the threads all lead back to Him."
+   ],
+   "question": "Which part of the Bible do you know so well that you’ve stopped really seeing it?",
+   "turn": "Turn from knowing the facts to meeting Christ in them.",
+   "todo": "Take one familiar verse. Open its related verses and follow the thread through at least three other passages. Write down how each one adds to it.",
+   "prayer": "Lord, open the Scriptures to me as You did on the road to Emmaus. Let my heart burn within me again. Amen.",
+   "appTip": {
+    "title": "Follow cross-references",
+    "text": "Tap a verse in the reader and choose Related. You’ll see the verses that echo it across the Bible, with notes on the most important ones.",
+    "label": "Open Luke 24",
+    "href": "/read/42/24"
+   }
+  },
+  {
+   "day": 3,
+   "title": "Slow Down",
+   "theme": "Meditation instead of skimming",
+   "reading": {
+    "label": "Psalm 119:9–24",
+    "book": 19,
+    "chapter": 119,
+    "from": 9,
+    "to": 24
+   },
+   "keyVerse": {
+    "ref": "Psalm 119:18",
+    "text": "Open thou mine eyes, that I may behold wondrous things out of thy law."
+   },
+   "jesus": {
+    "ref": "John 6:63",
+    "text": "It is the spirit that quickeneth; the flesh profiteth nothing: the words that I speak unto you, they are spirit, and they are life."
+   },
+   "openingPrayer": "Open thou mine eyes, that I may behold wondrous things out of thy law. Amen.",
+   "reflection": [
+    "Psalm 119 is the longest chapter in the Bible, and it’s about the Bible. The writer doesn’t treat God’s word as information to process. He hides it in his heart, meditates on it, delights in it, and prays to see more in it: “Open thou mine eyes, that I may behold wondrous things out of thy law.”",
+    "Those who know Scripture well face a particular danger: reading too fast. We know how the sentence ends, so we stop listening. Meditation is the cure. Read one verse. Read it again, stressing a different word each time. Ask what each word is doing there.",
+    "The original words help. Behind our English are Hebrew and Greek words with shades of meaning a translation can’t always carry. “Meditate” in the Psalms can mean to murmur, to talk it over under your breath. It’s not emptying your mind. It’s filling it.",
+    "Jesus said, “the words that I speak unto you, they are spirit, and they are life.” Words like that are worth reading slowly."
+   ],
+   "question": "What would change if you read less, but more slowly?",
+   "turn": "Turn from covering ground to digging deep.",
+   "todo": "Choose one verse from today’s reading. Look up two of its key words in the original language and write down what you find.",
+   "prayer": "Lord, slow me down. Let Your words be spirit and life to me, and open my eyes to the wonders in them. Amen.",
+   "appTip": {
+    "title": "See the original words",
+    "text": "Tap a verse and choose Words to see the Hebrew or Greek behind it, with each word’s meaning and where else it’s used.",
+    "label": "Open Psalm 119",
+    "href": "/read/19/119"
+   }
+  },
+  {
+   "day": 4,
+   "title": "Doers, Not Hearers Only",
+   "theme": "When Bible knowledge becomes a substitute",
+   "reading": {
+    "label": "James 1:19–27",
+    "book": 59,
+    "chapter": 1,
+    "from": 19,
+    "to": 27
+   },
+   "keyVerse": {
+    "ref": "James 1:22",
+    "text": "But be ye doers of the word, and not hearers only, deceiving your own selves."
+   },
+   "jesus": {
+    "ref": "Luke 6:46",
+    "text": "And why call ye me, Lord, Lord, and do not the things which I say?"
+   },
+   "openingPrayer": "Lord, don’t let me hear Your word and walk away unchanged. Amen.",
+   "reflection": [
+    "James has a sharp picture for people who know the Bible but don’t live it: someone who looks in a mirror, sees his face, “and straightway forgetteth what manner of man he was.” He saw it. He just didn’t do anything about it.",
+    "“But be ye doers of the word, and not hearers only, deceiving your own selves.” The deception is subtle. Hearing a good sermon, or reading a rich passage, can feel like growth. It isn’t, until it changes how we speak, give and love.",
+    "Jesus asked a question that should stop every longtime believer: “And why call ye me, Lord, Lord, and do not the things which I say?”",
+    "James gives practical tests: being swift to hear and slow to speak, bridling the tongue, visiting “the fatherless and widows in their affliction.” Knowledge is meant to end in obedience and love."
+   ],
+   "question": "What’s something you’ve known from Scripture for years but haven’t actually done?",
+   "turn": "Turn from collecting truth to obeying it.",
+   "todo": "Write a note on James 1:22 with one specific thing you’ll do this week because of it. Come back on Sunday and write what happened.",
+   "prayer": "Lord, You know how much I’ve heard. Make me a doer of Your word, starting today. Amen.",
+   "appTip": {
+    "title": "Keep notes that last",
+    "text": "Tap a verse, then Note. Your notes are searchable in My Study and sync between your phone, computer and the desktop app.",
+    "label": "Open James 1",
+    "href": "/read/59/1"
+   }
+  },
+  {
+   "day": 5,
+   "title": "Understanding the Sense",
+   "theme": "Knowing the story behind the text",
+   "reading": {
+    "label": "Nehemiah 8:1–12",
+    "book": 16,
+    "chapter": 8,
+    "from": 1,
+    "to": 12
+   },
+   "keyVerse": {
+    "ref": "Nehemiah 8:8",
+    "text": "So they read in the book in the law of God distinctly, and gave the sense, and caused them to understand the reading."
+   },
+   "jesus": {
+    "ref": "Matthew 22:29",
+    "text": "Jesus answered and said unto them, Ye do err, not knowing the scriptures, nor the power of God."
+   },
+   "openingPrayer": "Lord, give me understanding, so that Your word brings joy. Amen.",
+   "reflection": [
+    "When the exiles returned to Jerusalem, Ezra read the law to the people from morning to midday. But reading wasn’t enough. The Levites “read in the book in the law of God distinctly, and gave the sense, and caused them to understand the reading.”",
+    "The result surprised everyone. The people wept, and then they rejoiced, “because they had understood the words that were declared unto them.” Understanding didn’t make the word smaller. It made it powerful.",
+    "Part of understanding is knowing the setting: who wrote this, to whom, when, and what was happening. A promise made to exiles reads differently once you know they were exiles. A letter from prison reads differently once you picture the chains.",
+    "Jesus told the religious experts of His day, “Ye do err, not knowing the scriptures, nor the power of God.” They knew the words. They missed what the words meant. We can, too."
+   ],
+   "question": "Which book of the Bible do you understand least? What would help you understand its setting?",
+   "turn": "Turn from reading verses in isolation to reading them in their story.",
+   "todo": "Before you read a book this week, read its History notes or watch its overview, then read the whole book with that picture in mind.",
+   "prayer": "Lord, give me the sense of Your word. Let understanding lead me to weeping where I need to repent, and joy where I need to rejoice. Amen.",
+   "appTip": {
+    "title": "History and overviews",
+    "text": "Open the Study panel beside any chapter for History notes on its setting, and BibleProject’s animated overview of the book.",
+    "label": "Open Nehemiah 8",
+    "href": "/read/16/8"
+   }
+  },
+  {
+   "day": 6,
+   "title": "Search the Scriptures",
+   "theme": "Studying like the Bereans",
+   "reading": {
+    "label": "Acts 17:10–12",
+    "book": 44,
+    "chapter": 17,
+    "from": 10,
+    "to": 12
+   },
+   "keyVerse": {
+    "ref": "Acts 17:11",
+    "text": "These were more noble than those in Thessalonica, in that they received the word with all readiness of mind, and searched the scriptures daily, whether those things were so."
+   },
+   "jesus": {
+    "ref": "John 5:39",
+    "text": "Search the scriptures; for in them ye think ye have eternal life: and they are they which testify of me."
+   },
+   "openingPrayer": "Lord, give me a ready mind, and the patience to search. Amen.",
+   "reflection": [
+    "When Paul preached in Berea, the people did two things at once: “they received the word with all readiness of mind, and searched the scriptures daily, whether those things were so.” Eagerness and examination. Open hearts and open Bibles.",
+    "Luke calls them “more noble” for it. Checking a teacher against Scripture isn’t cynicism. It’s honoring God’s word as the final authority, above any sermon, podcast or post.",
+    "Topical study is one way to search. Take a theme, like the presence of God, or rest, or the fear of the Lord, and trace it from Genesis to Revelation. You’ll find the threads are tied together in ways you never noticed reading front to back.",
+    "Jesus told His critics, “Search the scriptures; for in them ye think ye have eternal life: and they are they which testify of me.” Searching isn’t the goal. Finding Him is."
+   ],
+   "question": "Is there something you believe that you’ve never checked against Scripture yourself?",
+   "turn": "Turn from receiving what you’re told to searching it out.",
+   "todo": "Pick one topic and study it today: read its entry in Topics, then search for its key word as an exact phrase and read every result.",
+   "prayer": "Lord, make me like the Bereans: ready to receive, and faithful to search. And in every search, let me find Christ. Amen.",
+   "appTip": {
+    "title": "Search like a student",
+    "text": "Search finds every form of a word. Put words in quotes for an exact phrase, and use Topics for Torrey’s and Nave’s topical Bibles and overviews of major doctrines.",
+    "label": "Open Topics",
+    "href": "/topics"
+   }
+  },
+  {
+   "day": 7,
+   "title": "Pass It On",
+   "theme": "Returning, and bringing others with you",
+   "reading": {
+    "label": "2 Timothy 2:1–7",
+    "book": 55,
+    "chapter": 2,
+    "from": 1,
+    "to": 7
+   },
+   "keyVerse": {
+    "ref": "2 Timothy 2:2",
+    "text": "And the things that thou hast heard of me among many witnesses, the same commit thou to faithful men, who shall be able to teach others also."
+   },
+   "jesus": {
+    "ref": "Matthew 28:19–20",
+    "text": "Go ye therefore, and teach all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Ghost: Teaching them to observe all things whatsoever I have commanded you: and, lo, I am with you always, even unto the end of the world. Amen."
+   },
+   "openingPrayer": "Lord, what You’ve given me isn’t mine to keep. Show me who to share it with. Amen.",
+   "reflection": [
+    "Paul wrote to Timothy near the end of his life with a chain of four generations in one verse: what Timothy heard from Paul, commit to faithful men, who will teach others also. The Word is meant to be handed on.",
+    "For those who know the Bible well, this may be the most important return of all. Somewhere near you is someone who has never opened a Bible, doesn’t know what a devotional is, and would be helped by someone patient enough to read with them.",
+    "Paul gives three pictures: a soldier who stays focused, an athlete who keeps the rules, a farmer who works before he eats. Passing on the faith takes all three: focus, faithfulness and hard, patient work.",
+    "Jesus gave the commission to all of us: “Go ye therefore, and teach all nations… Teaching them to observe all things whatsoever I have commanded you: and, lo, I am with you alway.”"
+   ],
+   "question": "Who could you read the Bible with? Who has been waiting for someone to ask them?",
+   "turn": "Turn from returning for yourself to bringing someone else along.",
+   "todo": "Invite one person to read Start Here alongside you, or start a reading plan for your small group in Community.",
+   "prayer": "Lord, thank You for the people who handed Your word to me. Make me faithful to hand it on. And thank You that You are with me alway. Amen.",
+   "appTip": {
+    "title": "Read together",
+    "text": "In Community, your church can run a reading plan everyone reads together, with a discussion for each day. Or share a verse image with a friend.",
+    "label": "Open Community",
+    "href": "/community?tab=church"
+   }
+  }
+ ]
+}

@@ -1352,9 +1352,26 @@ def test_chapter_chips_also_in_study_column(client):
 
 def test_bible_community_switch_in_header(client):
     page = client.get("/read/43/3", follow_redirects=True).get_data(as_text=True)
-    assert 'class="modes"' in page and 'data-mode="bible"' in page and 'data-mode="community"' in page
+    assert 'class="modes modes-3"' in page and 'data-mode="bible"' in page and 'data-mode="lamp"' in page and 'data-mode="community"' in page
     assert 'class="goto"' not in page   # the header search box is gone; Search is in the menu
     assert 'aria-selected="true"' in page.split('data-mode="bible"')[1].split(">")[0] or 'data-on="bible"' in page
+
+
+def test_lamp_page_runs_the_websites_lamp(client):
+    page = client.get("/lamp", follow_redirects=True).get_data(as_text=True)
+    assert 'data-lamp="home"' in page and 'id="devo-progress"' in page and 'data-on="lamp"' in page
+    assert 'data-lamp="circle"' in client.get("/lamp/circle", follow_redirects=True).get_data(as_text=True)
+    assert 'data-id="7"' in client.get("/lamp/ask/7", follow_redirects=True).get_data(as_text=True)
+    idx = client.get("/api/lamp-data/index").get_json()
+    assert "the-turn" in idx["devotionals"] and idx["meta"]["the-turn"]["days"] == 31
+    t = client.get("/api/lamp-data/devotional/the-turn").get_json()
+    assert len(t["days"]) == 31
+    ch = client.get("/api/lamp-data/chapter/kjv/43/3").get_json()
+    assert isinstance(ch, list) and all(len(r) == 2 for r in ch)
+    assert client.get("/api/lamp-data/devotional/../x").status_code == 404
+    img = client.get("/img/evening.webp")
+    assert img.status_code == 200 and img.mimetype == "image/webp"
+    assert client.get("/img/../app.py").status_code == 404
 
 
 # ---------------------------------------------------------------- devotionals: The Turn
@@ -2033,12 +2050,13 @@ def test_community_code_is_the_websites_byte_for_byte():
     import json as _json
     cm = os.path.join(ROOT, "bible", "static", "cm")
     shared = _json.load(open(os.path.join(cm, "SHARED.json"), encoding="utf-8"))
-    assert set(shared) == {"views/community.js", "postlinks.js", "util.js", "welcome.js", "everyday.js", "notify.js", "mentions.js", "churches.js", "churchlife.js", "community.css"}
+    assert set(shared) == {"views/community.js", "postlinks.js", "util.js", "welcome.js", "everyday.js", "notify.js", "mentions.js", "churches.js", "churchlife.js", "community.css",
+                           "lamp.css", "path.js", "views/lamp.js"}
     for name, meta in shared.items():
         with open(os.path.join(cm, name), "rb") as f:
             assert hashlib.sha256(f.read()).hexdigest() == meta["sha256"], f"{name} differs from the website's {meta['web']}"
     # Only the small adapters are the desktop's own; every module the shared code imports is here.
-    own = {"account.js", "main.js", "data.js", "boot.js", "path.js"}
+    own = {"account.js", "main.js", "data.js", "boot.js", "store.js"}
     present = {os.path.relpath(os.path.join(d, n), cm).replace(os.sep, "/") for d, _, ns in os.walk(cm) for n in ns}
     assert present == set(shared) | own | {"SHARED.json"}
     for name in shared:

@@ -13,6 +13,7 @@ import base64
 import datetime
 import hashlib
 import json
+import os
 import re
 import secrets
 import sqlite3
@@ -1049,7 +1050,9 @@ def sign_out_post():
 COMMUNITY_PATHS = re.compile(r"^(profile|users|feed|blocks|friends(/request|/respond|/[a-z0-9_]{1,20})?"
                              r"|posts(/[0-9]{1,12}(/react|/report|/comments)?)?|comments/[0-9]{1,12}|notifications(/seen)?"
                              # Church spaces and church life: /churches, /churches/{id}/members, /churches/{id}/events/3/rsvp, …
-                             r"|churches(/(all|lookup|join)|/[0-9]{1,12}(/[a-z]{3,12}(/[0-9]{1,12}(/[a-z]{3,12}(/[0-9]{1,4}(/comments)?)?)?)?)?)?)$")
+                             r"|churches(/(all|lookup|join)|/[0-9]{1,12}(/[a-z]{3,12}(/[0-9]{1,12}(/[a-z]{3,12}(/[0-9]{1,4}(/comments)?)?)?)?)?)?"
+                             # Lamp: your path with your account, and your wisdom circle
+                             r"|lamp|circle(/members|/asks(/[0-9]{1,12}(/replies|/close)?)?)?)$")
 
 
 @bp.route("/community")
@@ -1119,6 +1122,74 @@ def devotional_info(dv):
 def books_api():
     from .refs import BOOKS
     return {"books": list(BOOKS)}
+
+
+# ---------------------------------------------------------------- Lamp
+# The website's Lamp (bible/static/cm/views/lamp.js) draws into these pages. It reads devotionals,
+# chapters and your progress from this app (so it works offline); your path and wisdom circle go
+# through /api/community like the rest of Community.
+@bp.route("/lamp")
+@bp.route("/lamp/<any(start, circle):page>")
+@bp.route("/lamp/ask/<int:ask>")
+def lamp_page(page="home", ask=None):
+    from . import devotionals
+    if ask is not None:
+        page = "ask"
+    done = {}
+    for dv, day in db.study().execute("SELECT devotional, day FROM devotional_days WHERE user_id=? AND done=1", (g.user["id"],)):
+        done.setdefault(dv, []).append(day)
+    return render_template("lamp.html", page=page, ask=ask, progress=done, acct=account(g.user["id"]))
+
+
+@bp.route("/api/lamp-data/index")
+def lamp_index():
+    from . import devotionals
+    meta = {}
+    for dv in devotionals.ids():
+        try:
+            t = devotionals.load(dv)
+        except Exception:
+            continue
+        m = {"title": t.get("title", ""), "subtitle": t.get("subtitle") or "", "category": t.get("category") or ""}
+        if t.get("type") == "daily":
+            m["type"] = "daily"
+        else:
+            m["days"] = len(t.get("days") or [])
+        meta[dv] = m
+    return {"devotionals": list(meta), "meta": meta}
+
+
+@bp.route("/api/lamp-data/devotional/<dv>")
+def lamp_devotional(dv):
+    from . import devotionals
+    if not re.fullmatch(r"[a-z0-9-]{2,60}", dv):
+        return {"ok": False, "error": "Not found."}, 404
+    try:
+        t = devotionals.load(dv)
+    except Exception:
+        t = None
+    if not t:
+        return {"ok": False, "error": "Not found."}, 404
+    return t
+
+
+@bp.route("/api/lamp-data/chapter/<code>/<int:book>/<int:chapter>")
+def lamp_chapter(code, book, chapter):
+    if code not in current_app.config["TRANSLATIONS"]:
+        code = "kjv"
+    if not (1 <= book <= 66 and 1 <= chapter <= 150):
+        return {"ok": False, "error": "Not found."}, 404
+    rows = db.bible(code).execute("SELECT number, text FROM verses WHERE book_id=? AND chapter=? ORDER BY number",
+                                  (book, chapter)).fetchall()
+    return jsonify([[n, t] for n, t in rows])
+
+
+@bp.route("/img/<name>")
+def lamp_image(name):
+    from flask import send_from_directory
+    if not re.fullmatch(r"[a-z]{3,20}\.webp", name):
+        return {"ok": False, "error": "Not found."}, 404
+    return send_from_directory(os.path.join(current_app.static_folder, "img"), name, max_age=86400)
 
 
 @bp.route("/api/community/<path:path>", methods=["GET", "POST", "DELETE"])

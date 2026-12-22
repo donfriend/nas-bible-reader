@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Lamp{% endblock %}
+{% block content %}
+{# The website's own Lamp code (bible/static/cm/views/lamp.js, kept byte-identical by scripts/sync_community.py) draws here. #}
+<script type="application/json" id="devo-progress">{{ progress|tojson }}</script>
+<div id="view" data-lamp="{{ page }}"{% if ask %} data-id="{{ ask }}"{% endif %}><p class="hint">Loading…</p></div>
+{% endblock %}
