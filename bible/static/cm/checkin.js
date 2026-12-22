@@ -38,7 +38,8 @@ export function ask() {
       el("p.lamp-kicker", "Quick check-in"),
       el("h2#checkin-h", name ? `How are you feeling today, ${name}?` : "How are you feeling today?"),
       el("p.hint", "Pick any that fit. Mixed feelings are allowed."),
-      grid, done));
+      grid, done,
+      el("button.checkin-skip", { type: "button", onclick: () => close() }, "Skip for now")));
   const esc = (e) => { if (e.key === "Escape") close(); };
   function close() { box.remove(); document.removeEventListener("keydown", esc); }
   document.addEventListener("keydown", esc);

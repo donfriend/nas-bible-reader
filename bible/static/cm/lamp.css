@@ -300,3 +300,5 @@
 .dv-detail-lede { margin: 0 0 10px; line-height: 1.6; }
 .devos > .devos-chips { margin-top: -4px; }
 @media (max-width: 700px) { .devos > .devos-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; } .devos > .devos-chips > * { flex: none; } }
+.checkin-skip { display: block; width: 100%; min-height: 48px; margin-top: 10px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; font-weight: 600; }
+.checkin-skip:hover { border-color: var(--gold); }

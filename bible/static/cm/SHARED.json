@@ -4,7 +4,7 @@
     "web": "web/src/app/avatar.js"
   },
   "checkin.js": {
-    "sha256": "a8f48fdaa90cb500f7020293d7282c4c5cdb05aa1c252c92bff94773f88062dc",
+    "sha256": "014f17bd3bdb6b925da22345d5635e182f37c0e10aab46c3d81579472f29452b",
     "web": "web/src/app/checkin.js"
   },
   "churches.js": {
@@ -24,7 +24,7 @@
     "web": "web/src/app/everyday.js"
   },
   "lamp.css": {
-    "sha256": "62404d1bdb19be75c4a4d09b7b00ee56845457efa2836a3085438d9b91afad96",
+    "sha256": "e467c94d14ba969298576f5beadf62f23703341c4d781888bf112603558dc7a3",
     "web": "web/src/lamp.css"
   },
   "mentions.js": {

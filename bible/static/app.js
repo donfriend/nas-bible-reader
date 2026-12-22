@@ -36,10 +36,10 @@
   var THEMES = ["auto", "light", "sepia", "dark"];
   function setTheme(t) { root.setAttribute("data-theme", t); store("theme", t); toast("Theme: " + (t === "auto" ? "match system" : t)); }
   $$("[data-theme-cycle]").forEach(function (b) {
-    b.addEventListener("click", function () { var i = THEMES.indexOf(load("theme", "auto")); setTheme(THEMES[(i + 1) % THEMES.length]); });
+    b.addEventListener("click", function () { var i = THEMES.indexOf(load("theme", "light")); setTheme(THEMES[(i + 1) % THEMES.length]); });
   });
   function syncDisplay() {
-    var t = load("theme", "auto"), l = load("layout", "verse");
+    var t = load("theme", "light"), l = load("layout", "verse");
     $$("[data-theme-set]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.themeSet === t ? "true" : "false"); });
     $$("[data-layout-set]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.layoutSet === l ? "true" : "false"); });
   }
