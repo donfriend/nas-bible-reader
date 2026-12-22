@@ -282,13 +282,31 @@ async function feed(main, scope, extra = {}) {
       if (!d.posts.length && !before) list.appendChild(el("section.panel.cm-empty",
         el("p", scope === "friends" ? "Nothing here yet. Add some friends from People, or write the first post." : scope === "mine" ? "You haven't posted yet."
           : scope === "church" ? (extra.group ? "No posts yet. Write the first one for your group." : "No posts yet. Write the first one for your church.") : "No public posts yet.")));
-      d.posts.forEach((p) => list.appendChild(postCard(p, refresh)));
+      d.posts.forEach((p, i) => { list.appendChild(postCard(p, refresh)); if (!before && i === 2) lampCard().then((c) => c && list.children[3] && list.insertBefore(c, list.children[3])); });
+      if (!before && d.posts.length < 3) lampCard().then((c) => c && list.appendChild(c));
       before = d.next || ""; more.hidden = !d.next;
     } catch (err) { list.appendChild(el("p.auth-msg.error", err.message)); }
     more.disabled = false;
   }
   more.addEventListener("click", load);
   await load();
+}
+
+// ---------- Lamp in the feed: a word for how you feel today, or your next step ----------
+async function lampCard() {
+  if (!document.querySelector('.modes a[data-mode="lamp"]')) return null;   // Lamp is on the website only
+  const lamp = await import("../path.js").catch(() => null);
+  if (!lamp) return null;
+  const prof = lamp.profile();
+  if (!prof) return el("section.panel.cm-lamp", el("p.lamp-kicker", "Lamp"), el("p", el("strong", "Not sure where to start in the Bible?"), " Answer five quick questions and Lamp will guide you."), el("a.btn.small", { href: "/lamp/start" }, "Find my path"));
+  const moods = lamp.todaysMoods().map(lamp.moodById).filter(Boolean);
+  if (moods.length) {
+    const m = moods[Math.floor(Date.now() / 3600000) % moods.length];
+    return el("section.panel.cm-lamp", el("p.lamp-kicker", "Lamp · for today"), el("p", `You said you’re feeling ${m.label.toLowerCase()}. Here’s a word for you: `, el("strong", m.ref), "."),
+      el("a.btn.small", { href: "/lamp" }, "Open Lamp"));
+  }
+  if (prof.style === "together") return el("section.panel.cm-lamp", el("p.lamp-kicker", "Lamp"), el("p", "You meet God with others. Who could you encourage today? Share what you’re reading, or pray for someone on your church’s prayer wall."), el("a.btn.small", { href: "/community?tab=church&view=prayer" }, "Prayer wall"));
+  return el("section.panel.cm-lamp", el("p.lamp-kicker", "Lamp"), el("p", "How are you today? Lamp has a word from Scripture for whatever you’re feeling."), el("a.btn.small", { href: "/lamp" }, "Check in"));
 }
 
 // ---------- people: friends, requests, search ----------

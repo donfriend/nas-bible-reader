@@ -2038,7 +2038,7 @@ def test_community_code_is_the_websites_byte_for_byte():
         with open(os.path.join(cm, name), "rb") as f:
             assert hashlib.sha256(f.read()).hexdigest() == meta["sha256"], f"{name} differs from the website's {meta['web']}"
     # Only the small adapters are the desktop's own; every module the shared code imports is here.
-    own = {"account.js", "main.js", "data.js", "boot.js"}
+    own = {"account.js", "main.js", "data.js", "boot.js", "path.js"}
     present = {os.path.relpath(os.path.join(d, n), cm).replace(os.sep, "/") for d, _, ns in os.walk(cm) for n in ns}
     assert present == set(shared) | own | {"SHARED.json"}
     for name in shared:

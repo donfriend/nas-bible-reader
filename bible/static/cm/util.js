@@ -49,6 +49,7 @@ export function setTitle(t) { document.title = (t ? t + " · " : "") + "Gather B
 
 const SVG = "http://www.w3.org/2000/svg";
 const ICONS = {
+  home: ["M3.5 11 12 4l8.5 7", "M5.5 9.5V20h13V9.5", "M10 20v-5.5h4V20"],
   read: ["M2.5 5.5C5 4 8.5 4 12 6c3.5-2 7-2 9.5-.5V19c-2.5-1.5-6-1.5-9.5.5-3.5-2-7-2-9.5-.5z", "M12 6v13.5"],
   search: [["circle", { cx: 11, cy: 11, r: 6.5 }], "m20 20-4.2-4.2"],
   study: ["M6.5 3.5h11v17l-5.5-3.8-5.5 3.8z"],
@@ -67,6 +68,7 @@ const ICONS = {
   words: ["M3.5 19 8 6l4.5 13M5.2 14.5h5.6", "M15.5 10.5c.5-1 1.5-1.5 2.7-1.5 1.7 0 2.8 1 2.8 2.7V19", "M21 14c-3 0-5.5.4-5.5 2.6 0 1.4 1 2.4 2.5 2.4s3-1 3-3"],
   link: ["M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L11.5 6.8", "M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.4-1.4"],
   star: ["m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"],
+  lamp: ["M9 18.5h6", "M10 21h4", "M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2v.5h5v-.5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z", "M12 7.5v3"],
   bell: ["M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z", "M10 20.5a2 2 0 0 0 4 0"],
   people: [["circle", { cx: 9, cy: 8.5, r: 3.3 }], "M2.8 19.5c1-3.2 3.4-4.8 6.2-4.8s5.2 1.6 6.2 4.8", ["circle", { cx: 16.8, cy: 9.5, r: 2.6 }], "M16.5 14.7c2.2.1 3.9 1.5 4.7 4"],
 };
@@ -103,4 +105,16 @@ export function safeDefinition(html) {
   }
   text(html.slice(last));
   return out;
+}
+
+// Colour themes, for the pickers in Settings and the reader's Aa menu.
+export const THEMES = [
+  ["auto", "Auto", "#f6f3ee", "#0f0d0b"], ["light", "Light", "#ffffff", "#f6f3ee"], ["sepia", "Sepia", "#fbf5e9", "#efe5d2"],
+  ["dark", "Dark", "#18150f", "#0f0d0b"], ["night", "Midnight", "#16203a", "#0c1324"], ["forest", "Forest", "#f7faf5", "#e6eee2"],
+  ["ocean", "Ocean", "#f6f9fc", "#e3ecf5"], ["rose", "Rose", "#fffafa", "#f6e7e6"], ["contrast", "High contrast", "#ffffff", "#000000"],
+];
+export function themePicker() {
+  return el("div.theme-pick", { role: "group", "aria-label": "Theme" }, THEMES.map(([id, name]) =>
+    el("button", { type: "button", "data-theme-set": id, title: name },
+      el("span.theme-dot", { "aria-hidden": "true", "data-dot": id }), el("span", name))));
 }

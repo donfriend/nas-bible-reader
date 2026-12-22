@@ -20,7 +20,7 @@
     "web": "web/src/app/mentions.js"
   },
   "notify.js": {
-    "sha256": "968c026ab0084c7c00976df3a52bbc9c3ce9391da7370a7e872001e4a191bf6b",
+    "sha256": "7ee59c8ef87a76d2cdc7b5c321804ecc3ac1855e155708317c76862c668ad86a",
     "web": "web/src/app/notify.js"
   },
   "postlinks.js": {
@@ -28,11 +28,11 @@
     "web": "web/src/app/postlinks.js"
   },
   "util.js": {
-    "sha256": "6b1af4bbc103ac1754f9e1be61896d9d787dd4e52ed4a1e4d777f26f32ffd241",
+    "sha256": "8df1a12c824a332f7ddbbcb9a8cb6e56b1044881e788c5d89a2da36bda7b4a8c",
     "web": "web/src/app/util.js"
   },
   "views/community.js": {
-    "sha256": "b78f2ef7a2e2f2269f051796866b41d98376234f29a4138a94e7b7f0a070659e",
+    "sha256": "f8ae2b1bf49ea9bbc67a889caaedc6fe1f66310fbc6622f499943264a7c2c4f9",
     "web": "web/src/app/views/community.js"
   },
   "welcome.js": {

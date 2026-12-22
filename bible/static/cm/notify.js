@@ -18,6 +18,9 @@ export function describe(n) {
   if (n.type === "comment") return `${who} commented: “${n.text}”`;
   if (n.type === "church_request") return `${who} asked to join ${n.church.name}`;
   if (n.type === "mention") return n.comment ? `${who} tagged you in a comment: “${n.text}”` : `${who} tagged you in a post: “${n.text}”`;
+  if (n.type === "circle_ask") return `${who} asked your wisdom circle for counsel`;
+  if (n.type === "circle_reply") { const o = (n.count || 1) - 1; return `${n.last_name || "Someone"}${o ? ` and ${o} other${o === 1 ? "" : "s"}` : ""} answered your question`; }
+  if (n.type === "circle_closed") return `${who} shared what they decided`;
   if (n.type === "prayed") {
     const others = (n.count || 1) - 1;
     return others ? `${who} and ${others} other${others === 1 ? "" : "s"} prayed for your request` : `${who} prayed for your request`;
@@ -39,6 +42,7 @@ function when(iso) {
   return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + " " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 }
 export function hrefFor(n) {
+  if (n.type && n.type.startsWith("circle_")) return (document.querySelector('.modes a[data-mode="lamp"]') ? "" : "https://gatherbible.app") + `/lamp/ask/${n.ask}`;
   const church = n.church ? `/community?tab=church&church=${n.church.id}` : "";
   if (["prayed", "prayer_answered", "prayer_update", "private_prayer"].includes(n.type)) return `${church}&view=prayer${n.type === "prayer_answered" ? "&show=answered" : ""}`;
   if (n.type === "church_event" || n.type === "event_soon") return `${church}&view=events&item=${n.event}`;
