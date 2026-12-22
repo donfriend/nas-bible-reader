@@ -7,6 +7,8 @@ const mins = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart
 // A line icon for each topic; any new topic falls back to headphones.
 const CAT_ICON = { start: "sparkle", grace: "gift", jesus: "cross", doubt: "question", bible: "read", peace: "leaf", grief: "drop",
   identity: "me", habits: "shield", church: "church", prayer: "pray", purpose: "compass", hope: "anchor", love: "heart" };
+const CAT_PHOTO = { start: "path", grace: "morning", jesus: "olive", doubt: "question", bible: "window", peace: "dock", grief: "still",
+  identity: "journal", habits: "night", church: "church", prayer: "prayer", purpose: "afternoon", hope: "evening", love: "gathering" };
 const SHOW_PHOTO = { "good-news-talks": "cafe", "fair-question": "show-fair-question" };
 const SHOW_MARK = { "good-news-talks": "/img/mark-good-news-talks.webp", "fair-question": "/img/mark-fair-question.webp" };
 const PHOTOS = ["path", "dock", "olive", "coast", "church", "snow", "window", "journal"];
@@ -41,7 +43,7 @@ export async function render(view, p = {}) {
   };
   const catTile = (c) => {
     const n = t.episodes.filter((e) => (e.cats || []).includes(c.id)).length;
-    return n ? el("button.tk-cat", { type: "button", title: c.about, onclick: () => open({ cat: c.id }) },
+    return n ? el("button.tk-cat", { type: "button", title: c.about, "data-photo": CAT_PHOTO[c.id] || PHOTOS[cats.indexOf(c) % PHOTOS.length], onclick: () => open({ cat: c.id }) },
       el("span.tk-cat-ic", icon(CAT_ICON[c.id] || "talks")), el("strong", c.title), el("span.tk-cat-n", `${n} talk${n === 1 ? "" : "s"}`)) : null;
   };
 

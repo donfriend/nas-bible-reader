@@ -24,7 +24,7 @@
     "web": "web/src/app/everyday.js"
   },
   "lamp.css": {
-    "sha256": "3db94b42f781e04f566188688c75c65e6166a20ed0c4361d580134a6b7addecf",
+    "sha256": "7792b8e7dcac4eae6b7d2639fad7fddb5e48e6cd1a00a009ef0bb23a65090ec9",
     "web": "web/src/lamp.css"
   },
   "mentions.js": {
@@ -80,7 +80,7 @@
     "web": "web/src/app/views/profile.js"
   },
   "views/talks.js": {
-    "sha256": "e3b6121f78767665f331002cf3da38993c33513af378f7c6d7584ca34738fe0e",
+    "sha256": "dc793efa55ea20e74ef88e170984d3fe8be9a0c9b409f2791c6acf9ee6aadcee",
     "web": "web/src/app/views/talks.js"
   },
   "welcome.js": {

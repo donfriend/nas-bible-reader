@@ -303,3 +303,11 @@
 @media (max-width: 700px) { .devos > .devos-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; } .devos > .devos-chips > * { flex: none; } }
 .checkin-skip { display: block; width: 100%; min-height: 48px; margin-top: 10px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; font-weight: 600; }
 .checkin-skip:hover { border-color: var(--gold); }
+/* Topic squares carry a photo too */
+.tk-cat[data-photo] { position: relative; isolation: isolate; overflow: hidden; border: 0; color: #fff; background: #2a2219 var(--photo) center / cover; }
+.tk-cat[data-photo]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(15, 11, 7, .1) 20%, rgba(15, 11, 7, .82)); }
+.tk-cat[data-photo] .tk-cat-ic { background: rgba(0, 0, 0, .35); color: #fff; backdrop-filter: blur(4px); width: 38px; height: 38px; border-radius: 12px; }
+.tk-cat[data-photo] .tk-cat-ic .ico { width: 20px; height: 20px; }
+.tk-cat[data-photo] .tk-cat-n { color: rgba(255, 255, 255, .8); }
+.tk-cat[data-photo] strong { font-family: var(--serif, Georgia, serif); font-size: 18px; }
+.tk-cat[data-photo]:hover { border-color: transparent; }
