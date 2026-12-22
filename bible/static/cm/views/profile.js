@@ -38,8 +38,9 @@ function aboutCard(pr, self, joined) {
   const rows = F.filter((f) => f[2]).map(([ic, k, v]) => el("li", el("span.pf-about-ic", icon(ic)), el("span", el("small", k), el("strong", v))));
   if (self) rows.push(...F.filter((f) => !f[2]).map(([ic, , , add]) => el("li.pf-about-add", el("button", { type: "button", onclick: edit }, el("span.pf-about-ic", icon(ic)), el("span", add)))));
   if (joined) rows.push(el("li", el("span.pf-about-ic", icon("calendar")), el("span", el("small", "Joined"), el("strong", joined))));
-  if (!rows.length) return null;
-  return el("section.panel.pf-card", el("div.pf-card-head", el("h2", "About"), self ? el("button.pf-see", { type: "button", onclick: edit }, "Edit") : null), el("ul.pf-about", rows));
+  const bio = pr.bio ? el("p.pf-intro", pr.bio) : self ? el("button.pf-intro.pf-intro-add", { type: "button", onclick: edit }, "+ Add a short bio") : null;
+  if (!rows.length && !bio) return null;
+  return el("section.panel.pf-card", el("div.pf-card-head", el("h2", "About"), self ? el("button.pf-see", { type: "button", onclick: edit }, "Edit") : null), bio, rows.length ? el("ul.pf-about", rows) : null);
 }
 // Your own things, tucked into a small menu beside your name.
 function mineMenu(pr) {
@@ -144,7 +145,6 @@ export async function render(view, p) {
   root.append(...[
     el("header.pf-head", coverEl(pr), editBtn,
       el("div.pf-id", avatar(pr, "pf-avatar"), el("div.pf-names", el("div.pf-name-row", el("h1", pr.name), rel === "self" ? mineMenu(pr) : null), el("p.pf-handle", "@" + pr.handle))),
-      pr.bio ? el("div.pf-bio-box", el("span.pf-bio-mark", { "aria-hidden": "true" }, "“"), el("p.pf-bio", pr.bio)) : rel === "self" ? el("button.pf-bio.pf-bio-empty", { type: "button", onclick: () => go(`/u/${pr.handle}?edit=1`) }, "+ Add a short bio") : null,
       el("p.pf-line", el("button.pf-line-link", { type: "button", onclick: showFriends }, el("b", String(d.friends)), d.friends === 1 ? " friend" : " friends"),
         el("span", { "aria-hidden": "true" }, " · "), el("span", el("b", String(d.posts)), d.posts === 1 ? " post" : " posts"), headFaces),
       actions.length ? el("div.pf-actions", actions) : null),

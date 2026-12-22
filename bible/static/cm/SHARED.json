@@ -16,7 +16,7 @@
     "web": "web/src/app/churchlife.js"
   },
   "community.css": {
-    "sha256": "9b5036190f537567799eb58287dac7e55e4a3ac8f2e2ce8e3a939bf46c12ffce",
+    "sha256": "fcf8d5318b88ddc1fbdbd2d341fad61e8aa5a3924635bd9c7accfa23e7c8b364",
     "web": "web/src/community.css"
   },
   "everyday.js": {
@@ -24,7 +24,7 @@
     "web": "web/src/app/everyday.js"
   },
   "lamp.css": {
-    "sha256": "3f17754ef1995d0dc869474e4223ff4f3d4d7a7cc995df5ff66e06413357d8c5",
+    "sha256": "62404d1bdb19be75c4a4d09b7b00ee56845457efa2836a3085438d9b91afad96",
     "web": "web/src/lamp.css"
   },
   "mentions.js": {
@@ -76,7 +76,7 @@
     "web": "web/src/app/views/lamp.js"
   },
   "views/profile.js": {
-    "sha256": "bcbac4f9f27726ef28e1d86cdd24efe6a20b594cb151ad39d6dff222bd725d5d",
+    "sha256": "d57c2fae31cce07882cab597288da6066cbd6d663ae387e2745d71315be3d176",
     "web": "web/src/app/views/profile.js"
   },
   "views/talks.js": {

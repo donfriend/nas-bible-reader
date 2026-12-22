@@ -505,3 +505,7 @@ button.pf-stat:hover { background: var(--panel-2); }
 
 .pf-head { overflow: visible; }
 .pf-head > .pf-cover, .pf-head > :first-child { border-radius: 20px 20px 0 0; overflow: hidden; }
+/* Bio sits at the top of the About card */
+.pf-intro { margin: 4px 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.55; color: var(--ink); text-align: center; }
+.pf-intro-add { display: block; width: 100%; min-height: 0; padding: 10px; border: 1px dashed var(--line); border-radius: 12px; background: none; color: var(--muted); font: inherit; font-size: 14px; }
+.pf-intro-add:hover { color: var(--ink); border-color: var(--pf-accent, var(--gold)); }
