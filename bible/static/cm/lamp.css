@@ -138,6 +138,19 @@
 [data-photo="lamp"] { --photo: url("/img/evening.webp"); }
 [data-photo="still"] { --photo: url("/img/still.webp"); }
 [data-photo="together"] { --photo: url("/img/together.webp"); }
+[data-photo="cafe"] { --photo: url("/img/cafe.webp"); }
+[data-photo="question"] { --photo: url("/img/question.webp"); }
+[data-photo="window"] { --photo: url("/img/window.webp"); }
+[data-photo="church"] { --photo: url("/img/church.webp"); }
+[data-photo="path"] { --photo: url("/img/path.webp"); }
+[data-photo="dock"] { --photo: url("/img/dock.webp"); }
+[data-photo="prayer"] { --photo: url("/img/prayer.webp"); }
+[data-photo="gathering"] { --photo: url("/img/gathering.webp"); }
+[data-photo="snow"] { --photo: url("/img/snow.webp"); }
+[data-photo="journal"] { --photo: url("/img/journal.webp"); }
+[data-photo="coast"] { --photo: url("/img/coast.webp"); }
+[data-photo="olive"] { --photo: url("/img/olive.webp"); }
+[data-photo="show-fair-question"] { --photo: url("/img/show-fair-question.webp"); }
 .photo-hero { position: relative; overflow: hidden; border-radius: 20px; min-height: 220px; padding: 28px; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap;
   background: #2a2117 var(--photo) center / cover no-repeat; color: #fff; box-shadow: var(--shadow-2); }
 .photo-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 8, 5, .05) 20%, rgba(10, 8, 5, .62) 100%); }
@@ -260,3 +273,4 @@
 .talk-cat { display: inline-flex; align-items: center; gap: 4px; }
 .talk-cat .ico { width: 13px; height: 13px; }
 .talk.is-hit { background: color-mix(in srgb, var(--gold) 12%, transparent); border-radius: 12px; padding-left: 8px; padding-right: 8px; }
+.tk-mark { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.35); margin-bottom: 6px; }

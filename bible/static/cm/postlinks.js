@@ -44,14 +44,17 @@ export function pathKind(path) {
 
 const ICON = { "devo-day": "🌅", devo: "🌅", devos: "🌅", verse: "📖", community: "👥", talk: "🎧", lamp: "🪔", page: "✦" };
 const KICKER = { "devo-day": "Devotional", devo: "Devotional", devos: "Devotionals", verse: "Verse", community: "Community", talk: "Talk", lamp: "Lamp", page: "Gather Bible" };
-const PHOTOS = ["morning", "afternoon", "evening", "night", "still", "together"];
+const PHOTOS = ["morning", "afternoon", "evening", "night", "still", "path", "dock", "snow", "coast", "olive", "church", "window"];
+const VERSE_PHOTOS = ["window", "olive", "path", "dock", "coast", "journal", "morning", "still"];
 // The same picture for the same link every time.
 export function photoFor(path) {
   const k = pathKind(path);
-  if (k.kind === "talk" || k.kind === "community") return "together";
+  if (k.kind === "talk") return "cafe";
+  if (k.kind === "community") return "gathering";
   if (k.kind === "lamp") return "evening";
   let h = 0; for (const ch of String(path)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return PHOTOS[h % PHOTOS.length];
+  const list = k.kind === "verse" ? VERSE_PHOTOS : PHOTOS;
+  return list[h % list.length];
 }
 
 // Titles, looked up from the site's own data (cached by data.json).

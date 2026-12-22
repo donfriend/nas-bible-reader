@@ -7,8 +7,9 @@ const mins = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart
 // A line icon for each topic; any new topic falls back to headphones.
 const CAT_ICON = { start: "sparkle", grace: "gift", jesus: "cross", doubt: "question", bible: "read", peace: "leaf", grief: "drop",
   identity: "me", habits: "shield", church: "church", prayer: "pray", purpose: "compass", hope: "anchor", love: "heart" };
-const SHOW_PHOTO = { "good-news-talks": "together", "fair-question": "still" };
-const PHOTOS = ["morning", "evening", "afternoon", "night", "still", "together"];
+const SHOW_PHOTO = { "good-news-talks": "cafe", "fair-question": "show-fair-question" };
+const SHOW_MARK = { "good-news-talks": "/img/mark-good-news-talks.webp", "fair-question": "/img/mark-fair-question.webp" };
+const PHOTOS = ["path", "dock", "olive", "coast", "church", "snow", "window", "journal"];
 const norm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9: ]+/g, " ");
 
 export async function render(view, p = {}) {
@@ -35,7 +36,7 @@ export async function render(view, p = {}) {
   const showTile = (id, i) => {
     const n = t.episodes.filter((e) => e.show === id).length;
     return el("button.tk-show", { type: "button", "data-photo": SHOW_PHOTO[id] || PHOTOS[i % PHOTOS.length], onclick: () => open({ show: id }) },
-      el("span.tk-show-text", el("span.tk-kicker", "Show"), el("strong", t.shows[id].title), el("span.tk-show-about", t.shows[id].about)),
+      el("span.tk-show-text", SHOW_MARK[id] ? el("img.tk-mark", { src: SHOW_MARK[id], alt: "", width: 44, height: 44 }) : null, el("span.tk-kicker", "Show"), el("strong", t.shows[id].title), el("span.tk-show-about", t.shows[id].about)),
       el("span.tk-show-n", icon("talks"), `${n} episodes`));
   };
   const catTile = (c) => {
@@ -93,7 +94,7 @@ export async function render(view, p = {}) {
   input.value = start.q;
 
   clear(view, el("div.talks",
-    el("header.photo-hero.talks-hero", { "data-photo": "together" },
+    el("header.photo-hero.talks-hero", { "data-photo": "path" },
       el("div.photo-hero-text", el("p.lamp-kicker", "Listen"), el("h1", "Talks"), el("p", "Short, honest conversations about Jesus and the questions people ask. Listen anywhere."))),
     el("label.tk-search", icon("search"), input, clearBtn),
     body));

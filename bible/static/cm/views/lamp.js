@@ -212,7 +212,7 @@ function drawMoods(box, M) {
     }
   }
   box.classList.add("has-photo");
-  clear(box, el("div.card-photo", { "data-photo": "still", "aria-hidden": "true" }), el("h2", "How are you today?"), pick, words);
+  clear(box, el("div.card-photo", { "data-photo": "journal", "aria-hidden": "true" }), el("h2", "How are you today?"), pick, words);
   drawPick(); fill();
 }
 

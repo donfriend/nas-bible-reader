@@ -13,7 +13,7 @@ export const MISSION = {
 
 export async function render(view) {
   clear(view, el("article.about",
-    el("header.photo-hero.about-hero", { "data-photo": "together" },
+    el("header.photo-hero.about-hero", { "data-photo": "gathering" },
       el("div.photo-hero-text", el("p.lamp-kicker", "Our mission"), el("h1", MISSION.title))),
     el("section.panel.about-body",
       MISSION.lines.map((t) => el("p", t)),

@@ -8,6 +8,7 @@ import * as data from "../data.js";
 import { avatar, mediaUrl, avatarStack } from "../avatar.js";
 
 export const COVERS = [["morning", "Morning"], ["afternoon", "Afternoon"], ["evening", "Evening"], ["night", "Starry night"], ["still", "Still water"], ["together", "Together"],
+  ["path", "Meadow path"], ["dock", "Lake at dawn"], ["church", "Country church"], ["coast", "Coast"], ["olive", "Olive grove"], ["snow", "Snowy pines"],
   ["g-gold", "Gold"], ["g-ocean", "Ocean"], ["g-rose", "Rose"], ["g-forest", "Forest"], ["g-dusk", "Dusk"]];
 export const ACCENTS = ["#b0812f", "#c2683c", "#b5485d", "#8e4fa3", "#3f5f7f", "#2f7d78", "#5b7a4f", "#3a3a3a"];
 const INTERESTS = ["Worship", "Prayer", "Bible study", "Missions", "Serving", "Youth", "Family", "Marriage", "Recovery", "Music", "Hiking", "Coffee", "Books", "Sports", "Cooking", "Art"];

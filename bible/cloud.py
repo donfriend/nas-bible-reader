@@ -1242,7 +1242,7 @@ def profile_page(handle):
 @bp.route("/img/<name>")
 def lamp_image(name):
     from flask import send_from_directory
-    if not re.fullmatch(r"[a-z]{3,20}\.webp", name):
+    if not re.fullmatch(r"[a-z][a-z-]{2,30}\.webp", name):
         return {"ok": False, "error": "Not found."}, 404
     return send_from_directory(os.path.join(current_app.static_folder, "img"), name, max_age=86400)
 

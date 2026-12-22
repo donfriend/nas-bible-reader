@@ -24,7 +24,7 @@
     "web": "web/src/app/everyday.js"
   },
   "lamp.css": {
-    "sha256": "834a468ce4e42b40fa41867d0e9ebf7edee381564bf0093ff0ae699c69b26489",
+    "sha256": "3f17754ef1995d0dc869474e4223ff4f3d4d7a7cc995df5ff66e06413357d8c5",
     "web": "web/src/lamp.css"
   },
   "mentions.js": {
@@ -52,7 +52,7 @@
     "web": "web/src/app/path.js"
   },
   "postlinks.js": {
-    "sha256": "4d0eaf290392827b22094dc952ae342b70f427785a7da4500301ed37cfef22e7",
+    "sha256": "8087b601067354746d843af3940ee38be20277d63008b2c1113030fe966a900b",
     "web": "web/src/app/postlinks.js"
   },
   "util.js": {
@@ -60,7 +60,7 @@
     "web": "web/src/app/util.js"
   },
   "views/about.js": {
-    "sha256": "04d8ee73519fb0ecc82ea5eb23701e5a8102742013c122dbda1fe36d66265e8f",
+    "sha256": "a31353d4db24bcd32520c75f72e89c7ce0d68cd840736c745813094b794f63ad",
     "web": "web/src/app/views/about.js"
   },
   "views/community.js": {
@@ -72,15 +72,15 @@
     "web": "web/src/app/views/home.js"
   },
   "views/lamp.js": {
-    "sha256": "69dde7ff24cbb5dd8fa937e34f2bb666460c7c6e4c58e5c0c1e3a3ae6df6d592",
+    "sha256": "ce1652475641b970776448b07651c71f9f7bba50908d1a985bbc3dfc7b64f7a1",
     "web": "web/src/app/views/lamp.js"
   },
   "views/profile.js": {
-    "sha256": "d1164a85e2a9f6787cffd0f040fa837e7a1d26903b0ebf5a3e0ca4ce3c546924",
+    "sha256": "bcbac4f9f27726ef28e1d86cdd24efe6a20b594cb151ad39d6dff222bd725d5d",
     "web": "web/src/app/views/profile.js"
   },
   "views/talks.js": {
-    "sha256": "5795f3fa43afd473caeff1aac26af9e443228a12917200b77cbab7092d51d16e",
+    "sha256": "e3b6121f78767665f331002cf3da38993c33513af378f7c6d7584ca34738fe0e",
     "web": "web/src/app/views/talks.js"
   },
   "welcome.js": {
