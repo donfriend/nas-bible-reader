@@ -9,7 +9,7 @@ import { draw } from "../everyday.js";
 import { go } from "../main.js";
 
 const BG = window.NBRBackgrounds;
-const TABS = [["friends", "Friends"], ["church", "Church"], ["public", "Everyone"], ["mine", "My posts"], ["people", "People"]];
+const TABS = [["friends", "Friends"], ["messages", "Messages"], ["church", "Church"], ["public", "Everyone"], ["mine", "My posts"], ["people", "People"]];
 
 function ago(iso) {
   const s = (Date.now() - Date.parse(iso)) / 1000;
@@ -37,7 +37,8 @@ export async function render(view, { q }) {
   clear(view, el("div.cm",
     el("header.cm-head", el("h1.page-title", "Community")),
     tabs, main));
-  if (tab === "people") await people(main, me.profile);
+  if (tab === "messages") { const { messagesTab } = await import("../messages.js"); await messagesTab(main, q); import("../notify.js").then((n) => n.refresh()).catch(() => {}); }
+  else if (tab === "people") await people(main, me.profile);
   else if (tab === "church") {
     const { churchTab } = await import("../churches.js");
     await churchTab(main, q, { feed, composer, me: me.profile });
@@ -350,7 +351,7 @@ async function people(main, me) {
       d.incoming.length ? el("section.panel", el("h2", "Friend requests"),
         d.incoming.map((u) => personRow(u, [["Accept", "primary", respond(u, true)], ["Decline", "", respond(u, false)]]))) : null,
       el("section.panel", el("h2", `Friends (${d.friends.length})`),
-        d.friends.length ? d.friends.map((u) => personRow(u, [["Remove", "", async () => {
+        d.friends.length ? d.friends.map((u) => personRow(u, [["Message", "primary", () => go(`/community?tab=messages&with=${u.handle}`)], ["Remove", "", async () => {
           if (!window.confirm(`Remove ${u.name} from your friends?`)) return;
           await api(`/v1/friends/${u.handle}`, { method: "DELETE" }); toast("Removed"); draw2();
         }], ["Block", "", async () => {

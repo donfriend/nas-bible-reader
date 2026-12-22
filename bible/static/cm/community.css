@@ -203,3 +203,33 @@
 .cl-outline { padding-left: 22px; line-height: 1.6; }
 .cl-need h2 { font-size: 18px; margin: 0 0 4px; }
 @media (max-width: 560px) { .cl-home { grid-template-columns: 1fr; } .cl-day-talk { margin-left: 66px; } }
+
+/* ---------- Direct messages ---------- */
+.dm-convos { list-style: none; padding: 0; margin: 0; }
+.dm-convo { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 4px; border-top: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.dm-convos li:first-child .dm-convo { border-top: 0; }
+.dm-convo:hover { background: var(--panel-2); }
+.dm-convo-text { display: grid; min-width: 0; }
+.dm-convo-last { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-convo[data-unread] strong, .dm-convo[data-unread] .dm-convo-last { color: var(--ink); font-weight: 700; }
+.dm-convo-meta { display: grid; justify-items: end; gap: 4px; }
+.dm-badge { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: #d64545; color: #fff; font-size: 12px; font-weight: 700; text-align: center; }
+.dm-friends { display: flex; flex-wrap: wrap; gap: 8px; }
+.dm-friends .btn { display: inline-flex; align-items: center; gap: 8px; }
+.dm-friends .acct-badge { width: 24px; height: 24px; font-size: 12px; }
+.dm-panel { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.dm-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.dm-thread { list-style: none; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 6px; min-height: 280px; max-height: min(60vh, 560px); overflow-y: auto; }
+.dm-msg { align-self: flex-start; max-width: 78%; padding: 8px 12px; border-radius: 16px 16px 16px 4px; background: var(--panel-2); border: 1px solid var(--line); }
+.dm-msg.mine { align-self: flex-end; border-radius: 16px 16px 4px 16px; background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.dm-msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dm-time { display: block; margin-top: 2px; font-size: 11px; opacity: .65; }
+.dm-msg.mine .dm-time { text-align: right; }
+.dm-empty { align-self: center; margin: auto; }
+.dm-compose { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); align-items: flex-end; }
+.dm-input { flex: 1; resize: none; min-height: 44px; max-height: 160px; border-radius: 22px; padding: 10px 16px; }
+@media (max-width: 760px) {
+  .cm-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .cm-tabs::-webkit-scrollbar { display: none; }
+  .cm-tabs a { flex: 0 0 auto; white-space: nowrap; padding-left: 14px; padding-right: 14px; }
+}

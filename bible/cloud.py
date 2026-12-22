@@ -1052,7 +1052,9 @@ COMMUNITY_PATHS = re.compile(r"^(profile|users|feed|blocks|friends(/request|/res
                              # Church spaces and church life: /churches, /churches/{id}/members, /churches/{id}/events/3/rsvp, …
                              r"|churches(/(all|lookup|join)|/[0-9]{1,12}(/[a-z]{3,12}(/[0-9]{1,12}(/[a-z]{3,12}(/[0-9]{1,4}(/comments)?)?)?)?)?)?"
                              # Lamp: your path with your account, and your wisdom circle
-                             r"|lamp|circle(/members|/asks(/[0-9]{1,12}(/replies|/close)?)?)?)$")
+                             r"|lamp|circle(/members|/asks(/[0-9]{1,12}(/replies|/close)?)?)?"
+                             # Direct messages with friends
+                             r"|messages(/[A-Za-z0-9_]{3,20})?)$")
 
 
 @bp.route("/community")

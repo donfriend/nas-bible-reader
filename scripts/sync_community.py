@@ -33,6 +33,7 @@ FILES = {
     "lamp.css": "lamp.css",
     "path.js": "app/path.js",
     "views/lamp.js": "app/views/lamp.js",
+    "messages.js": "app/messages.js",
 }
 
 
