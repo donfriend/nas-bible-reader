@@ -2,6 +2,7 @@
 // off reading, the verse of the day, what's new from your church and friends, and your own notes.
 import { el, clear, prefs, icon } from "../util.js";
 import * as data from "../data.js";
+import * as store from "../store.js";
 import { api, state } from "../account.js";
 import { votdCard, streakBox } from "../common.js";
 import { describe, hrefFor } from "../notify.js";
@@ -46,11 +47,11 @@ export async function render(view) {
 
   // Lamp
   const prof = lamp.profile();
+  let M = {};
+  try { M = ((await data.json("devotionals/index.json")) || {}).meta || {}; } catch (e) { /* offline */ }
   let lampTile;
   if (!prof) lampTile = tile("lamp", "lamp", "Lamp", "Find your path", "Five quick questions", "/lamp/start");
   else {
-    let M = {};
-    try { M = ((await data.json("devotionals/index.json")) || {}).meta || {}; } catch (e) { /* offline */ }
     const n = lamp.nextStep(prof, M);
     lampTile = n && n.id ? tile("lamp", "lamp", "Lamp · next step", M[n.id].title, n.done ? `Day ${n.day} of ${n.days}` : `${n.days} days`, `/devotionals/${n.id}/day/${n.day}`)
       : tile("lamp", "lamp", "Lamp", "Path complete", "Choose a new one", "/lamp/start");
@@ -61,8 +62,7 @@ export async function render(view) {
     lampTile = tile("lamp", "lamp", "For today", `Feeling ${moodsNow.map((x) => x.label.toLowerCase()).join(" & ")}`, m.ref, "/lamp");
   }
   const talkTile = tile("talks", "talks", "Listen", "Talks", "Short conversations", "/talks");
-  clear(tiles, talkTile, lampTile, readTile,
-    tile("devo", "devo", "Daily", "Devotionals", "Guided days", "/devotionals"),
+  clear(tiles, talkTile, lampTile, readTile, devoTile(tile, M),
     tile("prayer", "heart", "Pray", "Prayer list", "Who you’re praying for", "/prayer"),
     tile("notes", "note", "Yours", "My notes", "Notes and highlights", "/study"),
     tile("plans", "plans", "Read through", "Plans", "Reading plans", "/plans"),
@@ -103,6 +103,26 @@ export async function render(view) {
     rows.length ? el("ul.wn-list", rows) : el("p.hint", "Nothing new yet. Posts, prayers and replies from your friends and church will show up here."),
     !items.length && !events.length ? el("p.hint", "Add friends or join your church in Community to see what they’re sharing.") : null);
   return { title: "Home" };
+}
+
+// The Devotionals tile: the journey you're partway through (the one you touched last), else the library.
+function devoTile(tile, M) {
+  const by = new Map();
+  for (const r of store.list("devotionals")) {
+    const g = by.get(r.devotional) || { done: new Set(), at: "" };
+    if (r.done) g.done.add(r.day);
+    if ((r.updated_at || "") > g.at) g.at = r.updated_at || "";
+    by.set(r.devotional, g);
+  }
+  const going = [...by.entries()].map(([id, g]) => ({ id, ...g, total: +(M[id] && M[id].days) || 0 }))
+    .filter((x) => M[x.id] && x.total && x.done.size > 0 && x.done.size < x.total)
+    .sort((a, b) => (a.at < b.at ? 1 : -1));
+  if (!going.length) return tile("devo", "devo", "Daily", "Devotionals", "Guided days", "/devotionals");
+  const x = going[0];
+  let next = 1; while (x.done.has(next) && next <= x.total) next++;
+  const fill = el("span"); fill.style.width = `${Math.round((x.done.size / x.total) * 100)}%`;
+  return tile("devo", "devo", going.length > 1 ? `Continue · ${going.length} in progress` : "Continue", M[x.id].title,
+    `Day ${next} of ${x.total}`, `/devotionals/${x.id}/day/${next}`, el("span.tile-bar", fill));
 }
 
 // One slim "Share something encouraging" bar that opens the Community composer, with a quiet

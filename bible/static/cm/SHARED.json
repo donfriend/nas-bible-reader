@@ -44,7 +44,7 @@
     "web": "web/src/app/notify.js"
   },
   "pages.css": {
-    "sha256": "ac42c6c29097f97bf934e55a549d263d25da4f2f16da781d5bc5c673452cb44c",
+    "sha256": "c14f7b912eaaaf37b91504907ca88725f4d7230f75c3d5dd2d0b395d787ff1c7",
     "web": "web/src/pages.css"
   },
   "path.js": {
@@ -68,7 +68,7 @@
     "web": "web/src/app/views/community.js"
   },
   "views/home.js": {
-    "sha256": "e8857805a42bc216fb411a5d634cd8f01dae5c653b813976e18080c5cdb1c482",
+    "sha256": "48010e7daaa725fd52460180612210adcbac8511a6b775238470e4574870fb7b",
     "web": "web/src/app/views/home.js"
   },
   "views/lamp.js": {

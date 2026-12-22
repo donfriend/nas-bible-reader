@@ -7,3 +7,9 @@ function load() {
   return days;
 }
 export function devoDays(dv) { return (load()[dv] || []).map((day) => ({ day, done: true })); }
+// The home page asks for every devotional day record; the desktop only knows which days are done.
+export function list(collection) {
+  if (collection !== "devotionals") return [];
+  const all = load();
+  return Object.keys(all).flatMap((dv) => (all[dv] || []).map((day) => ({ devotional: dv, day, done: true, updated_at: "" })));
+}

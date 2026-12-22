@@ -153,3 +153,5 @@
   .pf-id { align-items: flex-start; }
   .pf-names { padding-top: 62px; }
 }
+.tile-bar { display: block; height: 4px; margin-top: 8px; border-radius: 4px; background: color-mix(in srgb, var(--tile, var(--gold)) 20%, transparent); overflow: hidden; }
+.tile-bar span { display: block; height: 100%; background: var(--tile, var(--gold)); border-radius: 4px; }
