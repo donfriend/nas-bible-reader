@@ -44,7 +44,9 @@ export function play({ src, title, href }) {
   current = { src, title, href };
   // In the phone app the site's audio isn't packaged; it streams from the website.
   const APP = globalThis.GATHER_CONFIG && GATHER_CONFIG.app;
-  audio.src = APP && src.startsWith("/") ? "https://gatherbible.app" + src : src;
+  // Recordings uploaded in the Studio are served by the API (/v1/media/…), wherever it lives.
+  const API = ((globalThis.GATHER_CONFIG && GATHER_CONFIG.api) || "").replace(/\/+$/, "");
+  audio.src = src.startsWith("/v1/") && API ? API + src : APP && src.startsWith("/") ? "https://gatherbible.app" + src : src;
   titleEl.textContent = title || "Now playing";
   if (href) titleEl.setAttribute("href", href); else titleEl.removeAttribute("href");
   timeEl.textContent = "";

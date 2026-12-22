@@ -562,6 +562,55 @@
    "level": "growing"
   },
   {
+   "id": "fq-439",
+   "show": "fair-question",
+   "title": "Aren't all religions basically the same?",
+   "ref": "John 14:6",
+   "seconds": 87,
+   "audio": "/audio/talks/fq-439.mp3",
+   "moods": [
+    "unsure"
+   ],
+   "cats": [
+    "doubt",
+    "jesus"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "fq-303",
+   "show": "fair-question",
+   "title": "Isn't faith just believing without evidence?",
+   "ref": "Luke 1:3-4",
+   "seconds": 102,
+   "audio": "/audio/talks/fq-303.mp3",
+   "moods": [
+    "unsure"
+   ],
+   "cats": [
+    "doubt",
+    "bible"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "fq-306",
+   "show": "fair-question",
+   "title": "If God is good, why is there so much suffering?",
+   "ref": "Revelation 21:4",
+   "seconds": 89,
+   "audio": "/audio/talks/fq-306.mp3",
+   "moods": [
+    "sad",
+    "unsure"
+   ],
+   "cats": [
+    "grief",
+    "doubt"
+   ],
+   "level": "growing"
+  },
+  {
    "id": "fq-721",
    "show": "fair-question",
    "title": "Why would God allow hell?",

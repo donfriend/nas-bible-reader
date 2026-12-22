@@ -95,6 +95,9 @@ export function setMoods(ids) {
   prefs.set("moodsToday", JSON.stringify({ date: today(), ids }));
   return profile() ? save({ moods: { date: today(), ids } }) : null;
 }
+// A line icon for each feeling (util.js ICONS).
+export const MOOD_ICON = { anxious: "leaf", sad: "drop", tired: "moon", lonely: "people", discouraged: "anchor", unsure: "compass",
+  guilty: "cross", angry: "heart", tempted: "shield", grateful: "pray", joyful: "sun", hopeful: "sparkle" };
 export const MOOD_EMOJI = { anxious: "😟", sad: "😢", tired: "😮‍💨", lonely: "🫂", discouraged: "😞", unsure: "🤔", guilty: "😔", angry: "😠", tempted: "⚔️", grateful: "🙏", joyful: "😊", hopeful: "🌱" };
 
 // ---------- where you are on your path ----------
@@ -104,29 +107,29 @@ export function progressOf(dv, days) {
   while (done.has(next)) next += 1;
   return { done: done.size, next: Math.min(next, days || next), finished: !!days && done.size >= days };
 }
-// The first journey on your path you haven't finished, and the day to do next.
+// The journey to do next: one you've already started on your path comes first (so a half-done
+// journey is never pushed aside by an earlier one you haven't begun), else the first unfinished one.
 // meta: {id: {title, days}} from the devotionals index.
 export function nextStep(p, meta) {
   if (!p) return null;
   const path = (LEVELS[p.level] || LEVELS.new).path.filter((id) => meta[id]);
-  for (const id of path) {
-    const pr = progressOf(id, meta[id].days);
-    if (!pr.finished) return { id, title: meta[id].title, day: pr.next, days: meta[id].days, done: pr.done, index: path.indexOf(id), of: path.length };
-  }
+  const prs = path.map((id) => ({ id, pr: progressOf(id, meta[id].days) }));
+  const pick = prs.find((x) => x.pr.done > 0 && !x.pr.finished) || prs.find((x) => !x.pr.finished);
+  if (pick) return { id: pick.id, title: meta[pick.id].title, day: pick.pr.next, days: meta[pick.id].days, done: pick.pr.done, index: path.indexOf(pick.id), of: path.length };
   return path.length ? { id: null, finishedAll: true, of: path.length } : null;
 }
 
 // ---------- today's practice, shaped by how you connect ----------
 // d: a devotional day {keyVerse, reading, todo}. Returns {title, text, href?, label?}.
-export function practice(style, d, bookChap) {
+export function practice(style, d, bookChap, dayHref) {
   const key = d && d.keyVerse ? d.keyVerse.ref : "today’s verse";
   const read = d && d.reading ? d.reading.label : "today’s reading";
   const at = bookChap || "";
   switch (style) {
     case "think": return { title: "Dig deeper", text: `Open ${key} in the reader. Tap it, then try Related to follow it across the Bible, and Words to see the original Hebrew or Greek.`, href: at, label: "Study it" };
-    case "feel": return { title: "Pray it back", text: `Read ${key} slowly, then pray it back to God in your own words, line by line. Stay with the phrase that moves you most.` };
-    case "do": return { title: "Your one step", text: d && d.todo ? d.todo : "Choose one thing from today’s reading to do before tonight, and do it." };
-    case "quiet": return { title: "Slow down", text: `Read ${read} twice, slowly. The second time, stop at any word that stands out. Then sit in silence for two minutes and listen.`, timer: 120 };
+    case "feel": return { title: "Pray it back", text: `Read ${key} slowly, then pray it back to God in your own words, line by line. Stay with the phrase that moves you most.`, href: at, label: `Open ${key}` };
+    case "do": return { title: "Your one step", text: d && d.todo ? d.todo : "Choose one thing from today’s reading to do before tonight, and do it.", href: dayHref || "", label: "Open today’s day" };
+    case "quiet": return { title: "Slow down", text: `Read ${read} twice, slowly. The second time, stop at any word that stands out. Then sit in silence for two minutes and listen.`, href: at, label: `Open ${key}`, timer: 120 };
     case "together": return { title: "Share it", text: `Send ${key} to a friend, or share it with your church, and tell them what it means to you today.`, href: "/community", label: "Open Community" };
     default: return null;
   }

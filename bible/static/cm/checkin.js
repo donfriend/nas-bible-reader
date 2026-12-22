@@ -1,6 +1,6 @@
 // "How are you feeling?" A quick check-in when you open the app (at most every few hours, and
 // never twice if you've already told us today). What you pick tailors Lamp and Home for the day.
-import { el, prefs } from "./util.js";
+import { el, prefs, icon } from "./util.js";
 import * as lamp from "./path.js";
 import { go } from "./main.js";
 import { state } from "./account.js";
@@ -28,16 +28,16 @@ export function ask() {
       picked.has(m.id) ? picked.delete(m.id) : picked.add(m.id);
       b.setAttribute("aria-pressed", String(picked.has(m.id)));
       done.disabled = !picked.size;
-    } }, el("span.checkin-emoji", { "aria-hidden": "true" }, lamp.MOOD_EMOJI[m.id] || "•"), el("span", m.label));
+    } }, el("span.checkin-emoji", { "aria-hidden": "true" }, icon(lamp.MOOD_ICON[m.id] || "sparkle")), el("span", m.label));
     return b;
   }));
   const box = el("div.checkin", { role: "dialog", "aria-modal": "true", "aria-labelledby": "checkin-h" },
     el("div.checkin-backdrop", { onclick: () => close() }),
     el("div.checkin-card",
-      el("button.checkin-x", { type: "button", "aria-label": "Not now", onclick: () => close() }, "×"),
-      el("p.lamp-kicker", "Quick check-in"),
+      el("button.checkin-x", { type: "button", "aria-label": "Not now", onclick: () => close() }, icon("close")),
+      el("p.lamp-kicker", "Lamp · quick check-in"),
       el("h2#checkin-h", name ? `How are you feeling today, ${name}?` : "How are you feeling today?"),
-      el("p.hint", "Pick any that fit. Mixed feelings are allowed."),
+      el("p.hint", "Pick any that fit, and Lamp will give you a word from Scripture for each. Mixed feelings are allowed."),
       grid, done,
       el("button.checkin-skip", { type: "button", onclick: () => close() }, "Skip for now")));
   const esc = (e) => { if (e.key === "Escape") close(); };

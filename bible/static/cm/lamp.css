@@ -347,3 +347,136 @@ a.dv-tile { text-decoration: none; }
 .inst-card .btn[hidden] { display: none; }
 .inst-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .inst-steps li { display: flex; align-items: center; gap: 12px; font-size: 16px; }
+
+/* ---------- Share with a QR code ---------- */
+.qr-body { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.qr-card { background: #fff; border-radius: 16px; padding: 10px; box-shadow: 0 1px 0 rgba(0, 0, 0, .04), 0 6px 24px rgba(0, 0, 0, .08); border: 1px solid #e6dccb; }
+.qr-code svg { display: block; width: min(72vw, 300px); height: auto; }
+.qr-name { margin: 10px 0 0; font-family: var(--serif); font-size: 20px; line-height: 1.25; color: var(--ink); }
+.qr-url { margin: 0; font-size: 14px; color: var(--muted); word-break: break-all; }
+.qr-hint { margin: 6px 0 0; max-width: 320px; }
+.qr-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); margin-bottom: 6px; }
+.qr-seg button { border: 0; background: transparent; border-radius: 999px; padding: 6px 14px; min-height: 36px; font-size: 14px; color: var(--muted); }
+.qr-seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: var(--shadow-1); font-weight: 600; }
+.inst-scan { display: flex; align-items: center; gap: 22px; }
+.inst-scan .qr-card { flex: none; }
+.inst-scan .qr-code svg { width: 168px; }
+.inst-scan h2 { margin-top: 0; }
+@media (max-width: 600px) { .inst-scan { flex-direction: column; text-align: center; } .inst-scan .qr-code svg { width: 200px; } }
+
+/* ======================= Lamp, hierarchy review (December 2026) ======================= */
+/* The questions: a progress bar, one question per screen, Back always there. */
+.lamp-quiz .lamp-sub { font-size: 16px; }
+.lamp-qhead { display: grid; gap: 8px; margin-bottom: 14px; }
+.lamp-qhead .lamp-step { margin: 0; font-weight: 600; }
+.lamp-qbar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.lamp-qbar span { height: 6px; border-radius: 99px; background: var(--line); }
+.lamp-qbar span[data-on] { background: var(--gold); }
+.lamp-start h2 { font-size: 22px; margin: 0 0 4px; }
+.lamp-choice { justify-items: start; text-align: left; }
+.lamp-choice strong { font-weight: 600; }
+.lamp-choice[aria-pressed="true"] { border-color: var(--gold); background: var(--brand-soft); box-shadow: 0 0 0 1px var(--gold); }
+.lamp-back { display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 0; padding: 6px 0; min-height: 40px; color: var(--muted); font-weight: 600; }
+.lamp-back .ico { width: 18px; height: 18px; }
+.lamp-back:hover { color: var(--ink); }
+.lamp-result { display: grid; gap: 8px; justify-items: start; }
+.lamp-result h2 { font-size: 26px; margin: 0; }
+.lamp-result p { margin: 0; }
+.lamp-result-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--brand-soft); color: var(--gold-ink); }
+.lamp-result-ic .ico { width: 24px; height: 24px; }
+.lamp-redo { margin-top: 2px; color: var(--muted); }
+.lamp-how { list-style: none; counter-reset: how; padding: 0; margin: 10px 0; display: grid; gap: 10px; }
+.lamp-how li { counter-increment: how; display: grid; grid-template-columns: 30px 1fr; column-gap: 10px; align-items: start; line-height: 1.45; }
+.lamp-how li::before { content: counter(how); grid-row: 1 / span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--line-strong); font-size: 13px; font-weight: 700; color: var(--ink); }
+.lamp-how li strong { display: block; }
+.lamp-how li span { color: var(--muted); font-size: 15px; }
+.lamp-how-intro { margin: 18px 0; }
+.lamp-intro { display: grid; gap: 6px; }
+.lamp-intro .lamp-actions .hint { margin: 0; }
+.btn .ico { width: 18px; height: 18px; }
+.lamp-big { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 600px) { .lamp-big { width: 100%; justify-content: center; } }
+
+/* Lamp home: the next step leads; the rest is quieter. */
+.lamp-head.is-short { min-height: 150px; }
+.lamp-profile-btn { gap: 6px; }
+.lamp-profile-label { color: var(--muted); font-weight: 500; }
+.lamp-edit { display: inline-flex; align-items: center; gap: 4px; }
+.lamp-edit .ico { width: 14px; height: 14px; }
+.lamp-switch h2 { margin: 0; font-size: 19px; }
+.lamp-switch-row { margin-top: 12px; }
+.lamp-switch-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.lamp-next h2 { font-size: 26px; }
+.lamp-practice { margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--line); }
+.lamp-practice:empty { display: none; }
+.lamp-practice-kicker { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.lamp-practice-kicker .ico { width: 16px; height: 16px; color: var(--gold-ink); }
+.lamp-practice h3 { margin: 4px 0 4px; font-size: 18px; }
+.lamp-practice p { margin: 0 0 10px; }
+.lamp-route { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.lamp-route summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; font-weight: 650; min-height: 40px; list-style: none; }
+.lamp-route summary::-webkit-details-marker { display: none; }
+.lamp-route summary::after { content: ""; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 6px 0 auto; transition: transform .15s; }
+.lamp-route[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.lamp-route summary .hint { font-weight: 400; font-size: 13px; margin: 0; }
+.lamp-route .lamp-steps { margin-top: 10px; }
+.lamp-stepnum .ico { width: 14px; height: 14px; }
+.lamp-steptile[data-state="done"] .lamp-stepnum { color: #fff; }
+
+/* How are you today */
+.lamp-moods-intro { margin: 0 0 8px; }
+.lamp-word { cursor: default; }
+.lamp-word-for { display: flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-size: 13.5px; color: var(--ink); }
+.lamp-word-ic { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--brand-soft); color: var(--gold-ink); }
+.lamp-word-ic .ico { width: 14px; height: 14px; }
+.lamp-word-ref { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lamp-word-more { font-size: 13.5px; color: var(--muted); min-height: 32px; }
+.lamp-word.is-short .lamp-acts { display: grid; }
+.lamp-acts { margin-top: 8px; }
+.lamp-act { min-height: 64px; }
+.lamp-act-ic .ico { width: 20px; height: 20px; color: var(--gold-ink); }
+
+/* More in Lamp: a quiet list, not a wall of tiles */
+.lamp-more { display: grid; gap: 8px; }
+.lamp-more-title { margin: 6px 0 0; font-size: 15px; font-family: var(--sans); font-weight: 650; color: var(--muted); }
+.lamp-rows { list-style: none; padding: 0; margin: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; }
+.lamp-rows li + li { border-top: 1px solid var(--line); }
+.lamp-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) 18px; gap: 12px; align-items: center; padding: 12px 14px; color: var(--ink); text-decoration: none; min-height: 60px; }
+.lamp-row:hover { background: var(--panel-2); }
+.lamp-row-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--brand-soft); color: var(--gold-ink); }
+.lamp-row-ic .ico { width: 19px; height: 19px; }
+.lamp-row-text { display: grid; gap: 1px; min-width: 0; }
+.lamp-row-text strong { font-size: 15.5px; }
+.lamp-row-text span { font-size: 13.5px; color: var(--muted); }
+.lamp-row-go .ico { width: 16px; height: 16px; color: var(--muted); }
+@media (min-width: 1100px) {
+  .lamp > .lamp-path { grid-column: 1; grid-row: span 2; }
+  .lamp > .lamp-moods { grid-column: 2; }
+  .lamp > .lamp-more { grid-column: 2; }
+  .lamp > .lamp-switch { grid-column: 1 / -1; }
+}
+
+/* Check-in: line icons */
+.checkin-emoji .ico { width: 26px; height: 26px; color: var(--gold-ink); }
+.checkin-mood[aria-pressed="true"] .checkin-emoji .ico { color: currentColor; }
+.checkin-x { display: grid; place-items: center; }
+.checkin-x .ico { width: 18px; height: 18px; }
+
+/* Wisdom circle */
+.lamp-crumb { margin: 0; }
+.lamp-crumb a { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; text-decoration: none; }
+.lamp-crumb .ico { width: 16px; height: 16px; }
+.lamp-empty { display: grid; gap: 10px; justify-items: start; padding: 14px; border: 1px dashed var(--line-strong); border-radius: 12px; }
+.lamp-empty p { margin: 0; }
+.lamp-who-list .cm-person-actions button { display: inline-flex; align-items: center; gap: 4px; }
+.lamp-who-list .cm-person-actions .ico { width: 15px; height: 15px; }
+.lamp-who-list button.is-in { background: var(--brand-soft); border-color: var(--gold); color: var(--ink); }
+.lamp-start h2:focus, .lamp-result h2:focus { outline: none; }
+.lamp-profile-btn span { white-space: nowrap; }
+@media (max-width: 600px) {
+  .lamp-head.is-short { min-height: 0; padding: 18px; }
+  .lamp-profile-label { display: none; }
+  .lamp-profile-btn { font-size: 13.5px; padding: 6px 12px; }
+}
+.lamp-acts { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.lamp-act { min-height: 56px; padding: 8px 6px; }
