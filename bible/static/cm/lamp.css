@@ -298,7 +298,8 @@
 .dv-detail-art::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, .6)); }
 .dv-detail-sub { font-family: var(--serif, Georgia, serif); font-size: 19px; margin: 0 0 8px; }
 .dv-detail-lede { margin: 0 0 10px; line-height: 1.6; }
-.devos > .devos-chips { margin-top: -4px; }
+.devos > .dv-head { margin: 4px 0 14px; }
+.devos > .devos-chips { margin: 0 0 16px; position: relative; z-index: 1; }
 @media (max-width: 700px) { .devos > .devos-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; } .devos > .devos-chips > * { flex: none; } }
 .checkin-skip { display: block; width: 100%; min-height: 48px; margin-top: 10px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; font-weight: 600; }
 .checkin-skip:hover { border-color: var(--gold); }

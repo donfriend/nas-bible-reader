@@ -509,3 +509,9 @@ button.pf-stat:hover { background: var(--panel-2); }
 .pf-intro { margin: 4px 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.55; color: var(--ink); text-align: center; }
 .pf-intro-add { display: block; width: 100%; min-height: 0; padding: 10px; border: 1px dashed var(--line); border-radius: 12px; background: none; color: var(--muted); font: inherit; font-size: 14px; }
 .pf-intro-add:hover { color: var(--ink); border-color: var(--pf-accent, var(--gold)); }
+/* Profile tabs: a slim tab strip with room for more later */
+@media (max-width: 1099px) {
+  .pf-tabs { display: flex; gap: 4px; padding: 0 6px; border-radius: 0; background: var(--bg, transparent); border: 0; border-bottom: 1px solid var(--line); box-shadow: none; overflow-x: auto; scrollbar-width: none; }
+  .pf-tab { flex: none; min-height: 38px; padding: 0 12px; border-radius: 0; font-size: 14px; font-weight: 600; color: var(--muted); border-bottom: 2.5px solid transparent; margin-bottom: -1px; }
+  .pf-tab[aria-selected="true"] { background: none; color: var(--ink); border-bottom-color: var(--pf-accent, var(--gold)); }
+}

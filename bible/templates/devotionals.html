@@ -186,7 +186,6 @@
     <h1>{{ d.title }}</h1>
     <p class="turn-theme">{{ d.theme }}</p>
     <div class="turn-track">
-      <ol class="turn-dots" aria-label="The {{ t.days|length }} days">{% for x in t.days %}<li><a href="{{ url_for('devotionals.day', dv=dv, n=x.day) }}" class="{% if x.day in pr.done %}done{% endif %}{% if x.day == n %} here{% endif %}" aria-label="Day {{ x.day }}{% if x.day in pr.done %}, complete{% endif %}" title="Day {{ x.day }}: {{ x.title }}"{% if x.day == n %} aria-current="page"{% endif %}></a></li>{% endfor %}</ol>
       <span class="hint">{{ pr.count }} of {{ pr.total }} days complete</span>
     </div>
   </header>
