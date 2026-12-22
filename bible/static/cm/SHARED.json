@@ -80,7 +80,7 @@
     "web": "web/src/app/views/profile.js"
   },
   "views/talks.js": {
-    "sha256": "dc793efa55ea20e74ef88e170984d3fe8be9a0c9b409f2791c6acf9ee6aadcee",
+    "sha256": "b6736e46250c9fabfb1df628169492311a67c3dcd8aa56baa7dbb295dfd69068",
     "web": "web/src/app/views/talks.js"
   },
   "welcome.js": {

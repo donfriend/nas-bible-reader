@@ -9,7 +9,7 @@ const CAT_ICON = { start: "sparkle", grace: "gift", jesus: "cross", doubt: "ques
   identity: "me", habits: "shield", church: "church", prayer: "pray", purpose: "compass", hope: "anchor", love: "heart" };
 const CAT_PHOTO = { start: "path", grace: "morning", jesus: "olive", doubt: "question", bible: "window", peace: "dock", grief: "still",
   identity: "journal", habits: "night", church: "church", prayer: "prayer", purpose: "afternoon", hope: "evening", love: "gathering" };
-const SHOW_PHOTO = { "good-news-talks": "cafe", "fair-question": "show-fair-question" };
+const SHOW_PHOTO = { "good-news-talks": "cafe", "fair-question": "show-fair-question", "grief-notes": "dock" };
 const SHOW_MARK = { "good-news-talks": "/img/mark-good-news-talks.webp", "fair-question": "/img/mark-fair-question.webp" };
 const PHOTOS = ["path", "dock", "olive", "coast", "church", "snow", "window", "journal"];
 const norm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9: ]+/g, " ");

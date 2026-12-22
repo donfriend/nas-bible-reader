@@ -7,6 +7,10 @@
   "fair-question": {
    "title": "A Fair Question",
    "about": "One honest question about God, Jesus or the Bible, taken seriously."
+  },
+  "grief-notes": {
+   "title": "Grief Notes",
+   "about": "Short, honest notes for anyone who has lost someone. One gentle truth from Scripture at a time."
   }
  },
  "episodes": [
@@ -1407,6 +1411,210 @@
    "cats": [
     "start",
     "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "grief-01",
+   "show": "grief-notes",
+   "title": "Jesus Wept",
+   "ref": "John 11:35",
+   "seconds": 78,
+   "audio": "/audio/talks/grief-01.mp3",
+   "moods": [
+    "sad",
+    "lonely"
+   ],
+   "cats": [
+    "grief",
+    "jesus"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "grief-02",
+   "show": "grief-notes",
+   "title": "When You Can't Pray",
+   "ref": "Romans 8:26",
+   "seconds": 78,
+   "audio": "/audio/talks/grief-02.mp3",
+   "moods": [
+    "tired",
+    "sad"
+   ],
+   "cats": [
+    "grief",
+    "prayer"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "grief-03",
+   "show": "grief-notes",
+   "title": "Near to the Brokenhearted",
+   "ref": "Psalm 34:18",
+   "seconds": 75,
+   "audio": "/audio/talks/grief-03.mp3",
+   "moods": [
+    "sad",
+    "lonely"
+   ],
+   "cats": [
+    "grief",
+    "hope"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "grief-04",
+   "show": "grief-notes",
+   "title": "The First Holiday Without Them",
+   "ref": "Psalm 31:9",
+   "seconds": 78,
+   "audio": "/audio/talks/grief-04.mp3",
+   "moods": [
+    "sad",
+    "lonely"
+   ],
+   "cats": [
+    "grief"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "grief-05",
+   "show": "grief-notes",
+   "title": "Angry at God",
+   "ref": "Psalm 13:1",
+   "seconds": 81,
+   "audio": "/audio/talks/grief-05.mp3",
+   "moods": [
+    "angry",
+    "sad"
+   ],
+   "cats": [
+    "grief",
+    "doubt"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "grief-06",
+   "show": "grief-notes",
+   "title": "Guilt and \"What If\"",
+   "ref": "Psalm 103:13-14",
+   "seconds": 85,
+   "audio": "/audio/talks/grief-06.mp3",
+   "moods": [
+    "guilty",
+    "sad"
+   ],
+   "cats": [
+    "grief",
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "grief-07",
+   "show": "grief-notes",
+   "title": "Grief Comes in Waves",
+   "ref": "Lamentations 3:21-23",
+   "seconds": 85,
+   "audio": "/audio/talks/grief-07.mp3",
+   "moods": [
+    "sad",
+    "tired"
+   ],
+   "cats": [
+    "grief",
+    "hope"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "grief-08",
+   "show": "grief-notes",
+   "title": "Not Like Those Without Hope",
+   "ref": "1 Thessalonians 4:13-14",
+   "seconds": 82,
+   "audio": "/audio/talks/grief-08.mp3",
+   "moods": [
+    "sad",
+    "hopeful"
+   ],
+   "cats": [
+    "grief",
+    "hope"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "grief-09",
+   "show": "grief-notes",
+   "title": "He Will Wipe Every Tear",
+   "ref": "Revelation 21:4",
+   "seconds": 82,
+   "audio": "/audio/talks/grief-09.mp3",
+   "moods": [
+    "sad",
+    "hopeful"
+   ],
+   "cats": [
+    "grief",
+    "hope"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "grief-10",
+   "show": "grief-notes",
+   "title": "Carrying Their Memory",
+   "ref": "Philippians 1:3",
+   "seconds": 74,
+   "audio": "/audio/talks/grief-10.mp3",
+   "moods": [
+    "grateful",
+    "sad"
+   ],
+   "cats": [
+    "grief",
+    "love"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "grief-11",
+   "show": "grief-notes",
+   "title": "When Friends Go Quiet",
+   "ref": "Galatians 6:2",
+   "seconds": 75,
+   "audio": "/audio/talks/grief-11.mp3",
+   "moods": [
+    "lonely",
+    "sad"
+   ],
+   "cats": [
+    "grief",
+    "church"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "grief-12",
+   "show": "grief-notes",
+   "title": "The Resurrection and the Life",
+   "ref": "John 11:25-26",
+   "seconds": 85,
+   "audio": "/audio/talks/grief-12.mp3",
+   "moods": [
+    "hopeful",
+    "sad"
+   ],
+   "cats": [
+    "grief",
+    "jesus",
+    "hope"
    ],
    "level": "new"
   }
