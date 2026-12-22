@@ -1,0 +1,1500 @@
+{
+ "shows": {
+  "good-news-talks": {
+   "title": "Good News Talks",
+   "about": "Two friends, real questions about Jesus, honest answers. About a minute each."
+  },
+  "fair-question": {
+   "title": "A Fair Question",
+   "about": "One honest question about God, Jesus or the Bible, taken seriously."
+  }
+ },
+ "episodes": [
+  {
+   "id": "gnt-183",
+   "show": "good-news-talks",
+   "title": "Is \"Help\" Enough for God?",
+   "ref": "Luke 18:13-14",
+   "seconds": 95,
+   "audio": "/audio/talks/gnt-183.mp3",
+   "moods": [
+    "discouraged",
+    "guilty"
+   ],
+   "cats": [
+    "prayer",
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-176",
+   "show": "good-news-talks",
+   "title": "Does God Enjoy Punishing People?",
+   "ref": "Ezekiel 18:23",
+   "seconds": 81,
+   "audio": "/audio/talks/gnt-176.mp3",
+   "moods": [
+    "guilty",
+    "unsure"
+   ],
+   "cats": [
+    "grace",
+    "doubt"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-258",
+   "show": "good-news-talks",
+   "title": "Do I still have to earn my way back?",
+   "ref": "John 19:30",
+   "seconds": 81,
+   "audio": "/audio/talks/gnt-258.mp3",
+   "moods": [
+    "guilty",
+    "tired"
+   ],
+   "cats": [
+    "grace",
+    "jesus"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-1490",
+   "show": "good-news-talks",
+   "title": "Am I Shut Out of God If I Doubt?",
+   "ref": "Hebrews 11:6",
+   "seconds": 68,
+   "audio": "/audio/talks/gnt-1490.mp3",
+   "moods": [
+    "unsure"
+   ],
+   "cats": [
+    "doubt",
+    "start"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-160",
+   "show": "good-news-talks",
+   "title": "Am I Too Broken for Jesus to Fix?",
+   "ref": "Hebrews 7:25",
+   "seconds": 82,
+   "audio": "/audio/talks/gnt-160.mp3",
+   "moods": [
+    "discouraged",
+    "guilty"
+   ],
+   "cats": [
+    "grace",
+    "identity"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-145",
+   "show": "good-news-talks",
+   "title": "Too Late for Me to Start Over?",
+   "ref": "Isaiah 1:18",
+   "seconds": 98,
+   "audio": "/audio/talks/gnt-145.mp3",
+   "moods": [
+    "discouraged",
+    "hopeful"
+   ],
+   "cats": [
+    "start",
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-208",
+   "show": "good-news-talks",
+   "title": "Wasn't the Cross Enough? Why the Rising Matters",
+   "ref": "Romans 4:25",
+   "seconds": 82,
+   "audio": "/audio/talks/gnt-208.mp3",
+   "moods": [
+    "guilty",
+    "hopeful"
+   ],
+   "cats": [
+    "jesus",
+    "grace"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-1242",
+   "show": "good-news-talks",
+   "title": "Will God Run Out of Forgiveness for Me?",
+   "ref": "Ephesians 4:32",
+   "seconds": 72,
+   "audio": "/audio/talks/gnt-1242.mp3",
+   "moods": [
+    "guilty",
+    "angry"
+   ],
+   "cats": [
+    "grace",
+    "love"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-206",
+   "show": "good-news-talks",
+   "title": "Who Speaks Up for Me When I'm Judged?",
+   "ref": "Romans 8:34",
+   "seconds": 84,
+   "audio": "/audio/talks/gnt-206.mp3",
+   "moods": [
+    "guilty",
+    "anxious"
+   ],
+   "cats": [
+    "grace",
+    "jesus"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-1229",
+   "show": "good-news-talks",
+   "title": "Is It Dumb to Ask God for Help?",
+   "ref": "James 1:5",
+   "seconds": 83,
+   "audio": "/audio/talks/gnt-1229.mp3",
+   "moods": [
+    "unsure"
+   ],
+   "cats": [
+    "prayer",
+    "purpose"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-180",
+   "show": "good-news-talks",
+   "title": "Will I Ever Feel Forgiven?",
+   "ref": "Psalms 32:1-2",
+   "seconds": 83,
+   "audio": "/audio/talks/gnt-180.mp3",
+   "moods": [
+    "guilty"
+   ],
+   "cats": [
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-169",
+   "show": "good-news-talks",
+   "title": "Couldn't God Just Forgive Us?",
+   "ref": "Galatians 3:13",
+   "seconds": 86,
+   "audio": "/audio/talks/gnt-169.mp3",
+   "moods": [
+    "guilty",
+    "unsure"
+   ],
+   "cats": [
+    "jesus",
+    "grace"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-164",
+   "show": "good-news-talks",
+   "title": "Does Believing Really Change Anything?",
+   "ref": "John 3:36",
+   "seconds": 88,
+   "audio": "/audio/talks/gnt-164.mp3",
+   "moods": [
+    "unsure"
+   ],
+   "cats": [
+    "start",
+    "doubt"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-1228",
+   "show": "good-news-talks",
+   "title": "Can I Really Do All Things? Philippians 4:13 Meaning",
+   "ref": "Philippians 4:13",
+   "seconds": 70,
+   "audio": "/audio/talks/gnt-1228.mp3",
+   "moods": [
+    "discouraged",
+    "tired"
+   ],
+   "cats": [
+    "bible",
+    "purpose"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-163",
+   "show": "good-news-talks",
+   "title": "Does God Still Hold It Against Me?",
+   "ref": "Romans 5:1",
+   "seconds": 86,
+   "audio": "/audio/talks/gnt-163.mp3",
+   "moods": [
+    "guilty",
+    "anxious"
+   ],
+   "cats": [
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-1227",
+   "show": "good-news-talks",
+   "title": "Worried to Invite Someone?",
+   "ref": "1 Peter 5:7",
+   "seconds": 84,
+   "audio": "/audio/talks/gnt-1227.mp3",
+   "moods": [
+    "anxious"
+   ],
+   "cats": [
+    "church",
+    "peace"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-154",
+   "show": "good-news-talks",
+   "title": "Not Good Enough for God Yet?",
+   "ref": "Romans 4:5",
+   "seconds": 79,
+   "audio": "/audio/talks/gnt-154.mp3",
+   "moods": [
+    "guilty",
+    "discouraged"
+   ],
+   "cats": [
+    "grace",
+    "identity"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-1226",
+   "show": "good-news-talks",
+   "title": "Can I Ever Switch My Brain Off? John 14:27 on Peace",
+   "ref": "John 14:27",
+   "seconds": 84,
+   "audio": "/audio/talks/gnt-1226.mp3",
+   "moods": [
+    "anxious",
+    "tired"
+   ],
+   "cats": [
+    "peace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-150",
+   "show": "good-news-talks",
+   "title": "Is It Really Open to Anyone?",
+   "ref": "Romans 10:13",
+   "seconds": 97,
+   "audio": "/audio/talks/gnt-150.mp3",
+   "moods": [
+    "unsure",
+    "hopeful"
+   ],
+   "cats": [
+    "start",
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-1220",
+   "show": "good-news-talks",
+   "title": "Why Does Being Harsh Feel So Heavy?",
+   "ref": "Proverbs 11:17",
+   "seconds": 83,
+   "audio": "/audio/talks/gnt-1220.mp3",
+   "moods": [
+    "angry"
+   ],
+   "cats": [
+    "love",
+    "habits"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-142",
+   "show": "good-news-talks",
+   "title": "Can the Damage From My Past Really Heal?",
+   "ref": "1 Peter 2:24",
+   "seconds": 84,
+   "audio": "/audio/talks/gnt-142.mp3",
+   "moods": [
+    "sad",
+    "guilty"
+   ],
+   "cats": [
+    "grace",
+    "grief"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-1225",
+   "show": "good-news-talks",
+   "title": "Church Felt Cold? 1 Corinthians 13:4-5 on Love",
+   "ref": "1 Corinthians 13:4-5",
+   "seconds": 95,
+   "audio": "/audio/talks/gnt-1225.mp3",
+   "moods": [
+    "lonely",
+    "angry"
+   ],
+   "cats": [
+    "church",
+    "love"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-138",
+   "show": "good-news-talks",
+   "title": "Is death really the end?",
+   "ref": "John 11:25-26",
+   "seconds": 83,
+   "audio": "/audio/talks/gnt-138.mp3",
+   "moods": [
+    "sad",
+    "anxious"
+   ],
+   "cats": [
+    "hope",
+    "grief"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-1206",
+   "show": "good-news-talks",
+   "title": "Can I Trust My Gut?",
+   "ref": "Proverbs 3:5-6",
+   "seconds": 85,
+   "audio": "/audio/talks/gnt-1206.mp3",
+   "moods": [
+    "unsure"
+   ],
+   "cats": [
+    "purpose",
+    "bible"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-251",
+   "show": "good-news-talks",
+   "title": "Can I Ever Be Free From Habits That Control Me?",
+   "ref": "John 8:36",
+   "seconds": 78,
+   "audio": "/audio/talks/gnt-251.mp3",
+   "moods": [
+    "tempted",
+    "discouraged"
+   ],
+   "cats": [
+    "habits",
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-1209",
+   "show": "good-news-talks",
+   "title": "Awkward to Invite Someone?",
+   "ref": "1 Thessalonians 5:18",
+   "seconds": 68,
+   "audio": "/audio/talks/gnt-1209.mp3",
+   "moods": [
+    "anxious",
+    "grateful"
+   ],
+   "cats": [
+    "church",
+    "prayer"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-249",
+   "show": "good-news-talks",
+   "title": "I Don't Get What \"Born Again\" Even Means",
+   "ref": "John 3:3",
+   "seconds": 79,
+   "audio": "/audio/talks/gnt-249.mp3",
+   "moods": [
+    "unsure",
+    "hopeful"
+   ],
+   "cats": [
+    "start",
+    "jesus"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-1201",
+   "show": "good-news-talks",
+   "title": "Scared of What's Ahead? Deuteronomy 31:6 on Courage",
+   "ref": "Deuteronomy 31:6",
+   "seconds": 74,
+   "audio": "/audio/talks/gnt-1201.mp3",
+   "moods": [
+    "anxious"
+   ],
+   "cats": [
+    "peace",
+    "purpose"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-215",
+   "show": "good-news-talks",
+   "title": "What Happened to the List of All My Wrongs?",
+   "ref": "Colossians 2:13-14",
+   "seconds": 103,
+   "audio": "/audio/talks/gnt-215.mp3",
+   "moods": [
+    "guilty"
+   ],
+   "cats": [
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-492",
+   "show": "good-news-talks",
+   "title": "Has God run out of patience with me?",
+   "ref": "Lamentations 3:22-23",
+   "seconds": 85,
+   "audio": "/audio/talks/gnt-492.mp3",
+   "moods": [
+    "discouraged",
+    "guilty"
+   ],
+   "cats": [
+    "grace",
+    "identity"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-263",
+   "show": "good-news-talks",
+   "title": "Walking Back Home",
+   "ref": "Luke 15:24",
+   "seconds": 105,
+   "audio": "/audio/talks/gnt-263.mp3",
+   "moods": [
+    "lonely",
+    "hopeful"
+   ],
+   "cats": [
+    "start",
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-495",
+   "show": "good-news-talks",
+   "title": "Too Much of a Mess for Church?",
+   "ref": "Romans 2:4",
+   "seconds": 86,
+   "audio": "/audio/talks/gnt-495.mp3",
+   "moods": [
+    "guilty",
+    "lonely"
+   ],
+   "cats": [
+    "church",
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-256",
+   "show": "good-news-talks",
+   "title": "Why Believe What's Written?",
+   "ref": "John 20:31",
+   "seconds": 83,
+   "audio": "/audio/talks/gnt-256.mp3",
+   "moods": [
+    "unsure"
+   ],
+   "cats": [
+    "bible",
+    "doubt"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "fq-721",
+   "show": "fair-question",
+   "title": "Why would God allow hell?",
+   "ref": "2 Peter 3:9",
+   "seconds": 79,
+   "audio": "/audio/talks/fq-721.mp3",
+   "moods": [
+    "unsure",
+    "angry"
+   ],
+   "cats": [
+    "doubt",
+    "hope"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "fq-466",
+   "show": "fair-question",
+   "title": "What does following Jesus look like?",
+   "ref": "Mark 8:34",
+   "seconds": 76,
+   "audio": "/audio/talks/fq-466.mp3",
+   "moods": [
+    "unsure",
+    "hopeful"
+   ],
+   "cats": [
+    "purpose",
+    "jesus"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-489",
+   "show": "good-news-talks",
+   "title": "If I Look for God, Will He Be Found?",
+   "ref": "Jeremiah 29:12-13",
+   "seconds": 78,
+   "audio": "/audio/talks/gnt-489.mp3",
+   "moods": [
+    "unsure",
+    "lonely"
+   ],
+   "cats": [
+    "prayer",
+    "start"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "fq-465",
+   "show": "fair-question",
+   "title": "Is the Bible full of contradictions?",
+   "ref": "2 Timothy 3:16",
+   "seconds": 81,
+   "audio": "/audio/talks/fq-465.mp3",
+   "moods": [
+    "unsure"
+   ],
+   "cats": [
+    "bible",
+    "doubt"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "fq-454",
+   "show": "fair-question",
+   "title": "John 3:16: why does belief matter?",
+   "ref": "John 3:16-17",
+   "seconds": 74,
+   "audio": "/audio/talks/fq-454.mp3",
+   "moods": [
+    "unsure",
+    "hopeful"
+   ],
+   "cats": [
+    "start",
+    "jesus"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-254",
+   "show": "good-news-talks",
+   "title": "One More Chair at the Table",
+   "ref": "John 14:2-3",
+   "seconds": 113,
+   "audio": "/audio/talks/gnt-254.mp3",
+   "moods": [
+    "lonely",
+    "hopeful"
+   ],
+   "cats": [
+    "hope",
+    "identity"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "fq-453",
+   "show": "fair-question",
+   "title": "Why are there so many churches?",
+   "ref": "Ephesians 4:4-5",
+   "seconds": 79,
+   "audio": "/audio/talks/fq-453.mp3",
+   "moods": [
+    "unsure"
+   ],
+   "cats": [
+    "church",
+    "doubt"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-678",
+   "show": "good-news-talks",
+   "title": "Must I Clean Up First? Isaiah 38:17 and Your Past",
+   "ref": "Isaiah 38:17",
+   "seconds": 85,
+   "audio": "/audio/talks/gnt-678.mp3",
+   "moods": [
+    "guilty",
+    "anxious"
+   ],
+   "cats": [
+    "grace",
+    "church"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "fq-451",
+   "show": "fair-question",
+   "title": "Can a scientist believe in God?",
+   "ref": "Psalms 111:2",
+   "seconds": 78,
+   "audio": "/audio/talks/fq-451.mp3",
+   "moods": [
+    "unsure"
+   ],
+   "cats": [
+    "doubt"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-252",
+   "show": "good-news-talks",
+   "title": "Can I Lose My Salvation?",
+   "ref": "John 10:27-28",
+   "seconds": 80,
+   "audio": "/audio/talks/gnt-252.mp3",
+   "moods": [
+    "anxious",
+    "unsure"
+   ],
+   "cats": [
+    "grace",
+    "hope"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-486",
+   "show": "good-news-talks",
+   "title": "Is It Too Late to Start Caring?",
+   "ref": "Matthew 20:9",
+   "seconds": 72,
+   "audio": "/audio/talks/gnt-486.mp3",
+   "moods": [
+    "hopeful",
+    "discouraged"
+   ],
+   "cats": [
+    "start",
+    "purpose"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "fq-448",
+   "show": "fair-question",
+   "title": "Hasn't religion caused most wars?",
+   "ref": "Matthew 5:9",
+   "seconds": 80,
+   "audio": "/audio/talks/fq-448.mp3",
+   "moods": [
+    "angry",
+    "unsure"
+   ],
+   "cats": [
+    "doubt",
+    "love"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-245",
+   "show": "good-news-talks",
+   "title": "Stranger or Family?",
+   "ref": "1 John 3:1",
+   "seconds": 108,
+   "audio": "/audio/talks/gnt-245.mp3",
+   "moods": [
+    "lonely",
+    "angry"
+   ],
+   "cats": [
+    "identity",
+    "love"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "fq-447",
+   "show": "fair-question",
+   "title": "Was Jesus just a good teacher?",
+   "ref": "John 10:30",
+   "seconds": 73,
+   "audio": "/audio/talks/fq-447.mp3",
+   "moods": [
+    "unsure"
+   ],
+   "cats": [
+    "jesus",
+    "doubt"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-479",
+   "show": "good-news-talks",
+   "title": "Meet Tyler and Jake",
+   "ref": "1 Corinthians 12:12",
+   "seconds": 80,
+   "audio": "/audio/talks/gnt-479.mp3",
+   "moods": [
+    "lonely",
+    "joyful"
+   ],
+   "cats": [
+    "church",
+    "love"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "fq-445",
+   "show": "fair-question",
+   "title": "Isn't religion just a crutch?",
+   "ref": "Matthew 11:28",
+   "seconds": 79,
+   "audio": "/audio/talks/fq-445.mp3",
+   "moods": [
+    "tired",
+    "unsure"
+   ],
+   "cats": [
+    "doubt",
+    "peace"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "fq-443",
+   "show": "fair-question",
+   "title": "Done too much to be forgiven?",
+   "ref": "1 John 1:9",
+   "seconds": 72,
+   "audio": "/audio/talks/fq-443.mp3",
+   "moods": [
+    "guilty"
+   ],
+   "cats": [
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-242",
+   "show": "good-news-talks",
+   "title": "When You Fail Again",
+   "ref": "1 John 2:1-2",
+   "seconds": 127,
+   "audio": "/audio/talks/gnt-242.mp3",
+   "moods": [
+    "discouraged",
+    "tempted"
+   ],
+   "cats": [
+    "grace",
+    "habits"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-240",
+   "show": "good-news-talks",
+   "title": "If God Is Real, What Is He Waiting For?",
+   "ref": "2 Peter 3:9",
+   "seconds": 108,
+   "audio": "/audio/talks/gnt-240.mp3",
+   "moods": [
+    "unsure",
+    "discouraged"
+   ],
+   "cats": [
+    "doubt",
+    "hope"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "fq-442",
+   "show": "fair-question",
+   "title": "Luke 15: Does God care about me?",
+   "ref": "Luke 12:6-7",
+   "seconds": 73,
+   "audio": "/audio/talks/fq-442.mp3",
+   "moods": [
+    "lonely",
+    "sad"
+   ],
+   "cats": [
+    "identity",
+    "doubt"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-235",
+   "show": "good-news-talks",
+   "title": "Can You Really Start Over?",
+   "ref": "1 Peter 1:3",
+   "seconds": 149,
+   "audio": "/audio/talks/gnt-235.mp3",
+   "moods": [
+    "discouraged",
+    "hopeful"
+   ],
+   "cats": [
+    "start",
+    "hope"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "fq-441",
+   "show": "fair-question",
+   "title": "Can I be a good person without God?",
+   "ref": "Ephesians 2:8-9",
+   "seconds": 72,
+   "audio": "/audio/talks/fq-441.mp3",
+   "moods": [
+    "unsure"
+   ],
+   "cats": [
+    "doubt",
+    "grace"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "fq-438",
+   "show": "fair-question",
+   "title": "Did the resurrection really happen?",
+   "ref": "1 Corinthians 15:3-5",
+   "seconds": 76,
+   "audio": "/audio/talks/fq-438.mp3",
+   "moods": [
+    "unsure",
+    "hopeful"
+   ],
+   "cats": [
+    "jesus",
+    "doubt"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-231",
+   "show": "good-news-talks",
+   "title": "Why Did Jesus Have to Shed His Blood?",
+   "ref": "Hebrews 9:22",
+   "seconds": 116,
+   "audio": "/audio/talks/gnt-231.mp3",
+   "moods": [
+    "unsure",
+    "guilty"
+   ],
+   "cats": [
+    "jesus",
+    "grace"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-433",
+   "show": "good-news-talks",
+   "title": "We Got an Upgrade",
+   "ref": "Isaiah 64:8",
+   "seconds": 174,
+   "audio": "/audio/talks/gnt-433.mp3",
+   "moods": [
+    "discouraged",
+    "grateful"
+   ],
+   "cats": [
+    "identity",
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-226",
+   "show": "good-news-talks",
+   "title": "Not a Résumé, a Gift",
+   "ref": "2 Timothy 1:9-10",
+   "seconds": 142,
+   "audio": "/audio/talks/gnt-226.mp3",
+   "moods": [
+    "tired",
+    "grateful"
+   ],
+   "cats": [
+    "grace",
+    "identity"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-220",
+   "show": "good-news-talks",
+   "title": "Do I Need a Go-Between?",
+   "ref": "1 Timothy 2:5-6",
+   "seconds": 108,
+   "audio": "/audio/talks/gnt-220.mp3",
+   "moods": [
+    "unsure"
+   ],
+   "cats": [
+    "jesus",
+    "prayer"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-125",
+   "show": "good-news-talks",
+   "title": "Does God Still Hold My Past Against Me?",
+   "ref": "Romans 8:1",
+   "seconds": 114,
+   "audio": "/audio/talks/gnt-125.mp3",
+   "moods": [
+    "guilty",
+    "anxious"
+   ],
+   "cats": [
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-217",
+   "show": "good-news-talks",
+   "title": "Is There a Guest List for Grace?",
+   "ref": "Titus 2:11",
+   "seconds": 87,
+   "audio": "/audio/talks/gnt-217.mp3",
+   "moods": [
+    "hopeful",
+    "grateful"
+   ],
+   "cats": [
+    "grace",
+    "start"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-211",
+   "show": "good-news-talks",
+   "title": "Is There a Way Back?",
+   "ref": "Ephesians 2:13",
+   "seconds": 87,
+   "audio": "/audio/talks/gnt-211.mp3",
+   "moods": [
+    "lonely",
+    "guilty"
+   ],
+   "cats": [
+    "start",
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-200",
+   "show": "good-news-talks",
+   "title": "Enemy, or Just Off Track?",
+   "ref": "Romans 5:10",
+   "seconds": 122,
+   "audio": "/audio/talks/gnt-200.mp3",
+   "moods": [
+    "angry",
+    "guilty"
+   ],
+   "cats": [
+    "grace",
+    "love"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-198",
+   "show": "good-news-talks",
+   "title": "Afraid of dying? Hebrews speaks to it",
+   "ref": "Hebrews 2:14-15",
+   "seconds": 97,
+   "audio": "/audio/talks/gnt-198.mp3",
+   "moods": [
+    "anxious",
+    "sad"
+   ],
+   "cats": [
+    "hope",
+    "peace"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-197",
+   "show": "good-news-talks",
+   "title": "Why Did Jesus Come?",
+   "ref": "Mark 10:45",
+   "seconds": 117,
+   "audio": "/audio/talks/gnt-197.mp3",
+   "moods": [
+    "unsure",
+    "hopeful"
+   ],
+   "cats": [
+    "jesus",
+    "start"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-195",
+   "show": "good-news-talks",
+   "title": "Clipboard or Open Hand?",
+   "ref": "John 12:46-47",
+   "seconds": 104,
+   "audio": "/audio/talks/gnt-195.mp3",
+   "moods": [
+    "guilty",
+    "anxious"
+   ],
+   "cats": [
+    "jesus",
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-193",
+   "show": "good-news-talks",
+   "title": "Covered, Never Counted",
+   "ref": "Romans 4:7-8",
+   "seconds": 88,
+   "audio": "/audio/talks/gnt-193.mp3",
+   "moods": [
+    "guilty",
+    "grateful"
+   ],
+   "cats": [
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-190",
+   "show": "good-news-talks",
+   "title": "Can I Be Sure I'm Okay With God?",
+   "ref": "Ephesians 1:13-14",
+   "seconds": 113,
+   "audio": "/audio/talks/gnt-190.mp3",
+   "moods": [
+    "anxious",
+    "unsure"
+   ],
+   "cats": [
+    "grace",
+    "peace"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-188",
+   "show": "good-news-talks",
+   "title": "Is This Good News Really for Everyone?",
+   "ref": "Romans 1:16",
+   "seconds": 103,
+   "audio": "/audio/talks/gnt-188.mp3",
+   "moods": [
+    "hopeful"
+   ],
+   "cats": [
+    "start",
+    "jesus"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-179",
+   "show": "good-news-talks",
+   "title": "Does God Keep a Grudge?",
+   "ref": "Micah 7:18-19",
+   "seconds": 142,
+   "audio": "/audio/talks/gnt-179.mp3",
+   "moods": [
+    "guilty",
+    "angry"
+   ],
+   "cats": [
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-177",
+   "show": "good-news-talks",
+   "title": "Is It Too Late to Come Back?",
+   "ref": "Isaiah 55:6-7",
+   "seconds": 98,
+   "audio": "/audio/talks/gnt-177.mp3",
+   "moods": [
+    "guilty",
+    "hopeful"
+   ],
+   "cats": [
+    "start",
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-174",
+   "show": "good-news-talks",
+   "title": "What Does God Actually Want for Me?",
+   "ref": "John 6:40",
+   "seconds": 127,
+   "audio": "/audio/talks/gnt-174.mp3",
+   "moods": [
+    "unsure",
+    "hopeful"
+   ],
+   "cats": [
+    "purpose",
+    "hope"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-172",
+   "show": "good-news-talks",
+   "title": "Has God Given Up on Me?",
+   "ref": "Romans 8:32",
+   "seconds": 86,
+   "audio": "/audio/talks/gnt-172.mp3",
+   "moods": [
+    "discouraged",
+    "lonely"
+   ],
+   "cats": [
+    "identity",
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-170",
+   "show": "good-news-talks",
+   "title": "Once Was Enough",
+   "ref": "Hebrews 10:10",
+   "seconds": 117,
+   "audio": "/audio/talks/gnt-170.mp3",
+   "moods": [
+    "guilty",
+    "grateful"
+   ],
+   "cats": [
+    "jesus",
+    "grace"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-167",
+   "show": "good-news-talks",
+   "title": "Counted Right, Not Cleaned Up",
+   "ref": "2 Corinthians 5:21",
+   "seconds": 127,
+   "audio": "/audio/talks/gnt-167.mp3",
+   "moods": [
+    "guilty"
+   ],
+   "cats": [
+    "grace",
+    "jesus"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-165",
+   "show": "good-news-talks",
+   "title": "Is There a Right Thing to Say?",
+   "ref": "Acts 2:21",
+   "seconds": 98,
+   "audio": "/audio/talks/gnt-165.mp3",
+   "moods": [
+    "unsure",
+    "anxious"
+   ],
+   "cats": [
+    "start",
+    "prayer"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-161",
+   "show": "good-news-talks",
+   "title": "Loved Even When I Ignored Him",
+   "ref": "Ephesians 2:4-5",
+   "seconds": 87,
+   "audio": "/audio/talks/gnt-161.mp3",
+   "moods": [
+    "guilty",
+    "grateful"
+   ],
+   "cats": [
+    "grace",
+    "identity"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-159",
+   "show": "good-news-talks",
+   "title": "What Did It Cost to Save Me?",
+   "ref": "1 Peter 1:18-19",
+   "seconds": 119,
+   "audio": "/audio/talks/gnt-159.mp3",
+   "moods": [
+    "grateful",
+    "guilty"
+   ],
+   "cats": [
+    "jesus",
+    "grace"
+   ],
+   "level": "growing"
+  },
+  {
+   "id": "gnt-157",
+   "show": "good-news-talks",
+   "title": "Is There a Deadline for God?",
+   "ref": "Luke 23:42-43",
+   "seconds": 115,
+   "audio": "/audio/talks/gnt-157.mp3",
+   "moods": [
+    "hopeful",
+    "guilty"
+   ],
+   "cats": [
+    "start",
+    "hope"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-152",
+   "show": "good-news-talks",
+   "title": "Gone a Long Time, Still Welcome?",
+   "ref": "John 6:37",
+   "seconds": 102,
+   "audio": "/audio/talks/gnt-152.mp3",
+   "moods": [
+    "lonely",
+    "guilty"
+   ],
+   "cats": [
+    "start",
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-147",
+   "show": "good-news-talks",
+   "title": "A Jailer's Big Question",
+   "ref": "Acts 16:30-31",
+   "seconds": 141,
+   "audio": "/audio/talks/gnt-147.mp3",
+   "moods": [
+    "unsure",
+    "hopeful"
+   ],
+   "cats": [
+    "start",
+    "jesus"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-143",
+   "show": "good-news-talks",
+   "title": "Can I Be Ready?",
+   "ref": "Hebrews 9:27-28",
+   "seconds": 124,
+   "audio": "/audio/talks/gnt-143.mp3",
+   "moods": [
+    "anxious",
+    "unsure"
+   ],
+   "cats": [
+    "hope",
+    "grace"
+   ],
+   "level": "new"
+  },
+  {
+   "id": "gnt-80",
+   "show": "good-news-talks",
+   "title": "Do I Have to Be Good Enough?",
+   "ref": "Romans 10:9-10",
+   "seconds": 104,
+   "audio": "/audio/talks/gnt-80.mp3",
+   "moods": [
+    "guilty",
+    "unsure"
+   ],
+   "cats": [
+    "start",
+    "grace"
+   ],
+   "level": "new"
+  }
+ ],
+ "categories": [
+  {
+   "id": "start",
+   "title": "Getting started",
+   "emoji": "🌱",
+   "about": "New to faith, or coming back to it"
+  },
+  {
+   "id": "grace",
+   "title": "Grace & forgiveness",
+   "emoji": "🕊️",
+   "about": "Guilt, shame, the past and God's mercy"
+  },
+  {
+   "id": "jesus",
+   "title": "Who is Jesus",
+   "emoji": "✝️",
+   "about": "Who he is, why he came, the cross and the rising"
+  },
+  {
+   "id": "doubt",
+   "title": "Doubt & big questions",
+   "emoji": "❓",
+   "about": "Honest questions about God and faith"
+  },
+  {
+   "id": "bible",
+   "title": "The Bible",
+   "emoji": "📖",
+   "about": "Can I trust it, and what does it really say"
+  },
+  {
+   "id": "peace",
+   "title": "Anxiety & peace",
+   "emoji": "🌿",
+   "about": "Worry, fear and a quiet mind"
+  },
+  {
+   "id": "grief",
+   "title": "Grief & suffering",
+   "emoji": "💧",
+   "about": "Loss, pain and hard seasons"
+  },
+  {
+   "id": "identity",
+   "title": "Identity & worth",
+   "emoji": "💛",
+   "about": "Who God says you are"
+  },
+  {
+   "id": "habits",
+   "title": "Temptation & habits",
+   "emoji": "⛓️",
+   "about": "Struggles that keep pulling you back"
+  },
+  {
+   "id": "church",
+   "title": "Church & community",
+   "emoji": "🤝",
+   "about": "Belonging, church and inviting others"
+  },
+  {
+   "id": "prayer",
+   "title": "Prayer",
+   "emoji": "🙏",
+   "about": "Talking with God"
+  },
+  {
+   "id": "purpose",
+   "title": "Purpose & direction",
+   "emoji": "🧭",
+   "about": "Decisions, calling and following Jesus"
+  },
+  {
+   "id": "hope",
+   "title": "Death, heaven & hope",
+   "emoji": "🌅",
+   "about": "What comes after, and hope that lasts"
+  },
+  {
+   "id": "love",
+   "title": "Love & relationships",
+   "emoji": "❤️",
+   "about": "Kindness, family and how we treat people"
+  }
+ ]
+}

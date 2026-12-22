@@ -74,13 +74,17 @@ function start(view, q) {
 async function home(view) {
   const prof = lamp.profile();
   if (!prof) {
+    // Words for how you feel work without a path too (from the check-in or picked here).
+    const moodBox0 = el("section.panel.lamp-moods");
     clear(view, el("div.lamp",
+      moodBox0,
       ...H1("Wherever you are with the Bible, Lamp will walk with you.", "Brand new, or you’ve read it for years: answer five quick questions and Lamp will lead you step by step, with readings, prayers and practices that fit you, and show you how to use the app along the way."),
       el("div.lamp-actions", el("a.btn.primary.lamp-big", { href: "/lamp/start" }, "Find my path")),
       el("ul.lamp-features",
         el("li", el("strong", "A path for you."), " Start Here for anyone new, deeper studies for those who know it well."),
         el("li", el("strong", "How are you today?"), " Pick one feeling or several, and get a word from Scripture for each."),
         el("li", el("strong", "Which way?"), " Help discerning God’s call, and a wisdom circle of friends you trust."))));
+    drawMoods(moodBox0, await meta());
     return { title: "Lamp" };
   }
   const M = await meta();
@@ -177,19 +181,33 @@ function drawMoods(box, M) {
       more ? null : el("button.lamp-chip.lamp-more", { type: "button", onclick: () => { more = true; drawPick(); } }, "More…"),
       picked.size ? el("button.lamp-chip.lamp-done", { type: "button", onclick: () => { editing = false; more = false; drawPick(); } }, "Done") : null));
   }
+  let talks = null;
+  data.json("talks.json").then((t) => { talks = t; fill(); }).catch(() => {});
+  let fillN = 0;
   async function fill() {
+    const n = ++fillN;
     clear(words);
     if (!picked.size) return words.append(el("p.hint", "Pick one or several. Mixed feelings are allowed."));
     for (const id of picked) {
       const m = lamp.moodById(id);
       const text = await verseText(m.ref).catch(() => "");
+      if (n !== fillN) return;
       if (!picked.has(id)) continue;
       const card = el("article.lamp-word.is-short", { tabindex: "0", title: "Tap to read it all",
         onclick: (e) => { if (e.target.closest("a")) return; card.classList.toggle("is-short"); } },
         el("p.lamp-word-for", m.label),
         text ? el("blockquote", "“", text, "”") : null,
-        el("p.lamp-word-ref", el("a", { href: refHref(m.ref) }, m.ref),
-          M[m.dv] ? [el("span.hint", " · journey: "), el("a", { href: `/devotionals/${m.dv}` }, M[m.dv].title)] : null));
+        el("p.lamp-word-ref", el("a", { href: refHref(m.ref) }, m.ref)));
+      // What to do next, as icon buttons rather than links: read the passage, start the journey, listen to a talk.
+      const go2 = (href) => (e) => { e.stopPropagation(); go(href); };
+      const acts = el("div.lamp-acts",
+        el("button.lamp-act", { type: "button", onclick: go2(refHref(m.ref)) }, el("span.lamp-act-ic", { "aria-hidden": "true" }, "📖"), el("span", "Read it")),
+        M[m.dv] ? el("button.lamp-act", { type: "button", onclick: go2(`/devotionals/${m.dv}`) }, el("span.lamp-act-ic", { "aria-hidden": "true" }, "🌅"), el("span", "Journey"), el("small", M[m.dv].title)) : null);
+      const talk = talks && talkFor(talks, id);
+      if (talk) acts.append(el("button.lamp-act", { type: "button", onclick: (e) => { e.stopPropagation();
+        import("../miniplayer.js").then((mp) => mp.play({ src: talk.audio, title: talk.title, href: "/talks" })); } },
+        el("span.lamp-act-ic", { "aria-hidden": "true" }, "🎧"), el("span", "Listen"), el("small", talk.title)));
+      card.append(acts);
       words.append(card);
     }
   }
@@ -214,6 +232,7 @@ function tools() {
     tile("/devotionals/which-way", "related", "Which way?", "Discern God’s call, step by step"),
     tile("/lamp/circle", "people", "Wisdom circle", "Ask friends you trust"),
     tile("/devotionals", "devo", "All journeys", "Every devotional, by topic"),
+    tile("/talks", "play", "Talks", "Short honest answers to listen to"),
     tile("/lamp/start", "lamp", "Retake the questions", "Find a new path"));
 }
 function whichWay() {
@@ -297,4 +316,17 @@ function switcher(prof, redraw) {
       onclick: () => { if (prof[key] === id) return; lamp.save({ [key]: id }); toast(`${x.name}`); redraw(); } }, x.name))));
   return el("section.panel.lamp-switch",
     row("Where you are with the Bible", lamp.LEVELS, "level"), row("How you connect with God", lamp.STYLES, "style"));
+}
+
+// A talk for a mood: one that fits the mood and, if possible, the topic that mood is about,
+// changing each day so it isn't always the same one.
+export const MOOD_CATS = { anxious: "peace", sad: "grief", tired: "peace", lonely: "identity", discouraged: "identity", unsure: "purpose",
+  guilty: "grace", angry: "love", tempted: "habits", grateful: "grace", joyful: "church", hopeful: "hope" };
+export function talkFor(talks, mood) {
+  const eps = talks.episodes.filter((e) => (e.moods || []).includes(mood));
+  if (!eps.length) return null;
+  const cat = MOOD_CATS[mood];
+  const best = eps.filter((e) => (e.cats || []).includes(cat));
+  const pool = best.length ? best : eps;
+  return pool[Math.floor(Date.now() / 86400000) % pool.length];
 }

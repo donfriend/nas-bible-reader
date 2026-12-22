@@ -12,8 +12,10 @@ const KIND_ICON = { amen: "🙏", prayed: "🙏", love: "❤️", praise: "🙌"
 
 // Pure: the words for one notification.
 export function describe(n) {
+  if (n.text) n = { ...n, text: String(n.text).replace(/https?:\/\/(?:www\.)?gatherbible\.app\S*/g, "").replace(/\s+/g, " ").trim() };
   const who = n.from ? n.from.name : n.last_name || "Someone";
   if (n.type === "friend_request") return `${who} wants to be friends`;
+  if (n.type === "friend_post") return n.kind === "prayer" ? `${who} shared a prayer request: “${n.text}”` : n.text ? `${who} posted: “${n.text}”` : `${who} shared something`;
   if (n.type === "friend_accepted") return `${who} accepted your friend request`;
   if (n.type === "comment") return `${who} commented: “${n.text}”`;
   if (n.type === "church_request") return `${who} asked to join ${n.church.name}`;
@@ -52,10 +54,11 @@ export function hrefFor(n) {
   if (n.type === "church_request") return `/community?tab=church&church=${n.church.id}&manage=1`;
   if (n.type === "mention") return `/community?tab=${n.tab || "friends"}&post=${n.post}${n.comment ? "&open=comments" : ""}`;
   if (n.type === "reaction") return `/community?tab=mine&post=${n.post}`;
+  if (n.type === "friend_post") return `/community?tab=friends&post=${n.post}`;
   return "/community?tab=people";
 }
 
-let timer = null, last = null, bell = null, badge = null;
+let timer = null, last = null, bell = null, badge = null, mail = null, mailBadge = null;
 
 function paint(d) {
   last = d;
@@ -64,6 +67,12 @@ function paint(d) {
     bell.hidden = !d;
     badge.hidden = !n; badge.textContent = n > 9 ? "9+" : String(n);
     bell.setAttribute("aria-label", n ? `Notifications, ${n} new` : "Notifications");
+  }
+  if (mail) {
+    const m = d ? d.items.filter((x) => x.type === "message").reduce((t, x) => t + (x.count || 1), 0) : 0;
+    mail.hidden = !d;
+    mailBadge.hidden = !m; mailBadge.textContent = m > 9 ? "9+" : String(m);
+    mail.setAttribute("aria-label", m ? `Messages, ${m} new` : "Messages");
   }
   const mode = document.querySelector('.modes a[data-mode="community"]');
   if (mode) mode.classList.toggle("has-dot", !!n);
@@ -105,7 +114,7 @@ async function openPanel() {
     }
     return el(n.unread ? "li.notif.unread" : "li.notif",
       el("a.notif-link", { href: hrefFor(n), onclick: () => box.close() }, el("span.notif-icon", { "aria-hidden": "true" },
-        n.type === "message" ? "✉️" : n.type === "comment" ? "💬" : n.type === "mention" ? "@" : n.type === "church_request" ? "⛪" : n.type === "reaction" ? (KIND_ICON[n.kind] || "🙏") : "👥"), el("div.notif-main", text, meta)));
+        n.type === "message" ? "✉️" : n.type === "friend_post" ? (n.kind === "prayer" ? "🙏" : "✨") : n.type === "comment" ? "💬" : n.type === "mention" ? "@" : n.type === "church_request" ? "⛪" : n.type === "reaction" ? (KIND_ICON[n.kind] || "🙏") : "👥"), el("div.notif-main", text, meta)));
   }
   function draw() {
     if (!last) { clear(list, el("li.notif-empty", "Join the Community to get notifications.")); return; }
@@ -123,8 +132,10 @@ export function start() {
   if (!bell) {
     badge = el("span.notif-badge", { hidden: true });
     bell = el("button.notif-bell", { type: "button", hidden: true, "aria-label": "Notifications", title: "Notifications", onclick: openPanel }, icon("bell"), badge);
+    mailBadge = el("span.notif-badge", { hidden: true });
+    mail = el("a.notif-bell.mail-btn", { href: "/community?tab=messages", hidden: true, "aria-label": "Messages", title: "Messages" }, icon("mail"), mailBadge);
     const acct = $("[data-acct]");
-    if (acct) acct.before(bell);
+    if (acct) { acct.before(mail); acct.before(bell); }
   }
   if (!signedIn()) { paint(null); clearInterval(timer); timer = null; return; }
   check();

@@ -86,8 +86,16 @@ export function save(fields) {
 export function reset() { prefs.set(KEY, "null"); }
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-export function todaysMoods() { const p = profile(); return p && p.moods && p.moods.date === today() ? p.moods.ids : []; }
-export function setMoods(ids) { return save({ moods: { date: today(), ids } }); }
+export function todaysMoods() {
+  const p = profile();
+  if (p && p.moods && p.moods.date === today()) return p.moods.ids;
+  try { const m = JSON.parse(prefs.get("moodsToday", "null")); return m && m.date === today() ? m.ids : []; } catch (e) { return []; }
+}
+export function setMoods(ids) {
+  prefs.set("moodsToday", JSON.stringify({ date: today(), ids }));
+  return profile() ? save({ moods: { date: today(), ids } }) : null;
+}
+export const MOOD_EMOJI = { anxious: "😟", sad: "😢", tired: "😮‍💨", lonely: "🫂", discouraged: "😞", unsure: "🤔", guilty: "😔", angry: "😠", tempted: "⚔️", grateful: "🙏", joyful: "😊", hopeful: "🌱" };
 
 // ---------- where you are on your path ----------
 export function progressOf(dv, days) {

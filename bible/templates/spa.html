@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{# The website's own Home, Talks, profile and mission pages (bible/static/cm/views, kept byte-identical by scripts/sync_community.py) draw here. #}
+{% if progress is defined %}<script type="application/json" id="devo-progress">{{ progress|tojson }}</script>{% endif %}
+<div id="view" data-spa="{{ page }}"{% if handle %} data-handle="{{ handle }}"{% endif %}><p class="hint">Loading…</p></div>
+{% endblock %}

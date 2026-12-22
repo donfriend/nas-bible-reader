@@ -2051,12 +2051,13 @@ def test_community_code_is_the_websites_byte_for_byte():
     cm = os.path.join(ROOT, "bible", "static", "cm")
     shared = _json.load(open(os.path.join(cm, "SHARED.json"), encoding="utf-8"))
     assert set(shared) == {"views/community.js", "postlinks.js", "util.js", "welcome.js", "everyday.js", "notify.js", "mentions.js", "churches.js", "churchlife.js", "community.css",
-                           "lamp.css", "path.js", "views/lamp.js", "messages.js"}
+                           "lamp.css", "path.js", "views/lamp.js", "messages.js", "avatar.js", "checkin.js", "miniplayer.js",
+                           "views/home.js", "views/talks.js", "views/profile.js", "views/about.js", "pages.css"}
     for name, meta in shared.items():
         with open(os.path.join(cm, name), "rb") as f:
             assert hashlib.sha256(f.read()).hexdigest() == meta["sha256"], f"{name} differs from the website's {meta['web']}"
     # Only the small adapters are the desktop's own; every module the shared code imports is here.
-    own = {"account.js", "main.js", "data.js", "boot.js", "store.js"}
+    own = {"account.js", "main.js", "data.js", "boot.js", "store.js", "common.js"}
     present = {os.path.relpath(os.path.join(d, n), cm).replace(os.sep, "/") for d, _, ns in os.walk(cm) for n in ns}
     assert present == set(shared) | own | {"SHARED.json"}
     for name in shared:
@@ -2087,3 +2088,19 @@ def test_community_proxy_reaches_churches_and_church_life():
         assert P.match(ok), ok
     for bad in ("churches/../admin", "churches/12/events/3/rsvp/../../x", "admin/users", "churches/x"):
         assert not P.match(bad), bad
+
+
+def test_home_talks_and_profiles_run_the_websites_pages(client):
+    """Home, Talks, profiles and Our mission are the website's own pages, drawn into #view; the Talks
+    list is bundled and its recordings play from the website."""
+    for path, page in [("/home", "home"), ("/talks", "talks"), ("/about", "about"), ("/me", "me"), ("/u/pastordave", "profile")]:
+        r = client.get(path)
+        assert r.status_code == 200, path
+        assert f'data-spa="{page}"' in r.get_data(as_text=True)
+    assert client.get("/u/bad handle!").status_code == 404
+    t = client.get("/api/lamp-data/talks").get_json()
+    assert len(t["episodes"]) > 50 and t["episodes"][0]["audio"].startswith("https://gatherbible.app/audio/talks/")
+    csp = client.get("/home").headers["Content-Security-Policy"]
+    assert "https://gatherbible.app" in csp
+    nav = client.get("/home").get_data(as_text=True)
+    assert 'href="/talks"' in nav and 'href="/home"' in nav

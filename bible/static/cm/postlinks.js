@@ -37,10 +37,22 @@ export function pathKind(path) {
   m = /^\/read\/(\d{1,2})\/(\d{1,3})\/?$/.exec(pathname);
   if (m) { const v = /^v(\d{1,3})/.exec(hash); return { kind: "verse", book: +m[1], chapter: +m[2], verse: v ? +v[1] : null }; }
   if (/^\/community/.test(pathname)) return { kind: "community" };
+  if (/^\/talks\/?$/.test(pathname)) return { kind: "talk", id: (/^([a-z]+-\d+)$/.exec(hash) || [])[1] || null };
+  if (/^\/lamp/.test(pathname)) return { kind: "lamp" };
   return { kind: "page" };
 }
 
-const ICON = { "devo-day": "☀", devo: "☀", devos: "☀", verse: "📖", community: "👥", page: "✦" };
+const ICON = { "devo-day": "🌅", devo: "🌅", devos: "🌅", verse: "📖", community: "👥", talk: "🎧", lamp: "🪔", page: "✦" };
+const KICKER = { "devo-day": "Devotional", devo: "Devotional", devos: "Devotionals", verse: "Verse", community: "Community", talk: "Talk", lamp: "Lamp", page: "Gather Bible" };
+const PHOTOS = ["morning", "afternoon", "evening", "night", "still", "together"];
+// The same picture for the same link every time.
+export function photoFor(path) {
+  const k = pathKind(path);
+  if (k.kind === "talk" || k.kind === "community") return "together";
+  if (k.kind === "lamp") return "evening";
+  let h = 0; for (const ch of String(path)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return PHOTOS[h % PHOTOS.length];
+}
 
 // Titles, looked up from the site's own data (cached by data.json).
 export async function describe(path) {
@@ -48,27 +60,54 @@ export async function describe(path) {
   try {
     if (k.kind === "devo" || k.kind === "devo-day") {
       const t = await data.json(`devotionals/${k.id}.json`);
+      const days = (t.days || []).length;
       if (k.kind === "devo-day") {
         const d = (t.days || []).find((x) => x.day === k.day);
-        return { title: t.title, sub: d ? `Day ${k.day}: ${d.title}` : `Day ${k.day}` };
+        return { title: d ? d.title : `Day ${k.day}`, sub: `${t.title} · Day ${k.day} of ${days}`, text: d ? (d.theme || d.question || "") : t.subtitle || "",
+          meta: [d && typeof d.reading === "string" ? d.reading : d && d.reading && d.reading.ref, d && d.audio ? "🔊 Audio" : null].filter((x) => typeof x === "string" && x.trim()) };
       }
-      return { title: t.title, sub: t.tagline || t.subtitle || "Devotional" };
+      return { title: t.title, sub: t.subtitle || t.tagline || "Devotional", text: t.lede || "", meta: [days ? `${days} days` : null, (t.days || []).some((x) => x.audio) ? "🔊 Audio" : null].filter(Boolean) };
     }
-    if (k.kind === "devos") return { title: "Devotionals", sub: "Guided journeys and daily readings" };
+    if (k.kind === "devos") return { title: "Devotionals", sub: "Guided journeys and daily readings", text: "Journeys for hard seasons, classic daily readings and more." };
     if (k.kind === "verse") {
       if (!data.meta()) await data.loadMeta();
-      return { title: data.formatRef(k.book, k.chapter, k.verse), sub: "Read in Gather Bible" };
+      let text = "";
+      try { const vs = await data.verses("kjv", k.book, k.chapter, k.verse || 1, k.verse ? k.verse : 3); text = vs.map((x) => x[1]).join(" "); } catch (e) { /* offline */ }
+      return { title: data.formatRef(k.book, k.chapter, k.verse), sub: "Read it in Gather Bible", quote: text };
     }
-    if (k.kind === "community") return { title: "Community", sub: "Open in Gather Bible" };
+    if (k.kind === "talk") {
+      const t = await data.json("talks.json");
+      const ep = k.id && t.episodes.find((e) => e.id === k.id);
+      if (ep) return { title: ep.title, sub: t.shows[ep.show].title, text: t.shows[ep.show].about, meta: [ep.ref, `${Math.floor(ep.seconds / 60)}:${String(ep.seconds % 60).padStart(2, "0")}`].filter(Boolean), audio: ep.audio };
+      return { title: "Talks", sub: "Short conversations about Jesus", text: "Good News Talks and A Fair Question, to listen to anywhere." };
+    }
+    if (k.kind === "lamp") return { title: "Lamp", sub: "A path through Scripture that fits you", text: "Five quick questions, a word for how you feel today, and help when you don’t know which way to go." };
+    if (k.kind === "community") return { title: "Community", sub: "Friends and church, together", text: "Share verses, pray for each other and grow together." };
   } catch (e) { /* fall through */ }
-  return { title: "Open in Gather Bible", sub: path === "/" ? "gatherbible.app" : "" };
+  return { title: "Gather Bible", sub: path === "/" ? "gatherbible.app" : "Open in Gather Bible" };
 }
 
+// A shared link as a picture card: a photo with what it is, then a line or two about it.
 export function linkCard(path, onRemove) {
   const k = pathKind(path);
-  const title = el("strong", "…"), sub = el("span.cm-link-sub");
-  const card = el("a.cm-link", { href: path }, el("span.cm-link-icon", { "aria-hidden": "true" }, ICON[k.kind]), el("span.cm-link-text", title, sub));
-  describe(path).then((d) => { title.textContent = d.title; sub.textContent = d.sub || ""; sub.hidden = !d.sub; });
+  const title = el("strong.cm-link-title", "…"), sub = el("span.cm-link-sub"), body = el("span.cm-link-body"), meta = el("span.cm-link-meta");
+  const card = el("a.cm-link.cm-link-rich", { href: path },
+    el("span.cm-link-art", { "data-photo": photoFor(path), "aria-hidden": "true" },
+      el("span.cm-link-kicker", el("span", ICON[k.kind] || "✦"), KICKER[k.kind] || "Gather Bible")),
+    el("span.cm-link-text", title, sub, body, meta));
+  describe(path).then((d) => {
+    title.textContent = d.title; sub.textContent = d.sub || ""; sub.hidden = !d.sub;
+    if (d.quote) body.append(el("q", d.quote.length > 180 ? d.quote.slice(0, 177).trim() + "…" : d.quote));
+    else if (d.text) body.textContent = d.text.length > 160 ? d.text.slice(0, 157).trim() + "…" : d.text;
+    body.hidden = !d.quote && !d.text;
+    (d.meta || []).forEach((m) => meta.append(el("span.cm-link-chip", m)));
+    meta.hidden = !(d.meta || []).length;
+    if (d.audio) {
+      const play = el("button.cm-link-play", { type: "button", "aria-label": `Play ${d.title}`, onclick: (e) => { e.preventDefault(); e.stopPropagation();
+        import("./miniplayer.js").then((mp) => mp.play({ src: d.audio, title: `${d.sub}: ${d.title}`, href: "/talks" })).catch(() => {}); } }, "▶");
+      card.querySelector(".cm-link-art").append(play);
+    }
+  });
   if (!onRemove) return card;
   return el("div.cm-link-wrap", card, el("button.cm-link-x", { type: "button", "aria-label": "Remove link", onclick: onRemove }, "×"));
 }

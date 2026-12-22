@@ -10,6 +10,7 @@ function route(path) {
   let m;
   if (path === "meta.json") return "/api/books";
   if (path === "devotionals/index.json") return "/api/lamp-data/index";
+  if (path === "talks.json") return "/api/lamp-data/talks";
   if ((m = /^devotionals\/([a-z0-9-]+)\.json$/.exec(path))) return "/api/lamp-data/devotional/" + m[1];
   if ((m = /^text\/([a-z]{2,6})\/(\d{1,2})\/(\d{1,3})\.json$/.exec(path))) return `/api/lamp-data/chapter/${m[1]}/${m[2]}/${m[3]}`;
   return null;
@@ -46,3 +47,9 @@ export function parseReference(text) {
   if (i < 0) return null;
   return { book: i + 1, chapter: +m[2], verse: m[3] ? +m[3] : null, verse2: m[4] ? +m[4] : null };
 }
+
+export async function verses(code, b, c, v, v2) {
+  const ch = await chapter(code, b, c);
+  return (ch || []).filter(([n]) => n >= v && n <= (v2 || v));
+}
+export const chapterCount = (b) => (META && META.chapters ? META.chapters[b - 1] : 150);

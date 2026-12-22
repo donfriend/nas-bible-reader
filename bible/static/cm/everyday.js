@@ -77,44 +77,49 @@ export function shareImage(start, bookTitle, translation, verseText) {
   // A different design each time the sheet opens; arrows, swiping the preview, Surprise me,
   // or a design and then a colour to choose.
   const pick = BG.picker(canvas, BG.randomIndex(), (st) => { style = st; if (ready) paint(); });
-  const shape = el("button", { type: "button", onclick: () => { square = !square; prefs.set("imgShape", square ? "square" : "portrait"); paint(); } });
-  const more = el("button", { type: "button", onclick: () => { const n = nextVerse(verses[verses.length - 1]); if (n) { verses.push(n); paint(); } } }, "+ Next verse");
-  const fewer = el("button", { type: "button", onclick: () => { if (verses.length > 1) { verses.pop(); paint(); } } }, "− Last verse");
-  s.body.appendChild(canvas);
-  s.body.appendChild(pick.el);
-  s.body.appendChild(el("div.ev-controls", shape, more, fewer));
+  // Layout: the preview with arrows on its sides, the design's name with Surprise me, then one
+  // panel at a time (Design, Colour, Size), and the actions in one tidy row at the bottom.
+  const q = (c) => pick.el.querySelector(c);
+  const [prevB, nextB] = pick.el.querySelectorAll(".bgp-arrow");
+  const shuffle = q(".bgp-shuffle"); shuffle.textContent = "🎲"; shuffle.setAttribute("aria-label", "Surprise me"); shuffle.title = "Surprise me";
+  const shapeSeg = el("div.seg.si-shape", { role: "group", "aria-label": "Shape" }, [["square", "Square"], ["portrait", "Portrait"]].map(([v, t]) =>
+    el("button", { type: "button", "data-shape": v, onclick: () => { square = v === "square"; prefs.set("imgShape", v); paint(); } }, t)));
+  const more = el("button.si-step", { type: "button", "aria-label": "Add the next verse", onclick: () => { const n = nextVerse(verses[verses.length - 1]); if (n) { verses.push(n); paint(); } } }, "+");
+  const fewer = el("button.si-step", { type: "button", "aria-label": "Remove the last verse", onclick: () => { if (verses.length > 1) { verses.pop(); paint(); } } }, "−");
+  const count = el("span.si-count");
+  const panels = { design: q(".bgp-fams"), colour: q(".bgp-swatches"),
+    size: el("div.si-size", el("div.si-row", el("span.si-label", "Shape"), shapeSeg), el("div.si-row", el("span.si-label", "Verses"), el("div.si-stepper", fewer, count, more))) };
+  const tabs = el("div.seg.si-tabs", { role: "tablist" }, [["design", "Design"], ["colour", "Colour"], ["size", "Size"]].map(([k, t]) =>
+    el("button", { type: "button", role: "tab", "data-k": k, onclick: () => show(k) }, t)));
+  const show = (k) => { for (const [n, elx] of Object.entries(panels)) elx.hidden = n !== k; tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.k === k))); prefs.set("imgTab", k); };
+  s.body.classList.add("si");
+  s.body.append(el("div.si-stage", prevB, canvas, nextB),
+    el("div.si-info", q(".bgp-name"), shuffle), tabs, el("div.si-panel", panels.design, panels.colour, panels.size));
+  show(prefs.get("imgTab", "design"));
   const label = () => {
     const a = +verses[0].dataset.v, b = +verses[verses.length - 1].dataset.v;
     return `${bookTitle}:${a}${b > a ? "–" + b : ""}`;
   };
   function paint() {
     draw(canvas, verses.map(verseText).join(" "), label(), style, square, translation);
-    shape.textContent = square ? "Square" : "Portrait";
+    shapeSeg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.shape === "square") === square)));
+    count.textContent = verses.length === 1 ? "1 verse" : `${verses.length} verses`;
     fewer.disabled = verses.length < 2;
     more.disabled = !nextVerse(verses[verses.length - 1]) || verses.length >= 6;
   }
   const fileName = () => label().replace(/[^A-Za-z0-9 _-]+/g, " ").trim() + ".png";
   const blob = () => new Promise((res) => canvas.toBlob(res, "image/png"));
+  const act = (ic, text, fn, primary) => el(primary ? "button.si-act.primary" : "button.si-act", { type: "button", onclick: fn }, el("span.si-ic", { "aria-hidden": "true" }, ic), el("span", text));
+  s.foot.classList.add("si-foot");
   if (navigator.canShare && window.File) {
-    s.foot.appendChild(el("button.primary", { type: "button", onclick: async () => {
+    s.foot.appendChild(act("↗", "Share", async () => {
       const file = new File([await blob()], fileName(), { type: "image/png" });
       if (navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: label() }).catch(() => {});
-      else toast("Sharing images isn't supported here. Use Download instead.");
-    } }, "Share…"));
-  }
-  s.foot.appendChild(el("button", { type: "button", class: navigator.canShare ? "" : "primary", onclick: async () => {
-    const url = URL.createObjectURL(await blob());
-    const a = el("a", { href: url, download: fileName() }); document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-  } }, "Download"));
-  if (navigator.clipboard && window.ClipboardItem) {
-    s.foot.appendChild(el("button", { type: "button", onclick: async () => {
-      try { await navigator.clipboard.write([new window.ClipboardItem({ "image/png": blob() })]); toast("Image copied. Paste it into a message or post."); }
-      catch (e) { toast("Couldn't copy the image here. Use Download instead."); }
-    } }, "Copy image"));
+      else toast("Sharing images isn't supported here. Use Save instead.");
+    }, true));
   }
   if (signedInNow()) {
-    s.foot.appendChild(el("button", { type: "button", onclick: () => {
+    s.foot.appendChild(act("👥", "Post", () => {
       const a = +verses[0].dataset.v, b = +verses[verses.length - 1].dataset.v;
       const fromPath = location.pathname.split("/").slice(2, 4).map(Number);
       const book = +document.body.dataset.book || fromPath[0], chapter = +document.body.dataset.chapter || fromPath[1];
@@ -124,7 +129,18 @@ export function shareImage(start, bookTitle, translation, verseText) {
       s.close();
       const s2 = sheet("Post to friends");
       import("./views/community.js").then((m) => s2.body.appendChild(m.composer(() => s2.close(), { kind: "image", data })));
-    } }, "Post to friends"));
+    }, !(navigator.canShare && window.File)));
+  }
+  s.foot.appendChild(act("⤓", "Save", async () => {
+    const url = URL.createObjectURL(await blob());
+    const a = el("a", { href: url, download: fileName() }); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }, !s.foot.children.length));
+  if (navigator.clipboard && window.ClipboardItem) {
+    s.foot.appendChild(act("⧉", "Copy", async () => {
+      try { await navigator.clipboard.write([new window.ClipboardItem({ "image/png": blob() })]); toast("Image copied. Paste it into a message or post."); }
+      catch (e) { toast("Couldn't copy the image here. Use Save instead."); }
+    }));
   }
   ready = true; paint();
 }
@@ -147,6 +163,7 @@ export class Listener {
     this.bar = null; this.idx = 0; this.playing = false; this.paused = false;
     this.rate = parseFloat(prefs.get("ttsRate", "1")) || 1;
     button.addEventListener("click", () => (this.playing ? this.stop() : this.start(null)));
+    window.addEventListener("nbr:playing", (e) => { if (e.detail === "mini" && this.playing) this.stop(); });
     if (prefs.get("ttsAutostart", "0") === "1") {
       prefs.set("ttsAutostart", "0");
       setTimeout(() => {
@@ -170,10 +187,13 @@ export class Listener {
   mark(v) {
     $$(".verse.speaking").forEach((x) => x.classList.remove("speaking"));
     if (v) { v.classList.add("speaking"); v.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    if (this.where) this.where.textContent = v ? `Verse ${v.dataset.v}` : "";
   }
+  // The same pinned player as the devotionals (play/pause, stop, title, volume), plus ⚙ for speed,
+  // voice and "next chapter".
   buildBar() {
     if (this.bar) return this.bar;
-    const pp = el("button.primary.tts-pp", { type: "button", "aria-label": "Pause or resume" }, "❚❚");
+    const pp = el("button.mp-btn.mp-play.tts-pp", { type: "button", "aria-label": "Pause" }, "❚❚");
     pp.addEventListener("click", () => (this.paused ? this.resume() : this.pause()));
     const speed = el("select", { "aria-label": "Speed", onchange: () => { this.rate = parseFloat(speed.value); prefs.set("ttsRate", this.rate); if (this.audio) this.audio.playbackRate = this.rate; else this.restart(); } },
       [0.75, 0.9, 1, 1.15, 1.3, 1.5].map((r) => el("option", { value: r, selected: r === this.rate }, r + "×")));
@@ -188,14 +208,22 @@ export class Listener {
     fill(); this.synth && this.synth.addEventListener && this.synth.addEventListener("voiceschanged", fill);
     const cb = el("input", { type: "checkbox", onchange: () => prefs.set("ttsContinue", cb.checked ? "1" : "0") });
     cb.checked = prefs.get("ttsContinue", "0") === "1";
+    this.volume = Math.min(1, Math.max(0, Number(prefs.get("playerVolume", "1")) || 1));
+    const vol = el("input.mp-vol", { type: "range", min: 0, max: 1, step: 0.05, value: this.volume, "aria-label": "Volume",
+      oninput: () => { this.volume = Number(vol.value); prefs.set("playerVolume", String(vol.value)); if (this.audio) this.audio.volume = this.volume; } });
     this.pp = pp;
-    // A small floating player: pause/stop always visible, speed, voice and "next chapter" behind ⚙.
+    this.where = el("span.mp-time", "");
+    const title = (document.title || "").split(" · ")[0] || "Read aloud";
     const more = el("div.tts-more", { hidden: true }, speed, voice, el("label.tts-cont", cb, " Next chapter"));
-    const gear = el("button.tts-gear", { type: "button", "aria-label": "Voice and speed", "aria-expanded": "false",
+    const gear = el("button.mp-btn.tts-gear", { type: "button", "aria-label": "Voice and speed", "aria-expanded": "false",
       onclick: () => { more.hidden = !more.hidden; gear.setAttribute("aria-expanded", String(!more.hidden)); } }, "⚙");
-    this.bar = el("div.tts-bar", { role: "region", "aria-label": "Read aloud" }, pp,
-      el("button.tts-stop", { type: "button", "aria-label": "Stop", onclick: () => this.stop() }, "■"), gear, more);
+    this.bar = el("div.mp.tts-mp", { role: "region", "aria-label": "Read aloud" }, pp,
+      el("button.mp-btn", { type: "button", "aria-label": "Stop", title: "Stop", onclick: () => this.stop() }, el("span.mp-stop", { "aria-hidden": "true" })),
+      el("div.mp-text", el("span.mp-title", title), this.where),
+      el("label.mp-vol-wrap", el("span.mp-vol-icon", { "aria-hidden": "true" }, "🔊"), vol), gear, more);
     document.body.appendChild(this.bar);
+    document.documentElement.classList.add("mp-open");
+    window.dispatchEvent(new CustomEvent("nbr:playing", { detail: "read-aloud" }));   // one thing playing at a time
     return this.bar;
   }
   finished() {
@@ -220,7 +248,7 @@ export class Listener {
     }
     if (!this.playing) return;
     const a = this.audio || (this.audio = new Audio(base + ".mp3"));
-    a.preload = "auto"; a.playbackRate = this.rate;
+    a.preload = "auto"; a.playbackRate = this.rate; a.volume = this.volume == null ? 1 : this.volume;
     const from = this.verses[this.idx], key = from ? String(from.dataset.v) : null;
     const hit = this.times.find(([v]) => v === key);
     a.ontimeupdate = () => {
@@ -239,18 +267,18 @@ export class Listener {
     if (this.idx >= this.verses.length) { this.finished(); return; }
     const v = this.verses[this.idx], u = new SpeechSynthesisUtterance(this.verseText(v));
     const voice = this.voice(); if (voice) { u.voice = voice; u.lang = voice.lang; }
-    u.rate = this.rate;
+    u.rate = this.rate; u.volume = this.volume == null ? 1 : this.volume;
     u.onend = () => { if (this.playing && !this.paused) { this.idx += 1; this.speakNext(); } };
     u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") { this.idx += 1; this.speakNext(); } };
     this.mark(v); this.synth.speak(u);
   }
   useRecorded() { return this.natural() && !this.fallback; }
   pause() {
-    this.paused = true; this.pp.textContent = "▶";
+    this.paused = true; this.pp.textContent = "▶"; this.pp.setAttribute("aria-label", "Play");
     if (this.audio && this.useRecorded()) this.audio.pause(); else if (this.synth) this.synth.pause();
   }
   resume() {
-    this.paused = false; this.pp.textContent = "❚❚";
+    this.paused = false; this.pp.textContent = "❚❚"; this.pp.setAttribute("aria-label", "Pause");
     if (this.audio && this.useRecorded()) this.audio.play().catch(() => {}); else if (this.synth) this.synth.resume();
   }
   halt() {
@@ -273,7 +301,7 @@ export class Listener {
   }
   stop() {
     this.playing = false; this.paused = false; this.halt(); this.audio = null; this.mark(null);
-    if (this.bar) { this.bar.remove(); this.bar = null; }
+    if (this.bar) { this.bar.remove(); this.bar = null; this.where = null; document.documentElement.classList.remove("mp-open"); }
     this.button.setAttribute("aria-pressed", "false");
   }
 }

@@ -104,7 +104,7 @@ def main(argv=None):
 
     try:
         server, flask_app = start_server(data_dir, port)
-        url = f"http://127.0.0.1:{port}/"
+        url = f"http://127.0.0.1:{port}/home"
         log.info("Serving %s (data in %s)", url, data_dir)
         error = None
     except Exception as e:  # show the problem instead of silently quitting

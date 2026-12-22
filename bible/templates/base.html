@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 {% macro icon(d) %}<svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{{ d|safe }}</svg>{% endmacro %}
-{% set ICONS = {'read': '<path d="M2.5 5.5C5 4 8.5 4 12 6c3.5-2 7-2 9.5-.5V19c-2.5-1.5-6-1.5-9.5.5-3.5-2-7-2-9.5-.5z"/><path d="M12 6v13.5"/>', 'search': '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', 'study': '<path d="M6.5 3.5h11v17l-5.5-3.8-5.5 3.8z"/>', 'devo': '<path d="M3 18.5h18"/><path d="M7 18.5a5 5 0 0 1 10 0"/><path d="M12 7v3M5.6 11.6l1.8 1.5M18.4 11.6l-1.8 1.5"/>', 'plans': '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>', 'topics': '<path d="M4 6.5h16M4 12h16M4 17.5h10"/><circle cx="19" cy="17.5" r="2.2"/>', 'people': '<circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5c1-3.2 3.4-4.8 6.2-4.8s5.2 1.6 6.2 4.8"/><circle cx="16.8" cy="9.5" r="2.6"/><path d="M16.5 14.7c2.2.1 3.9 1.5 4.7 4"/>', 'me': '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.3-3.6 4.2-5.5 7.5-5.5s6.2 1.9 7.5 5.5"/>', 'gear': '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'} %}
+{% set ICONS = {'home': '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>', 'talks': '<path d="M4 14.5v-2a8 8 0 0 1 16 0v2"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16" y="14" width="4.5" height="6.5" rx="1.6"/>', 'read': '<path d="M2.5 5.5C5 4 8.5 4 12 6c3.5-2 7-2 9.5-.5V19c-2.5-1.5-6-1.5-9.5.5-3.5-2-7-2-9.5-.5z"/><path d="M12 6v13.5"/>', 'search': '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', 'study': '<path d="M6.5 3.5h11v17l-5.5-3.8-5.5 3.8z"/>', 'devo': '<path d="M3 18.5h18"/><path d="M7 18.5a5 5 0 0 1 10 0"/><path d="M12 7v3M5.6 11.6l1.8 1.5M18.4 11.6l-1.8 1.5"/>', 'plans': '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>', 'topics': '<path d="M4 6.5h16M4 12h16M4 17.5h10"/><circle cx="19" cy="17.5" r="2.2"/>', 'people': '<circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5c1-3.2 3.4-4.8 6.2-4.8s5.2 1.6 6.2 4.8"/><circle cx="16.8" cy="9.5" r="2.6"/><path d="M16.5 14.7c2.2.1 3.9 1.5 4.7 4"/>', 'me': '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.3-3.6 4.2-5.5 7.5-5.5s6.2 1.9 7.5 5.5"/>', 'gear': '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'} %}
 <html lang="en"{% if desktop %} data-desktop="1"{% endif %}>
 <head>
 <meta charset="UTF-8">
@@ -19,10 +19,12 @@
 <script src="{{ url_for('static', filename='tour.js', v=version) }}" defer></script>
 <link rel="stylesheet" href="{{ url_for('static', filename='cm/community.css', v=version) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='cm/lamp.css', v=version) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='cm/pages.css', v=version) }}">
 <style>
 /* Computers: Help sits low in the side menu with the account button at its foot; the bell sits at the top right of the page. */
 @media (min-width: 1100px) {
   .top .acct { margin-top: auto; }
+  .top .mail-btn { position: fixed; top: 14px; right: 70px; z-index: 40; color: var(--ink); background: var(--panel); border: 1px solid var(--line, #e2ddd3); box-shadow: var(--shadow-1); }
   .top .notif-bell { position: fixed; top: 14px; right: 22px; z-index: 40; color: var(--ink); background: var(--panel); border: 1px solid var(--line, #e2ddd3); box-shadow: var(--shadow-1); }
   .top .notif-bell:hover { background: var(--panel-2); color: var(--ink); }
   .top .notif-bell .notif-badge { box-shadow: 0 0 0 2px var(--panel); }
@@ -34,7 +36,7 @@
 <body class="{% block body_class %}{% endblock %}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="brand" href="{{ url_for('main.index') }}" aria-label="Home">
+  <a class="brand" href="{{ url_for('cloud.home_page') if user else url_for('main.index') }}" aria-label="Home">
     <img src="{{ url_for('static', filename='icon.svg') }}" alt="" width="28" height="28">
     <span class="brand-name">Gather Bible</span>
   </a>
@@ -45,7 +47,9 @@
     <a class="mode" role="tab" data-mode="community" href="{{ url_for('cloud.community_page') }}" aria-selected="{{ 'true' if on == 'community' else 'false' }}" {% if on == 'community' %}aria-current="page"{% endif %} tabindex="{{ '0' if on == 'community' else '-1' }}">{{ icon(ICONS.people) }}<span class="mode-label">Community</span></a>
   </div>{% endif %}
   <nav class="mainnav" aria-label="Main">
+    {% if user %}<a href="{{ url_for('cloud.home_page') }}" {% if request.endpoint == 'cloud.home_page' %}aria-current="page"{% endif %}>{{ icon(ICONS.home) }}<span>Home</span></a>{% endif %}
     <a href="{{ url_for('main.index') }}" {% if request.endpoint == 'main.read' %}aria-current="page"{% endif %}>{{ icon(ICONS.read) }}<span>Read</span></a>
+    {% if user %}<a href="{{ url_for('cloud.talks_page') }}" {% if request.endpoint == 'cloud.talks_page' %}aria-current="page"{% endif %}>{{ icon(ICONS.talks) }}<span>Talks</span></a>{% endif %}
     <a href="{{ url_for('main.search') }}" {% if request.endpoint == 'main.search' %}aria-current="page"{% endif %}>{{ icon(ICONS.search) }}<span>Search</span></a>
     {% set signed_in = has_account() %}
     {% if signed_in %}<a href="{{ url_for('main.my_study') }}" {% if request.endpoint in ('main.my_study', 'everyday.prayer_list') %}aria-current="page"{% endif %}>{{ icon(ICONS.study) }}<span><span class="nav-long">My Study</span><span class="nav-short">Study</span></span></a>{% endif %}

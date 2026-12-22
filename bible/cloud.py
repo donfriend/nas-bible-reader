@@ -1047,7 +1047,7 @@ def sign_out_post():
 
 # The page talks to these local routes, which add the account's sign-in and pass the call on to
 # the API, so the app's content security policy stays limited to this computer.
-COMMUNITY_PATHS = re.compile(r"^(profile|users|feed|blocks|friends(/request|/respond|/[a-z0-9_]{1,20})?"
+COMMUNITY_PATHS = re.compile(r"^(profile(/avatar|/cover)?|people/[A-Za-z0-9_]{3,20}(/friends)?|users|feed|blocks|friends(/request|/respond|/[a-z0-9_]{1,20})?"
                              r"|posts(/[0-9]{1,12}(/react|/report|/comments)?)?|comments/[0-9]{1,12}|notifications(/seen)?"
                              # Church spaces and church life: /churches, /churches/{id}/members, /churches/{id}/events/3/rsvp, …
                              r"|churches(/(all|lookup|join)|/[0-9]{1,12}(/[a-z]{3,12}(/[0-9]{1,12}(/[a-z]{3,12}(/[0-9]{1,4}(/comments)?)?)?)?)?)?"
@@ -1184,6 +1184,59 @@ def lamp_chapter(code, book, chapter):
     rows = db.bible(code).execute("SELECT number, text FROM verses WHERE book_id=? AND chapter=? ORDER BY number",
                                   (book, chapter)).fetchall()
     return jsonify([[n, t] for n, t in rows])
+
+
+_talks = None
+
+
+@bp.route("/api/lamp-data/talks")
+def lamp_talks():
+    """The Talks list (bundled), with each recording's address on the website, where the audio lives."""
+    global _talks
+    if _talks is None:
+        import os
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "talks.json"), encoding="utf-8") as f:
+            _talks = json.load(f)
+        for e in _talks.get("episodes", []):
+            if str(e.get("audio", "")).startswith("/"):
+                e["audio"] = "https://gatherbible.app" + e["audio"]
+    # Keep the website's order (Good News Talks first); jsonify would sort the keys.
+    return current_app.response_class(json.dumps(_talks, ensure_ascii=False), mimetype="application/json")
+
+
+def _lamp_progress():
+    done = {}
+    for dv, day in db.study().execute("SELECT devotional, day FROM devotional_days WHERE user_id=? AND done=1", (g.user["id"],)):
+        done.setdefault(dv, []).append(day)
+    return done
+
+
+# Home, Talks, profiles and Our mission: the website's own pages, drawn into #view by cm/boot.js.
+@bp.route("/home")
+def home_page():
+    return render_template("spa.html", page="home", title="Home", progress=_lamp_progress())
+
+
+@bp.route("/talks")
+def talks_page():
+    return render_template("spa.html", page="talks", title="Talks")
+
+
+@bp.route("/about")
+def about_page():
+    return render_template("spa.html", page="about", title="Our mission")
+
+
+@bp.route("/me")
+def my_profile_page():
+    return render_template("spa.html", page="me", title="Profile")
+
+
+@bp.route("/u/<handle>")
+def profile_page(handle):
+    if not re.fullmatch(r"@?[A-Za-z0-9_]{3,20}", handle):
+        return {"ok": False, "error": "Not found."}, 404
+    return render_template("spa.html", page="profile", handle=handle.lstrip("@"), title="Profile")
 
 
 @bp.route("/img/<name>")

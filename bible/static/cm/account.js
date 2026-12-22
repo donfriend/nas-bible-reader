@@ -1,6 +1,8 @@
 // Desktop stand-in for the website's account.js, so the shared Community modules (views/community.js,
 // notify.js, welcome.js) run unchanged here. Calls to the Community API go through this app's own
 // server (/api/community/...), which adds the signed-in account's token; nothing here sees the token.
+// Profile photos, covers and post photos are public pictures on the website; <img> loads them from there.
+export const API = "https://gatherbible.app";
 const link = () => document.querySelector("[data-acct]");
 const csrf = () => { const m = document.querySelector('meta[name="csrf-token"]'); return m ? m.content : ""; };
 
