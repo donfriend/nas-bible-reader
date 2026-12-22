@@ -80,7 +80,7 @@ export async function render(view, p) {
   const rel = d.relation;
   const act = async (fn, okMsg) => { try { await fn(); if (okMsg) toast(okMsg); go(`/u/${pr.handle}`, { replace: true }); } catch (e) { toast(e.message); } };
   const btn = (ic, text, fn, primary) => el(primary ? "button.pf-btn.primary" : "button.pf-btn", { type: "button", onclick: fn }, el("span.pf-btn-ic", icon(ic)), text);
-  const actions = rel === "self" ? []
+  const actions = rel === "self" || pr.official ? []
     : rel === "friend" ? [btn("mail", "Message", () => go(`/community?tab=messages&with=${pr.handle}`), true), btn("check", "Friends", () => {})]
     : rel === "requested" ? [btn("clock", "Request sent", () => {})]
     : rel === "incoming" ? [btn("check", "Accept", () => act(() => api("/v1/friends/respond", { method: "POST", body: { handle: pr.handle, accept: true } }), `You and ${pr.name} are friends`), true),
@@ -144,7 +144,7 @@ export async function render(view, p) {
   const tabs = el("div.pf-tabs", { role: "tablist" }, tabBtn("posts", "Posts"), tabBtn("about", "About"));
   root.append(...[
     el("header.pf-head", coverEl(pr), editBtn,
-      el("div.pf-id", avatar(pr, "pf-avatar"), el("div.pf-names", el("div.pf-name-row", el("h1", pr.name), rel === "self" ? mineMenu(pr) : null), el("p.pf-handle", "@" + pr.handle))),
+      el("div.pf-id", avatar(pr, "pf-avatar"), el("div.pf-names", el("div.pf-name-row", el("h1", pr.name), pr.official ? el("span.official-badge", { title: "Official ministry account" }, icon("check")) : null, rel === "self" ? mineMenu(pr) : null), el("p.pf-handle", "@" + pr.handle, pr.official ? " · Official ministry account" : ""))),
       el("p.pf-line", el("button.pf-line-link", { type: "button", onclick: showFriends }, el("b", String(d.friends)), d.friends === 1 ? " friend" : " friends"),
         el("span", { "aria-hidden": "true" }, " · "), el("span", el("b", String(d.posts)), d.posts === 1 ? " post" : " posts"), headFaces),
       actions.length ? el("div.pf-actions", actions) : null),

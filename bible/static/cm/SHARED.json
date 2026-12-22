@@ -16,7 +16,7 @@
     "web": "web/src/app/churchlife.js"
   },
   "community.css": {
-    "sha256": "124d54eea2469e54083eed1c2f29019a008233d69121b972c2e005cd0d6da47b",
+    "sha256": "e981196d2fa4b99e0b18221c3a691753f88d622bbdabca8dccea630029a93840",
     "web": "web/src/community.css"
   },
   "everyday.js": {
@@ -24,7 +24,7 @@
     "web": "web/src/app/everyday.js"
   },
   "lamp.css": {
-    "sha256": "7792b8e7dcac4eae6b7d2639fad7fddb5e48e6cd1a00a009ef0bb23a65090ec9",
+    "sha256": "4a7e7590ba31f531f3ddebf1c3f097446f007dbd99cbd98a897cb01cbb265f4e",
     "web": "web/src/lamp.css"
   },
   "mentions.js": {
@@ -36,7 +36,7 @@
     "web": "web/src/app/messages.js"
   },
   "miniplayer.js": {
-    "sha256": "4d297cb9e0ef79c2cb5063e30d04d1e50def7392889d8fce02ad3f4050ca5219",
+    "sha256": "64d3fa5e41d59e8f6972c877b3d04fc7b132eae8a0e2ac20fb75dca9ed49e10e",
     "web": "web/src/app/miniplayer.js"
   },
   "notify.js": {
@@ -44,7 +44,7 @@
     "web": "web/src/app/notify.js"
   },
   "pages.css": {
-    "sha256": "c14f7b912eaaaf37b91504907ca88725f4d7230f75c3d5dd2d0b395d787ff1c7",
+    "sha256": "d5ff2346493826ed4194c3c7255800a124782be910e644ca40315ff124fb299e",
     "web": "web/src/pages.css"
   },
   "path.js": {
@@ -64,19 +64,19 @@
     "web": "web/src/app/views/about.js"
   },
   "views/community.js": {
-    "sha256": "eaad05e91a59efb2b70f60270683b17cd8817b97216d3896de7d6114e56e6a38",
+    "sha256": "3d9bf9a6e8bcfd471d14a3a8f1de48fa37b79a97350c356a92232b8181bad7ab",
     "web": "web/src/app/views/community.js"
   },
   "views/home.js": {
-    "sha256": "48010e7daaa725fd52460180612210adcbac8511a6b775238470e4574870fb7b",
+    "sha256": "ae7e7a586672b48d38419be1dae9dee82268a2f24c6090f98c520df06605afb9",
     "web": "web/src/app/views/home.js"
   },
   "views/lamp.js": {
-    "sha256": "ce1652475641b970776448b07651c71f9f7bba50908d1a985bbc3dfc7b64f7a1",
+    "sha256": "8f29eb555569215fb67d5b90f62e651de56fbc68a6384ebbd28a216c548b46ee",
     "web": "web/src/app/views/lamp.js"
   },
   "views/profile.js": {
-    "sha256": "d57c2fae31cce07882cab597288da6066cbd6d663ae387e2745d71315be3d176",
+    "sha256": "267fc94c283c470e00854f412501edae362b66759814f3be1682461fc0e0f59e",
     "web": "web/src/app/views/profile.js"
   },
   "views/talks.js": {

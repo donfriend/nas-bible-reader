@@ -28,14 +28,16 @@ export async function render(view) {
   const votdBox = el("div.home-votd");
   const newsBox = el("section.panel.home-news");
   const feedBox = el("section.home-feed");
+  const popBox = el("section.home-pop", { hidden: true });
   // Square tiles, two across on phones and four on computers, each with its own icon.
   const tile = (key, ic, kicker, title, sub, href, extra) => el(`a.home-tile.tile-${key}`, { href },
     el("span.tile-ic", icon(ic)), el("span.tile-kicker", kicker), el("strong.tile-title", title), sub ? el("span.tile-sub", sub) : null, extra || null);
   const tiles = el("section.home-tiles", { "aria-label": "Your day" });
+  const hero = el("header.home-hero.home-lead.photo-hero", { "data-photo": photoFor() },
+    el("div.photo-hero-text", el("p.home-hello", hello())));
   clear(view, el("div.home",
-    el("header.home-hero.photo-hero.is-short", { "data-photo": photoFor() },
-      el("div.photo-hero-text", el("h1", hello()), el("p", "Welcome back. Here’s your day in Gather Bible."))),
-    feedBox, tiles, votdBox, newsBox, el("div.home-streak", streakBox()),
+    hero,
+    feedBox, tiles, popBox, votdBox, newsBox, el("div.home-streak", streakBox()),
     el("section.home-why", el("p.lamp-kicker", "Why we gather"),
       el("p", "The first believers didn’t scroll. They gathered: around the Word, around the table, in prayer, growing wise together."),
       el("a", { href: "/about" }, "Our mission ›"))));
@@ -43,7 +45,7 @@ export async function render(view) {
   // Where you left off
   const [b, c] = (prefs.get("last", "") || "43/1").split("/").map(Number);
   const okB = b >= 1 && b <= 66 ? b : 43, okC = c >= 1 && c <= data.chapterCount(okB) ? c : 1;
-  const readTile = tile("read", "read", "Keep reading", `${data.bookName(okB)} ${okC}`, prefs.get("last", "") ? "Pick up where you left off" : "Start with John", `/read/${okB}/${okC}`);
+  const readTile = tile("read", "read", "Keep reading", `Keep reading ${data.bookName(okB)} ${okC}`, prefs.get("last", "") ? "Pick up where you left off" : "Start with John", `/read/${okB}/${okC}`);
 
   // Lamp
   const prof = lamp.profile();
@@ -62,11 +64,34 @@ export async function render(view) {
     lampTile = tile("lamp", "lamp", "For today", `Feeling ${moodsNow.map((x) => x.label.toLowerCase()).join(" & ")}`, m.ref, "/lamp");
   }
   const talkTile = tile("talks", "talks", "Listen", "Talks", "Short conversations", "/talks");
-  clear(tiles, talkTile, lampTile, readTile, devoTile(tile, M),
+  // One thing leads: the devotional you're partway through, else your next Lamp step, else your reading.
+  const going = devoGoing(M);
+  const nx = prof ? lamp.nextStep(prof, M) : null;
+  let lead, devo = going ? null : tile("devo", "devo", "Daily", "Devotionals", "Guided days", "/devotionals");
+  if (going) lead = { kicker: going.count > 1 ? `Continue · ${going.count} devotionals in progress` : "Continue your devotional", title: M[going.id].title,
+    sub: `Day ${going.next} of ${going.total}`, pct: going.pct, href: `/devotionals/${going.id}/day/${going.next}`, go: `Continue · Day ${going.next}`, photo: `/devotionals/${going.id}` };
+  else if (nx && nx.id) {
+    lead = { kicker: "Your next step with Lamp", title: M[nx.id].title, sub: nx.done ? `Day ${nx.day} of ${nx.days}` : `${nx.days} days`,
+      pct: nx.done ? Math.round(100 * nx.done / nx.days) : 0, href: `/devotionals/${nx.id}/day/${nx.day}`, go: nx.done ? `Continue · Day ${nx.day}` : "Begin Day 1", photo: `/devotionals/${nx.id}` };
+    if (!moodsNow.length) lampTile = tile("lamp", "lamp", "Lamp", "Lamp", "How are you today?", "/lamp");
+  } else {
+    lead = { kicker: prefs.get("last", "") ? "Keep reading" : "Start reading", title: `${data.bookName(okB)} ${okC}`, sub: prefs.get("last", "") ? "Pick up where you left off" : "The Gospel of John is a good place to begin",
+      href: `/read/${okB}/${okC}`, go: prefs.get("last", "") ? "Keep reading" : "Start reading", photo: null };
+  }
+  const { photoFor: pic } = await import("../postlinks.js");
+  hero.dataset.photo = lead.photo ? pic(lead.photo) : photoFor();
+  const bar = el("span"); bar.style.width = `${lead.pct || 0}%`;
+  clear(hero, el("div.photo-hero-text",
+    el("p.home-hello", hello()),
+    el("p.home-lead-kicker", lead.kicker),
+    el("h1", lead.title),
+    el("p", lead.sub),
+    lead.pct ? el("span.home-lead-bar", bar) : null),
+    el("a.btn.primary.home-lead-go", { href: lead.href }, lead.go, " ", icon("chev")));
+  clear(tiles, ...[talkTile, lampTile, lead.href.startsWith("/read") ? null : readTile, devo,
     tile("prayer", "heart", "Pray", "Prayer list", "Who you’re praying for", "/prayer"),
     tile("notes", "note", "Yours", "My notes", "Notes and highlights", "/study"),
-    tile("plans", "plans", "Read through", "Plans", "Reading plans", "/plans"),
-    tile("cm", "people", "Gather", "Community", "Friends and church", "/community"));
+    tile("plans", "plans", "Read through", "Plans", "Reading plans", "/plans")].filter(Boolean));
   talksTile(talkTile);
   import("../checkin.js").then((c) => c.maybeAsk()).catch(() => {});
 
@@ -74,6 +99,7 @@ export async function render(view) {
 
   // Community, right here: post something, and the latest from your friends.
   homeFeed(feedBox);
+  popularBox(popBox, M);
 
 
   // What's new: church events, what friends are doing, and what's new in Gather Bible, as one list.
@@ -105,8 +131,8 @@ export async function render(view) {
   return { title: "Home" };
 }
 
-// The Devotionals tile: the journey you're partway through (the one you touched last), else the library.
-function devoTile(tile, M) {
+// The devotional you're partway through (the one you touched last), if any.
+function devoGoing(M) {
   const by = new Map();
   for (const r of store.list("devotionals")) {
     const g = by.get(r.devotional) || { done: new Set(), at: "" };
@@ -117,12 +143,10 @@ function devoTile(tile, M) {
   const going = [...by.entries()].map(([id, g]) => ({ id, ...g, total: +(M[id] && M[id].days) || 0 }))
     .filter((x) => M[x.id] && x.total && x.done.size > 0 && x.done.size < x.total)
     .sort((a, b) => (a.at < b.at ? 1 : -1));
-  if (!going.length) return tile("devo", "devo", "Daily", "Devotionals", "Guided days", "/devotionals");
+  if (!going.length) return null;
   const x = going[0];
   let next = 1; while (x.done.has(next) && next <= x.total) next++;
-  const fill = el("span"); fill.style.width = `${Math.round((x.done.size / x.total) * 100)}%`;
-  return tile("devo", "devo", going.length > 1 ? `Continue · ${going.length} in progress` : "Continue", M[x.id].title,
-    `Day ${next} of ${x.total}`, `/devotionals/${x.id}/day/${next}`, el("span.tile-bar", fill));
+  return { id: x.id, next, total: x.total, pct: Math.round((x.done.size / x.total) * 100), count: going.length };
 }
 
 // One slim "Share something encouraging" bar that opens the Community composer, with a quiet
@@ -142,9 +166,27 @@ async function homeFeed(box) {
   try {
     const d = await api("/v1/feed?scope=friends");
     const day = Date.now() - 86400000;
-    const n = (d.posts || []).filter((p) => Date.parse(p.created_at) > day && p.author && p.author.handle !== me.profile.handle).length;
-    if (n) note.textContent = `${n} new`;
+    const recent = (d.posts || []).filter((p) => Date.parse(p.created_at) > day && p.author && p.author.handle !== me.profile.handle);
+    if (recent.length) {
+      // Who's been sharing: their faces, then how many posts are new.
+      const seen = new Set(), who = recent.map((p) => p.author).filter((a) => !seen.has(a.handle) && seen.add(a.handle)).slice(0, 4);
+      clear(note, el("span.home-share-faces", who.map((a) => avatar(a))), `${recent.length} new`);
+      note.title = `New from ${who.map((a) => a.name).join(", ")}`;
+    }
   } catch (e) { /* fine */ }
+}
+
+// Popular right now: the devotionals the most people have been reading these two weeks (totals only).
+async function popularBox(box, M) {
+  let r;
+  try { r = await (await fetch(data.DEVOTIONALS_API + "popular")).json(); } catch (e) { return; }
+  const list = (r.devotionals || []).filter((d) => M[d.id]).slice(0, 4);
+  if (!list.length) return;
+  const { photoFor: pic } = await import("../postlinks.js");
+  clear(box, el("h2.home-sec-title", icon("sparkle"), "Popular right now"),
+    el("div.home-pop-row", list.map((d) => el("a.home-pop-card", { href: `/devotionals/${d.id}`, "data-photo": pic(`/devotionals/${d.id}`) },
+      el("span.home-pop-n", icon("people"), `${d.people} reading`), el("strong", M[d.id].title)))));
+  box.hidden = false;
 }
 
 // The Listen tile shows today's talk with a play button that plays it right here.

@@ -77,9 +77,9 @@ async function home(view) {
     // Words for how you feel work without a path too (from the check-in or picked here).
     const moodBox0 = el("section.panel.lamp-moods");
     clear(view, el("div.lamp",
-      moodBox0,
       ...H1("Wherever you are with the Bible, Lamp will walk with you.", "Brand new, or you’ve read it for years: answer five quick questions and Lamp will lead you step by step, with readings, prayers and practices that fit you, and show you how to use the app along the way."),
       el("div.lamp-actions", el("a.btn.primary.lamp-big", { href: "/lamp/start" }, "Find my path")),
+      moodBox0,
       el("ul.lamp-features",
         el("li", el("strong", "A path for you."), " Start Here for anyone new, deeper studies for those who know it well."),
         el("li", el("strong", "How are you today?"), " Pick one feeling or several, and get a word from Scripture for each."),

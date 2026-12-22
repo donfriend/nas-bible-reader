@@ -191,6 +191,7 @@ function postAttachment(p) {
   return null;
 }
 
+const REACT_ICON = { amen: "pray", love: "heart", praise: "sparkle", encouraged: "sun" };
 function reactionsRow(p) {
   const st = reactionState(p);
   const row = el("div.cm-reacts", { role: "group", "aria-label": "Reactions" });
@@ -198,7 +199,7 @@ function reactionsRow(p) {
     clear(row, REACTIONS.map(([k, emoji, label]) => {
       const on = st.reaction === k, n = st.counts[k];
       return el("button.cm-react", { type: "button", "aria-pressed": String(on), "aria-label": `${label}${n ? `, ${n}` : ""}`, title: label,
-        onclick: () => send(k, !on) }, el("span.cm-emoji", { "aria-hidden": "true" }, emoji), n ? el("span.cm-count", String(n)) : null);
+        onclick: () => send(k, !on) }, el("span.cm-emoji", { "aria-hidden": "true" }, icon(REACT_ICON[k] || "heart")), n ? el("span.cm-count", String(n)) : null);
     }), p.kind === "prayer" ? el("button.cm-react.cm-prayed", { type: "button", "aria-pressed": String(st.prayed), onclick: () => send("prayed", !st.prayed) },
       "I prayed", st.counts.prayed ? el("span.cm-count", String(st.counts.prayed)) : null) : null);
   };
@@ -324,7 +325,7 @@ export function postCard(p, refresh) {
   const comments = commentsBlock(p);
   const card = el("article.panel.cm-post", { id: `post-${p.id}` },
     el("header.cm-post-head", el("a.cm-who-pic", { href: `/u/${p.author.handle}`, "aria-label": `${p.author.name}'s profile` }, avatar(p.author)),
-      el("div", el("a.cm-who", { href: `/u/${p.author.handle}` }, el("strong", p.author.name)), " ", el("span.cm-handle", "@" + p.author.handle),
+      el("div", el("a.cm-who", { href: `/u/${p.author.handle}` }, el("strong", p.author.name), p.author.official ? el("span.official-badge", { title: "Official ministry account" }, icon("check")) : null), " ", el("span.cm-handle", "@" + p.author.handle),
         el("div.cm-meta", ago(p.created_at), " · ", p.group ? `${p.church ? p.church.name + " · " : ""}${p.group.name}` : p.church ? (p.visibility === "public" ? `${p.church.name} · Everyone` : p.church.name) : p.visibility === "public" ? "Everyone" : "Friends",
           p.kind === "prayer" ? " · Prayer request" : "", p.edited_at ? el("span.cm-edited", " · edited") : null, p.tagged_in ? el("span.cm-tagged", "Tagged") : null))),
     bodyNode,
@@ -459,13 +460,10 @@ async function sidePanel(side, me) {
     el("a.cm-side-view", { href: `/u/${me.handle}` }, "View your profile"));
   if (me.accent) card.style.setProperty("--pf-accent", me.accent);
   clear(side, card,
+    // Messages, Friends and Church are the tabs above the feed, and Talks and Lamp are in the
+    // main menu, so the side keeps only what isn't anywhere else.
     el("nav.cm-side-nav", { "aria-label": "Shortcuts" },
-      row("mail", "Messages", "/community?tab=messages", msgs),
-      row("people", "Friends", "/community?tab=people", reqs, count),
-      churchRow,
-      row("pray", "Prayer list", "/prayer"),
-      row("talks", "Talks", "/talks"),
-      lampRow),
+      row("pray", "Prayer list", "/prayer")),
     faces);
   try {
     const f = await api("/v1/friends");

@@ -155,3 +155,119 @@
 }
 .tile-bar { display: block; height: 4px; margin-top: 8px; border-radius: 4px; background: color-mix(in srgb, var(--tile, var(--gold)) 20%, transparent); overflow: hidden; }
 .tile-bar span { display: block; height: 100%; background: var(--tile, var(--gold)); border-radius: 4px; }
+
+/* Popular right now */
+.home-pop[hidden] { display: none; }
+.home-sec-title { display: flex; align-items: center; gap: 8px; margin: 4px 2px 10px; font-size: 13px; font-family: var(--sans); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.home-sec-title .ico { width: 16px; height: 16px; color: var(--gold); }
+.home-pop-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 12px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.home-pop-card { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 8px; min-height: 130px; padding: 12px 14px;
+  border-radius: 16px; color: #fff; text-decoration: none; background: #2a2219 var(--photo) center / cover; box-shadow: var(--shadow-1); }
+.home-pop-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(15, 11, 7, .1), rgba(15, 11, 7, .8)); }
+.home-pop-card strong { font-family: var(--serif, Georgia, serif); font-size: 17px; line-height: 1.2; }
+.home-pop-n { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; background: rgba(0, 0, 0, .4); font-size: 12px; font-weight: 600; }
+.home-pop-n .ico { width: 14px; height: 14px; }
+/* Faces of friends who shared lately, in the share bar */
+.home-share-note { display: inline-flex; align-items: center; gap: 8px; }
+.home-share-faces { display: inline-flex; padding-left: 8px; }
+.home-share-faces .acct-badge { width: 26px; height: 26px; font-size: 11px; margin-left: -8px; border: 2px solid var(--panel); }
+
+/* ======================= Visual hierarchy review, December 2026 ======================= */
+/* Navigation: one list, the same for everyone. Phones show five tabs. */
+@media (max-width: 760px) {
+  .mainnav a[href="/search"], .mainnav a[href="/topics"], .mainnav a[href="/plans"], .mainnav a[href="/settings"] { display: none; }
+  .mainnav a { font-size: 12px; }
+}
+/* Computers: the Bible / Lamp / Community switch is the only filled block in the sidebar;
+   the page you're on is marked with a gold edge, so there's never two of the same "you are here". */
+@media (min-width: 761px) {
+  .mainnav a[aria-current="page"] { background: transparent; color: #fff; font-weight: 650; box-shadow: inset 3px 0 0 var(--gold); border-radius: 0 10px 10px 0; }
+}
+/* The desktop app is offered in Settings, not on every page. */
+.get-desktop, header.top .get-desktop { display: none !important; }
+
+/* Gold means "this is Gather Bible" or "tap here"; small labels on light cards are quiet. */
+.lamp-kicker, .votd-kicker, .devo-kicker, .home-sec-title, .lamp-step { color: var(--muted); }
+.home-sec-title .ico { color: var(--gold); }
+
+/* Home: one card leads (what you're in the middle of), the rest are quiet shortcuts. */
+.home-lead { min-height: 250px; align-items: flex-end; }
+.home-lead .photo-hero-text { max-width: 640px; }
+.home-hello { font-size: 15px; font-weight: 600; margin: 0 0 14px !important; opacity: .9; }
+.home-lead-kicker { margin: 0 !important; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #f1d9a6 !important; }
+.home-lead h1 { margin: 2px 0 0; }
+.home-lead-bar { display: block; width: min(260px, 100%); height: 5px; border-radius: 99px; background: rgba(255, 255, 255, .28); margin-top: 12px; overflow: hidden; }
+.home-lead-bar span { display: block; height: 100%; border-radius: inherit; background: #f1d9a6; }
+.home-lead-go { min-height: 48px; padding: 0 22px; font-size: 16px; display: inline-flex; align-items: center; gap: 6px; }
+.home-lead-go .ico { width: 18px; height: 18px; }
+@media (max-width: 600px) { .home-lead { min-height: 300px; padding: 22px 20px; } .home-lead-go { width: 100%; justify-content: center; } }
+.home-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .home-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.home-tiles .home-tile, .home-tiles .home-tile:hover { aspect-ratio: auto; min-height: 0; display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto;
+  column-gap: 12px; row-gap: 1px; align-items: center; padding: 12px 14px; border-radius: 14px; box-shadow: none; transform: none; }
+.home-tiles .tile-ic { position: static; grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 12px; }
+.home-tiles .tile-ic .ico { width: 21px; height: 21px; }
+.home-tiles .tile-kicker { display: none; }
+.home-tiles .tile-title { font-family: var(--sans); font-size: 15.5px; font-weight: 650; -webkit-line-clamp: 1; align-self: end; }
+.home-tiles .tile-sub { font-size: 13px; align-self: start; }
+.home-tiles .tile-play { top: 50%; right: 10px; transform: translateY(-50%); width: 38px; height: 38px; min-height: 38px; }
+.home-tiles .tile-talks { padding-right: 56px; }
+.home-tiles .tile-bar { display: none; }
+@media (max-width: 380px) { .home-tiles .home-tile { padding: 10px 12px; } .home-tiles .tile-sub { display: none; } }
+@media (min-width: 1100px) { .home-tiles .home-tile { min-height: 72px; } }
+
+/* Read: the chapter's video and history links are small and quiet on phones. */
+@media (max-width: 760px) {
+  .ch-extras { gap: 6px; }
+  .ch-chip { flex: 0 1 auto !important; min-height: 36px; padding: 4px 12px 4px 4px; border-radius: 999px; gap: 8px; }
+  .ch-chip small { display: none; }
+  .ch-chip strong { font-size: 13.5px; }
+  .ch-chip-icon { width: 28px; height: 28px; border-radius: 50%; }
+}
+.ch-chip-icon .ico { width: 17px; height: 17px; }
+.ch-dig .ch-chip-icon { color: var(--gold-ink); }
+
+/* The verse of the day under the chapter is a quiet card, not a second headline. */
+.reader-main > .votd { margin-top: 18px; }
+
+/* Devotional day: one row under the steps, quiet. */
+.turn-daynav { align-items: center; }
+.turn-daynav .btn { flex: 0 0 auto !important; background: transparent; border-color: transparent; box-shadow: none; color: var(--link); font-weight: 600; padding-left: 6px; padding-right: 6px; }
+.turn-daynav .btn:hover { text-decoration: underline; background: transparent; }
+
+/* Profile: a slimmer cover so your name and posts lead. */
+.pf-cover { height: clamp(96px, 16vw, 170px); }
+
+/* Settings: "Delete everything" is there when you need it, not the loudest thing on the page. */
+#backup button.danger { background: transparent; border-color: transparent; color: var(--danger, #b3261e); text-decoration: underline; padding-left: 0; box-shadow: none; }
+
+/* Topics: Archaeology is a link under the letters, not a card above the search. */
+.topics-finds { display: inline-flex; align-items: center; gap: 8px; margin: 14px 0 0 !important; font-weight: 600; color: var(--link); text-decoration: none; }
+.topics-finds .ico { width: 18px; height: 18px; color: var(--gold-ink); }
+.topics-finds:hover { text-decoration: underline; }
+
+/* Community: the tab row fades at the edge so it reads as "scroll for more", not cut off. */
+@media (max-width: 760px) {
+  .cm-tabs { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .cm-tabs:has(a:last-child[aria-current="page"]) { -webkit-mask-image: none; mask-image: none; }
+}
+.cm-emoji .ico { width: 18px; height: 18px; }
+.cm-react[aria-pressed="true"] .cm-emoji .ico { color: var(--gold-ink); }
+
+/* Small words on photos: bigger, with a shadow so they read over any picture. */
+.dv-tile-kicker, .tk-kicker { font-size: 12px; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+.dv-tile-text strong, .tk-show strong { text-shadow: 0 1px 10px rgba(0, 0, 0, .5); }
+@media (max-width: 760px) {
+  .home-tiles .tile-title { -webkit-line-clamp: 2; white-space: normal; font-size: 15px; line-height: 1.25; }
+  .home-tiles .tile-sub { display: none; }
+  .home-tiles .home-tile { grid-template-rows: auto; min-height: 64px; }
+  .home-tiles .tile-ic { grid-row: auto; }
+  .home-tiles .tile-talks { grid-column: 1 / -1; }
+  .home-tiles .tile-talks .tile-sub { display: block; }
+  .home-tiles .tile-talks { grid-template-rows: auto auto; }
+  .home-tiles .tile-talks .tile-ic { grid-row: 1 / span 2; }
+}
+@media (max-width: 760px) {
+  .home-tiles .home-tile:not(.tile-talks) .tile-title { align-self: center; }
+  .home-tiles .home-tile:last-child:nth-child(even) { grid-column: 1 / -1; }
+}

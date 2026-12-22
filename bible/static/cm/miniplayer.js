@@ -42,7 +42,9 @@ export function play({ src, title, href }) {
   if (!audio) build();
   if (current && current.src === src) { audio.paused ? audio.play().catch(() => {}) : audio.pause(); return; }
   current = { src, title, href };
-  audio.src = src;
+  // In the phone app the site's audio isn't packaged; it streams from the website.
+  const APP = globalThis.GATHER_CONFIG && GATHER_CONFIG.app;
+  audio.src = APP && src.startsWith("/") ? "https://gatherbible.app" + src : src;
   titleEl.textContent = title || "Now playing";
   if (href) titleEl.setAttribute("href", href); else titleEl.removeAttribute("href");
   timeEl.textContent = "";
