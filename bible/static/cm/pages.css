@@ -140,8 +140,6 @@
   .lamp > * { grid-column: 1 / -1; }
   .lamp > .lamp-moods, .lamp > .lamp-practice, .lamp > .lamp-path { grid-column: auto; }
   /* Talks: the two shows side by side */
-  .talk-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 22px; align-items: start; }
-  .talk-body > .talk-show + .talk-show { margin-top: 0; }
   /* Profiles: about on the left, posts on the right */
   .pf { grid-template-columns: 380px minmax(0, 1fr); align-items: start; column-gap: 22px; }
   .pf > * { grid-column: 1; }

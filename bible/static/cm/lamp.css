@@ -218,3 +218,45 @@
 .talk-show { border-top: 4px solid var(--gold); }
 .talk-show + .talk-show { margin-top: 6px; }
 .talk-more { margin-top: 10px; }
+
+/* Talks: search, show squares and topic squares */
+.tk-search { display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px; min-height: 52px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow-1); color: var(--muted); }
+.tk-search:focus-within { border-color: var(--gold); }
+.tk-search input.tk-search-in, .tk-search input.tk-search-in:focus { flex: 1; box-shadow: none; border-radius: 0; min-height: 0; min-width: 0; border: 0; background: transparent; font-size: 16px; color: var(--ink); padding: 12px 0; outline: none; }
+.tk-search-in::-webkit-search-cancel-button { display: none; }
+.tk-search-x { width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 50%; border: 0; background: var(--panel-2); color: var(--muted); display: grid; place-items: center; }
+.tk-search-x[hidden] { display: none; }
+.tk-search-x .ico { width: 16px; height: 16px; }
+.tk-body { display: grid; gap: 14px; }
+.tk-title { margin: 8px 2px -4px; font-size: 13px; font-family: var(--sans); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.tk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 900px) { .tk-grid-cats { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tk-grid-shows { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); } }
+.tk-show { position: relative; aspect-ratio: 1; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; padding: 16px; border: 0; border-radius: 20px; overflow: hidden;
+  color: #fff; background: #2a2219 var(--photo) center / cover; box-shadow: var(--shadow-1); min-height: 0; isolation: isolate; transition: transform .15s; }
+@media (min-width: 900px) { .tk-show { aspect-ratio: 16 / 10; } }
+.tk-show::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(15, 11, 7, .15), rgba(15, 11, 7, .78)); }
+.tk-show:hover { transform: translateY(-2px); }
+.tk-show-text { display: grid; gap: 4px; margin-top: auto; }
+.tk-show strong { font-family: var(--serif, Georgia, serif); font-size: 22px; line-height: 1.15; }
+.tk-show-about { font-size: 13px; opacity: .88; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tk-kicker { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #e0b766; }
+.tk-show-n { order: -1; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(0, 0, 0, .35); backdrop-filter: blur(4px); font-size: 12px; font-weight: 600; }
+.tk-show-n .ico { width: 15px; height: 15px; }
+@media (max-width: 420px) { .tk-show strong { font-size: 18px; } .tk-show-about { display: none; } }
+.tk-cat { aspect-ratio: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 4px; text-align: left; padding: 16px; min-height: 0; border-radius: 20px;
+  background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow-1); color: var(--ink); transition: transform .15s, border-color .15s; }
+@media (min-width: 900px) { .tk-cat { aspect-ratio: auto; min-height: 150px; } }
+.tk-cat:hover { transform: translateY(-2px); border-color: var(--gold); }
+.tk-cat strong { font-size: 16px; line-height: 1.2; }
+.tk-cat-ic { width: 46px; height: 46px; margin-bottom: auto; display: grid; place-items: center; border-radius: 14px; background: color-mix(in srgb, var(--gold) 16%, var(--panel)); color: var(--gold); flex: none; }
+.tk-cat-ic .ico { width: 24px; height: 24px; }
+.tk-cat-n { font-size: 13px; color: var(--muted); }
+.tk-back { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px 0 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-weight: 600; }
+.tk-back .ico { width: 18px; height: 18px; }
+.tk-head { display: flex; gap: 14px; align-items: flex-start; }
+.tk-head p { margin: 2px 0 0; }
+.talk-play .ico { width: 18px; height: 18px; }
+.talk-share .ico { width: 18px; height: 18px; }
+.talk-cat { display: inline-flex; align-items: center; gap: 4px; }
+.talk-cat .ico { width: 13px; height: 13px; }
+.talk.is-hit { background: color-mix(in srgb, var(--gold) 12%, transparent); border-radius: 12px; padding-left: 8px; padding-right: 8px; }

@@ -24,7 +24,7 @@
     "web": "web/src/app/everyday.js"
   },
   "lamp.css": {
-    "sha256": "3a9695d891470122103d529d44cf52240ec1aed1f4e0636591da06ba9dd2fd05",
+    "sha256": "834a468ce4e42b40fa41867d0e9ebf7edee381564bf0093ff0ae699c69b26489",
     "web": "web/src/lamp.css"
   },
   "mentions.js": {
@@ -44,7 +44,7 @@
     "web": "web/src/app/notify.js"
   },
   "pages.css": {
-    "sha256": "ca3d76e751227f6c7d3f4a70f739a20a4c7f1dd7c8576533bee75dc20903ac44",
+    "sha256": "ac42c6c29097f97bf934e55a549d263d25da4f2f16da781d5bc5c673452cb44c",
     "web": "web/src/pages.css"
   },
   "path.js": {
@@ -56,7 +56,7 @@
     "web": "web/src/app/postlinks.js"
   },
   "util.js": {
-    "sha256": "7c09844ad2154fcadc74e811e53c21e7eeb5fcc6627b61928387971b9869d8fa",
+    "sha256": "5dac2b616e48bbc6e9716e0845b15bbb52f9cfe87734c613fe25cc3961444dff",
     "web": "web/src/app/util.js"
   },
   "views/about.js": {
@@ -80,7 +80,7 @@
     "web": "web/src/app/views/profile.js"
   },
   "views/talks.js": {
-    "sha256": "2111c14408dddd7ce7dcec6c93563d82d8909613debf89c68a9761ee21cd6bdc",
+    "sha256": "5795f3fa43afd473caeff1aac26af9e443228a12917200b77cbab7092d51d16e",
     "web": "web/src/app/views/talks.js"
   },
   "welcome.js": {
