@@ -473,3 +473,35 @@ button.pf-stat:hover { background: var(--panel-2); }
 .pf-add-plus { color: var(--pf-accent, var(--gold)); }
 .pf-friends-card .pf-see { justify-self: start; display: inline-block; margin-top: 4px; text-decoration: none; }
 .pf-friends-card .pf-see { padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-weight: 600; font-size: 14px; }
+
+/* Name row with a small menu for your own things */
+.pf-name-row { display: flex; align-items: center; gap: 10px; }
+.pf-menu { position: relative; }
+.pf-menu-btn { width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); }
+.pf-menu-btn:hover, .pf-menu-btn[aria-expanded="true"] { border-color: var(--pf-accent, var(--gold)); }
+.pf-menu-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 200px; padding: 6px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow-2); display: grid; gap: 2px; }
+.pf-menu-pop[hidden] { display: none; }
+.pf-menu-item { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; min-height: 42px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; text-align: left; }
+.pf-menu-item:hover { background: var(--panel-2); }
+.pf-menu-item .ico { width: 19px; height: 19px; color: var(--pf-accent, var(--gold)); }
+
+
+/* Bio: its own tinted block inside the card */
+.pf-bio-box { position: relative; margin: 4px 20px 12px; padding: 14px 18px 14px 44px; border-radius: 14px;
+  background: color-mix(in srgb, var(--pf-accent, var(--gold)) 9%, var(--panel)); border-left: 4px solid var(--pf-accent, var(--gold)); }
+.pf-bio-mark { position: absolute; left: 12px; top: 2px; font-family: var(--serif, Georgia, serif); font-size: 46px; line-height: 1; color: var(--pf-accent, var(--gold)); opacity: .55; }
+.pf-head .pf-bio-box .pf-bio { margin: 0; font-size: 17px; font-style: italic; }
+@media (max-width: 600px) { .pf-bio-box { margin-left: 14px; margin-right: 14px; } }
+
+/* Phone: switch between posts and the rest */
+.pf-tabs { display: none; }
+@media (max-width: 1099px) {
+  .pf-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow-1); position: sticky; top: 72px; z-index: 5; }
+  .pf-tab { min-height: 40px; border: 0; border-radius: 999px; background: none; font-weight: 600; color: var(--muted); }
+  .pf-tab[aria-selected="true"] { background: var(--pf-accent, var(--gold)); color: #fff; }
+  .pf[data-tab="posts"] > :not(.pf-head):not(.pf-tabs):not(.pf-posts) { display: none !important; }
+  .pf[data-tab="about"] > .pf-posts { display: none; }
+}
+
+.pf-head { overflow: visible; }
+.pf-head > .pf-cover, .pf-head > :first-child { border-radius: 20px 20px 0 0; overflow: hidden; }

@@ -30,7 +30,6 @@ function aboutCard(pr, self, joined) {
   const F = [
     ["pin", "Lives in", pr.location, "Add where you live"],
     ["church", "Church", pr.church_name, "Add your church"],
-    ["sparkle", "Following Jesus since", pr.faith_since, "Add when you started following Jesus"],
     ["serve", "Serves", pr.serving, "Add where you serve"],
     ["read", "Favourite book", pr.fav_book && data.meta() ? data.bookName(pr.fav_book) : "", "Add your favourite book of the Bible"],
     ["music", "Favourite worship song", pr.fav_song, "Add a favourite worship song"],
@@ -40,6 +39,16 @@ function aboutCard(pr, self, joined) {
   if (joined) rows.push(el("li", el("span.pf-about-ic", icon("calendar")), el("span", el("small", "Joined"), el("strong", joined))));
   if (!rows.length) return null;
   return el("section.panel.pf-card", el("div.pf-card-head", el("h2", "About"), self ? el("button.pf-see", { type: "button", onclick: edit }, "Edit") : null), el("ul.pf-about", rows));
+}
+// Your own things, tucked into a small menu beside your name.
+function mineMenu(pr) {
+  const items = [["note", "Notes", "/study"], ["hl", "Highlights", "/study?tab=highlights"], ["bm", "Bookmarks", "/study?tab=bookmarks"], ["pray", "Prayer list", "/prayer"], ["edit", "Edit profile", `/u/${pr.handle}?edit=1`]];
+  const pop = el("div.pf-menu-pop", { role: "menu", hidden: true }, items.map(([ic, t, h]) => el("button.pf-menu-item", { type: "button", role: "menuitem", onclick: () => go(h) }, icon(ic), t)));
+  const b = el("button.pf-menu-btn", { type: "button", "aria-label": "My notes, highlights and more", "aria-haspopup": "menu", "aria-expanded": "false" }, icon("more"));
+  const close = (e) => { if (e && wrap.contains(e.target)) return; pop.hidden = true; b.setAttribute("aria-expanded", "false"); document.removeEventListener("click", close); };
+  b.onclick = () => { pop.hidden = !pop.hidden; b.setAttribute("aria-expanded", String(!pop.hidden)); if (!pop.hidden) setTimeout(() => document.addEventListener("click", close)); };
+  const wrap = el("div.pf-menu", b, pop);
+  return wrap;
 }
 // On your own profile, the cards you haven't filled in yet invite you to.
 function addCard(ic, title, text, pr) {
@@ -127,15 +136,18 @@ export async function render(view, p) {
   };
   const editBtn = rel === "self" ? el("button.pf-edit", { type: "button", "aria-label": "Edit profile", title: "Edit profile", onclick: () => go(`/u/${pr.handle}?edit=1`) }, icon("edit"), el("span", "Edit")) : null;
   clear(view, root);
+  root.dataset.tab = "posts";
+  const tabBtn = (id, label) => el("button.pf-tab", { type: "button", role: "tab", "data-tab": id, "aria-selected": String(id === "posts"),
+    onclick: () => { root.dataset.tab = id; tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === id))); } }, label);
+  const tabs = el("div.pf-tabs", { role: "tablist" }, tabBtn("posts", "Posts"), tabBtn("about", "About"));
   root.append(...[
     el("header.pf-head", coverEl(pr), editBtn,
-      el("div.pf-id", avatar(pr, "pf-avatar"), el("div.pf-names", el("h1", pr.name), el("p.pf-handle", "@" + pr.handle))),
-      pr.bio ? el("p.pf-bio", pr.bio) : rel === "self" ? el("button.pf-bio.pf-bio-empty", { type: "button", onclick: () => go(`/u/${pr.handle}?edit=1`) }, "+ Add a short bio") : null,
+      el("div.pf-id", avatar(pr, "pf-avatar"), el("div.pf-names", el("div.pf-name-row", el("h1", pr.name), rel === "self" ? mineMenu(pr) : null), el("p.pf-handle", "@" + pr.handle))),
+      pr.bio ? el("div.pf-bio-box", el("span.pf-bio-mark", { "aria-hidden": "true" }, "“"), el("p.pf-bio", pr.bio)) : rel === "self" ? el("button.pf-bio.pf-bio-empty", { type: "button", onclick: () => go(`/u/${pr.handle}?edit=1`) }, "+ Add a short bio") : null,
       el("p.pf-line", el("button.pf-line-link", { type: "button", onclick: showFriends }, el("b", String(d.friends)), d.friends === 1 ? " friend" : " friends"),
         el("span", { "aria-hidden": "true" }, " · "), el("span", el("b", String(d.posts)), d.posts === 1 ? " post" : " posts"), headFaces),
-      actions.length ? el("div.pf-actions", actions) : null,
-      rel === "self" ? el("div.pf-mine", [["note", "Notes", "/study"], ["hl", "Highlights", "/study?tab=highlights"], ["bm", "Bookmarks", "/study?tab=bookmarks"], ["pray", "Prayer", "/prayer"]].map(([ic, t, h]) =>
-        el("button.acct-tile", { type: "button", onclick: () => go(h) }, el("span.acct-tile-ic", icon(ic)), el("span", t)))) : null),
+      actions.length ? el("div.pf-actions", actions) : null),
+    tabs,
     pr.pray_for ? el("section.panel.pf-card.pf-pray", el("h2", icon("pray"), "Pray for me"), el("p", pr.pray_for))
       : rel === "self" ? addCard("pray", "Pray for me", "Let friends know how to pray for you", pr) : null,
     aboutCard(pr, rel === "self", joined),
@@ -254,7 +266,7 @@ async function edit(view, d) {
       el("span.pf-label", "Accent colour"), accents),
     el("section.panel.pf-edit-sec", el("h2", icon("me"), "About you"), f("Name", name), f("Bio", bio), el("div.pf-two", f("Where you’re from", location), f("Church", church))),
     el("section.panel.pf-edit-sec", el("h2", icon("sparkle"), "Your faith"),
-      el("div.pf-two", f("Following Jesus since (year)", faithSince), f("Where you serve", serving)),
+      f("Where you serve", serving),
       el("div.pf-two", f("Favourite book of the Bible", favBook), f("Favourite worship song", favSong)),
       f("How friends can pray for you", prayFor)),
     el("section.panel.pf-edit-sec", el("h2", icon("read"), "Favourite verse"), f("Reference", verseRef), f("Words", verseText)),
