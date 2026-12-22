@@ -23,17 +23,28 @@ function coverEl(p, extra) {
 const GIFTS = ["Teaching", "Encouragement", "Hospitality", "Serving", "Giving", "Leadership", "Mercy", "Prayer", "Music", "Wisdom", "Evangelism", "Helping"];
 const LINKS = [["website", "globe", "Website"], ["instagram", "insta", "Instagram"], ["facebook", "fb", "Facebook"], ["youtube", "video", "YouTube"]];
 
-function aboutCard(pr) {
-  const rows = [
-    pr.location && ["pin", "Lives in", pr.location],
-    pr.church_name && ["church", "Church", pr.church_name],
-    pr.faith_since && ["sparkle", "Following Jesus since", pr.faith_since],
-    pr.serving && ["serve", "Serves", pr.serving],
-    pr.fav_book && data.meta() && ["read", "Favourite book", data.bookName(pr.fav_book)],
-    pr.fav_song && ["music", "Favourite worship song", pr.fav_song],
-  ].filter(Boolean);
+// About: the facts people fill in. On your own profile, anything missing shows as a quiet "add" row,
+// so the column is never empty; on someone else's it shows what they've shared, plus when they joined.
+function aboutCard(pr, self, joined) {
+  const edit = () => go(`/u/${pr.handle}?edit=1`);
+  const F = [
+    ["pin", "Lives in", pr.location, "Add where you live"],
+    ["church", "Church", pr.church_name, "Add your church"],
+    ["sparkle", "Following Jesus since", pr.faith_since, "Add when you started following Jesus"],
+    ["serve", "Serves", pr.serving, "Add where you serve"],
+    ["read", "Favourite book", pr.fav_book && data.meta() ? data.bookName(pr.fav_book) : "", "Add your favourite book of the Bible"],
+    ["music", "Favourite worship song", pr.fav_song, "Add a favourite worship song"],
+  ];
+  const rows = F.filter((f) => f[2]).map(([ic, k, v]) => el("li", el("span.pf-about-ic", icon(ic)), el("span", el("small", k), el("strong", v))));
+  if (self) rows.push(...F.filter((f) => !f[2]).map(([ic, , , add]) => el("li.pf-about-add", el("button", { type: "button", onclick: edit }, el("span.pf-about-ic", icon(ic)), el("span", add)))));
+  if (joined) rows.push(el("li", el("span.pf-about-ic", icon("calendar")), el("span", el("small", "Joined"), el("strong", joined))));
   if (!rows.length) return null;
-  return el("section.panel.pf-card", el("h2", "About"), el("ul.pf-about", rows.map(([ic, k, v]) => el("li", el("span.pf-about-ic", icon(ic)), el("span", el("small", k), el("strong", v))))));
+  return el("section.panel.pf-card", el("div.pf-card-head", el("h2", "About"), self ? el("button.pf-see", { type: "button", onclick: edit }, "Edit") : null), el("ul.pf-about", rows));
+}
+// On your own profile, the cards you haven't filled in yet invite you to.
+function addCard(ic, title, text, pr) {
+  return el("button.panel.pf-card.pf-add-card", { type: "button", onclick: () => go(`/u/${pr.handle}?edit=1`) },
+    el("span.pf-about-ic", icon(ic)), el("span", el("strong", title), el("span.hint", text)), el("span.pf-add-plus", icon("plus")));
 }
 function linksCard(pr) {
   const L = LINKS.filter(([k]) => pr.links && pr.links[k]);
@@ -72,8 +83,12 @@ export async function render(view, p) {
   const friendsBox = el("section.panel.pf-card.pf-friends-card", { hidden: true });
   const photosBox = el("section.panel.pf-card.pf-photos-card", { hidden: true });
   api(`/v1/people/${pr.handle}/friends`).then((r) => {
-    if (!r.friends.length) return;
+    if (!r.friends.length) {
+      if (rel === "self") { friendsBox.hidden = false; clear(friendsBox, el("h2", icon("people"), "Friends"), el("p.hint", "Find people you know and add them."), el("a.pf-see", { href: "/community?tab=people" }, "Find friends")); }
+      return;
+    }
     friendsBox.hidden = false;
+    clear(headFaces, avatarStack(r.friends, { max: 6, onMore: showFriends, go }));
     clear(friendsBox, el("div.pf-card-head", el("h2", icon("people"), "Friends", el("span.hint", ` · ${r.friends.length}`)), el("button.pf-see", { type: "button", onclick: showFriends }, "See all")),
       avatarStack(r.friends, { max: 10, onMore: showFriends, go }));
   }).catch(() => {});
@@ -84,6 +99,7 @@ export async function render(view, p) {
     clear(photosBox, el("h2", icon("camera"), "Photos"), el("div.pf-grid.pf-photo-grid", keys.map((k) => el("a.pf-photo", { href: `${API}/v1/posts/photo/${k}`, target: "_blank", rel: "noopener" },
       el("img", { src: `${API}/v1/posts/photo/${k}`, alt: "Photo", loading: "lazy" })))));
   }).catch(() => {});
+  const headFaces = el("span.pf-line-faces");
   const stat = (n, label, fn) => el(fn ? "button.pf-stat" : "div.pf-stat", fn ? { type: "button", onclick: fn } : {}, el("b", n), el("span", label));
   const showFriends = async () => {
     const { sheet } = await import("../everyday.js");
@@ -115,21 +131,24 @@ export async function render(view, p) {
     el("header.pf-head", coverEl(pr), editBtn,
       el("div.pf-id", avatar(pr, "pf-avatar"), el("div.pf-names", el("h1", pr.name), el("p.pf-handle", "@" + pr.handle))),
       pr.bio ? el("p.pf-bio", pr.bio) : rel === "self" ? el("button.pf-bio.pf-bio-empty", { type: "button", onclick: () => go(`/u/${pr.handle}?edit=1`) }, "+ Add a short bio") : null,
-      el("div.pf-stats", stat(String(d.friends), d.friends === 1 ? "Friend" : "Friends", showFriends), stat(String(d.posts), d.posts === 1 ? "Post" : "Posts"), joined ? stat(joined, "Joined") : null),
+      el("p.pf-line", el("button.pf-line-link", { type: "button", onclick: showFriends }, el("b", String(d.friends)), d.friends === 1 ? " friend" : " friends"),
+        el("span", { "aria-hidden": "true" }, " · "), el("span", el("b", String(d.posts)), d.posts === 1 ? " post" : " posts"), headFaces),
       actions.length ? el("div.pf-actions", actions) : null,
       rel === "self" ? el("div.pf-mine", [["note", "Notes", "/study"], ["hl", "Highlights", "/study?tab=highlights"], ["bm", "Bookmarks", "/study?tab=bookmarks"], ["pray", "Prayer", "/prayer"]].map(([ic, t, h]) =>
         el("button.acct-tile", { type: "button", onclick: () => go(h) }, el("span.acct-tile-ic", icon(ic)), el("span", t)))) : null),
-    pr.pray_for ? el("section.panel.pf-card.pf-pray", el("h2", icon("pray"), "Pray for me"), el("p", pr.pray_for)) : null,
-    aboutCard(pr),
+    pr.pray_for ? el("section.panel.pf-card.pf-pray", el("h2", icon("pray"), "Pray for me"), el("p", pr.pray_for))
+      : rel === "self" ? addCard("pray", "Pray for me", "Let friends know how to pray for you", pr) : null,
+    aboutCard(pr, rel === "self", joined),
     pr.verse_ref || pr.verse_text ? el(verseHref ? "a.pf-verse" : "div.pf-verse", verseHref ? { href: verseHref } : {},
-      el("span.pf-label", "Favourite verse"), pr.verse_text ? el("blockquote", `“${pr.verse_text}”`) : null, el("cite", pr.verse_ref)) : null,
+      el("span.pf-label", "Favourite verse"), pr.verse_text ? el("blockquote", `“${pr.verse_text}”`) : null, el("cite", pr.verse_ref))
+      : rel === "self" ? addCard("read", "Favourite verse", "Pick a verse that means a lot to you", pr) : null,
     pr.interests.length || pr.gifts.length ? el("section.panel.pf-card", pr.interests.length ? [el("h2", icon("heart"), "Interests"), el("div.pf-chips", pr.interests.map((t) => el("span.pf-chip", t)))] : null,
-      pr.gifts.length ? [el("h2", icon("gift"), "Gifts"), el("div.pf-chips", pr.gifts.map((t) => el("span.pf-chip.pf-gift", t)))] : null) : null,
+      pr.gifts.length ? [el("h2", icon("gift"), "Gifts"), el("div.pf-chips", pr.gifts.map((t) => el("span.pf-chip.pf-gift", t)))] : null)
+      : rel === "self" ? addCard("heart", "Interests and gifts", "Share what you love and how you like to help", pr) : null,
     friendsBox, photosBox,
-    pr.story ? el("section.panel.pf-story", el("h2", icon("edit"), "My story"), pr.story.split(/\n{2,}/).map((t) => el("p", t))) : null,
-    linksCard(pr),
-    rel === "self" && !pr.verse_ref && !pr.story && !pr.av ? el("section.panel.pf-empty", el("p", "Make it yours: add a photo, a cover, a favourite verse and a little of your story."),
-      btn("sparkle", "Dress up my profile", () => go(`/u/${pr.handle}?edit=1`), true)) : null,
+    pr.story ? el("section.panel.pf-story", el("h2", icon("edit"), "My story"), pr.story.split(/\n{2,}/).map((t) => el("p", t)))
+      : rel === "self" ? addCard("edit", "My story", "Tell friends how you came to know Jesus", pr) : null,
+    linksCard(pr) || (rel === "self" ? addCard("link", "Links", "Add your website, Instagram, Facebook or YouTube", pr) : null),
     posts].filter(Boolean));
   const cm = await import("./community.js");
   cm.feed(posts, "user", { handle: pr.handle });

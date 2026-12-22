@@ -451,3 +451,25 @@ button.pf-stat:hover { background: var(--panel-2); }
 .acct-menu, .acct-menu * { box-sizing: border-box; }
 .acct-tile-ic .ico, .acct-theme .ico { width: 20px; height: 20px; }
 .acct-row-go .ico { width: 16px; height: 16px; }
+
+/* Profile header: one slim line instead of stat boxes */
+.pf-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin: 2px 20px 4px; color: var(--muted); font-size: 15px; }
+.pf-line b { color: var(--ink); }
+.pf-line-link { min-height: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.pf-line-link:hover { text-decoration: underline; }
+.pf-line-faces { margin-left: 10px; }
+.pf-line-faces:empty { display: none; }
+.pf-line-faces .av-stack-item .acct-badge, .pf-line-faces .av-stack-more { width: 30px; height: 30px; font-size: 12px; border-width: 2px; }
+.pf-line-faces .av-stack-item, .pf-line-faces .av-stack-more { margin-left: -8px; }
+@media (max-width: 600px) { .pf-line { margin-left: 14px; margin-right: 14px; } }
+/* About rows you haven't filled in, and cards that invite you to add something */
+.pf-about-add button { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 0; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.pf-about-add button:hover { color: var(--ink); }
+.pf-about-add .pf-about-ic { opacity: .6; }
+.pf-add-card { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; text-align: left; border: 1.5px dashed var(--line); background: transparent; box-shadow: none; cursor: pointer; color: var(--ink); font: inherit; }
+.pf-add-card:hover { border-color: var(--pf-accent, var(--gold)); background: var(--panel); }
+.pf-add-card > span:nth-child(2) { display: grid; gap: 2px; flex: 1; }
+.pf-add-card .hint { font-size: 13px; }
+.pf-add-plus { color: var(--pf-accent, var(--gold)); }
+.pf-friends-card .pf-see { justify-self: start; display: inline-block; margin-top: 4px; text-decoration: none; }
+.pf-friends-card .pf-see { padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-weight: 600; font-size: 14px; }
