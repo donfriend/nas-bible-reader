@@ -2,7 +2,7 @@
 // a photo, a short bio, a favourite verse, your story, interests, and your posts. /u/<handle>
 // shows anyone's page; /u/<handle>?edit=1 (your own) lets you dress it up.
 import { el, clear, toast, icon } from "../util.js";
-import { api } from "../account.js";
+import { api, API } from "../account.js";
 import { go } from "../main.js";
 import * as data from "../data.js";
 import { avatar, mediaUrl } from "../avatar.js";
@@ -20,7 +20,29 @@ function coverEl(p, extra) {
   return c;
 }
 
+const GIFTS = ["Teaching", "Encouragement", "Hospitality", "Serving", "Giving", "Leadership", "Mercy", "Prayer", "Music", "Wisdom", "Evangelism", "Helping"];
+const LINKS = [["website", "🌐", "Website"], ["instagram", "📸", "Instagram"], ["facebook", "📘", "Facebook"], ["youtube", "▶️", "YouTube"]];
+
+function aboutCard(pr) {
+  const rows = [
+    pr.location && ["📍", "Lives in", pr.location],
+    pr.church_name && ["⛪", "Church", pr.church_name],
+    pr.faith_since && ["🕊️", "Following Jesus since", pr.faith_since],
+    pr.serving && ["🤝", "Serves", pr.serving],
+    pr.fav_book && data.meta() && ["📖", "Favourite book", data.bookName(pr.fav_book)],
+    pr.fav_song && ["🎵", "Favourite worship song", pr.fav_song],
+  ].filter(Boolean);
+  if (!rows.length) return null;
+  return el("section.panel.pf-card", el("h2", "About"), el("ul.pf-about", rows.map(([ic, k, v]) => el("li", el("span.pf-about-ic", { "aria-hidden": "true" }, ic), el("span", el("small", k), el("strong", v))))));
+}
+function linksCard(pr) {
+  const L = LINKS.filter(([k]) => pr.links && pr.links[k]);
+  if (!L.length) return null;
+  return el("section.panel.pf-card", el("h2", "🔗 Links"), el("div.pf-links", L.map(([k, ic, t]) => el("a.pf-link", { href: pr.links[k], target: "_blank", rel: "noopener nofollow" }, el("span", { "aria-hidden": "true" }, ic), t))));
+}
+
 export async function render(view, p) {
+  if (!data.meta()) { try { await data.loadMeta(); } catch (e) { /* offline */ } }
   const handle = p.handle;
   let d;
   try { d = await api(`/v1/people/${handle}`); }
@@ -46,6 +68,22 @@ export async function render(view, p) {
   const facts = [pr.location && ["📍", pr.location], pr.church_name && ["⛪", pr.church_name]].filter(Boolean);
   const verseHref = (() => { try { const r = data.parseReference(pr.verse_ref); return r ? `/read/${r.book}/${r.chapter}${r.verse ? "#v" + r.verse : ""}` : null; } catch (e) { return null; } })();
   const posts = el("div.pf-posts");
+  // Friends and photos fill in as they load.
+  const friendsBox = el("section.panel.pf-card.pf-friends-card", { hidden: true });
+  const photosBox = el("section.panel.pf-card.pf-photos-card", { hidden: true });
+  api(`/v1/people/${pr.handle}/friends`).then((r) => {
+    if (!r.friends.length) return;
+    friendsBox.hidden = false;
+    clear(friendsBox, el("div.pf-card-head", el("h2", "👥 Friends", el("span.hint", ` · ${r.friends.length}`)), el("button.pf-see", { type: "button", onclick: showFriends }, "See all")),
+      el("div.pf-grid", r.friends.slice(0, 9).map((f) => el("button.pf-grid-person", { type: "button", onclick: () => go(`/u/${f.handle}`) }, avatar(f, "pf-grid-pic"), el("span", f.name.split(" ")[0])))));
+  }).catch(() => {});
+  api(`/v1/feed?scope=user&handle=${pr.handle}`).then((r) => {
+    const keys = r.posts.filter((p) => !p.tagged_in).flatMap((p) => (p.data && p.data.photos) || []).slice(0, 9);
+    if (!keys.length) return;
+    photosBox.hidden = false;
+    clear(photosBox, el("h2", "📷 Photos"), el("div.pf-grid.pf-photo-grid", keys.map((k) => el("a.pf-photo", { href: `${API}/v1/posts/photo/${k}`, target: "_blank", rel: "noopener" },
+      el("img", { src: `${API}/v1/posts/photo/${k}`, alt: "Photo", loading: "lazy" })))));
+  }).catch(() => {});
   const stat = (n, label, fn) => el(fn ? "button.pf-stat" : "div.pf-stat", fn ? { type: "button", onclick: fn } : {}, el("b", n), el("span", label));
   const showFriends = async () => {
     const { sheet } = await import("../everyday.js");
@@ -77,15 +115,19 @@ export async function render(view, p) {
     el("header.pf-head", coverEl(pr), editBtn,
       el("div.pf-id", avatar(pr, "pf-avatar"), el("div.pf-names", el("h1", pr.name), el("p.pf-handle", "@" + pr.handle))),
       pr.bio ? el("p.pf-bio", pr.bio) : rel === "self" ? el("button.pf-bio.pf-bio-empty", { type: "button", onclick: () => go(`/u/${pr.handle}?edit=1`) }, "＋ Add a short bio") : null,
-      facts.length ? el("div.pf-facts", facts.map(([ic, t]) => el("span.pf-fact", el("span", { "aria-hidden": "true" }, ic), t))) : null,
       el("div.pf-stats", stat(String(d.friends), d.friends === 1 ? "Friend" : "Friends", showFriends), stat(String(d.posts), d.posts === 1 ? "Post" : "Posts"), joined ? stat(joined, "Joined") : null),
       actions.length ? el("div.pf-actions", actions) : null,
       rel === "self" ? el("div.pf-mine", [["📝", "Notes", "/study"], ["🖍️", "Highlights", "/study?tab=highlights"], ["🔖", "Bookmarks", "/study?tab=bookmarks"], ["🙏", "Prayer", "/prayer"]].map(([ic, t, h]) =>
         el("button.acct-tile", { type: "button", onclick: () => go(h) }, el("span.acct-tile-ic", { "aria-hidden": "true" }, ic), el("span", t)))) : null),
+    pr.pray_for ? el("section.panel.pf-card.pf-pray", el("h2", "🙏 Pray for me"), el("p", pr.pray_for)) : null,
+    aboutCard(pr),
     pr.verse_ref || pr.verse_text ? el(verseHref ? "a.pf-verse" : "div.pf-verse", verseHref ? { href: verseHref } : {},
       el("span.pf-label", "Favourite verse"), pr.verse_text ? el("blockquote", `“${pr.verse_text}”`) : null, el("cite", pr.verse_ref)) : null,
-    pr.interests.length ? el("div.pf-chips", pr.interests.map((t) => el("span.pf-chip", t))) : null,
-    pr.story ? el("section.panel.pf-story", el("h2", "My story"), pr.story.split(/\n{2,}/).map((t) => el("p", t))) : null,
+    pr.interests.length || pr.gifts.length ? el("section.panel.pf-card", pr.interests.length ? [el("h2", "💛 Interests"), el("div.pf-chips", pr.interests.map((t) => el("span.pf-chip", t)))] : null,
+      pr.gifts.length ? [el("h2", "🎁 Gifts"), el("div.pf-chips", pr.gifts.map((t) => el("span.pf-chip.pf-gift", t)))] : null) : null,
+    friendsBox, photosBox,
+    pr.story ? el("section.panel.pf-story", el("h2", "✍️ My story"), pr.story.split(/\n{2,}/).map((t) => el("p", t))) : null,
+    linksCard(pr),
     rel === "self" && !pr.verse_ref && !pr.story && !pr.av ? el("section.panel.pf-empty", el("p", "Make it yours: add a photo, a cover, a favourite verse and a little of your story."),
       btn("✨", "Dress up my profile", () => go(`/u/${pr.handle}?edit=1`), true)) : null,
     posts].filter(Boolean));
@@ -165,12 +207,24 @@ async function edit(view, d) {
     const b = el("button.pf-chip", { type: "button", "aria-pressed": String(chosen.has(t)), onclick: () => { chosen.has(t) ? chosen.delete(t) : chosen.add(t); b.setAttribute("aria-pressed", String(chosen.has(t))); } }, t);
     return b;
   }));
+  const faithSince = el("input", { value: pr.faith_since || "", inputmode: "numeric", maxlength: 4, placeholder: "2010" });
+  const serving = el("input", { value: pr.serving || "", maxlength: 80, placeholder: "Kids ministry, worship team…" });
+  const favBook = el("select", el("option", { value: "" }, "Choose a book"), ((data.meta() && data.meta().books) || []).map((b, i) => el("option", { value: i + 1, selected: pr.fav_book === i + 1 }, b)));
+  const favSong = el("input", { value: pr.fav_song || "", maxlength: 80, placeholder: "Goodness of God" });
+  const prayFor = el("textarea", { rows: 2, maxlength: 280, placeholder: "Something friends can pray about for you" }, pr.pray_for || "");
+  const gifts = new Set(pr.gifts || []);
+  const giftChips = el("div.pf-chips.pf-chips-pick", GIFTS.map((t) => {
+    const b = el("button.pf-chip", { type: "button", "aria-pressed": String(gifts.has(t)), onclick: () => { gifts.has(t) ? gifts.delete(t) : gifts.add(t); b.setAttribute("aria-pressed", String(gifts.has(t))); } }, t);
+    return b;
+  }));
+  const linkIns = LINKS.map(([k, ic, t]) => [k, ic, t, el("input", { type: "url", value: (pr.links || {})[k] || "", placeholder: "https://", maxlength: 200 })]);
   const save = el("button.pf-btn.primary.pf-save", { type: "submit" }, el("span.pf-btn-ic", { "aria-hidden": "true" }, "✓"), "Save profile");
   const form = el("form.pf-form", { onsubmit: async (e) => {
     e.preventDefault(); save.disabled = true;
     try {
       await api("/v1/profile", { method: "POST", body: { name: name.value, bio: bio.value, location: location.value, church_name: church.value, verse_ref: verseRef.value,
-        verse_text: verseText.value, story: story.value, interests: [...chosen], accent: pr.accent || null, cover_preset: pr.cover_preset || null } });
+        verse_text: verseText.value, story: story.value, interests: [...chosen], faith_since: faithSince.value.trim(), serving: serving.value, fav_book: favBook.value ? +favBook.value : null,
+        fav_song: favSong.value, pray_for: prayFor.value, gifts: [...gifts], links: Object.fromEntries(linkIns.map(([k, , , inp]) => [k, inp.value.trim()])), accent: pr.accent || null, cover_preset: pr.cover_preset || null } });
       toast("Profile saved"); go(`/u/${pr.handle}`);
     } catch (err) { toast(err.message); save.disabled = false; }
   } },
@@ -180,8 +234,14 @@ async function edit(view, d) {
       el("span.pf-label", "Or pick a cover"), covers,
       el("span.pf-label", "Accent colour"), accents),
     el("section.panel.pf-edit-sec", el("h2", "🙋 About you"), f("Name", name), f("Bio", bio), el("div.pf-two", f("📍 Where you’re from", location), f("⛪ Church", church))),
+    el("section.panel.pf-edit-sec", el("h2", "🕊️ Your faith"),
+      el("div.pf-two", f("Following Jesus since (year)", faithSince), f("🤝 Where you serve", serving)),
+      el("div.pf-two", f("📖 Favourite book of the Bible", favBook), f("🎵 Favourite worship song", favSong)),
+      f("🙏 How friends can pray for you", prayFor)),
     el("section.panel.pf-edit-sec", el("h2", "📖 Favourite verse"), f("Reference", verseRef), f("Words", verseText)),
     el("section.panel.pf-edit-sec", el("h2", "💛 Interests"), chips),
+    el("section.panel.pf-edit-sec", el("h2", "🎁 Gifts"), el("p.hint", "How God has wired you to help others."), giftChips),
+    el("section.panel.pf-edit-sec", el("h2", "🔗 Links"), el("p.hint", "Addresses starting with https://"), el("div.pf-two", ...linkIns.map(([k, ic, t, inp]) => f(`${ic} ${t}`, inp)))),
     el("section.panel.pf-edit-sec", el("h2", "✍️ My story"), story),
     el("div.pf-edit-foot", tool("←", "Back", () => go(`/u/${pr.handle}`)), save));
   clear(view, root);

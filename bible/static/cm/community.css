@@ -371,3 +371,27 @@ button.pf-stat:hover { background: var(--panel-2); }
 .pf-friend { cursor: pointer; }
 .pf-add { min-height: 36px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--brand); color: var(--brand-ink); border-color: var(--brand); flex: none; }
 .pf-rel { font-size: 13px; color: var(--muted); flex: none; }
+/* Profile side cards: About, Pray for me, Friends, Photos, Gifts, Links */
+.pf-card h2 { margin: 0 0 10px; font-size: 18px; }
+.pf-card h2 + .pf-chips { margin: 0 0 14px; }
+.pf-card .pf-chips { margin: 0; }
+.pf-card-head { display: flex; align-items: baseline; justify-content: space-between; }
+.pf-see { min-height: 0; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.pf-about { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.pf-about li { display: flex; gap: 12px; align-items: center; }
+.pf-about-ic { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: color-mix(in srgb, var(--pf-accent) 14%, var(--panel)); font-size: 17px; flex: none; }
+.pf-about small { display: block; font-size: 12px; color: var(--muted); }
+.pf-about strong { font-weight: 600; }
+.pf-pray { border-left: 4px solid var(--pf-accent); }
+.pf-pray p { margin: 0; font-family: var(--serif); font-size: 17px; line-height: 1.5; }
+.pf-gift { background: color-mix(in srgb, var(--pf-accent) 12%, var(--panel)); }
+.pf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pf-grid-person { display: grid; justify-items: center; gap: 4px; padding: 6px 2px; min-height: 0; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--ink); }
+.pf-grid-person span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-grid-pic.acct-badge { width: 64px; height: 64px; font-size: 24px; }
+.pf-photo-grid { gap: 4px; border-radius: 12px; overflow: hidden; }
+.pf-photo img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.pf-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; }
+.pf-link:hover { border-color: var(--pf-accent); }
+.pf-card[hidden] { display: none; }
