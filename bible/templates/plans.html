@@ -2,18 +2,19 @@
 {% block title %}Reading plans{% endblock %}
 {% block content %}
 <h1 class="page-title">Reading plans</h1>
-<div class="card-grid">
-  {% for pid, p in plans.items() %}
+<p class="hint">{{ count }} plans, from a week to a year. Pick one, read a little each day, and tick it off.</p>
+{% macro card(pid, p, meta) %}
   <section class="panel plan{% if pid in enrolled %} is-active{% endif %}">
-    <h2>{{ p[0] }}</h2>
+    <h3>{{ p[0] }}</h3>
+    <p class="hint">{{ p[2] }} day{{ '' if p[2] == 1 else 's' }} · about {{ meta.minutes }} min a day</p>
     <p>{{ p[1] }}</p>
     {% if pid in enrolled %}
       {% set st = info[pid] %}
       <progress max="{{ st.total }}" value="{{ st.done }}">{{ st.percent }}%</progress>
       <p>{{ st.done }} of {{ st.total }} days done ({{ st.percent }}%).
         {% if st.finished %}Finished — well done!{% elif st.behind > 1 %}{{ st.behind }} days to catch up.{% elif st.behind == 1 %}Today's reading is waiting.{% else %}You're on track.{% endif %}</p>
-      {% if st.next_day %}<p><strong>Day {{ st.next_day }}:</strong> {{ st.next_text }}
-        {% if st.next_link %}<a class="btn primary" href="{{ url_for('main.read', book=st.next_link[0], chapter=st.next_link[1]) }}">Start reading</a>{% endif %}</p>{% endif %}
+      {% if st.next_day %}<p><strong>Day {{ st.next_day }}{% if st.next_title %}: {{ st.next_title }}{% endif %}</strong><br>{{ st.next_text }}</p>
+        {% if st.next_link %}<p><a class="btn primary" href="{{ st.next_link }}">Start reading</a></p>{% endif %}{% endif %}
       <p><a href="{{ url_for('main.plan_detail', pid=pid) }}">See all days</a></p>
     {% else %}
       <form method="post" action="{{ url_for('main.plan_start', pid=pid) }}" class="inline">
@@ -23,6 +24,10 @@
       </form>
     {% endif %}
   </section>
-  {% endfor %}
-</div>
+{% endmacro %}
+{% if mine %}<h2>Your plans</h2><div class="card-grid">{% for pid, p, meta in mine %}{{ card(pid, p, meta) }}{% endfor %}</div>{% endif %}
+{% for label, items in groups %}{% if items %}
+<h2>{{ label }}</h2>
+<div class="card-grid">{% for pid, p, meta in items %}{{ card(pid, p, meta) }}{% endfor %}</div>
+{% endif %}{% endfor %}
 {% endblock %}

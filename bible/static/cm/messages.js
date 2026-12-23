@@ -1,7 +1,8 @@
 // Direct messages between friends: Community → Messages. A list of conversations (and friends to
 // start one with), and a conversation that checks for new messages every few seconds while open.
-import { el, clear, toast } from "./util.js";
+import { el, clear, toast, icon } from "./util.js";
 import { api } from "./account.js";
+import { avatar } from "./avatar.js";
 import { go } from "./main.js";
 
 const initial = (n) => (n || "?").trim()[0].toUpperCase();
@@ -29,12 +30,12 @@ async function inbox(main) {
       el("h2", "Messages"),
       d.conversations.length ? el("ul.dm-convos", d.conversations.map((c) =>
         el("li", el("a.dm-convo", { href: `/community?tab=messages&with=${c.with.handle}`, "data-unread": c.unread ? "1" : null },
-          el("span.acct-badge", initial(c.with.name)),
+          avatar(c.with),
           el("span.dm-convo-text", el("strong", c.with.name), el("span.dm-convo-last", c.last.mine ? `You: ${c.last.body}` : c.last.body)),
           el("span.dm-convo-meta", el("span.hint", when(c.last.at)), c.unread ? el("span.dm-badge", String(c.unread)) : null)))))
         : el("p.hint", "No messages yet. Pick a friend below to start a conversation.")),
     others.length ? el("section.panel", el("h2", "Message a friend"),
-      el("div.dm-friends", others.map((u) => el("a.btn", { href: `/community?tab=messages&with=${u.handle}` }, el("span.acct-badge", initial(u.name)), u.name))))
+      el("div.dm-friends", others.map((u) => el("a.btn", { href: `/community?tab=messages&with=${u.handle}` }, avatar(u), u.name))))
       : (f.friends || []).length ? null : el("section.panel", el("p", "You can message friends on Gather Bible. ", el("a", { href: "/community?tab=people" }, "Find friends"), ".")));
 }
 
@@ -65,7 +66,8 @@ async function conversation(main, handle) {
   } }, text, sendBtn);
   clear(main, el("section.panel.dm-panel",
     el("header.dm-head", el("a.btn.small", { href: "/community?tab=messages", "aria-label": "All messages" }, "‹ Messages"),
-      el("span.acct-badge", initial(d.with.name)), el("div", el("strong", d.with.name), el("span.cm-handle", " @" + d.with.handle))),
+      avatar(d.with), el("div.dm-who", el("strong", d.with.name), el("span.cm-handle", " @" + d.with.handle)),
+      el("a.dm-close", { href: "/community?tab=messages", "aria-label": "Close this conversation", title: "Close" }, icon("close"))),
     list, form));
   if (!d.messages.length) list.appendChild(el("li.dm-empty.hint", `Say hello to ${d.with.name}.`));
   add(d.messages);

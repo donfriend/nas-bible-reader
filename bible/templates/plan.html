@@ -10,7 +10,7 @@
     {% for d in days %}
     <li class="day{% if d.n == st.due_day %} today{% endif %}" id="day{{ d.n }}">
       <label><input type="checkbox" data-day="{{ d.n }}" {% if d.done %}checked{% endif %}> <span class="dnum">Day {{ d.n }}</span></label>
-      {% if d.first %}<a href="{{ url_for('main.read', book=d.first[0], chapter=d.first[1]) }}">{{ d.text }}</a>{% else %}<span>{{ d.text }}</span>{% endif %}
+      {% if d.href %}<a href="{{ d.href }}">{% if d.title %}<strong>{{ d.title }}</strong> · {% endif %}{{ d.text }}</a>{% else %}<span>{{ d.text }}</span>{% endif %}
       {% if d.n == st.due_day %}<span class="badge">Today</span>{% endif %}
     </li>
     {% endfor %}

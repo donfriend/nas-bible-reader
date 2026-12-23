@@ -220,9 +220,12 @@ def test_plan_schedules_cover_everything():
     for pid, (_, _, days) in plans.PLANS.items():
         sched = plans.schedule(pid, chapters)
         assert len(sched) == days and all(sched)
-    flat = [x for d in plans.schedule("bible-year", chapters) for x in d]
-    assert flat == [(b, c) for b in range(1, 67) for c in range(1, 21)]
+    flat = [x for d in plans.schedule("bible-year") for x in d]
+    assert len(flat) == 1189 and flat[0] == (1, 1) and flat[-1] == (66, 22)
+    assert len(plans.PLANS) >= 40 and "advent-25" in plans.PLANS
     assert plans.describe([(1, 1), (1, 2), (1, 3), (40, 1)]) == "Genesis 1\u20133, Matthew 1"
+    assert plans.describe([(19, 23), (43, 3, 1, 21)]) == "Psalm 23, John 3:1\u201321"
+    assert plans.day_title("anxiety-7", 1) == "Cast your cares"
 
 
 def test_plan_status():
@@ -1586,7 +1589,7 @@ def _cm(name):
 
 def test_community_composer_starts_as_a_slim_row():
     js, css = _cm("views/community.js"), _cm("community.css")
-    assert "composer(() => go(`/community?tab=${tab}`, { replace: true }), { collapsed: true, name: me.profile.name })" in js
+    assert "composer(() => go(`/community?tab=${tab}`, { replace: true }), { collapsed: true, name: me.profile.name, me: me.profile })" in js
     assert 'el("button.cm-pill", { type: "button", "aria-expanded": "false", "aria-controls": "cm-compose"' in js
     assert 'form.hidden = true' in js and '"Cancel"' in js and "body.focus()" in js and "pill.focus()" in js
     assert ".cm-compose[hidden], .cm-start[hidden] { display: none; }" in css and "min-height: 44px" in css
@@ -2052,12 +2055,13 @@ def test_community_code_is_the_websites_byte_for_byte():
     shared = _json.load(open(os.path.join(cm, "SHARED.json"), encoding="utf-8"))
     assert set(shared) == {"views/community.js", "postlinks.js", "util.js", "welcome.js", "everyday.js", "notify.js", "mentions.js", "churches.js", "churchlife.js", "community.css",
                            "lamp.css", "path.js", "views/lamp.js", "messages.js", "avatar.js", "checkin.js", "miniplayer.js",
-                           "views/home.js", "views/talks.js", "views/profile.js", "views/about.js", "pages.css"}
+                           "views/home.js", "views/talks.js", "views/profile.js", "views/about.js", "pages.css",
+                           "views/findchurch.js", "feedmix.js", "interests.js"}
     for name, meta in shared.items():
         with open(os.path.join(cm, name), "rb") as f:
             assert hashlib.sha256(f.read()).hexdigest() == meta["sha256"], f"{name} differs from the website's {meta['web']}"
     # Only the small adapters are the desktop's own; every module the shared code imports is here.
-    own = {"account.js", "main.js", "data.js", "boot.js", "store.js", "common.js"}
+    own = {"account.js", "main.js", "data.js", "boot.js", "store.js", "common.js", "plans.js", "reminders.js"}
     present = {os.path.relpath(os.path.join(d, n), cm).replace(os.sep, "/") for d, _, ns in os.walk(cm) for n in ns}
     assert present == set(shared) | own | {"SHARED.json"}
     for name in shared:
@@ -2104,3 +2108,15 @@ def test_home_talks_and_profiles_run_the_websites_pages(client):
     assert "https://gatherbible.app" in csp
     nav = client.get("/home").get_data(as_text=True)
     assert 'href="/talks"' in nav and 'href="/home"' in nav
+
+
+def test_find_a_church_and_the_new_plans_pages(client):
+    html = client.get("/churches").get_data(as_text=True)
+    assert 'data-spa="churches"' in html and "Find a church" in html
+    assert client.get("/api/public/v1/places/photo?name=../../x").status_code == 404
+    r = client.get("/api/public/v1/places/photo?name=places/abc/photos/def")
+    assert r.status_code == 302 and r.headers["Location"].startswith("https://gatherbible.app/v1/places/photo?name=places%2Fabc")
+    html = client.get("/plans").get_data(as_text=True)
+    for label in ("Start here", "Seasons", "For life&#39;s moments", "Book by book", "The whole Bible"):
+        assert label in html
+    assert "When You&#39;re Anxious" in html or "When You're Anxious" in html

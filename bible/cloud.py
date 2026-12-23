@@ -1227,6 +1227,34 @@ def about_page():
     return render_template("spa.html", page="about", title="Our mission")
 
 
+@bp.route("/churches")
+def find_church_page():
+    return render_template("spa.html", page="churches", title="Find a church")
+
+
+# Find a church: public lookups on the website, passed through so the page needs nothing outside this app.
+@bp.route("/api/public/v1/places/near")
+def public_places_near():
+    url = f"{API}/v1/places/near?" + request.query_string.decode("utf-8", "replace")
+    try:
+        status, data = _http("GET", url, None, {})
+    except Offline:
+        return {"error": {"message": "Can't reach the internet right now."}}, 503
+    except CloudError as e:
+        return {"error": {"message": str(e)}}, 502
+    return data if isinstance(data, dict) else {"data": data}, status
+
+
+@bp.route("/api/public/v1/places/photo")
+def public_places_photo():
+    from flask import redirect as _redirect
+    name = request.args.get("name", "")
+    if not re.fullmatch(r"places/[\w-]+/photos/[\w-]+", name):
+        return {"ok": False}, 404
+    from urllib.parse import quote
+    return _redirect(f"{API}/v1/places/photo?name={quote(name, safe='')}", 302)
+
+
 @bp.route("/me")
 def my_profile_page():
     return render_template("spa.html", page="me", title="Profile")

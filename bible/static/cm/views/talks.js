@@ -26,7 +26,7 @@ export async function render(view, p = {}) {
 
   const row = (ep) => {
     const btn = el("button.talk-play", { type: "button", "aria-label": `Play ${ep.title}`,
-      onclick: () => mini.play({ src: ep.audio, title: `${t.shows[ep.show].title}: ${ep.title}`, href: `/talks#${ep.id}` }) }, icon("play"));
+      onclick: () => { import("../interests.js").then((i) => { i.bump("show", ep.show, 2); (ep.cats || []).forEach((c) => i.bump("cat", c)); (ep.moods || []).forEach((m) => i.bump("mood", m)); }).catch(() => {}); return mini.play({ src: ep.audio, title: `${t.shows[ep.show].title}: ${ep.title}`, href: `/talks#${ep.id}` }); } }, icon("play"));
     const paint = (st) => { const on = st.src && st.src.endsWith(ep.audio) && st.playing; clear(btn, icon(on ? "pause" : "play")); btn.classList.toggle("is-on", !!on); };
     mini.watch(paint);
     const c = catById[(ep.cats || [])[0]];

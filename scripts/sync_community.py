@@ -42,6 +42,9 @@ FILES = {
     "views/profile.js": "app/views/profile.js",
     "views/about.js": "app/views/about.js",
     "pages.css": "pages.css",
+    "views/findchurch.js": "app/views/findchurch.js",
+    "feedmix.js": "app/feedmix.js",
+    "interests.js": "app/interests.js",
 }
 
 

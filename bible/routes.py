@@ -204,10 +204,21 @@ def plan_list():
         st = plans.status(pid, start, done, _chapters())
         sched = plans.schedule(pid, _chapters())
         st["next_text"] = plans.describe(sched[st["next_day"] - 1]) if st["next_day"] else ""
-        st["next_link"] = (sched[st["next_day"] - 1] or [None])[0] if st["next_day"] else None
+        st["next_link"] = _plan_href((sched[st["next_day"] - 1] or [None])[0]) if st["next_day"] else None
+        st["next_title"] = plans.day_title(pid, st["next_day"]) if st["next_day"] else ""
         info[pid] = st
-    return render_template("plans.html", plans=plans.PLANS, enrolled=enrolled, info=info,
-                           today=date.today().isoformat())
+    groups = [(label, [(pid, plans.PLANS[pid], plans.INFO[pid]) for pid in plans.PLANS
+                       if plans.INFO[pid]["cat"] == cat and pid not in enrolled]) for cat, label in plans.CATS]
+    mine = [(pid, plans.PLANS[pid], plans.INFO[pid]) for pid in plans.PLANS if pid in enrolled]
+    return render_template("plans.html", mine=mine, groups=groups, enrolled=enrolled, info=info,
+                           count=len(plans.PLANS), today=date.today().isoformat())
+
+
+def _plan_href(ref):
+    if not ref:
+        return None
+    url = url_for("main.read", book=ref[0], chapter=ref[1])
+    return url + (f"#v{ref[2]}" if len(ref) == 4 else "")
 
 
 def _done_days(pid):
@@ -226,8 +237,8 @@ def plan_detail(pid):
     done = _done_days(pid)
     sched = plans.schedule(pid, _chapters())
     st = plans.status(pid, row[0], done, _chapters())
-    days = [{"n": i, "text": plans.describe(d), "first": d[0] if d else None, "done": i in done}
-            for i, d in enumerate(sched, 1)]
+    days = [{"n": i, "text": plans.describe(d), "title": plans.day_title(pid, i), "href": _plan_href(d[0] if d else None),
+             "done": i in done} for i, d in enumerate(sched, 1)]
     return render_template("plan.html", pid=pid, plan=plans.PLANS[pid], start=row[0],
                            st=st, days=days)
 

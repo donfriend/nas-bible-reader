@@ -3,6 +3,8 @@
 // server (/api/community/...), which adds the signed-in account's token; nothing here sees the token.
 // Profile photos, covers and post photos are public pictures on the website; <img> loads them from there.
 export const API = "https://gatherbible.app";
+// Find a church asks through this app (/api/public/v1/places/...), which passes it to the website.
+export const PUBLIC = "/api/public";
 const link = () => document.querySelector("[data-acct]");
 const csrf = () => { const m = document.querySelector('meta[name="csrf-token"]'); return m ? m.content : ""; };
 

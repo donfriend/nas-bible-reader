@@ -1,7 +1,7 @@
 // Church spaces in Community: the Church tab (join with a code, switch between your churches, the
 // church's own feed) and, for a church's admins and moderators, its settings and members.
 // Each church decides how people join and whether members may share a church post with everyone.
-import { el, clear, toast } from "./util.js";
+import { el, clear, toast, icon } from "./util.js";
 import { api } from "./account.js";
 import { go } from "./main.js";
 import { sectionNav, sectionView } from "./churchlife.js";
@@ -66,6 +66,7 @@ function joinForm(preset) {
   return el("section.panel.cm-church-join",
     el("h2", "Join your church"),
     el("p.hint", "Your church gives you a code or an invite link. You can belong to more than one church."),
+    el("p", el("a.btn", { href: "/churches" }, icon("pin"), " Find a church near you")),
     el("form.cm-inline-form", { onsubmit: (e) => { e.preventDefault(); if (input.value) go(`/community?tab=church&join=${input.value}`); } },
       input, el("button.primary", { type: "submit" }, "Find church")), msg);
 }
@@ -166,6 +167,13 @@ function settingsForm(ch) {
   const code = el("input", { type: "text", maxlength: 20, value: ch.code, oninput: () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); } });
   const approval = el("input", { type: "checkbox", checked: ch.join_mode === "approval" });
   const share = el("input", { type: "checkbox", checked: ch.share_out });
+  const L = ch.listing || {};
+  const listed = el("input", { type: "checkbox", checked: !!L.listed });
+  const address = el("input", { type: "text", maxlength: 200, value: L.address || "", placeholder: "Street, town, state and zip", autocomplete: "street-address" });
+  const times = el("input", { type: "text", maxlength: 300, value: L.service_times || "", placeholder: "e.g. Sundays 9:00 and 11:00 am" });
+  const site = el("input", { type: "url", maxlength: 300, value: L.website || "", placeholder: "yourchurch.org" });
+  const phone = el("input", { type: "tel", maxlength: 40, value: L.phone || "" });
+  const denom = el("input", { type: "text", maxlength: 60, value: L.denomination || "", placeholder: "e.g. Baptist, non-denominational" });
   const msg = el("p.auth-msg", { role: "status" });
   return el("section.panel",
     el("h2", "Church settings"),
@@ -173,7 +181,8 @@ function settingsForm(ch) {
       e.preventDefault(); msg.className = "auth-msg"; msg.textContent = "Saving…";
       try {
         await api(`/v1/churches/${ch.id}/settings`, { method: "POST", body: { name: name.value, about: about.value, code: code.value,
-          join_mode: approval.checked ? "approval" : "open", share_out: share.checked } });
+          join_mode: approval.checked ? "approval" : "open", share_out: share.checked,
+          listed: listed.checked, address: address.value, service_times: times.value, website: site.value, phone: phone.value, denomination: denom.value } });
         msg.textContent = "Saved"; toast("Settings saved");
       } catch (err) { msg.className = "auth-msg error"; msg.textContent = err.message; }
     } },
@@ -183,5 +192,12 @@ function settingsForm(ch) {
         el("button.linkbtn", { type: "button", onclick: () => copy(joinLink({ code: code.value }), "Invite link copied") }, "Copy invite link"))),
       el("label.cm-check", approval, " Approve new members before they join"),
       el("label.cm-check", share, " Let members also share a church post with everyone"),
+      el("fieldset.cm-listing", el("legend", "Find a church"),
+        el("label.cm-check", listed, " List our church in Find a church, so people nearby can find and join it"),
+        el("label.auth-field", el("span", "Address"), address, el("span.hint", "Used to show your church to people nearby.")),
+        el("label.auth-field", el("span", "Service times"), times),
+        el("label.auth-field", el("span", "Website"), site),
+        el("label.auth-field", el("span", "Phone"), phone),
+        el("label.auth-field", el("span", "Denomination (optional)"), denom)),
       el("button.primary.auth-submit", { type: "submit" }, "Save"), msg));
 }

@@ -520,3 +520,43 @@ button.pf-stat:hover { background: var(--panel-2); }
 .official-badge .ico { width: 12px; height: 12px; stroke-width: 3; }
 .pf-name-row .official-badge { width: 22px; height: 22px; margin-left: 0; }
 .pf-name-row .official-badge .ico { width: 14px; height: 14px; }
+
+/* A conversation: a close button, and on phones the whole screen, so the page behind doesn't scroll with it. */
+.dm-who { flex: 1; min-width: 0; }
+.dm-close { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--muted); flex: none; }
+.dm-close:hover { background: var(--panel-2); color: var(--ink); }
+.dm-close .ico { width: 22px; height: 22px; }
+@media (max-width: 760px) {
+  html:has(.dm-panel), html:has(.dm-panel) body { overflow: hidden; overscroll-behavior: none; }
+  .dm-panel { position: fixed; inset: 0; z-index: 60; margin: 0; border: 0; border-radius: 0; height: 100dvh; background: var(--panel);
+    padding-top: env(safe-area-inset-top); }
+  .dm-panel .dm-head .btn.small { display: none; }
+  .dm-thread { flex: 1; min-height: 0; max-height: none; overscroll-behavior: contain; }
+  .dm-compose { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+/* "Find people" beside the Community title: always in reach, whichever tab you're on. */
+.cm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cm-find { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+.cm-find .ico { width: 18px; height: 18px; }
+/* People rows: the name keeps its room; Remove and Block sit behind ⋯. */
+.cm-person-name strong, .cm-person-name .cm-handle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-person-actions { flex: none; flex-wrap: nowrap; }
+.cm-person-menu { position: relative; }
+.cm-person-more { display: grid; place-items: center; width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
+.cm-person-more .ico { width: 20px; height: 20px; }
+.cm-person-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 170px; display: grid; padding: 6px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow-2); }
+.cm-person-pop[hidden] { display: none; }
+.cm-person-pop button { justify-content: flex-start; text-align: left; border: 0; background: transparent; min-height: 40px; }
+.cm-person-pop button:hover { background: var(--panel-2); }
+
+/* Community: a small three-way switch for the feeds instead of a long scrolling row of tabs. */
+.cm-feeds { display: inline-flex; gap: 2px; padding: 3px; margin: 0 0 14px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); max-width: 100%; }
+.cm-feeds a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 14px; white-space: nowrap; }
+.cm-feeds a .ico { width: 17px; height: 17px; }
+.cm-feeds a[aria-current="page"] { background: var(--panel); color: var(--ink); box-shadow: var(--shadow-1); }
+.cm-feeds a[aria-current="page"] .ico { color: var(--gold-ink); }
+@media (max-width: 380px) { .cm-feeds a { padding: 0 10px; gap: 4px; } }
+.cm-subnav { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.cm-backlink { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px 0 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; }
+.cm-backlink .ico { width: 16px; height: 16px; }
+.cm-subnav strong { font-size: 16px; }

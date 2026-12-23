@@ -8,7 +8,7 @@
     "web": "web/src/app/checkin.js"
   },
   "churches.js": {
-    "sha256": "f3fa022e2349a8fa854fc33ccda1f6583b649482c889003346c27e13759d6e9a",
+    "sha256": "d5bc227984d8749b8cf7515e8595d89b2f3e4a17a846299656be88c18b20222a",
     "web": "web/src/app/churches.js"
   },
   "churchlife.js": {
@@ -16,15 +16,23 @@
     "web": "web/src/app/churchlife.js"
   },
   "community.css": {
-    "sha256": "e981196d2fa4b99e0b18221c3a691753f88d622bbdabca8dccea630029a93840",
+    "sha256": "4c3efedfa882d1ab75cdfc3291d29b79cde15073d9434be7e4ee41f2bcf0afed",
     "web": "web/src/community.css"
   },
   "everyday.js": {
     "sha256": "ce7b58480425633866d9dba0b7aa49e9d9be9a2bcd4f39bd0c94c0dfeed0abdf",
     "web": "web/src/app/everyday.js"
   },
+  "feedmix.js": {
+    "sha256": "dd448ea7d16e3eb2dc9c54f56634bf955b75ec426ba95ca615f9933854d48904",
+    "web": "web/src/app/feedmix.js"
+  },
+  "interests.js": {
+    "sha256": "51cb3f229f5a893089ded243f32fe5613adcc77a1e084d868e0302b1b18d7da9",
+    "web": "web/src/app/interests.js"
+  },
   "lamp.css": {
-    "sha256": "0a9b08743683a7b78120d7eb73fc5921f0f647b583c5a4ac1f7af99da094c435",
+    "sha256": "590e67beb99a57196ca47e2cf74535448321bda13309854f6c0a08f1ebf4d7f0",
     "web": "web/src/lamp.css"
   },
   "mentions.js": {
@@ -32,7 +40,7 @@
     "web": "web/src/app/mentions.js"
   },
   "messages.js": {
-    "sha256": "e1864a4eae5b5de9a296b7db9830581cb8bebf2e7d7773a0ff6bc3be5f04926a",
+    "sha256": "c0df02f10837cbe779475de70a8007393a5493351152c9b5d8d1de70a98e4bd8",
     "web": "web/src/app/messages.js"
   },
   "miniplayer.js": {
@@ -40,11 +48,11 @@
     "web": "web/src/app/miniplayer.js"
   },
   "notify.js": {
-    "sha256": "d2a7e5d7ff19aada235f7b5934ca371bf908e830b5c667b0228bcf4f1ee76613",
+    "sha256": "beab505a96ea84f935ed123edb03d0d681a21f8ddb31ae8617c64c5c76a90431",
     "web": "web/src/app/notify.js"
   },
   "pages.css": {
-    "sha256": "d5ff2346493826ed4194c3c7255800a124782be910e644ca40315ff124fb299e",
+    "sha256": "003659991c65781f916998a0f4303262e41115346678d3d8cc324008ed55b09f",
     "web": "web/src/pages.css"
   },
   "path.js": {
@@ -56,7 +64,7 @@
     "web": "web/src/app/postlinks.js"
   },
   "util.js": {
-    "sha256": "a6e77308ee7d676d769c0e1d0de837ee53befed0f23cd45ad7468551db8a2786",
+    "sha256": "29f242a2a28665422564c4d8be76bf14d4cd669998ce2f064ef662d7f52ef4cd",
     "web": "web/src/app/util.js"
   },
   "views/about.js": {
@@ -64,11 +72,15 @@
     "web": "web/src/app/views/about.js"
   },
   "views/community.js": {
-    "sha256": "3d9bf9a6e8bcfd471d14a3a8f1de48fa37b79a97350c356a92232b8181bad7ab",
+    "sha256": "146f53b3186d566490a48d8ed3d18a02610af39710d2ffeeab968d3c5a3e4c3f",
     "web": "web/src/app/views/community.js"
   },
+  "views/findchurch.js": {
+    "sha256": "d1a6490f3c07b883326c47a215697cd8376a13909a9e3f3ebc5a55dcf138004b",
+    "web": "web/src/app/views/findchurch.js"
+  },
   "views/home.js": {
-    "sha256": "ae7e7a586672b48d38419be1dae9dee82268a2f24c6090f98c520df06605afb9",
+    "sha256": "061825008d8ac70a4d25471219ce7eecb8e9369135506b6a89375993bf2cd360",
     "web": "web/src/app/views/home.js"
   },
   "views/lamp.js": {
@@ -80,7 +92,7 @@
     "web": "web/src/app/views/profile.js"
   },
   "views/talks.js": {
-    "sha256": "b6736e46250c9fabfb1df628169492311a67c3dcd8aa56baa7dbb295dfd69068",
+    "sha256": "de30ad53984ecea79cf070499b159d64e36bc0da048b2cc09801632d461f1f38",
     "web": "web/src/app/views/talks.js"
   },
   "welcome.js": {

@@ -21,6 +21,15 @@ function ago(iso) {
   return new Date(iso).toLocaleDateString();
 }
 const initial = (n) => (n || "?").trim()[0].toUpperCase();
+// Your own picture, wherever the app shows "you". Uses your photo once your profile is known.
+let myProfile = null, myLoad = null;
+export function meBadge(name, cls = "") {
+  if (myProfile) return avatar(myProfile, cls);
+  const tmp = el("span.acct-badge" + (cls ? "." + cls : ""), { "aria-hidden": "true" }, initial(name || ""));
+  myLoad = myLoad || api("/v1/profile").then((r) => (myProfile = r.profile || null)).catch(() => null);
+  myLoad.then((p) => { if (p && p.av && tmp.isConnected) tmp.replaceWith(avatar(p, cls)); });
+  return tmp;
+}
 
 export async function render(view, { q }) {
   const tab = TABS.some(([k]) => k === q.get("tab")) ? q.get("tab") : "friends";
@@ -29,15 +38,23 @@ export async function render(view, { q }) {
   try { me = await api("/v1/profile"); }
   catch (e) { clear(view, el("section.panel", el("h1", "Community"), el("p", e.message))); return { title: "Community" }; }
   if (!me.profile) return setup(view, q);
+  myProfile = { ...me.profile, av: me.profile.av ?? me.profile.avatar_v ?? null };
   markMember(state().uid);
   if (q.get("edit")) return setup(view, q, me.profile);
 
-  const tabs = el("nav.cm-tabs", { "aria-label": "Community" },
-    TABS.map(([k, label]) => el("a", { href: `/community?tab=${k}`, "aria-current": k === tab ? "page" : null }, label)));
+  // Three feeds in a small switch. Messages (the envelope at the top), People ("Find people") and your
+  // own posts (on your profile) are pages of their own, with a way back to the feed.
+  const FEEDS = [["friends", "Friends", "people"], ["church", "Church", "church"], ["public", "Everyone", "globe"]];
+  const OTHER = { messages: "Messages", people: "Find people", mine: "My posts" };
+  const tabs = OTHER[tab]
+    ? el("nav.cm-subnav", { "aria-label": "Community" }, el("a.cm-backlink", { href: "/community" }, icon("back"), "Feed"), el("strong", OTHER[tab]))
+    : el("nav.cm-feeds", { "aria-label": "Which feed" },
+      FEEDS.map(([k, label, ic]) => el("a", { href: `/community?tab=${k}`, "aria-current": k === tab ? "page" : null }, icon(ic), el("span", label))));
   const main = el("div.cm-main");
   const side = el("aside.cm-side", { "aria-label": "You" });
   clear(view, el("div.cm.has-side", side,
-    el("div.cm-col", el("header.cm-head", el("h1.page-title", "Community")), tabs, main)));
+    el("div.cm-col", el("header.cm-head", el("h1.page-title", "Community"),
+      el("a.btn.cm-find", { href: "/community?tab=people&find=1" }, icon("search"), el("span", "Find people"))), tabs, main)));
   sidePanel(side, me.profile);
   if (tab === "messages") { const { messagesTab } = await import("../messages.js"); await messagesTab(main, q); import("../notify.js").then((n) => n.refresh()).catch(() => {}); }
   else if (tab === "people") await people(main, me.profile);
@@ -47,7 +64,7 @@ export async function render(view, { q }) {
     focusPost(q);
     import("../notify.js").then((n) => n.refresh()).catch(() => {});
   } else {
-    if (tab !== "mine") main.appendChild(composer(() => go(`/community?tab=${tab}`, { replace: true }), { collapsed: true, name: me.profile.name }));
+    if (tab !== "mine") main.appendChild(composer(() => go(`/community?tab=${tab}`, { replace: true }), { collapsed: true, name: me.profile.name, me: me.profile }));
     await feed(main, tab);
     focusPost(q);
     // From Home's "Share something encouraging": open the composer straight away.
@@ -131,21 +148,29 @@ export function composer(done, preset = {}) {
     try {
       const text = [body.value.trim(), ...urls].filter(Boolean).join("\n");
       if (!text && !preset.data && !photos.length) { msg.className = "auth-msg error"; msg.textContent = "Write something or add a photo first."; submit.disabled = false; return; }
-      await api("/v1/posts", { method: "POST", body: { kind: k, body: text, visibility: vis.value, data: preset.data, photos: photos.length ? photos : undefined, church: church ? church.id : undefined, group: group ? group.id : undefined } });
+      const r = await api("/v1/posts", { method: "POST", body: { kind: k, body: text, visibility: vis.value, data: preset.data, photos: photos.length ? photos : undefined, church: church ? church.id : undefined, group: group ? group.id : undefined } });
       if (!church) prefs.set("postVis", vis.value);
       body.value = ""; photos = []; paintThumbs();
-      toast(vis.value === "public" ? "Posted for everyone" : group ? `Posted to ${group.name}` : church ? `Posted to ${church.name}` : "Posted for your friends"); done && done();
-    } catch (err) { msg.className = "auth-msg error"; msg.textContent = err.code === "profile_required" ? "Open Community to choose your name first." : err.message; }
+      if (r && r.held) toast(r.message, 6000);
+      else toast(vis.value === "public" ? "Posted for everyone" : group ? `Posted to ${group.name}` : church ? `Posted to ${church.name}` : "Posted for your friends");
+      done && done();
+    } catch (err) {
+      msg.className = "auth-msg error";
+      // The kindness check: their words stay in the box so they can change them.
+      if (err.code === "unkind") clear(msg, err.message, " ", el("a", { href: "/guidelines" }, "Community guidelines"));
+      else msg.textContent = err.code === "profile_required" ? "Open Community to choose your name first." : err.message;
+    }
     submit.disabled = false;
   } },
-    el("div.cm-compose-head", el("span.acct-badge", { "aria-hidden": "true" }, initial(preset.name || "")), el("div.cm-compose-who", el("strong", preset.name || "You"), vis), cancel),
+    el("div.cm-compose-head", meBadge(preset.name), el("div.cm-compose-who", el("strong", preset.name || "You"), vis), cancel),
     preview, mentionField(body), cards, thumbs, fileIn,
-    el("div.cm-compose-bar", preset.data ? null : [photoBtn, prayBtn], el("span.cm-spacer"), submit), msg);
+    el("div.cm-compose-bar", preset.data ? null : [photoBtn, prayBtn], el("span.cm-spacer"),
+      el("a.cm-guide-link", { href: "/guidelines", title: "Community guidelines" }, "Guidelines"), submit), msg);
   if (!preset.collapsed) return form;
   form.id = "cm-compose"; form.hidden = true;
   const pill = el("button.cm-pill", { type: "button", "aria-expanded": "false", "aria-controls": "cm-compose", onclick: () => open() },
     group ? `Share something with ${group.name}…` : church ? `Share something with ${church.name}…` : "Share something encouraging…");
-  const bar = el("div.panel.cm-start", el("span.acct-badge", { "aria-hidden": "true" }, initial(preset.name || "")), pill);
+  const bar = el("div.panel.cm-start", el("a.cm-start-me", { href: "/me", "aria-label": "Your profile", title: "Your profile" }, meBadge(preset.name)), pill);
   function open() { bar.hidden = true; form.hidden = false; pill.setAttribute("aria-expanded", "true"); body.focus(); }
   function close() { form.hidden = true; bar.hidden = false; body.value = ""; msg.textContent = ""; pill.setAttribute("aria-expanded", "false"); pill.focus(); }
   return el("div.cm-composer", bar, form);
@@ -266,7 +291,7 @@ function commentsBlock(p) {
         try { await api(`/v1/comments/${c.id}`, { method: "DELETE" }); drop(); toast("Comment removed"); } catch (err) { toast(err.message); }
       } }, what)], "More for this comment");
     }
-    const li = el("li.cm-comment", el("span.acct-badge.small", { "aria-hidden": "true" }, initial(c.author.name)),
+    const li = el("li.cm-comment", avatar(c.author, "small"),
       el("div.cm-comment-main",
         el("div.cm-comment-head", el("strong", c.author.name), " ", el("span.cm-handle", "@" + c.author.handle), " ", el("span.cm-meta", ago(c.created_at)), del),
         tidy(c.body, "p.cm-comment-body")));
@@ -280,7 +305,15 @@ function moreMenu(items, label) {
   const list = el("div.cm-more-menu", { role: "menu", hidden: true }, items);
   const btn = el("button.linkbtn.cm-more-btn", { type: "button", "aria-label": label, "aria-haspopup": "menu", "aria-expanded": "false", onclick: (e) => {
     e.stopPropagation(); const open = list.hidden; list.hidden = !open; btn.setAttribute("aria-expanded", String(open));
-    if (open) setTimeout(() => document.addEventListener("click", () => { list.hidden = true; btn.setAttribute("aria-expanded", "false"); }, { once: true }));
+    if (open) {
+      // Place it beside the button but always fully on screen, wherever the button sits.
+      const r = btn.getBoundingClientRect(), w = Math.min(list.offsetWidth || 220, window.innerWidth - 16), h = list.offsetHeight || 160;
+      const left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+      const below = r.bottom + 6 + h < window.innerHeight - 70;
+      Object.assign(list.style, { position: "fixed", left: `${left}px`, right: "auto", top: below ? `${r.bottom + 6}px` : "auto", bottom: below ? "auto" : `${window.innerHeight - r.top + 6}px`, maxWidth: `${window.innerWidth - 16}px` });
+      const close = () => { list.hidden = true; btn.setAttribute("aria-expanded", "false"); window.removeEventListener("scroll", close, true); };
+      setTimeout(() => { document.addEventListener("click", close, { once: true }); window.addEventListener("scroll", close, { once: true, capture: true }); });
+    }
   } }, "⋯");
   return el("span.cm-more-wrap", btn, list);
 }
@@ -340,8 +373,9 @@ export async function feed(main, scope, extra = {}) {
   const list = el("div.cm-feed"); main.appendChild(list);
   const more = el("button", { type: "button", hidden: true }, "Show older posts");
   main.appendChild(el("p.cm-more", more));
-  let before = "";
-  const refresh = () => { clear(list); before = ""; load(); };
+  let before = "", mix = null, shown = 0; const shownIds = new Set();
+  const MIXED = ["friends", "public"];
+  const refresh = () => { clear(list); before = ""; shown = 0; mix = null; load(); };
   async function load() {
     more.disabled = true;
     try {
@@ -349,8 +383,16 @@ export async function feed(main, scope, extra = {}) {
       if (!d.posts.length && !before) list.appendChild(el("section.panel.cm-empty",
         el("p", scope === "friends" ? "Nothing here yet. Add some friends from People, or write the first post." : scope === "mine" ? "You haven't posted yet."
           : scope === "user" ? "No posts to show yet." : scope === "church" ? (extra.group ? "No posts yet. Write the first one for your group." : "No posts yet. Write the first one for your church.") : "No public posts yet.")));
-      d.posts.forEach((p, i) => { list.appendChild(postCard(p, refresh)); if (scope !== "user" && !before && i === 2) lampCard().then((c) => c && list.children[3] && list.insertBefore(c, list.children[3])); });
-      if (scope !== "user" && !before && d.posts.length < 3) lampCard().then((c) => c && list.appendChild(c));
+      if (!mix && MIXED.includes(scope)) mix = import("../feedmix.js").then((m) => m.create({ postCard, refresh, lampCard, shownIds })).catch(() => null);
+      d.posts.forEach((p) => {
+        if (shownIds.has(p.id)) return;   // already shown as a "for you" item
+        list.appendChild(postCard(p, refresh)); shown++; shownIds.add(p.id);
+        // Every few posts, something chosen for you (see feedmix.js).
+        if (mix && shown % 4 === 2) { const slot = el("div.cm-mix-slot"); list.appendChild(slot); mix.then((n) => n && n()).then((node) => node ? slot.replaceWith(node) : slot.remove()); }
+      });
+      if (scope === "church" && !before && d.posts.length >= 3) lampCard().then((c) => c && list.children[3] && list.insertBefore(c, list.children[3]));
+      // A short feed still gets a few things for you, so it never feels empty.
+      if (mix && !d.next) for (let k = 0; k < (d.posts.length < 4 ? 4 : 2); k++) { const slot = el("div.cm-mix-slot"); list.appendChild(slot); mix.then((n) => n && n()).then((node) => node ? slot.replaceWith(node) : slot.remove()); }
       before = d.next || ""; more.hidden = !d.next;
     } catch (err) { list.appendChild(el("p.auth-msg.error", err.message)); }
     more.disabled = false;
@@ -389,6 +431,7 @@ async function people(main, me) {
   const box = el("div.cm-people"); main.appendChild(box);
   const results = el("div.cm-results");
   const search = el("input", { type: "search", placeholder: "Find people by name or @handle", "aria-label": "Find people", autocapitalize: "none" });
+  if (new URLSearchParams(location.search).get("find")) setTimeout(() => { search.focus(); search.scrollIntoView({ block: "center" }); }, 50);
   let t = null;
   search.addEventListener("input", () => {
     clearTimeout(t);
@@ -425,10 +468,10 @@ async function people(main, me) {
       d.incoming.length ? el("section.panel", el("h2", "Friend requests"),
         d.incoming.map((u) => personRow(u, [["Accept", "primary", respond(u, true)], ["Decline", "", respond(u, false)]]))) : null,
       el("section.panel", el("h2", `Friends (${d.friends.length})`),
-        d.friends.length ? d.friends.map((u) => personRow(u, [["Message", "primary", () => go(`/community?tab=messages&with=${u.handle}`)], ["Remove", "", async () => {
+        d.friends.length ? d.friends.map((u) => personRow(u, [["Message", "primary", () => go(`/community?tab=messages&with=${u.handle}`)], ["Remove friend", "menu", async () => {
           if (!window.confirm(`Remove ${u.name} from your friends?`)) return;
           await api(`/v1/friends/${u.handle}`, { method: "DELETE" }); toast("Removed"); draw2();
-        }], ["Block", "", async () => {
+        }], ["Block", "menu", async () => {
           if (!window.confirm(`Block ${u.name}? You won't see each other's posts and they can't add you.`)) return;
           await api("/v1/blocks", { method: "POST", body: { handle: u.handle } }); toast("Blocked"); draw2();
         }]])) : el("p.hint", "No friends yet. Find people above.")),
@@ -438,12 +481,24 @@ async function people(main, me) {
 }
 
 function personRow(u, actions) {
+  // Actions marked "menu" (Remove, Block) tuck into a ⋯ menu so the name always has room.
+  const run = (fn) => async (e) => {
+    const b = e.currentTarget; b.disabled = true;
+    try { await fn(); } catch (err) { toast(err.message); } b.disabled = false;
+  };
+  const shown = actions.filter((a) => a[1] !== "menu"), tucked = actions.filter((a) => a[1] === "menu");
+  let more = null;
+  if (tucked.length) {
+    const pop = el("div.cm-person-pop", { hidden: true, role: "menu" }, tucked.map(([label, , fn]) => el("button", { type: "button", role: "menuitem", onclick: run(fn) }, label)));
+    const btn = el("button.cm-person-more", { type: "button", "aria-label": `More for ${u.name}`, "aria-haspopup": "menu", "aria-expanded": "false", onclick: (e) => {
+      e.stopPropagation(); pop.hidden = !pop.hidden; btn.setAttribute("aria-expanded", String(!pop.hidden));
+      if (!pop.hidden) setTimeout(() => document.addEventListener("click", () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); }, { once: true }), 0);
+    } }, icon("more"));
+    more = el("div.cm-person-menu", btn, pop);
+  }
   return el("div.cm-person", el("a.cm-who-pic", { href: `/u/${u.handle}`, "aria-label": `${u.name}'s profile` }, avatar(u)),
     el("a.cm-person-name", { href: `/u/${u.handle}` }, el("strong", u.name), el("span.cm-handle", "@" + u.handle)),
-    el("div.cm-person-actions", actions.map(([label, cls, fn]) => el(cls ? `button.${cls}` : "button", { type: "button", onclick: async (e) => {
-      e.currentTarget.disabled = true;
-      try { await fn(); } catch (err) { toast(err.message); e.currentTarget && (e.currentTarget.disabled = false); }
-    } }, label))));
+    el("div.cm-person-actions", shown.map(([label, cls, fn]) => el(cls ? `button.${cls}` : "button", { type: "button", onclick: run(fn) }, label)), more));
 }
 
 // The side panel on bigger screens: you, your shortcuts, and your friends' faces.

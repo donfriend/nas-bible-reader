@@ -15,6 +15,8 @@ export function describe(n) {
   if (n.text) n = { ...n, text: String(n.text).replace(/https?:\/\/(?:www\.)?gatherbible\.app\S*/g, "").replace(/\s+/g, " ").trim() };
   const who = n.from ? n.from.name : n.last_name || "Someone";
   if (n.type === "friend_request") return `${who} wants to be friends`;
+  if (n.type === "together_added") return `${who} invited you to read a devotional together`;
+  if (n.type === "together_comment") return `${who} wrote on Day ${n.day}: ${n.text}`;
   if (n.type === "friend_post") return n.kind === "prayer" ? `${who} shared a prayer request: “${n.text}”` : n.text ? `${who} posted: “${n.text}”` : `${who} shared something`;
   if (n.type === "friend_accepted") return `${who} accepted your friend request`;
   if (n.type === "comment") return `${who} commented: “${n.text}”`;
@@ -46,6 +48,8 @@ function when(iso) {
 }
 export function hrefFor(n) {
   if (n.type === "message") return `/community?tab=messages&with=${n.from.handle}`;
+  if (n.type === "together_added") return `/devotionals/${n.devotional}`;
+  if (n.type === "together_comment") return `/devotionals/${n.devotional}/day/${n.day}#together`;
   if (n.type && n.type.startsWith("circle_")) return (document.querySelector('.modes a[data-mode="lamp"]') ? "" : "https://gatherbible.app") + `/lamp/ask/${n.ask}`;
   const church = n.church ? `/community?tab=church&church=${n.church.id}` : "";
   if (["prayed", "prayer_answered", "prayer_update", "private_prayer"].includes(n.type)) return `${church}&view=prayer${n.type === "prayer_answered" ? "&show=answered" : ""}`;

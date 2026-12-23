@@ -4,7 +4,7 @@ import { el, clear, prefs, icon } from "../util.js";
 import * as data from "../data.js";
 import * as store from "../store.js";
 import { api, state } from "../account.js";
-import { votdCard, streakBox } from "../common.js";
+import { votdCard } from "../common.js";
 import { describe, hrefFor } from "../notify.js";
 import * as lamp from "../path.js";
 import * as mini from "../miniplayer.js";
@@ -29,6 +29,7 @@ export async function render(view) {
   const newsBox = el("section.panel.home-news");
   const feedBox = el("section.home-feed");
   const popBox = el("section.home-pop", { hidden: true });
+  const remBox = el("div.home-remind");
   // Square tiles, two across on phones and four on computers, each with its own icon.
   const tile = (key, ic, kicker, title, sub, href, extra) => el(`a.home-tile.tile-${key}`, { href },
     el("span.tile-ic", icon(ic)), el("span.tile-kicker", kicker), el("strong.tile-title", title), sub ? el("span.tile-sub", sub) : null, extra || null);
@@ -37,7 +38,7 @@ export async function render(view) {
     el("div.photo-hero-text", el("p.home-hello", hello())));
   clear(view, el("div.home",
     hero,
-    feedBox, tiles, popBox, votdBox, newsBox, el("div.home-streak", streakBox()),
+    feedBox, tiles, remBox, popBox, votdBox, newsBox,
     el("section.home-why", el("p.lamp-kicker", "Why we gather"),
       el("p", "The first believers didn’t scroll. They gathered: around the Word, around the table, in prayer, growing wise together."),
       el("a", { href: "/about" }, "Our mission ›"))));
@@ -93,6 +94,7 @@ export async function render(view) {
     tile("notes", "note", "Yours", "My notes", "Notes and highlights", "/study"),
     tile("plans", "plans", "Read through", "Plans", "Reading plans", "/plans")].filter(Boolean));
   talksTile(talkTile);
+  remindNudge(remBox);
   import("../checkin.js").then((c) => c.maybeAsk()).catch(() => {});
 
   votdCard(false).then((card) => card && votdBox.appendChild(card));
@@ -113,7 +115,7 @@ export async function render(view) {
     if (mine) { const h = await api(`/v1/churches/${mine.id}/home`); events = ((h && h.events) || []).slice(0, 3).map((e) => ({ ...e, church: mine })); }
   } catch (e) { /* no church */ }
   const ago = (iso) => { const m = (Date.now() - Date.parse(iso)) / 60000; return m < 1 ? "just now" : m < 60 ? `${Math.round(m)}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`; };
-  const ICON = { message: "mail", friend_post: "sparkle", comment: "mail", mention: "people", reaction: "heart", friend_request: "plus", friend_accepted: "people", prayed: "pray",
+  const ICON = { message: "mail", together_added: "people", together_comment: "people", friend_post: "sparkle", comment: "mail", mention: "people", reaction: "heart", friend_request: "plus", friend_accepted: "people", prayed: "pray",
     prayer_answered: "check", prayer_update: "pray", church_event: "calendar", event_soon: "calendar", church_request: "church", circle_ask: "lamp", circle_reply: "lamp", circle_closed: "lamp" };
   const day = (iso) => { const d = new Date(iso); return [d.toLocaleDateString(undefined, { month: "short" }), d.getDate()]; };
   const rows = [
@@ -161,8 +163,9 @@ async function homeFeed(box) {
   }
   const note = el("span.home-share-note");
   const { avatar } = await import("../avatar.js");
-  clear(box, el("a.home-share", { href: "/community?tab=friends&compose=1" }, avatar(me.profile),
-    el("span.home-share-text", "Share something encouraging…"), note));
+  // Your picture opens your profile; the rest of the bar opens the composer.
+  clear(box, el("div.home-share", el("a.home-share-me", { href: "/me", "aria-label": "Your profile", title: "Your profile" }, avatar(me.profile)),
+    el("a.home-share-go-link", { href: "/community?tab=friends&compose=1" }, el("span.home-share-text", "Share something encouraging…"), note)));
   try {
     const d = await api("/v1/feed?scope=friends");
     const day = Date.now() - 86400000;
@@ -202,4 +205,16 @@ async function talksTile(tileEl) {
   tileEl.querySelector(".tile-title").textContent = ep.title;
   tileEl.querySelector(".tile-sub").textContent = t.shows[ep.show].title;
   tileEl.appendChild(b);
+}
+
+// A gentle nudge to turn on the daily reminder, until it's on or you close it.
+async function remindNudge(box) {
+  if (prefs.get("remindNudgeHidden", "")) return;
+  const r = await import("../reminders.js");
+  if (!r.supported()) return;
+  const st = await r.state();
+  if (st.on) return;
+  const card = r.panel({ compact: true, onDone: (on) => { if (on) setTimeout(() => box.replaceChildren(), 2500); } });
+  card.prepend(el("button.rm-close", { type: "button", "aria-label": "Not now", title: "Not now", onclick: () => { prefs.set("remindNudgeHidden", "1"); box.replaceChildren(); } }, icon("close")));
+  box.replaceChildren(card);
 }
