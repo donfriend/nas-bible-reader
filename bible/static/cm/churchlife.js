@@ -9,7 +9,7 @@ import { go } from "./main.js";
 import * as data from "./data.js";
 
 export const SECTIONS = [["home", "Home"], ["feed", "Feed"], ["prayer", "Prayer"], ["events", "Events"], ["groups", "Groups"],
-  ["plans", "Reading"], ["sermons", "Sermons"], ["serve", "Serve"]];
+  ["plans", "Reading"], ["sermons", "Sermons"], ["serve", "Serve"], ["teams", "Teams"]];
 
 const base = (c) => `/community?tab=church&church=${c.id}`;
 const link = (c, view, extra = "") => `${base(c)}&view=${view}${extra}`;
@@ -106,6 +106,7 @@ export async function sectionView(main, c, view, q, helpers) {
     if (view === "plans") return item ? (q.get("day") ? await planDay(main, c, C, item, q.get("day")) : await planPage(main, c, C, item)) : await planList(main, c, C);
     if (view === "sermons") return item ? await sermonPage(main, c, C, item) : await sermonList(main, c, C);
     if (view === "serve") return await serve(main, c, C, q);
+    if (view === "teams") return await (await import("./churchteams.js")).teamsView(main, c);
     return await home(main, c, C);
   } catch (err) { fail(main, err); }
 }
@@ -181,7 +182,7 @@ function prayerCard(c, C, p) {
 }
 
 // =====================================================================  events
-function eventFields(e = {}, groups = []) {
+function eventFields(e = {}, groups = [], teams = []) {
   const f = [{ k: "title", label: "What", value: e.title, required: true, max: 120 },
     { k: "starts_at", label: "Starts", type: "datetime", value: localInput(e.starts_at), required: true },
     { k: "ends_at", label: "Ends (optional)", type: "datetime", value: localInput(e.ends_at) },
@@ -189,7 +190,11 @@ function eventFields(e = {}, groups = []) {
     { k: "capacity", label: "Places (optional)", type: "number", value: e.capacity ?? "", hint: "Leave empty for no limit." },
     { k: "about", label: "Details (optional)", type: "textarea", value: e.about }];
   if (groups.length) f.push({ k: "group", label: "For", type: "select", value: e.group ? e.group.id : "", options: [["", "The whole church"], ...groups.map((g) => [g.id, g.name])] });
+  if (teams.length && !e.id) f.push({ k: "team", label: "Added by", type: "select", value: "", options: [...(teams.staff ? [["", "The church"]] : []), ...teams.map((t) => [t.id, t.name])] });
   return f;
+}
+async function eventTeams(C) {
+  try { return (await api(`${C}/teams`)).teams.filter((t) => t.my_role && t.can_events); } catch (e) { return []; }
 }
 async function leadGroups(C) {
   try { return (await api(`${C}/groups`)).groups.filter((g) => g.can_lead); } catch (e) { return []; }
@@ -199,11 +204,14 @@ async function eventList(main, c, C, q) {
   const past = q.get("show") === "past";
   const d = await api(`${C}/events${past ? "?past=1" : ""}`);
   const lead = await leadGroups(C);
-  if (d.staff || lead.length) {
-    main.append(opener("New event", (close) => form({ title: "New event", fields: eventFields({}, lead), submit: "Add event", onCancel: close,
+  // Church teams you're on that may run events can add them for the whole church.
+  const teams = await eventTeams(C); teams.staff = d.staff;
+  if (d.staff || lead.length || teams.length) {
+    main.append(opener("New event", (close) => form({ title: "New event", fields: eventFields({}, lead, teams), submit: "Add event", onCancel: close,
       onSubmit: async (v) => {
-        if (!d.staff && !v.group) v.group = lead[0].id;
-        const r = await api(`${C}/events`, { method: "POST", body: { ...v, group: v.group || undefined } });
+        if (!d.staff && !v.group && !v.team && !teams.length) v.group = lead[0].id;
+        if (!d.staff && !v.group && !v.team && teams.length) v.team = teams[0].id;
+        const r = await api(`${C}/events`, { method: "POST", body: { ...v, group: v.group || undefined, team: v.group ? undefined : (v.team || undefined) } });
         toast("Event added"); go(link(c, "events", `&item=${r.id}`));
       } })));
   }
@@ -212,7 +220,7 @@ async function eventList(main, c, C, q) {
   if (!d.events.length) return main.append(empty(past ? "No past events." : "Nothing planned yet."));
   main.append(el("div.cl-events", d.events.map((e) => el("a.panel.cl-event", { href: link(c, "events", `&item=${e.id}`) },
     el("div.cl-date", el("span", new Date(e.starts_at).toLocaleDateString(undefined, { month: "short" })), el("strong", new Date(e.starts_at).getDate())),
-    el("div", el("strong", e.title, e.cancelled ? " (cancelled)" : ""), el("p.hint", whenText(e.starts_at, { end: e.ends_at }), e.place ? ` · ${e.place}` : "", e.group ? ` · ${e.group.name}` : ""),
+    el("div", el("strong", e.title, e.cancelled ? " (cancelled)" : ""), el("p.hint", whenText(e.starts_at, { end: e.ends_at }), e.place ? ` · ${e.place}` : "", e.group ? ` · ${e.group.name}` : "", e.team ? ` · ${e.team.name}` : ""),
       el("p.hint", e.going ? `${e.going} going` : "", e.mine ? el("span.cl-badge", e.mine === "yes" ? "Going" : e.mine === "maybe" ? "Maybe" : "Not going") : null))))));
 }
 

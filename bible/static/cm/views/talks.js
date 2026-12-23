@@ -26,13 +26,14 @@ export async function render(view, p = {}) {
 
   const row = (ep) => {
     const btn = el("button.talk-play", { type: "button", "aria-label": `Play ${ep.title}`,
-      onclick: () => { import("../interests.js").then((i) => { i.bump("show", ep.show, 2); (ep.cats || []).forEach((c) => i.bump("cat", c)); (ep.moods || []).forEach((m) => i.bump("mood", m)); }).catch(() => {}); return mini.play({ src: ep.audio, title: `${t.shows[ep.show].title}: ${ep.title}`, href: `/talks#${ep.id}` }); } }, icon("play"));
+      onclick: () => { import("../interests.js").then((i) => { i.bump("show", ep.show, 2); (ep.cats || []).forEach((c) => i.bump("cat", c)); (ep.moods || []).forEach((m) => i.bump("mood", m)); }).catch(() => {}); import("../partner.js").then((m) => m.count("talk", ep.id, "play")).catch(() => {}); return mini.play({ src: ep.audio, title: `${t.shows[ep.show].title}: ${ep.title}`, href: `/talks#${ep.id}` }); } }, icon("play"));
     const paint = (st) => { const on = st.src && st.src.endsWith(ep.audio) && st.playing; clear(btn, icon(on ? "pause" : "play")); btn.classList.toggle("is-on", !!on); };
     mini.watch(paint);
     const c = catById[(ep.cats || [])[0]];
     return el("li.talk", { id: ep.id }, btn, el("div.talk-text", el("strong", ep.title),
       el("span.talk-meta", c ? el("button.talk-cat", { type: "button", onclick: () => open({ cat: c.id }) }, icon(CAT_ICON[c.id] || "talks"), c.title) : null,
-        el("span.hint", [ep.ref, mins(ep.seconds)].filter(Boolean).join(" · ")))),
+        el("span.hint", [ep.ref, mins(ep.seconds)].filter(Boolean).join(" · ")),
+        ep.partner ? el("a.talk-from", { href: `/partners/${ep.partner.slug}` }, "From ", ep.partner.name) : null)),
       el("button.talk-share", { type: "button", "aria-label": `Share ${ep.title} with friends`, title: "Share with friends", onclick: () => shareTalk(ep) }, icon("send")));
   };
   const showTile = (id, i) => {

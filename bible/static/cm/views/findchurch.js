@@ -12,8 +12,12 @@ const mapsLink = (c) => /iPhone|iPad|Mac/.test(navigator.userAgent)
   ? `https://maps.apple.com/?daddr=${c.lat},${c.lon}&q=${encodeURIComponent(c.name)}`
   : `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lon}`;
 
+// Studio admins can set up a church's page from a map listing, to hand over to its pastor later.
+let canSetUp = false;
+
 export async function render(view, p) {
   const q = (p && p.q) || new URLSearchParams();
+  if (signedIn()) { try { const m = await api("/v1/admin/me"); canSetUp = !!(m && m.caps && m.caps.includes("churches")); } catch (e) { canSetUp = false; } }
   const place = el("input.fc-input", { type: "search", placeholder: US ? "Town, city or zip code" : "Town, city or postcode", "aria-label": "Where to look", value: q.get("q") || prefs.get("fcPlace", "") });
   const radius = el("select.pill-select", { "aria-label": "How far" }, RADII.map(([k, l]) => el("option", { value: k }, l)));
   radius.value = q.get("km") || prefs.get("fcKm", String(RADII[1][0]));
@@ -117,5 +121,20 @@ function churchCard(c) {
     c.address ? el("p.fc-meta", c.address) : null,
     c.hours ? el("p.fc-hours", icon("clock"), " ", c.hours) : null,
     c.about ? el("p.fc-about", c.about) : null,
-    el("div.fc-foot", acts, join));
+    el("div.fc-foot", acts, join, c.kind === "map" && canSetUp ? setUpButton(c) : null));
+}
+
+// Make an unclaimed Gather Bible page from this map listing (Studio admins only; the API checks).
+function setUpButton(c) {
+  const b = el("button.small", { type: "button", title: "Make this church's page now, to hand over to its pastor" }, icon("plus"), " Set up page");
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    try {
+      const r = await api("/v1/admin/churches/setup", { method: "POST", body: { osm_id: c.id } });
+      const made = r.made && r.made[0];
+      if (made) { toast(`${made.name}: page set up`); b.replaceWith(el("a.btn.small", { href: `/community?tab=church&church=${made.id}&manage=1` }, icon("check"), " Open page")); }
+      else { toast(r.skipped && r.skipped[0] ? r.skipped[0].why : "Already set up"); b.textContent = "Already set up"; }
+    } catch (e) { toast(e.message); b.disabled = false; }
+  });
+  return b;
 }

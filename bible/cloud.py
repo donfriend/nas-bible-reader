@@ -1054,7 +1054,10 @@ COMMUNITY_PATHS = re.compile(r"^(profile(/avatar|/cover)?|people/[A-Za-z0-9_]{3,
                              # Lamp: your path with your account, and your wisdom circle
                              r"|lamp|circle(/members|/asks(/[0-9]{1,12}(/replies|/close)?)?)?"
                              # Direct messages with friends
-                             r"|messages(/[A-Za-z0-9_]{3,20})?)$")
+                             r"|messages(/[A-Za-z0-9_]{3,20})?"
+                             # Feed extras, stories, YouTube search for the story editor, and claiming a church page
+                             r"|feed/extras|stories(/[0-9]{1,12}(/seen|/report)?|/video/[A-Za-z0-9_-]{11})?|youtube/search"
+                             r"|churches/claim/[A-Za-z0-9_-]{8,80})$")
 
 
 @bp.route("/community")
@@ -1225,6 +1228,18 @@ def talks_page():
 @bp.route("/about")
 def about_page():
     return render_template("spa.html", page="about", title="Our mission")
+
+
+@bp.route("/videos")
+def videos_page():
+    return render_template("spa.html", page="videos", title="Videos")
+
+
+@bp.route("/churches/claim/<token>")
+def church_claim_page(token):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{8,80}", token):
+        return {"ok": False, "error": "Not found."}, 404
+    return render_template("spa.html", page="claim", title="Claim your church", handle=token)
 
 
 @bp.route("/churches")

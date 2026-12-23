@@ -20,7 +20,7 @@ export function sheet(title) {
 
 // ---------- book overview videos (BibleProject, embedded from YouTube) ----------
 export function overviewSheet(bookName, v) {
-  const s = sheet(`${bookName} overview`);
+  const s = sheet(v.title || `${bookName} overview`);
   const frame = el("div.video-frame"), tabs = el("div.video-parts");
   const show = (i) => {
     clear(frame);
@@ -31,7 +31,7 @@ export function overviewSheet(bookName, v) {
   };
   if (v.parts.length > 1) v.parts.forEach((p, i) => tabs.appendChild(el("button", { type: "button", onclick: () => show(i) }, `Part ${i + 1}`)));
   s.body.appendChild(tabs); s.body.appendChild(frame);
-  s.body.appendChild(el("p.hint.video-credit", v.credit + " ", el("a", { href: v.url, target: "_blank", rel: "noopener" }, "bibleproject.com")));
+  s.body.appendChild(el("p.hint.video-credit", v.credit + " ", el("a", { href: v.url, target: "_blank", rel: "noopener" }, v.linkText || "bibleproject.com")));
   show(0);
 }
 

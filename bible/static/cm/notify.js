@@ -35,6 +35,10 @@ export function describe(n) {
   if (n.type === "private_prayer") return `${who} shared a prayer request with the pastors of ${n.church.name}`;
   if (n.type === "church_event") return `New at ${n.church.name}: ${n.title}, ${when(n.starts_at)}`;
   if (n.type === "event_soon") return `Coming up: ${n.title}, ${when(n.starts_at)}`;
+  if (n.type === "partner_application") return `${n.org} applied to be a partner`;
+  if (n.type === "partner_submitted") return `${n.partner} sent “${n.title}” for review`;
+  if (n.type === "partner_changes") return `Gather Bible suggested changes to “${n.title}”: ${n.text}`;
+  if (n.type === "partner_published") return `“${n.title}” is published on Gather Bible`;
   if (n.type === "reaction") {
     const others = (n.count || 1) - 1;
     if (!others) return `${who} ${ONE[n.kind] || "reacted to"} your post`;
@@ -48,6 +52,9 @@ function when(iso) {
 }
 export function hrefFor(n) {
   if (n.type === "message") return `/community?tab=messages&with=${n.from.handle}`;
+  if (n.type === "partner_application") return "/studio?tab=partners";
+  if (n.type === "partner_submitted" || n.type === "partner_changes" || n.type === "partner_published")
+    return n.kind === "devotional" ? `/studio/devotionals/${n.id}` : `/studio/${n.kind}/${n.id}`;
   if (n.type === "together_added") return `/devotionals/${n.devotional}`;
   if (n.type === "together_comment") return `/devotionals/${n.devotional}/day/${n.day}#together`;
   if (n.type && n.type.startsWith("circle_")) return (document.querySelector('.modes a[data-mode="lamp"]') ? "" : "https://gatherbible.app") + `/lamp/ask/${n.ask}`;
@@ -118,7 +125,7 @@ async function openPanel() {
     }
     return el(n.unread ? "li.notif.unread" : "li.notif",
       el("a.notif-link", { href: hrefFor(n), onclick: () => box.close() }, el("span.notif-icon", { "aria-hidden": "true" },
-        n.type === "message" ? "✉️" : n.type === "friend_post" ? (n.kind === "prayer" ? "🙏" : "✨") : n.type === "comment" ? "💬" : n.type === "mention" ? "@" : n.type === "church_request" ? "⛪" : n.type === "reaction" ? (KIND_ICON[n.kind] || "🙏") : "👥"), el("div.notif-main", text, meta)));
+        n.type === "message" ? "✉️" : n.type === "friend_post" ? (n.kind === "prayer" ? "🙏" : "✨") : n.type === "comment" ? "💬" : n.type === "mention" ? "@" : n.type === "church_request" ? "⛪" : n.type === "reaction" ? (KIND_ICON[n.kind] || "🙏") : n.type.startsWith("partner_") ? "🤝" : "👥"), el("div.notif-main", text, meta)));
   }
   function draw() {
     if (!last) { clear(list, el("li.notif-empty", "Join the Community to get notifications.")); return; }

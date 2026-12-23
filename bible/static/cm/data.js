@@ -53,3 +53,17 @@ export async function verses(code, b, c, v, v2) {
   return (ch || []).filter(([n]) => n >= v && n <= (v2 || v));
 }
 export const chapterCount = (b) => (META && META.chapters ? META.chapters[b - 1] : 150);
+
+// BibleProject videos: this app's own copy of the website's list (YouTube embeds only).
+let videoList = null;
+export async function videoLibrary() {
+  if (!videoList) videoList = await get("/static/data/videos.json");
+  return videoList;
+}
+export async function videos(book) {
+  try {
+    const lib = await videoLibrary();
+    const parts = (lib.books || {})[String(book)];
+    return parts && parts.length ? { parts, credit: lib.credit, url: lib.url } : null;
+  } catch (e) { return null; }
+}

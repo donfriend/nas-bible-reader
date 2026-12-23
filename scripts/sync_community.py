@@ -45,6 +45,14 @@ FILES = {
     "views/findchurch.js": "app/views/findchurch.js",
     "feedmix.js": "app/feedmix.js",
     "interests.js": "app/interests.js",
+    "churchclaim.js": "app/churchclaim.js",
+    "churchteams.js": "app/churchteams.js",
+    "stories.js": "app/stories.js",
+    "storyeditor.js": "app/storyeditor.js",
+    "views/videos.js": "app/views/videos.js",
+    "partner.js": "app/partner.js",
+    "views/churchclaim.js": "app/views/churchclaim.js",
+    "qr.js": "app/qr.js",
 }
 
 

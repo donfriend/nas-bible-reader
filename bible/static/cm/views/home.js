@@ -14,7 +14,7 @@ function hello() {
   const part = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
   const st = state();
   const name = (st.name || "").trim().split(/\s+/)[0];
-  return name ? `${part}, ${name}.` : `${part}.`;
+  return name ? `${part}, ${name[0].toUpperCase()}${name.slice(1)}.` : `${part}.`;
 }
 
 // The picture at the top follows the time of day.
@@ -27,26 +27,35 @@ export async function render(view) {
   if (!data.meta()) await data.loadMeta();
   const votdBox = el("div.home-votd");
   const newsBox = el("section.panel.home-news");
-  const feedBox = el("section.home-feed");
+  const shareBox = el("section.home-feed");
+  const postsBox = el("section.home-fposts", { hidden: true });
   const popBox = el("section.home-pop", { hidden: true });
   const remBox = el("div.home-remind");
-  // Square tiles, two across on phones and four on computers, each with its own icon.
-  const tile = (key, ic, kicker, title, sub, href, extra) => el(`a.home-tile.tile-${key}`, { href },
-    el("span.tile-ic", icon(ic)), el("span.tile-kicker", kicker), el("strong.tile-title", title), sub ? el("span.tile-sub", sub) : null, extra || null);
-  const tiles = el("section.home-tiles", { "aria-label": "Your day" });
-  const hero = el("header.home-hero.home-lead.photo-hero", { "data-photo": photoFor() },
-    el("div.photo-hero-text", el("p.home-hello", hello())));
-  clear(view, el("div.home",
-    hero,
-    feedBox, tiles, remBox, popBox, votdBox, newsBox,
+  const watchBox = el("section.vd-watch.home-watch", { hidden: true });
+  const storyRow = el("section.sty-row", { "aria-label": "Stories", hidden: true });
+  // Shortcuts: one row of round icons.
+  const tile = (key, ic, kicker, title, sub, href, extra) => el(`a.home-ic.tile-${key}`, { href, title: sub ? `${title}: ${sub}` : title },
+    el("span.tile-ic", icon(ic)), el("span.home-ic-label", kicker), extra || null);
+  const icons = el("nav.home-icons", { "aria-label": "Your day" });
+  const talkTile = el("a.home-talk", { href: "/talks" }, el("span.tile-ic", icon("talks")),
+    el("span.home-talk-text", el("strong.tile-title", "Talks"), el("span.tile-sub", "Short conversations")));
+  const hello1 = el("p.home-hello2", hello());
+  const pills = el("div.home-pills");
+  // Home: a greeting, stories, share something, the verse of the day, the Feed; then your reading and shortcuts.
+  const today = el("div.home-pane", shareBox, votdBox, postsBox, pills, icons, talkTile, watchBox, popBox, newsBox, remBox,
     el("section.home-why", el("p.lamp-kicker", "Why we gather"),
       el("p", "The first believers didn’t scroll. They gathered: around the Word, around the table, in prayer, growing wise together."),
-      el("a", { href: "/about" }, "Our mission ›"))));
+      el("a", { href: "/about" }, "Our mission ›")));
+  clear(view, el("div.home.home2", hello1, storyRow, today));
+
+  // Your Community profile (none yet: no stories and a Join bar), shared by the panes below.
+  const meP = api("/v1/profile").then((r) => (r && r.profile) || null).catch(() => null);
+  meP.then((me) => import("../stories.js").then((st) => st.row(storyRow, me))).catch(() => storyRow.remove());
 
   // Where you left off
   const [b, c] = (prefs.get("last", "") || "43/1").split("/").map(Number);
   const okB = b >= 1 && b <= 66 ? b : 43, okC = c >= 1 && c <= data.chapterCount(okB) ? c : 1;
-  const readTile = tile("read", "read", "Keep reading", `Keep reading ${data.bookName(okB)} ${okC}`, prefs.get("last", "") ? "Pick up where you left off" : "Start with John", `/read/${okB}/${okC}`);
+  const readTile = tile("read", "read", "Read", `${data.bookName(okB)} ${okC}`, prefs.get("last", "") ? "Pick up where you left off" : "Start with John", `/read/${okB}/${okC}`);
 
   // Lamp
   const prof = lamp.profile();
@@ -56,52 +65,42 @@ export async function render(view) {
   if (!prof) lampTile = tile("lamp", "lamp", "Lamp", "Find your path", "Five quick questions", "/lamp/start");
   else {
     const n = lamp.nextStep(prof, M);
-    lampTile = n && n.id ? tile("lamp", "lamp", "Lamp · next step", M[n.id].title, n.done ? `Day ${n.day} of ${n.days}` : `${n.days} days`, `/devotionals/${n.id}/day/${n.day}`)
+    lampTile = n && n.id ? tile("lamp", "lamp", "Lamp", M[n.id].title, n.done ? `Day ${n.day} of ${n.days}` : `${n.days} days`, `/devotionals/${n.id}/day/${n.day}`)
       : tile("lamp", "lamp", "Lamp", "Path complete", "Choose a new one", "/lamp/start");
   }
   const moodsNow = lamp.todaysMoods().map(lamp.moodById).filter(Boolean);
-  if (moodsNow.length) {
-    const m = moodsNow[0];
-    lampTile = tile("lamp", "lamp", "For today", `Feeling ${moodsNow.map((x) => x.label.toLowerCase()).join(" & ")}`, m.ref, "/lamp");
-  }
-  const talkTile = tile("talks", "talks", "Listen", "Talks", "Short conversations", "/talks");
-  // One thing leads: the devotional you're partway through, else your next Lamp step, else your reading.
+  if (moodsNow.length) lampTile = tile("lamp", "lamp", "Lamp", `Feeling ${moodsNow.map((x) => x.label.toLowerCase()).join(" & ")}`, moodsNow[0].ref, "/lamp");
+  // One thing leads, as a slim pill: the devotional you're partway through, else your next Lamp step, else your reading.
   const going = devoGoing(M);
   const nx = prof ? lamp.nextStep(prof, M) : null;
-  let lead, devo = going ? null : tile("devo", "devo", "Daily", "Devotionals", "Guided days", "/devotionals");
-  if (going) lead = { kicker: going.count > 1 ? `Continue · ${going.count} devotionals in progress` : "Continue your devotional", title: M[going.id].title,
-    sub: `Day ${going.next} of ${going.total}`, pct: going.pct, href: `/devotionals/${going.id}/day/${going.next}`, go: `Continue · Day ${going.next}`, photo: `/devotionals/${going.id}` };
-  else if (nx && nx.id) {
-    lead = { kicker: "Your next step with Lamp", title: M[nx.id].title, sub: nx.done ? `Day ${nx.day} of ${nx.days}` : `${nx.days} days`,
-      pct: nx.done ? Math.round(100 * nx.done / nx.days) : 0, href: `/devotionals/${nx.id}/day/${nx.day}`, go: nx.done ? `Continue · Day ${nx.day}` : "Begin Day 1", photo: `/devotionals/${nx.id}` };
-    if (!moodsNow.length) lampTile = tile("lamp", "lamp", "Lamp", "Lamp", "How are you today?", "/lamp");
-  } else {
-    lead = { kicker: prefs.get("last", "") ? "Keep reading" : "Start reading", title: `${data.bookName(okB)} ${okC}`, sub: prefs.get("last", "") ? "Pick up where you left off" : "The Gospel of John is a good place to begin",
-      href: `/read/${okB}/${okC}`, go: prefs.get("last", "") ? "Keep reading" : "Start reading", photo: null };
-  }
-  const { photoFor: pic } = await import("../postlinks.js");
-  hero.dataset.photo = lead.photo ? pic(lead.photo) : photoFor();
-  const bar = el("span"); bar.style.width = `${lead.pct || 0}%`;
-  clear(hero, el("div.photo-hero-text",
-    el("p.home-hello", hello()),
-    el("p.home-lead-kicker", lead.kicker),
-    el("h1", lead.title),
-    el("p", lead.sub),
-    lead.pct ? el("span.home-lead-bar", bar) : null),
-    el("a.btn.primary.home-lead-go", { href: lead.href }, lead.go, " ", icon("chev")));
-  clear(tiles, ...[talkTile, lampTile, lead.href.startsWith("/read") ? null : readTile, devo,
-    tile("prayer", "heart", "Pray", "Prayer list", "Who you’re praying for", "/prayer"),
-    tile("notes", "note", "Yours", "My notes", "Notes and highlights", "/study"),
-    tile("plans", "plans", "Read through", "Plans", "Reading plans", "/plans")].filter(Boolean));
+  let lead;
+  if (going) lead = { label: `Day ${going.next} · ${M[going.id].title}`, title: going.count > 1 ? `${going.count} devotionals in progress` : "Continue your devotional",
+    pct: going.pct, href: `/devotionals/${going.id}/day/${going.next}` };
+  else if (nx && nx.id) lead = { label: nx.done ? `Day ${nx.day} · ${M[nx.id].title}` : `Begin · ${M[nx.id].title}`, title: "Your next step with Lamp",
+    pct: nx.done ? Math.round(100 * nx.done / nx.days) : 0, href: `/devotionals/${nx.id}/day/${nx.day}` };
+  else lead = { label: prefs.get("last", "") ? `Keep reading · ${data.bookName(okB)} ${okC}` : `Start reading · John 1`, title: prefs.get("last", "") ? "Pick up where you left off" : "The Gospel of John is a good place to begin",
+    href: `/read/${okB}/${okC}`, reading: true };
+  const dot = el("span.home-pill-dot");
+  if (lead.pct) dot.style.background = `conic-gradient(var(--gold, #c9a24a) ${lead.pct * 3.6}deg, rgba(255,255,255,.25) 0)`;
+  clear(pills, el("a.home-pill.home-pill-lead", { href: lead.href, title: lead.title }, dot, el("span", lead.label)),
+    // The Bible is always one tap away, whatever leads.
+    lead.reading ? null : el("a.home-pill", { href: `/read/${okB}/${okC}`, title: "Read the Bible" }, icon("read"), ` ${data.bookName(okB)} ${okC}`));
+  clear(icons, ...[lead.reading ? null : readTile, lampTile,
+    going ? null : tile("devo", "devo", "Devotionals", "Devotionals", "Guided days", "/devotionals"),
+    tile("prayer", "heart", "Prayer list", "Prayer list", "Who you’re praying for", "/prayer"),
+    tile("notes", "note", "My notes", "My notes", "Notes and highlights", "/study"),
+    tile("plans", "plans", "Plans", "Plans", "Reading plans", "/plans")].filter(Boolean));
   talksTile(talkTile);
   remindNudge(remBox);
   import("../checkin.js").then((c) => c.maybeAsk()).catch(() => {});
 
-  votdCard(false).then((card) => card && votdBox.appendChild(card));
+  votdCard(false, { collapsible: true }).then((card) => card && votdBox.appendChild(card));
 
-  // Community, right here: post something, and the latest from your friends.
-  homeFeed(feedBox);
+  // Community, right here: post something, and the latest few from your friends.
+  homeFeed(shareBox, meP);
+  friendPosts(postsBox, meP);
   popularBox(popBox, M);
+  watchRow(watchBox, okB);
 
 
   // What's new: church events, what friends are doing, and what's new in Gather Bible, as one list.
@@ -153,33 +152,61 @@ function devoGoing(M) {
 
 // One slim "Share something encouraging" bar that opens the Community composer, with a quiet
 // count of what friends have shared lately. Not in Community yet: a Join bar instead.
-async function homeFeed(box) {
-  let me = null;
-  try { me = await api("/v1/profile"); } catch (e) { box.remove(); return; }
-  if (!me || !me.profile) {
+async function homeFeed(box, meP) {
+  const me = await meP;
+  if (!me) {
     clear(box, el("a.home-share", { href: "/community" }, el("span.acct-badge", icon("people")),
       el("span.home-share-text", "Join the Community to share with friends and your church"), el("span.home-share-go", "Join ›")));
     return;
   }
-  const note = el("span.home-share-note");
   const { avatar } = await import("../avatar.js");
-  // Your picture opens your profile; the rest of the bar opens the composer.
-  clear(box, el("div.home-share", el("a.home-share-me", { href: "/me", "aria-label": "Your profile", title: "Your profile" }, avatar(me.profile)),
-    el("a.home-share-go-link", { href: "/community?tab=friends&compose=1" }, el("span.home-share-text", "Share something encouraging…"), note)));
+  clear(box, el("div.home-share", el("a.home-share-me", { href: `/u/${me.handle}`, "aria-label": "Your profile", title: "Your profile" }, avatar(me)),
+    el("a.home-share-go-link", { href: "/community?tab=friends&compose=1", onclick: (e) => { e.preventDefault(); openComposer(me); } }, el("span.home-share-text", "Share something encouraging…"))));
+}
+
+// "Share something encouraging…" opens the composer right here (full screen on a phone).
+async function openComposer(me) {
+  const cm = await import("./community.js");
+  let c = null;
+  c = cm.composer(() => {}, { collapsed: true, name: me.name, me, onClose: () => c && c.remove() });
+  c.classList.add("cm-floating");
+  document.body.appendChild(c);
+  c.open();
+}
+
+// The newest few posts from friends, right on Home, then a way into the whole feed.
+async function friendPosts(box, meP) {
+  if (!(await meP)) return;
   try {
-    const d = await api("/v1/feed?scope=friends");
-    const day = Date.now() - 86400000;
-    const recent = (d.posts || []).filter((p) => Date.parse(p.created_at) > day && p.author && p.author.handle !== me.profile.handle);
-    if (recent.length) {
-      // Who's been sharing: their faces, then how many posts are new.
-      const seen = new Set(), who = recent.map((p) => p.author).filter((a) => !seen.has(a.handle) && seen.add(a.handle)).slice(0, 4);
-      clear(note, el("span.home-share-faces", who.map((a) => avatar(a))), `${recent.length} new`);
-      note.title = `New from ${who.map((a) => a.name).join(", ")}`;
-    }
-  } catch (e) { /* fine */ }
+    const [d, cm] = await Promise.all([api("/v1/feed?scope=friends"), import("./community.js")]);
+    const posts = (d.posts || []).slice(0, 3);
+    if (!posts.length) return;
+    const refresh = () => { box.replaceChildren(); friendPosts(box, meP); };
+    // A plain heading with a Feed button up top, so the way into the whole feed is never buried.
+    clear(box, el("a.home-fposts-head", { href: "/community?tab=friends", "aria-label": "Open your feed" }, el("h2", "Feed"), el("span.home-feed-go", icon("chev"))),
+      el("div.cm-feed", posts.map((p) => cm.postCard(p, refresh))));
+    box.hidden = false;
+  } catch (e) { /* not in Community, or offline */ }
 }
 
 // Popular right now: the devotionals the most people have been reading these two weeks (totals only).
+// Videos on Home: the overview of the book you're reading, and three more that change each day.
+async function watchRow(box, book) {
+  try {
+    const [v, lib] = await Promise.all([import("./videos.js"), data.videoLibrary()]);
+    const pool = [...(lib.themes || []), ...(lib.words || []), ...(lib.howto || [])];
+    if (!pool.length) return;
+    const day = Math.floor(Date.now() / 86400000), picks = [];
+    const yours = ((lib.books || {})[book] || [])[0];
+    if (yours) picks.push([yours, `${data.bookName(book)} · what you're reading`]);
+    for (let i = 0; picks.length < 4 && i < pool.length; i++) picks.push([pool[(day * 7 + i * 13) % pool.length], "BibleProject"]);
+    clear(box, el("div.home-watch-head", el("h2", icon("video"), " Watch"), el("a.home-watch-all", { href: "/videos" }, "All videos ", icon("chev"))),
+      el("div.vd-row", picks.map(([x, sub]) => v.card(lib, x, sub))),
+      el("p.hint.video-credit", lib.credit));
+    box.hidden = false;
+  } catch (e) { /* offline: no videos on Home */ }
+}
+
 async function popularBox(box, M) {
   let r;
   try { r = await (await fetch(data.DEVOTIONALS_API + "popular")).json(); } catch (e) { return; }

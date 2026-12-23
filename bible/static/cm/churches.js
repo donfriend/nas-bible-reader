@@ -117,6 +117,11 @@ async function manage(main, c) {
   const ch = d.church, admin = d.can_manage;
   const back = el("p", el("a", { href: `/community?tab=church&church=${c.id}` }, `← Back to ${ch.name}`));
   const sections = [back];
+  // A page set up ahead of time: hand it over to the church's pastor with a one-time code.
+  if (ch.unclaimed) sections.push(el("section.panel.cc-handover",
+    el("h2", "Waiting for its church"),
+    el("p.hint", "Gather Bible set this page up from the map. Show the church's pastor a one-time code: they scan it, sign in, and become its admin."),
+    el("button.primary", { type: "button", onclick: () => import("./churchclaim.js").then((m) => m.handOver(ch)) }, icon("qr"), " Hand over this page")));
   if (admin) sections.push(settingsForm(ch));
   else sections.push(el("section.panel", el("h2", ch.name), el("p.hint", "Join code: ", el("strong", ch.code), " · ",
     el("button.linkbtn", { type: "button", onclick: () => copy(joinLink(ch), "Invite link copied") }, "Copy invite link"))));

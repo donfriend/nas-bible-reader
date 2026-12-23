@@ -2056,7 +2056,8 @@ def test_community_code_is_the_websites_byte_for_byte():
     assert set(shared) == {"views/community.js", "postlinks.js", "util.js", "welcome.js", "everyday.js", "notify.js", "mentions.js", "churches.js", "churchlife.js", "community.css",
                            "lamp.css", "path.js", "views/lamp.js", "messages.js", "avatar.js", "checkin.js", "miniplayer.js",
                            "views/home.js", "views/talks.js", "views/profile.js", "views/about.js", "pages.css",
-                           "views/findchurch.js", "feedmix.js", "interests.js"}
+                           "views/findchurch.js", "feedmix.js", "interests.js", "churchclaim.js", "churchteams.js", "stories.js",
+                           "storyeditor.js", "views/videos.js", "partner.js", "views/churchclaim.js", "qr.js"}
     for name, meta in shared.items():
         with open(os.path.join(cm, name), "rb") as f:
             assert hashlib.sha256(f.read()).hexdigest() == meta["sha256"], f"{name} differs from the website's {meta['web']}"

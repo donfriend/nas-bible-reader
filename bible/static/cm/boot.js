@@ -15,7 +15,8 @@ if (view && view.dataset.lamp !== undefined) {
 if (view && view.dataset.spa !== undefined) {
   const q = new URLSearchParams(location.search);
   const page = view.dataset.spa;
-  const mod = page === "churches" ? import("./views/findchurch.js") : page === "home" ? import("./views/home.js") : page === "talks" ? import("./views/talks.js") : page === "about" ? import("./views/about.js")
+  const mod = page === "videos" ? import("./views/videos.js") : page === "claim" ? import("./views/churchclaim.js").then((m) => ({ render: (v, p) => m.render(v, { ...p, token: p.handle }) }))
+    : page === "churches" ? import("./views/findchurch.js") : page === "home" ? import("./views/home.js") : page === "talks" ? import("./views/talks.js") : page === "about" ? import("./views/about.js")
     : import("./views/profile.js").then((m) => (page === "me" ? { render: m.mine } : m));
   mod.then((m) => m.render(view, { q, handle: view.dataset.handle, home: true }));
 }
