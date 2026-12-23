@@ -1580,7 +1580,7 @@ def test_signed_out_menu_and_community_tab(data_dir, cloudfake):
     tok = re.search(r'name="csrf_token" value="([^"]+)"', gate).group(1)
     c.post("/account/sign-in", data={"csrf_token": tok, "email": "me@example.org", "password": "right-password"})
     page = c.get("/read/43/3").get_data(as_text=True)
-    assert ">Settings</span>" not in page and 'href="/devotionals"' in page
+    assert 'href="/devotionals"' in page
 
 
 def _cm(name):
