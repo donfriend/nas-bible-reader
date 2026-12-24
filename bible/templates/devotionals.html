@@ -140,7 +140,12 @@
       {% if t.introduction %}<a class="btn" href="{{ url_for('devotionals.prose', dv=dv, which='begin') }}">{{ t.introduction.title }}</a>{% endif %}
     </p>
     {{ sharerow(share, 'Share this devotional') }}
-    {% if has_account() and pr.count %}<div class="devo-share-progress"><span class="hint">Your progress</span>{{ sharerow(share_pr, 'Share my progress') }}</div>{% endif %}
+    {% if has_account() and pr.count %}<div class="devo-share-progress"><span class="hint">Your progress</span>{{ sharerow(share_pr, 'Share my progress') }}</div>
+    <div class="devo-leave">
+      {% if pr.next and not pr.left %}<form method="post" action="{{ url_for('devotionals.leave_page', dv=dv) }}" class="inline" data-confirm="Leave {{ t.title }}? It won’t show as in progress any more. Your days and notes are kept, and you can pick it up again any time."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="linkbtn">Leave this devotional</button></form>{% endif %}
+      {% if pr.left %}<span class="hint">You left this one. Open any day to pick it back up.</span>{% endif %}
+      <form method="post" action="{{ url_for('devotionals.start_over_page', dv=dv) }}" class="inline" data-confirm="Start {{ t.title }} over? This clears all {{ pr.count }} completed day{{ '' if pr.count == 1 else 's' }} and anything you wrote in them. It can’t be undone."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="linkbtn">Start over</button></form>
+    </div>{% endif %}
     {% if not has_account() %}{{ join('your progress and notes') }}{% endif %}
   </header>
   {% if t.why %}<section class="panel turn-why">

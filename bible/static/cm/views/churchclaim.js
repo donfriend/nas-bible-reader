@@ -71,5 +71,8 @@ function welcome(view, r) {
       step("gear", "Church settings", `Service times, address, who can join. Join code: ${r.code}`, `${base}&manage=1`),
       step("share", "Invite your people", "Share your church's link or code", `${base}&manage=1`)),
     r.listed ? el("p.hint", "Your church now shows in Find a church, so people nearby can join. You can change that in Church settings.") : null,
-    el("a.btn.primary", { href: base, onclick: (e) => { e.preventDefault(); go(base); } }, "Open your church")));
+    el("div.cc-acts",
+      el("a.btn.primary", { href: base, onclick: (e) => { e.preventDefault(); go(base); } }, "Open your church"),
+      el("button.btn", { type: "button", onclick: async () => { const T = await import("../tour.js"); T.start(T.churchTour(r.id)); } }, icon("sparkle"), " Take a tour of your page")),
+    el("p.hint", el("a", { href: "/for-churches" }, "Everything Gather Bible gives your church"), ".")));
 }

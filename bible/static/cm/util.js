@@ -2,6 +2,19 @@ export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 // el("div.cls#id", {attrs}, children...) — builds DOM without innerHTML (strict CSP, no injection).
+// The browser's own append() and prepend() print "null" for an empty slot; the app passes empty slots
+// on purpose (a part with nothing to show), so they're skipped everywhere instead.
+if (typeof Element !== "undefined" && !Element.prototype.append.__gbSkipsEmpty) {
+  for (const P of [Element.prototype, DocumentFragment.prototype]) {
+    for (const name of ["append", "prepend"]) {
+      const orig = P[name];
+      const safe = function (...kids) { return orig.apply(this, kids.filter((k) => k != null && k !== false)); };
+      safe.__gbSkipsEmpty = true;
+      P[name] = safe;
+    }
+  }
+}
+
 export function el(spec, attrs, ...kids) {
   const m = /^([a-z0-9]+)?((?:[.#][\w-]+)*)$/i.exec(spec) || [];
   const node = document.createElement(m[1] || "div");

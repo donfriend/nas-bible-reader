@@ -1,13 +1,14 @@
 // Community: a feed of posts from friends (and, if you like, everyone), your friends list and
 // finding people. Posts can be plain text, a verse with a note, a verse image or a prayer request.
 import { avatar } from "../avatar.js";
-import { tidy, splitLinks, linkCard, REACTIONS, reactionState } from "../postlinks.js";
+import { tidy, splitLinks, linkCard, extCard, firstExternal, REACTIONS, reactionState } from "../postlinks.js";
 import { $$, el, clear, toast, prefs, icon } from "../util.js";
 import { api, state, API } from "../account.js";
 import { markMember } from "../welcome.js";
 import { mentionField } from "../mentions.js";
 import { draw } from "../everyday.js";
 import { go } from "../main.js";
+import { shareButton } from "../devoshare.js";
 
 const BG = window.NBRBackgrounds;
 const TABS = [["friends", "Friends"], ["messages", "Messages"], ["church", "Church"], ["public", "Everyone"], ["mine", "My posts"], ["people", "People"]];
@@ -64,7 +65,7 @@ export async function render(view, { q }) {
     focusPost(q);
     import("../notify.js").then((n) => n.refresh()).catch(() => {});
   } else {
-    if (tab !== "mine") main.appendChild(composer(() => go(`/community?tab=${tab}`, { replace: true }), { collapsed: true, name: me.profile.name, me: me.profile }));
+    if (tab !== "mine") main.appendChild(composer((r) => go(`/community?tab=${tab}${r && r.id && !r.held ? `&new=${r.id}` : ""}`, { replace: true }), { collapsed: true, name: me.profile.name, me: me.profile }));
     await feed(main, tab);
     focusPost(q);
     // From Home's "Share something encouraging": open the composer straight away.
@@ -75,9 +76,31 @@ export async function render(view, { q }) {
 }
 
 // From a notification: bring that post into view (and open its comments).
-function focusPost(q) {
-  const pid = q.get("post"), card = pid && document.getElementById(`post-${pid}`);
-  if (!card) return;
+// A post that isn't on the first page of the feed (older, or from another tab) is fetched and shown at the top.
+async function focusPost(q) {
+  // Just posted: your post goes at the top of the feed (the feed is ranked, so it may be further down).
+  const nid = q.get("new");
+  if (nid && /^\d+$/.test(nid)) {
+    const feedBox = document.querySelector(".cm-feed");
+    if (!feedBox) return;
+    let card = document.getElementById(`post-${nid}`);
+    if (!card) { try { const { post } = await api(`/v1/posts/${nid}`); card = postCard(post, () => go(location.pathname + location.search, { replace: true })); } catch (e) { return; } }
+    feedBox.prepend(card);
+    card.classList.add("cm-flash");
+    return;
+  }
+  const pid = q.get("post");
+  if (!pid || !/^\d+$/.test(pid)) return;
+  let card = document.getElementById(`post-${pid}`);
+  if (!card) {
+    try {
+      const { post } = await api(`/v1/posts/${pid}`);
+      const feedBox = document.querySelector(".cm-feed");
+      if (!feedBox) return;
+      card = postCard(post, () => go(location.pathname + location.search, { replace: true }));
+      feedBox.prepend(card);
+    } catch (e) { toast("That post isn't available any more."); return; }
+  }
   card.classList.add("cm-flash"); card.scrollIntoView({ block: "center" });
   if (q.get("open") === "comments") { const b = card.querySelector(".cm-comment-btn"); if (b) b.click(); }
 }
@@ -109,15 +132,32 @@ export function composer(done, preset = {}) {
   // A link to this site (from Share) shows as a card, not raw text; it's added back when posting.
   const pre = splitLinks(preset.body || "");
   let urls = pre.urls;
-  const body = el("textarea.cm-text", { rows: 3, maxlength: 2000, placeholder: kind === "prayer" ? "What can your friends pray about?" : preset.data || urls.length ? "Add a thought (optional)" : "Share something encouraging…" });
+  const body = el("textarea.cm-text", { rows: 3, maxlength: 2000, placeholder: preset.wall ? `Write something to ${preset.wall.name.split(" ")[0]}…` : kind === "prayer" ? "What can your friends pray about?" : preset.data || urls.length ? "Add a thought (optional)" : "Share something encouraging…" });
   if (pre.text) body.value = pre.text;
   const cards = urls.length ? el("div.cm-links", pre.links.map((path, i) => linkCard(path, () => { urls = urls.filter((u) => u !== pre.urls[i]); cards.children[i].hidden = true; }))) : null;
+  // A link to another site shows its preview as you type, as it will in the post.
+  const extBox = el("div.cm-links.cm-ext-live", { hidden: true });
+  let extNow = "", extT = null;
+  const extCheck = () => {
+    const e = firstExternal(body.value);
+    const u = e ? e.url : "";
+    if (u === extNow) return;
+    extNow = u; clear(extBox, u ? extCard(u) : null); extBox.hidden = !u;
+  };
+  body.addEventListener("input", () => { clearTimeout(extT); extT = setTimeout(extCheck, 500); });
+  body.addEventListener("paste", () => setTimeout(extCheck, 0));
+  if (body.value) setTimeout(extCheck, 0);
   // Prayer request or ordinary post: one toggle in the toolbar.
   let kindNow = kind === "prayer" ? "prayer" : "text";
   const type = { get value() { return kindNow; } };
   // In a church: "Church only", plus "Everyone" when the church lets members share out.
   const church = preset.church || null, group = preset.group || null;
-  const vis = group
+  const wall = preset.wall || null, teamWall = preset.teamWall || null;
+  const vis = teamWall
+    ? el("select.cm-aud", { "aria-label": "Who can see it" }, el("option", { value: "friends" }, `🎸 ${teamWall.name}`))
+    : wall
+    ? el("select.cm-aud", { "aria-label": "Who can see it" }, el("option", { value: "friends" }, `👥 On ${wall.name.split(" ")[0]}'s profile`))
+    : group
     ? el("select.cm-aud", { "aria-label": "Who can see it" }, el("option", { value: "friends" }, `👥 ${group.name}`))
     : church
     ? el("select.cm-aud", { "aria-label": "Who can see it" }, el("option", { value: "friends" }, `⛪ ${church.name}`), church.share_out ? el("option", { value: "public" }, "🌎 Everyone") : null)
@@ -126,7 +166,7 @@ export function composer(done, preset = {}) {
   // In a church (not a group): post as one of your church teams, if any of them may post.
   let asTeam = null;
   const asBox = el("span.cm-as");
-  if (church && !group) api(`/v1/churches/${church.id}/teams`).then((d) => {
+  if (church && !group && !teamWall) api(`/v1/churches/${church.id}/teams`).then((d) => {
     const mine = (d.teams || []).filter((t) => t.my_role && t.can_post);
     if (!mine.length) return;
     asTeam = el("select.cm-aud", { "aria-label": "Post as" }, el("option", { value: "" }, "As me"), mine.map((t) => el("option", { value: t.id, "data-share": t.can_share ? "1" : "" }, `As ${t.name}`)));
@@ -171,13 +211,13 @@ export function composer(done, preset = {}) {
     try {
       const text = [body.value.trim(), ...urls].filter(Boolean).join("\n");
       if (!text && !preset.data && !photos.length) { msg.className = "auth-msg error"; msg.textContent = "Write something or add a photo first."; submit.disabled = false; return; }
-      const r = await api("/v1/posts", { method: "POST", body: { kind: k, body: text, visibility: vis.value, data: preset.data, photos: photos.length ? photos : undefined, church: church ? church.id : undefined, group: group ? group.id : undefined, team: asTeam && asTeam.value ? +asTeam.value : undefined } });
+      const r = await api("/v1/posts", { method: "POST", body: { kind: k, body: text, visibility: vis.value, data: preset.data, photos: photos.length ? photos : undefined, church: church ? church.id : undefined, group: group ? group.id : undefined, team: asTeam && asTeam.value ? +asTeam.value : undefined, wall: wall ? wall.handle : undefined, team_wall: teamWall ? teamWall.id : undefined } });
       if (!church) prefs.set("postVis", vis.value);
       body.value = ""; photos = []; paintThumbs();
       if (r && r.held) toast(r.message, 6000);
-      else toast(vis.value === "public" ? "Posted for everyone" : group ? `Posted to ${group.name}` : church ? `Posted to ${church.name}` : "Posted for your friends");
+      else toast(vis.value === "public" ? "Posted for everyone" : teamWall ? `Posted on the ${teamWall.name} wall` : group ? `Posted to ${group.name}` : church ? `Posted to ${church.name}` : "Posted for your friends");
       if (preset.collapsed) close(true);
-      done && done();
+      done && done(r);
     } catch (err) {
       msg.className = "auth-msg error";
       // The kindness check: their words stay in the box so they can change them.
@@ -187,23 +227,37 @@ export function composer(done, preset = {}) {
     submit.disabled = false;
   } },
     el("div.cm-compose-head", meBadge(preset.name), el("div.cm-compose-who", el("strong", preset.name || "You"), vis, asBox), cancel),
-    preview, mentionField(body), cards, thumbs, fileIn,
+    preview, mentionField(body), cards, extBox, thumbs, fileIn,
     el("div.cm-compose-bar", preset.data ? null : [photoBtn, prayBtn, storyBtn], el("span.cm-spacer"),
       el("a.cm-guide-link", { href: "/guidelines", title: "Community guidelines" }, "Guidelines"), submit), msg);
   if (!preset.collapsed) return form;
   form.id = "cm-compose"; form.hidden = true;
   const pill = el("button.cm-pill", { type: "button", "aria-expanded": "false", "aria-controls": "cm-compose", onclick: () => open() },
-    group ? `Share something with ${group.name}…` : church ? `Share something with ${church.name}…` : "Share something encouraging…");
+    wall ? `Write something to ${wall.name.split(" ")[0]}…` : teamWall ? `Write something to the ${teamWall.name}…` : group ? `Share something with ${group.name}…` : church ? `Share something with ${church.name}…` : "Share something encouraging…");
   const bar = el("div.panel.cm-start", el("a.cm-start-me", { href: "/me", "aria-label": "Your profile", title: "Your profile" }, meBadge(preset.name)), pill);
   // On a phone, writing takes the whole screen (above the keyboard) until you post or close it.
   const phone = () => window.matchMedia("(max-width: 760px)").matches;
   const vv = window.visualViewport;
-  const fit = () => { if (vv) { form.style.setProperty("--vvh", `${vv.height}px`); form.style.setProperty("--vvt", `${vv.offsetTop}px`); } };
+  let lockedY = null;   // where the page was, while the composer holds the screen
+  const fit = () => {
+    if (!vv) return;
+    form.style.setProperty("--vvh", `${vv.height}px`); form.style.setProperty("--vvt", `${vv.offsetTop}px`);
+    if (lockedY !== null && window.scrollY) window.scrollTo(0, 0);
+  };
+  // iOS slides the page up when the keyboard opens; pin it back so nothing behind scrolls.
+  const pin = () => { if (lockedY !== null) for (const t of [0, 60, 250, 500]) setTimeout(() => { window.scrollTo(0, 0); fit(); }, t); };
+  form.addEventListener("focusin", pin);
+  form.addEventListener("touchmove", (e) => {
+    if (lockedY === null) return;
+    const sc = e.target.closest && e.target.closest("textarea, .cm-full");
+    if (!sc || sc.scrollHeight <= sc.clientHeight) e.preventDefault();
+  }, { passive: false });
   function open() {
     bar.hidden = true; form.hidden = false; pill.setAttribute("aria-expanded", "true");
     if (phone()) {
       form.classList.add("cm-full"); form.setAttribute("role", "dialog"); form.setAttribute("aria-modal", "true"); form.setAttribute("aria-label", "New post");
-      document.documentElement.classList.add("xm-open"); fit(); if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
+      lockedY = window.scrollY; document.body.style.top = `-${lockedY}px`;
+      document.documentElement.classList.add("xm-open", "msn-lock"); fit(); if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
     }
     body.focus();
   }
@@ -211,7 +265,8 @@ export function composer(done, preset = {}) {
     form.hidden = true; bar.hidden = false; if (!posted) body.value = ""; msg.textContent = ""; pill.setAttribute("aria-expanded", "false");
     if (form.classList.contains("cm-full")) {
       form.classList.remove("cm-full"); form.removeAttribute("role"); form.removeAttribute("aria-modal");
-      document.documentElement.classList.remove("xm-open"); if (vv) { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); }
+      document.documentElement.classList.remove("xm-open", "msn-lock"); if (vv) { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); }
+      document.body.style.top = ""; if (lockedY !== null) window.scrollTo(0, lockedY); lockedY = null;
     }
     if (preset.onClose) preset.onClose(); else pill.focus();
   }
@@ -243,8 +298,14 @@ function shrinkPhoto(file) {
 function postPhotos(p) {
   const keys = (p.data && p.data.photos) || [];
   if (!keys.length) return null;
-  return el(`div.cm-photos.n${Math.min(keys.length, 4)}`, keys.map((k) => el("a.cm-photo", { href: `${API}/v1/posts/photo/${k}`, target: "_blank", rel: "noopener" },
-    el("img", { src: `${API}/v1/posts/photo/${k}`, alt: "Photo", loading: "lazy", decoding: "async" }))));
+  return el(`div.cm-photos.n${Math.min(keys.length, 4)}`, keys.map((k) => {
+    const a = el("a.cm-photo.img-loading", { href: `${API}/v1/posts/photo/${k}`, target: "_blank", rel: "noopener", "aria-label": "Open photo" });
+    const done = () => a.classList.remove("img-loading");
+    const img = el("img", { src: `${API}/v1/posts/photo/${k}`, alt: "", loading: "lazy", decoding: "async", onload: done, onerror: done });
+    a.append(img);
+    if (img.complete && img.naturalWidth) done();
+    return a;
+  }));
 }
 
 function postAttachment(p) {
@@ -262,7 +323,7 @@ function postAttachment(p) {
 }
 
 const REACT_ICON = { amen: "pray", love: "heart", praise: "sparkle", encouraged: "sun" };
-function reactionsRow(p) {
+function reactionsRow(p, changed) {
   const st = reactionState(p);
   const row = el("div.cm-reacts", { role: "group", "aria-label": "Reactions" });
   const paint = () => {
@@ -281,7 +342,9 @@ function reactionsRow(p) {
       else { st.counts[kind] = r.count; if (kind !== "prayed") st.reaction = r.on ? kind : null; }
       if (kind === "prayed") st.prayed = r.on;
     } catch (err) { toast(err.message); }
+    p.counts = { ...st.counts }; p.reaction = st.reaction;
     paint();
+    if (changed) changed();
   }
   paint();
   return row;
@@ -290,7 +353,7 @@ function reactionsRow(p) {
 // ---------- comments ----------
 const commentLabel = (n) => (n ? `${n} comment${n === 1 ? "" : "s"}` : "Comment");
 
-function commentsBlock(p) {
+function commentsBlock(p, changed) {
   let total = p.comments || 0, open = false, loaded = false;
   const toggle = el("button.cm-react.cm-comment-btn", { type: "button", "aria-expanded": "false", onclick: () => (open ? hide() : show()) }, "💬 ", el("span", commentLabel(total)));
   const list = el("ol.cm-comments");
@@ -299,7 +362,7 @@ function commentsBlock(p) {
     onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendIt(); } } });
   const send = el("button.primary.small", { type: "button", onclick: () => sendIt() }, "Send");
   const panel = el("div.cm-thread", { hidden: true }, allBtn, list, el("div.cm-reply-row", mentionField(input), send));
-  const label = () => { toggle.lastChild.textContent = commentLabel(total); };
+  const label = () => { toggle.lastChild.textContent = commentLabel(total); p.comments = total; if (changed) changed(); };
   function show() { open = true; panel.hidden = false; toggle.setAttribute("aria-expanded", "true"); if (!loaded) load(false); input.focus(); }
   function hide() { open = false; panel.hidden = true; toggle.setAttribute("aria-expanded", "false"); }
   async function load(all) {
@@ -339,7 +402,7 @@ function commentsBlock(p) {
     const li = el("li.cm-comment", avatar(c.author, "small"),
       el("div.cm-comment-main",
         el("div.cm-comment-head", el("strong", c.author.name), " ", el("span.cm-handle", "@" + c.author.handle), " ", el("span.cm-meta", ago(c.created_at)), del),
-        tidy(c.body, "p.cm-comment-body")));
+        tidy(c.body, "p.cm-comment-body", { previews: false })));
     return li;
   }
   return { toggle, panel };
@@ -384,13 +447,21 @@ export function postCard(p, refresh) {
     } }, box, el("div.cm-edit-actions", save, el("button.small", { type: "button", onclick: show }, "Cancel")));
     clear(bodyNode, form); box.focus();
   } }, "Edit"));
+  // Remind me: a notification later that brings you back to this post.
+  const remindBtn = el("button.linkbtn", { type: "button", onclick: () => import("../alarms.js").then((m) => m.remindSheet({
+    title: p.mine ? "Your post" : `${(p.author && p.author.name) || "A"}’s post`, body: String(p.body || (p.verse && p.verse.text) || "").slice(0, 200),
+    url: `/community?tab=${p.church ? "church" : "friends"}&post=${p.id}` })) }, icon("bell"), " Remind me");
   // Delete is only ever shown on your own post.
   if (p.mine && p.can_delete) menu.push(el("button.linkbtn", { type: "button", onclick: async () => {
     if (!window.confirm("Delete this post?")) return;
     try { await api(`/v1/posts/${p.id}`, { method: "DELETE" }); toast("Post deleted"); if (card && card.isConnected) card.remove(); else refresh(); } catch (err) { toast(err.message); }
   } }, "Delete"));
+  if (!p.mine && p.wall && p.wall.mine) menu.push(el("button.linkbtn", { type: "button", onclick: async () => {
+    if (!window.confirm("Take this post off your profile? It's deleted for everyone.")) return;
+    try { await api(`/v1/posts/${p.id}`, { method: "DELETE" }); toast("Taken off your profile"); if (card && card.isConnected) card.remove(); else refresh(); } catch (err) { toast(err.message); }
+  } }, "Remove"));
   if (!p.mine) {
-    const extra = [el("button.linkbtn", { type: "button", onclick: async () => {
+    const extra = [remindBtn, el("button.linkbtn", { type: "button", onclick: async () => {
       if (!window.confirm("Report this post for review? Posts reported by several people are hidden.")) return;
       try { await api(`/v1/posts/${p.id}/report`, { method: "POST", body: { reason: "" } }); toast("Thanks. The post was reported."); } catch (err) { toast(err.message); }
     } }, "Report")];
@@ -399,8 +470,10 @@ export function postCard(p, refresh) {
       try { await api(`/v1/posts/${p.id}`, { method: "DELETE" }); toast("Post removed"); refresh(); } catch (err) { toast(err.message); }
     } }, "Remove post (moderator)"));
     menu.push(moreMenu(extra, "More for this post"));
-  }
-  const comments = commentsBlock(p);
+  } else menu.push(moreMenu([remindBtn], "More for this post"));
+  let insights = null;
+  const comments = commentsBlock(p, () => insights && insights.refresh());
+  insights = insightsLine(p);
   const card = el("article.panel.cm-post", { id: `post-${p.id}` },
     p.team && p.church
       // Posted by one of the church's teams: the team and church lead, the person who posted is small.
@@ -409,15 +482,94 @@ export function postCard(p, refresh) {
           el("div.cm-meta", ago(p.created_at), " · by ", el("a.cm-team-by", { href: `/u/${p.author.handle}` }, p.author.name), p.visibility === "public" ? " · Everyone" : "",
             p.kind === "prayer" ? " · Prayer request" : "", p.edited_at ? el("span.cm-edited", " · edited") : null)))
       : el("header.cm-post-head", el("a.cm-who-pic", { href: `/u/${p.author.handle}`, "aria-label": `${p.author.name}'s profile` }, avatar(p.author)),
-      el("div", el("a.cm-who", { href: `/u/${p.author.handle}` }, el("strong", p.author.name), p.author.official ? el("span.official-badge", { title: "Official ministry account" }, icon("check")) : null), " ", el("span.cm-handle", "@" + p.author.handle),
-        el("div.cm-meta", ago(p.created_at), " · ", p.group ? `${p.church ? p.church.name + " · " : ""}${p.group.name}` : p.church ? (p.visibility === "public" ? `${p.church.name} · Everyone` : p.church.name) : p.visibility === "public" ? "Everyone" : "Friends",
+      el("div", el("a.cm-who", { href: `/u/${p.author.handle}` }, el("strong", p.author.name), p.author.official ? el("span.official-badge", { title: "Official ministry account" }, icon("check")) : null),
+        p.wall ? el("span.cm-wall-to", " ▸ ", el("a.cm-who", { href: `/u/${p.wall.handle}` }, el("strong", p.wall.mine ? "you" : p.wall.name))) : [" ", el("span.cm-handle", "@" + p.author.handle)],
+        el("div.cm-meta", ago(p.created_at), " · ", p.team_wall ? `${p.church ? p.church.name + " · " : ""}${p.team_wall.name} wall` : p.group ? `${p.church ? p.church.name + " · " : ""}${p.group.name}` : p.church ? (p.visibility === "public" ? `${p.church.name} · Everyone` : p.church.name) : p.visibility === "public" ? "Everyone" : "Friends",
           p.kind === "prayer" ? " · Prayer request" : "", p.edited_at ? el("span.cm-edited", " · edited") : null, p.tagged_in ? el("span.cm-tagged", "Tagged") : null))),
     bodyNode,
     postPhotos(p),
     postAttachment(p),
-    el("footer.cm-actions", reactionsRow(p), comments.toggle, el("span.cm-spacer"), menu),
+    insights,
+    el("footer.cm-actions", reactionsRow(p, () => insights.refresh()), comments.toggle, sharePost(p), el("span.cm-spacer"), menu),
     comments.panel);
   return card;
+}
+
+// Share a post. Posts for everyone can go anywhere (your feed, your story, other apps, a link);
+// friends-only posts can be shared to your own friends, and the card only shows to people who can see
+// the original. Church-only and group posts stay where they were posted.
+const logShare = (id) => { api(`/v1/posts/${id}/shared`, { method: "POST", body: {} }).catch(() => {}); };
+
+// The line under a post with its totals ("12 reactions · 3 comments · 1 share"). Tap it to see who.
+const KIND_LABEL = { amen: "Amen", love: "Love", praise: "Praise God", encouraged: "Encouraged", prayed: "Prayed" };
+function plural(n, one) { return `${n} ${one}${n === 1 ? "" : "s"}`; }
+function insightsLine(p) {
+  const btn = el("button.cm-insights", { type: "button", "aria-label": "See who interacted with this post", onclick: () => interactionsSheet(p) });
+  const paint = () => {
+    const st = reactionState(p), c = st.counts || {};
+    const reacts = REACTIONS.reduce((a, [k]) => a + (Number(c[k]) || 0), 0), prayed = Number(c.prayed) || 0, comments = Number(p.comments) || 0;
+    const icons = REACTIONS.filter(([k]) => Number(c[k])).map(([k]) => el("span.cm-ins-ico", { "aria-hidden": "true" }, icon(REACT_ICON[k] || "heart")));
+    const bits = [reacts ? plural(reacts, "reaction") : null, prayed ? `${prayed} prayed` : null, comments ? plural(comments, "comment") : null].filter(Boolean);
+    btn.hidden = !bits.length;
+    clear(btn, icons.length ? el("span.cm-ins-icos", icons) : null, el("span", bits.join(" · ")), icon("chev"));
+  };
+  paint();
+  btn.refresh = paint;
+  return btn;
+}
+
+async function interactionsSheet(p) {
+  const { sheet } = await import("../everyday.js");
+  const box = sheet("Interactions");
+  box.body.closest(".xmodal").classList.add("cm-ins-sheet");
+  const tabs = el("div.cm-ins-tabs", { role: "tablist" }), list = el("ul.cm-ins-list", el("li.hint", "Loading…"));
+  box.body.append(tabs, list);
+  let d;
+  try { d = await api(`/v1/posts/${p.id}/interactions`); }
+  catch (e) { clear(list, el("li.hint", e.message)); return; }
+  const c = d.counts;
+  const head = el("div.cm-ins-stats",
+    [["people", c.people, "people"], ["heart", REACTIONS.reduce((a, [k]) => a + (c[k] || 0), 0), "reactions"], ...(c.prayed ? [["pray", c.prayed, "prayed"]] : []), ["talks", c.comments, "comments"], ["send", c.shares, "shares"]]
+      .map(([ic, n, label]) => el("div.cm-ins-stat", icon(ic), el("strong", String(n || 0)), el("span", label))));
+  box.body.insertBefore(head, tabs);
+  const person = (x, right) => el("li.cm-ins-row", el("a.cm-ins-who", { href: `/u/${x.handle}`, onclick: () => box.close() }, avatar(x), el("span.cm-ins-name", el("strong", x.name), el("span.cm-handle", "@" + x.handle))), right);
+  const kindTag = (k) => el("span.cm-ins-kind", { title: KIND_LABEL[k] || k }, icon(k === "prayed" ? "pray" : (REACT_ICON[k] || "heart")), el("span", KIND_LABEL[k] || k));
+  const views = [["all", "All", () => {
+    const seen = new Map();
+    for (const r of d.reactions) { const e = seen.get(r.handle) || { ...r, tags: [] }; e.tags.push(kindTag(r.kind)); seen.set(r.handle, e); }
+    for (const x of d.comments) { const e = seen.get(x.handle) || { ...x, tags: [] }; e.tags.push(el("span.cm-ins-kind", icon("talks"), el("span", plural(x.count, "comment")))); seen.set(x.handle, e); }
+    for (const x of d.shares) { const e = seen.get(x.handle) || { ...x, tags: [] }; e.tags.push(el("span.cm-ins-kind", icon("send"), el("span", "Shared"))); seen.set(x.handle, e); }
+    return [...seen.values()].map((x) => person(x, el("span.cm-ins-tags", x.tags)));
+  }, c.people]];
+  for (const [k] of REACTIONS) if (c[k]) views.push([k, KIND_LABEL[k], () => d.reactions.filter((r) => r.kind === k).map((r) => person(r, el("span.cm-ago", ago(r.at)))), c[k]]);
+  if (c.prayed) views.push(["prayed", "Prayed", () => d.reactions.filter((r) => r.kind === "prayed").map((r) => person(r, el("span.cm-ago", ago(r.at)))), c.prayed]);
+  if (d.comments.length) views.push(["comments", "Comments", () => d.comments.map((x) => person(x, el("span.cm-ago", plural(x.count, "comment")))), c.comments]);
+  if (d.shares.length) views.push(["shares", "Shares", () => d.shares.map((x) => person(x, el("span.cm-ago", ago(x.at)))), c.shares]);
+  const pick = (key) => {
+    tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.k === key)));
+    const rows = views.find((v) => v[0] === key)[2]();
+    clear(list, rows.length ? rows : el("li.hint", "No one yet."));
+  };
+  clear(tabs, views.map(([k, label, , n]) => el("button.cm-ins-tab", { type: "button", role: "tab", "data-k": k, onclick: () => pick(k) },
+    k === "all" || k === "comments" || k === "shares" ? null : icon(k === "prayed" ? "pray" : (REACT_ICON[k] || "heart")), `${label} ${n || 0}`)));
+  pick("all");
+}
+
+function sharePost(p) {
+  if (p.group || p.wall || (p.church && p.visibility !== "public")) return null;
+  const pub = p.visibility === "public";
+  const url = `https://gatherbible.app/community?tab=${pub ? "public" : "friends"}&post=${p.id}`;
+  if (pub) {
+    const b = shareButton(() => { logShare(p.id); return { title: `${p.team ? p.team.name : p.author.name} on Gather Bible`, text: "", url }; }, "Share");
+    b.classList.add("cm-share");
+    return b;
+  }
+  const ico = el("span.share-ico"); ico.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5"/><path d="m7.5 8 4.5-4.5L16.5 8"/><path d="M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+  return el("button.devo-share-btn.cm-share-btn", { type: "button", onclick: async () => {
+    const { sheet } = await import("../everyday.js");
+    const box = sheet("Share with your friends");
+    box.body.appendChild(composer(() => { box.close(); logShare(p.id); }, { kind: "text", body: "\n" + url }));
+  } }, ico, el("span", "Share"));
 }
 
 export async function feed(main, scope, extra = {}) {
@@ -430,10 +582,10 @@ export async function feed(main, scope, extra = {}) {
   async function load() {
     more.disabled = true;
     try {
-      const d = await api(`/v1/feed?scope=${scope}${extra.handle ? "&handle=" + extra.handle : ""}${extra.church ? "&church=" + extra.church.id : ""}${extra.group ? "&group=" + extra.group.id : ""}${before ? "&before=" + before : ""}`);
+      const d = await api(`/v1/feed?scope=${scope}${extra.handle ? "&handle=" + extra.handle : ""}${extra.church ? "&church=" + extra.church.id : ""}${extra.group ? "&group=" + extra.group.id : ""}${extra.teamWall ? "&team_wall=" + extra.teamWall.id : ""}${before ? "&before=" + before : ""}`);
       if (!d.posts.length && !before) list.appendChild(el("section.panel.cm-empty",
         el("p", scope === "friends" ? "Nothing here yet. Add some friends from People, or write the first post." : scope === "mine" ? "You haven't posted yet."
-          : scope === "user" ? "No posts to show yet." : scope === "church" ? (extra.group ? "No posts yet. Write the first one for your group." : "No posts yet. Write the first one for your church.") : "No public posts yet.")));
+          : scope === "user" ? "No posts to show yet." : scope === "church" ? (extra.teamWall ? "Nothing on the team wall yet. Start the conversation." : extra.group ? "No posts yet. Write the first one for your group." : "No posts yet. Write the first one for your church.") : "No public posts yet.")));
       if (!mix && MIXED.includes(scope)) mix = import("../feedmix.js").then((m) => m.create({ postCard, refresh, lampCard, shownIds })).catch(() => null);
       d.posts.forEach((p) => {
         if (shownIds.has(p.id)) return;   // already shown as a "for you" item
@@ -441,7 +593,6 @@ export async function feed(main, scope, extra = {}) {
         // Every few posts, something chosen for you (see feedmix.js).
         if (mix && shown % 4 === 2) { const slot = el("div.cm-mix-slot"); list.appendChild(slot); mix.then((n) => n && n()).then((node) => node ? slot.replaceWith(node) : slot.remove()); }
       });
-      if (scope === "church" && !before && d.posts.length >= 3) lampCard().then((c) => c && list.children[3] && list.insertBefore(c, list.children[3]));
       // A short feed still gets a few things for you, so it never feels empty.
       if (mix && !d.next) for (let k = 0; k < (d.posts.length < 4 ? 4 : 2); k++) { const slot = el("div.cm-mix-slot"); list.appendChild(slot); mix.then((n) => n && n()).then((node) => node ? slot.replaceWith(node) : slot.remove()); }
       before = d.next || ""; more.hidden = !d.next;

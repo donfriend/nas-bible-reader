@@ -3,13 +3,14 @@
 // (reading plans the church reads together, with a discussion each day), Sermons (with private
 // notes) and Serve (sign-ups). A church's admins and moderators create and run each one from the
 // same pages ("+ New …"); a group's leaders run their group.
-import { el, clear, toast } from "./util.js";
+import { el, clear, toast, icon } from "./util.js";
 import { api } from "./account.js";
 import { go } from "./main.js";
+import { avatarStack } from "./avatar.js";
 import * as data from "./data.js";
 
-export const SECTIONS = [["home", "Home"], ["feed", "Feed"], ["prayer", "Prayer"], ["events", "Events"], ["groups", "Groups"],
-  ["plans", "Reading"], ["sermons", "Sermons"], ["serve", "Serve"], ["teams", "Teams"]];
+export const SECTIONS = [["home", "Home", "home"], ["prayer", "Prayer", "pray"], ["events", "Events", "calendar"], ["groups", "Groups", "people"],
+  ["plans", "Reading", "plans"], ["sermons", "Sermons", "talks"], ["serve", "Serve", "serve"], ["schedule", "Schedule", "clock"], ["songs", "Set list", "music"], ["people", "People", "me"], ["checkin", "Kids", "smile"], ["give", "Give", "gift"], ["teams", "Teams", "shield"]];
 
 const base = (c) => `/community?tab=church&church=${c.id}`;
 const link = (c, view, extra = "") => `${base(c)}&view=${view}${extra}`;
@@ -91,9 +92,27 @@ const empty = (text) => el("section.panel.cm-empty", el("p", text));
 const fail = (main, err) => main.appendChild(el("p.auth-msg.error", err.message));
 
 // ---------- the section bar ----------
+// The church's tabs, like a profile: the main five, and More for the rest (in a sheet).
+const MAIN = ["home", "prayer", "events", "groups", "sermons"];
 export function sectionNav(c, view) {
-  return el("nav.cl-nav", { "aria-label": `${c.name} sections` },
-    SECTIONS.map(([k, label]) => el("a", { href: k === "home" ? base(c) : link(c, k), "aria-current": k === view ? "page" : null }, label)));
+  if (view === "feed") view = "home";
+  const by = Object.fromEntries(SECTIONS.map((x) => [x[0], x]));
+  const tab = (k) => { const [, label, ic] = by[k]; return el("a.cl-tab", { href: k === "home" ? base(c) : link(c, k), "aria-current": k === view ? "page" : null }, icon(ic), el("span", label)); };
+  // In one of More's sections, More shows that section's name (and still opens the rest).
+  const inMore = !MAIN.includes(view) && by[view];
+  const more = el("button.cl-tab.cl-more", { type: "button", "aria-haspopup": "dialog", "aria-current": inMore ? "page" : null, onclick: () => moreSheet(c, view) },
+    icon(inMore ? by[view][2] : "grid"), el("span", inMore ? by[view][1] : "More"));
+  return el("nav.cl-nav.cl-tabs", { "aria-label": `${c.name} sections` }, MAIN.map(tab), more);
+}
+async function moreSheet(c, view) {
+  const { sheet } = await import("./everyday.js");
+  const box = sheet(c.name);
+  const rest = SECTIONS.filter(([k]) => !MAIN.includes(k) && k !== "feed");
+  box.body.appendChild(el("div.cl-more-grid", rest.map(([k, label, ic]) => el("a.cl-more-tile", { href: link(c, k), "aria-current": k === view ? "page" : null, onclick: () => box.close() },
+    el("span.cl-more-ic", icon(ic)), el("span", label))),
+    // Church admins: a tour of the church's tools, any time.
+    c.can_moderate ? el("button.cl-more-tile", { type: "button", onclick: async () => { box.close(); const T = await import("./tour.js"); T.start(T.churchTour(c.id)); } },
+      el("span.cl-more-ic", icon("question")), el("span", "Tour")) : null));
 }
 
 export async function sectionView(main, c, view, q, helpers) {
@@ -106,30 +125,33 @@ export async function sectionView(main, c, view, q, helpers) {
     if (view === "plans") return item ? (q.get("day") ? await planDay(main, c, C, item, q.get("day")) : await planPage(main, c, C, item)) : await planList(main, c, C);
     if (view === "sermons") return item ? await sermonPage(main, c, C, item) : await sermonList(main, c, C);
     if (view === "serve") return await serve(main, c, C, q);
-    if (view === "teams") return await (await import("./churchteams.js")).teamsView(main, c);
-    return await home(main, c, C);
+    if (view === "teams") return await (await import("./churchteams.js")).teamsView(main, c, q, helpers);
+    if (view === "schedule") return await (await import("./churchtools.js")).scheduleView(main, c, q);
+    if (view === "people") return await (await import("./churchtools.js")).peopleView(main, c, q);
+    if (view === "give") return await (await import("./churchtools.js")).giveView(main, c, q);
+    if (view === "checkin") return await (await import("./churchtools.js")).checkinView(main, c, q);
+    if (view === "songs") return await (await import("./churchtools.js")).songsView(main, c, q);
+    if (view === "safety") return await (await import("./churchtools.js")).safetyView(main, c, q);
+    return await home(main, c, C, helpers);
   } catch (err) { fail(main, err); }
 }
 
 // =====================================================================  home
-async function home(main, c, C) {
+async function home(main, c, C, helpers) {
   const d = await api(`${C}/home`);
-  const card = (title, href, ...body) => el("section.panel.cl-card", el("div.cl-card-head", el("h2", title), href ? el("a.linkbtn", { href }, "See all") : null), ...body);
-  main.append(el("div.cl-home",
-    card("Coming up", link(c, "events"), d.events.length
-      ? el("ul.cl-list", d.events.map((e) => el("li", el("a", { href: link(c, "events", `&item=${e.id}`) }, el("strong", e.title)),
-        el("span.hint", " · ", whenText(e.starts_at), e.place ? ` · ${e.place}` : ""), e.mine === "yes" ? el("span.cl-badge", "Going") : null)))
-      : el("p.hint", "No events planned yet.")),
-    card("Reading together", link(c, "plans"), d.plans.length
-      ? el("ul.cl-list", d.plans.map((p) => el("li", el("a", { href: link(c, "plans", `&item=${p.id}&day=${p.day}`) }, el("strong", p.reading)),
-        el("span.hint", ` · ${p.title}, day ${p.day} of ${p.of}`))))
-      : el("p.hint", "No reading plan running right now.")),
-    card("Prayer wall", link(c, "prayer"), el("p", d.open_prayers ? `${plural(d.open_prayers, "request")} to pray for.` : "No open requests."),
-      el("a.btn.small", { href: link(c, "prayer") }, "Share a request")),
-    d.sermon ? card("Latest sermon", link(c, "sermons"), el("p", el("a", { href: link(c, "sermons", `&item=${d.sermon.id}`) }, el("strong", d.sermon.title))),
-      el("p.hint", [d.sermon.speaker, dateText(d.sermon.preached_on), d.sermon.passages].filter(Boolean).join(" · "))) : null,
-    card("Serve", link(c, "serve"), el("p", d.open_needs ? `${plural(d.open_needs, "place")} where help is needed.` : "Nothing needs help right now.")),
-    card("Small groups", link(c, "groups"), el("p", d.groups ? `You're in ${plural(d.groups, "group")}.` : "Find a group to belong to."))));
+  // Only what has something in it: what's coming up, today's reading, the latest sermon, where help is needed.
+  const row = (href, ic, title, sub, badge) => el("a.cl-hi", { href }, el("span.cl-hi-ic", icon(ic)), el("span.cl-hi-text", el("strong", title), sub ? el("span", sub) : null), badge || null);
+  const items = [
+    ...d.events.map((e) => row(link(c, "events", `&item=${e.id}`), "calendar", e.title, [whenText(e.starts_at), e.place].filter(Boolean).join(" · "), e.mine === "yes" ? el("span.cl-badge", "Going") : null)),
+    ...d.plans.map((p) => row(link(c, "plans", `&item=${p.id}&day=${p.day}`), "plans", p.reading, `${p.title} · day ${p.day} of ${p.of}`)),
+    d.sermon ? row(link(c, "sermons", `&item=${d.sermon.id}`), "talks", d.sermon.title, ["Latest sermon", d.sermon.speaker].filter(Boolean).join(" · ")) : null,
+    d.open_prayers ? row(link(c, "prayer"), "pray", `${plural(d.open_prayers, "prayer request")} to pray for`, "Prayer wall") : null,
+    d.open_needs ? row(link(c, "serve"), "serve", `${plural(d.open_needs, "place")} where help is needed`, "Serve") : null,
+  ].filter(Boolean);
+  if (items.length) main.append(el("section.panel.cl-highlights", el("h2.cl-h", "Coming up"), el("div.cl-hi-list", items)));
+  if (!helpers) return;
+  main.appendChild(helpers.composer(() => go(base(c), { replace: true }), { collapsed: true, name: helpers.me.name, church: c }));
+  await helpers.feed(main, "church", { church: c });
 }
 
 // =====================================================================  prayer wall
@@ -224,29 +246,46 @@ async function eventList(main, c, C, q) {
       el("p.hint", e.going ? `${e.going} going` : "", e.mine ? el("span.cl-badge", e.mine === "yes" ? "Going" : e.mine === "maybe" ? "Maybe" : "Not going") : null))))));
 }
 
+// "Are you coming?" as three big choices, your guests as a − n + stepper, and the faces of who's going.
+function rsvpCard(e, send, getN, setN) {
+  const pick = (a, ic, label) => el("button.rsvp-opt.rsvp-" + a, { type: "button", "aria-pressed": String(e.mine === a), onclick: () => send(a) },
+    el("span.rsvp-ic", icon(ic)), el("span", label));
+  const n = el("strong.rsvp-n", { "aria-live": "polite" }, String(getN()));
+  const step = (d) => () => { const v = Math.max(0, Math.min(20, getN() + d)); if (v === getN()) return; setN(v); n.textContent = String(v); if (e.mine === "yes" || e.mine === "maybe") send(e.mine, true); };
+  const going = e.people.filter((p) => p.answer === "yes");
+  const status = e.mine === "yes" ? "You’re going" : e.mine === "maybe" ? "You might go" : e.mine === "no" ? "You can’t make it" : "Are you coming?";
+  return el("div.rsvp", { role: "group", "aria-label": "Are you coming?" },
+    el("p.rsvp-q", status),
+    el("div.rsvp-opts", pick("yes", "check", "Going"), pick("maybe", "question", "Maybe"), pick("no", "close", "Can’t go")),
+    e.mine === "no" ? null : el("div.rsvp-guests", el("span", icon("people"), " Bringing anyone?"),
+      el("div.rsvp-step", el("button", { type: "button", "aria-label": "One fewer guest", onclick: step(-1) }, "−"), n,
+        el("button", { type: "button", "aria-label": "One more guest", onclick: step(1) }, "+"))),
+    going.length ? el("div.rsvp-who", avatarStack(going, { max: 7, go, onMore: () => { const d = document.querySelector(".cl-people"); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "center" }); } } }),
+      el("span.hint", going.length === 1 ? `${going[0].name} is going` : `${going[0].name} and ${going.length - 1} more going`)) : null);
+}
+
 async function eventPage(main, c, C, id) {
   const e = await api(`${C}/events/${id}`);
   main.append(el("p", el("a", { href: link(c, "events") }, "← All events")));
-  const guests = el("input", { type: "number", min: 0, max: 20, value: e.my_guests || 0, "aria-label": "Guests you're bringing", class: "cl-guests" });
-  const answer = (a) => async () => {
-    try { await api(`${C}/events/${e.id}/rsvp`, { method: "POST", body: { answer: a, guests: Number(guests.value) || 0 } }); toast(a === "yes" ? "See you there!" : "Thanks for letting them know"); reload(); }
+  let guestN = Math.max(0, Math.min(20, e.my_guests || 0));
+  const send = async (a, quiet) => {
+    try { await api(`${C}/events/${e.id}/rsvp`, { method: "POST", body: { answer: a, guests: a === "no" ? 0 : guestN } });
+      if (!quiet) toast(a === "yes" ? "See you there!" : a === "maybe" ? "We'll keep a seat warm" : "Thanks for letting them know"); reload(); }
     catch (err) { toast(err.message); }
   };
   const left = e.capacity ? Math.max(0, e.capacity - e.going) : null;
   main.append(el("section.panel.cl-event-page",
     el("h2", e.title, e.cancelled ? " (cancelled)" : ""),
     el("p", el("strong", whenText(e.starts_at, { end: e.ends_at }))),
-    e.place ? el("p", "📍 ", e.place) : null,
+    e.place ? el("p.cl-place", icon("pin"), " ", e.place) : null,
     e.group ? el("p.hint", "For ", el("a", { href: link(c, "groups", `&item=${e.group.id}`) }, e.group.name)) : null,
     e.about ? el("p.cl-body", e.about) : null,
-    el("p.hint", `${e.going} going`, e.maybe ? ` · ${e.maybe} maybe` : "", left != null ? ` · ${plural(left, "place")} left` : ""),
-    e.cancelled ? null : el("div.cl-rsvp", el("span", "Are you coming?"),
-      el(e.mine === "yes" ? "button.primary" : "button", { type: "button", "aria-pressed": String(e.mine === "yes"), onclick: answer("yes") }, "Yes"),
-      el(e.mine === "maybe" ? "button.primary" : "button", { type: "button", "aria-pressed": String(e.mine === "maybe"), onclick: answer("maybe") }, "Maybe"),
-      el(e.mine === "no" ? "button.primary" : "button", { type: "button", "aria-pressed": String(e.mine === "no"), onclick: answer("no") }, "No"),
-      el("label.cl-guest-label", "Guests ", guests)),
+    e.signup ? null : el("p.hint", `${e.going} going`, e.maybe ? ` · ${e.maybe} maybe` : "", left != null ? ` · ${plural(left, "place")} left` : ""),
+    e.cancelled || e.signup ? null : rsvpCard(e, send, () => guestN, (n) => { guestN = n; }),
     e.people.length ? el("details.cl-people", el("summary", "Who's coming"), el("ul", e.people.map((p) => el("li", p.name, " ", el("span.hint", "@" + p.handle),
       p.answer === "maybe" ? " (maybe)" : "", p.guests ? ` +${p.guests}` : "")))) : null));
+  // Sign-ups (registrations), and for the people running the event, setting them up.
+  await (await import("./churchtools.js")).signupBlock(main, C, e);
   if (e.can_edit) {
     const box = el("div");
     main.append(el("section.panel.cl-staff", el("h2", "For the church staff"),
@@ -297,7 +336,12 @@ async function groupPage(main, c, C, id, helpers) {
         if (!window.confirm(`Leave ${g.name}?`)) return;
         try { await api(`${C}/groups/${g.id}/leave`, { method: "POST", body: {} }); toast("You left the group"); reload(); } catch (err) { toast(err.message); }
       } }, "Leave") : null)));
-  if (g.can_lead) main.append(groupLeaders(c, C, g));
+  if (g.can_lead) {
+    const lead = groupLeaders(c, C, g);
+    main.append(lead);
+    // Taking attendance at each meeting.
+    lead.append(await (await import("./churchtools.js")).attendanceBox(C, g));
+  }
   if (!g.can_see) return main.append(empty("Join the group to see what it's sharing."));
   main.appendChild(helpers.composer(reload, { collapsed: true, name: helpers.me.name, church: c, group: g }));
   await helpers.feed(main, "church", { church: c, group: g });
@@ -406,6 +450,9 @@ function sermonFields(s = {}) {
 
 async function sermonList(main, c, C) {
   const d = await api(`${C}/sermons`);
+  // Sunday mode: this week's sermon with the passages open and a place for notes, on one calm screen.
+  main.append(el("a.panel.cl-sunday-go", { href: `/sunday?church=${c.id}` }, el("span.acct-badge", icon("church")),
+    el("span", el("strong", "Sunday mode"), el("span.hint", "This week’s sermon, the passages to follow along, and your notes")), icon("chev")));
   if (d.staff) main.append(opener("Add a sermon", (close) => form({ title: "Add a sermon", fields: sermonFields(), submit: "Add sermon", onCancel: close,
     onSubmit: async (v) => { const r = await api(`${C}/sermons`, { method: "POST", body: v }); toast("Sermon added"); go(link(c, "sermons", `&item=${r.id}`)); } })));
   if (!d.sermons.length) return main.append(empty("No sermons yet."));

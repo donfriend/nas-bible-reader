@@ -27,3 +27,6 @@ export async function api(path, { method = "GET", body } = {}) {
   if (!res.ok) throw Object.assign(new Error((d.error && d.error.message) || d.error || "Something went wrong."), { code: d.code || (d.error && d.error.code), status: res.status });
   return d;
 }
+// The desktop never holds the website token in the page (this app's server adds it), so files that
+// the website fetches with it directly (chat pictures and videos) aren't opened here.
+export async function token() { return null; }

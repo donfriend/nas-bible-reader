@@ -66,6 +66,10 @@ def init(path):
     con = sqlite3.connect(path, timeout=10)
     try:
         con.executescript(SCHEMA)
+        # 2.30: "left" (set aside, hidden from Continue), shared with the website.
+        cols = {r[1] for r in con.execute("PRAGMA table_info(devotional_days)")}
+        if "left" not in cols:
+            con.execute("ALTER TABLE devotional_days ADD COLUMN left INTEGER NOT NULL DEFAULT 0")
         con.commit()
     finally:
         con.close()
@@ -491,10 +495,12 @@ def get_day(uid, dv, day):
 
 def save_day(con, uid, dv, day, fields):
     """Update the fields given for one day (creating the row). Used by the pages and by sync."""
-    row = con.execute("SELECT done, did, step, journal, turn_note FROM devotional_days WHERE user_id=? AND devotional=? AND day=?",
+    row = con.execute("SELECT done, did, step, journal, turn_note, left FROM devotional_days WHERE user_id=? AND devotional=? AND day=?",
                       (uid, dv, day)).fetchone()
-    cur = dict(zip(("done", "did", "step", "journal", "turn_note"), row)) if row else \
-        {"done": 0, "did": 0, "step": 1, "journal": "", "turn_note": ""}
+    cur = dict(zip(("done", "did", "step", "journal", "turn_note", "left"), row)) if row else \
+        {"done": 0, "did": 0, "step": 1, "journal": "", "turn_note": "", "left": 0}
+    # Left (set aside): doing anything on a day picks the devotional back up, as on the website.
+    cur["left"] = 1 if fields.get("left") else 0
     if "done" in fields:
         cur["done"] = 1 if fields["done"] else 0
     if "did" in fields:
@@ -507,11 +513,11 @@ def save_day(con, uid, dv, day, fields):
     for k in ("journal", "turn_note"):
         if k in fields:
             cur[k] = str(fields[k] or "")[:MAX_TEXT]
-    con.execute("""INSERT INTO devotional_days (user_id, devotional, day, done, did, step, journal, turn_note, updated_at)
-                   VALUES (?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)
+    con.execute("""INSERT INTO devotional_days (user_id, devotional, day, done, did, step, journal, turn_note, left, updated_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)
                    ON CONFLICT(user_id, devotional, day) DO UPDATE SET done=excluded.done, did=excluded.did,
-                   step=excluded.step, journal=excluded.journal, turn_note=excluded.turn_note, updated_at=CURRENT_TIMESTAMP""",
-                (uid, dv, day, cur["done"], cur["did"], cur["step"], cur["journal"], cur["turn_note"]))
+                   step=excluded.step, journal=excluded.journal, turn_note=excluded.turn_note, left=excluded.left, updated_at=CURRENT_TIMESTAMP""",
+                (uid, dv, day, cur["done"], cur["did"], cur["step"], cur["journal"], cur["turn_note"], cur["left"]))
 
 
 def progress(uid, t=None):
@@ -520,8 +526,26 @@ def progress(uid, t=None):
         "SELECT day FROM devotional_days WHERE user_id=? AND devotional=? AND done=1", (uid, t["id"]))}
     nxt = next((d["day"] for d in t["days"] if d["day"] not in done), None)
     total = len(t["days"])
-    return {"done": done, "count": len(done), "total": total, "next": nxt,
+    rows = db.study().execute("SELECT left, updated_at FROM devotional_days WHERE user_id=? AND devotional=?", (uid, t["id"])).fetchall()
+    left = bool(rows) and all(r[0] for r in rows)
+    last = max((r[1] or "" for r in rows), default="")
+    return {"done": done, "count": len(done), "total": total, "next": nxt, "left": left, "last": last,
             "percent": round(100 * len(done) / total) if total else 0}
+
+
+def leave(uid, dv):
+    """Set a devotional aside: keep its days, stop showing it as one you're partway through."""
+    con = db.study()
+    for (day,) in con.execute("SELECT day FROM devotional_days WHERE user_id=? AND devotional=?", (uid, dv)).fetchall():
+        save_day(con, uid, dv, day, {"left": True})
+    con.commit()
+
+
+def start_over(uid, dv):
+    """Clear every day of a devotional, journal included (the next sync sends the deletions to the website)."""
+    con = db.study()
+    con.execute("DELETE FROM devotional_days WHERE user_id=? AND devotional=?", (uid, dv))
+    con.commit()
 
 
 # ---------------------------------------------------------------- sharing
@@ -608,7 +632,13 @@ def hub():
         items.append(it)
     if not items:
         abort(404)
-    sections = group_library(items)
+    # Journeys you've started and not finished (and haven't left) come first, the latest at the front.
+    going = sorted((it for it in items if it.get("pr") and it["pr"]["count"] and it["pr"]["next"] and not it["pr"]["left"]),
+                   key=lambda it: it["pr"]["last"], reverse=True)
+    going_ids = {it["t"]["id"] for it in going}
+    sections = group_library([it for it in items if it["t"]["id"] not in going_ids])
+    if going:
+        sections.insert(0, ("Continue", going))
     if not any(name == "Classics" for name, _ in sections):
         sections.append(("Classics", []))
     season = [it["t"] for it in items if in_season(it["t"])]
@@ -657,8 +687,30 @@ def overview(dv):
         end = keys[i + 1] - 1 if i + 1 < len(keys) else len(t["days"])
         parts.append((src[str(start)], start, [d for d in t["days"] if start <= d["day"] <= end]))
     pr = progress(auth.uid(), t)
+    if request.args.get("continue"):            # from a reminder: straight to where you are
+        if pr["count"] and pr["next"]:
+            return redirect(url_for("devotionals.day", dv=dv, n=pr["next"]))
+        if pr["count"]:
+            return redirect(url_for("devotionals.prose", dv=dv, which="end") if t.get("closing") else url_for("devotionals.overview", dv=dv))
+        return redirect(url_for("devotionals.prose", dv=dv, which="begin") if t.get("introduction") else url_for("devotionals.day", dv=dv, n=1))
     return render_template("devotionals.html", page="turn", t=t, dv=dv, parts=parts, pr=pr, reading=reading,
                            share=share_journey(t), share_pr=share_progress(t, pr["count"]))
+
+
+@bp.route("/devotionals/<dv>/leave", methods=["POST"])
+def leave_page(dv):
+    t = _need(dv, guided=True)
+    leave(auth.uid(), dv)
+    flash(f"You left {t['title']}. Your days and notes are kept; open any day to pick it back up.")
+    return redirect(url_for("devotionals.overview", dv=dv))
+
+
+@bp.route("/devotionals/<dv>/start-over", methods=["POST"])
+def start_over_page(dv):
+    t = _need(dv, guided=True)
+    start_over(auth.uid(), dv)
+    flash(f"Starting {t['title']} fresh.")
+    return redirect(url_for("devotionals.overview", dv=dv))
 
 
 @bp.route("/devotionals/<dv>/<any(begin, end):which>")

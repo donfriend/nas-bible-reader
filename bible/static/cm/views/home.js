@@ -4,6 +4,8 @@ import { el, clear, prefs, icon } from "../util.js";
 import * as data from "../data.js";
 import * as store from "../store.js";
 import { api, state } from "../account.js";
+import { sundayCard, staying } from "../sundaymode.js";
+import { go } from "../main.js";
 import { votdCard } from "../common.js";
 import { describe, hrefFor } from "../notify.js";
 import * as lamp from "../path.js";
@@ -24,6 +26,9 @@ function photoFor() {
 }
 
 export async function render(view) {
+  // On a Sunday morning when you've said you're at church, the app opens in Sunday mode.
+  const stay = staying();
+  if (stay) { go(`/sunday?church=${stay}`, { replace: true }); return {}; }
   if (!data.meta()) await data.loadMeta();
   const votdBox = el("div.home-votd");
   const newsBox = el("section.panel.home-news");
@@ -42,7 +47,18 @@ export async function render(view) {
   const hello1 = el("p.home-hello2", hello());
   const pills = el("div.home-pills");
   // Home: a greeting, stories, share something, the verse of the day, the Feed; then your reading and shortcuts.
-  const today = el("div.home-pane", shareBox, votdBox, postsBox, pills, icons, talkTile, watchBox, popBox, newsBox, remBox,
+  // Sundays and Saturday evenings: Sunday mode, or "going to church tomorrow?".
+  const sundayBox = el("div.home-sunday", { hidden: true });
+  sundayCard(sundayBox);
+  // My churches: one tap to each church you're in.
+  const churchRow = el("nav.home-churches", { "aria-label": "My churches", hidden: true });
+  api("/v1/churches").then((r) => {
+    const ch = ((r && r.churches) || []).filter((x) => x.status === "active" || !x.status);
+    if (!ch.length) return;
+    clear(churchRow, ch.map((c) => el("a.home-church", { href: `/community?tab=church&church=${c.id}` }, el("span.home-church-ic", icon("church")), el("span.home-church-name", c.name))));
+    churchRow.hidden = false;
+  }).catch(() => {});
+  const today = el("div.home-pane", sundayBox, churchRow, shareBox, votdBox, postsBox, pills, icons, talkTile, watchBox, popBox, newsBox, remBox,
     el("section.home-why", el("p.lamp-kicker", "Why we gather"),
       el("p", "The first believers didn’t scroll. They gathered: around the Word, around the table, in prayer, growing wise together."),
       el("a", { href: "/about" }, "Our mission ›")));
@@ -136,6 +152,7 @@ export async function render(view) {
 function devoGoing(M) {
   const by = new Map();
   for (const r of store.list("devotionals")) {
+    if (r.left) continue;
     const g = by.get(r.devotional) || { done: new Set(), at: "" };
     if (r.done) g.done.add(r.day);
     if ((r.updated_at || "") > g.at) g.at = r.updated_at || "";
@@ -168,20 +185,31 @@ async function homeFeed(box, meP) {
 async function openComposer(me) {
   const cm = await import("./community.js");
   let c = null;
-  c = cm.composer(() => {}, { collapsed: true, name: me.name, me, onClose: () => c && c.remove() });
+  // Once it's posted, Home's feed shows it straight away.
+  c = cm.composer((r) => document.dispatchEvent(new CustomEvent("gb:posted", { detail: { id: r && r.id } })), { collapsed: true, name: me.name, me, onClose: () => c && c.remove() });
   c.classList.add("cm-floating");
   document.body.appendChild(c);
   c.open();
 }
 
 // The newest few posts from friends, right on Home, then a way into the whole feed.
-async function friendPosts(box, meP) {
+async function friendPosts(box, meP, justPosted) {
   if (!(await meP)) return;
+  if (!box._onPosted) {
+    box._onPosted = (e) => { if (!box.isConnected) { document.removeEventListener("gb:posted", box._onPosted); return; } friendPosts(box, meP, e.detail && e.detail.id); };
+    document.addEventListener("gb:posted", box._onPosted);
+  }
   try {
     const [d, cm] = await Promise.all([api("/v1/feed?scope=friends"), import("./community.js")]);
-    const posts = (d.posts || []).slice(0, 3);
+    let posts = d.posts || [];
+    // What you just posted goes first (the feed is ranked, so it might not be in the top few yet).
+    if (justPosted) {
+      const mine = posts.find((p) => p.id === justPosted) || await api(`/v1/posts/${justPosted}`).then((x) => x.post).catch(() => null);
+      if (mine) posts = [mine, ...posts.filter((p) => p.id !== justPosted)];
+    }
+    posts = posts.slice(0, 3);
     if (!posts.length) return;
-    const refresh = () => { box.replaceChildren(); friendPosts(box, meP); };
+    const refresh = () => friendPosts(box, meP);
     // A plain heading with a Feed button up top, so the way into the whole feed is never buried.
     clear(box, el("a.home-fposts-head", { href: "/community?tab=friends", "aria-label": "Open your feed" }, el("h2", "Feed"), el("span.home-feed-go", icon("chev"))),
       el("div.cm-feed", posts.map((p) => cm.postCard(p, refresh))));

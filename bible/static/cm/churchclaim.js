@@ -28,7 +28,8 @@ export async function handOver(church) {
         el("button.btn.small", { type: "button", onclick: async () => {
           if (!window.confirm("Cancel this code? It will stop working.")) return;
           try { await api(`/v1/admin/churches/${church.id}/claim-code`, { method: "DELETE" }); toast("Code cancelled"); s.close(); } catch (e) { toast(e.message); }
-        } }, icon("close"), " Cancel code")));
+        } }, icon("close"), " Cancel code")),
+      el("p.hint.cc-small", "Want to show them what they get first? ", el("a", { href: "/for-churches", onclick: () => s.close() }, "What Gather Bible does for churches"), "."));
   };
   show();
 }

@@ -67,3 +67,5 @@ export async function videos(book) {
     return parts && parts.length ? { parts, credit: lib.credit, url: lib.url } : null;
   } catch (e) { return null; }
 }
+// Devotional and partner counts go to the website.
+export const DEVOTIONALS_API = "https://gatherbible.app/v1/";

@@ -18,6 +18,7 @@ export async function render(view) {
     el("section.panel.about-body",
       MISSION.lines.map((t) => el("p", t)),
       el("p.about-verses", "Read: ", MISSION.verses.map(([r, h], i) => [i ? " · " : "", el("a", { href: h }, r)])),
-      el("div.lamp-actions", el("a.btn.primary", { href: "/community" }, "Gather with your people"), el("a.btn", { href: "/read" }, "Open the Bible")))));
+      el("div.lamp-actions", el("a.btn.primary", { href: "/community" }, "Gather with your people"), el("a.btn", { href: "/read" }, "Open the Bible")),
+      el("p.hint", "Lead a church? ", el("a", { href: "/for-churches" }, "See what Gather Bible does for churches"), "."))));
   return { title: "Our mission" };
 }

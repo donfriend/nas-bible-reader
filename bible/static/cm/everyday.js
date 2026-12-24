@@ -32,7 +32,11 @@ export function overviewSheet(bookName, v) {
   if (v.parts.length > 1) v.parts.forEach((p, i) => tabs.appendChild(el("button", { type: "button", onclick: () => show(i) }, `Part ${i + 1}`)));
   s.body.appendChild(tabs); s.body.appendChild(frame);
   s.body.appendChild(el("p.hint.video-credit", v.credit + " ", el("a", { href: v.url, target: "_blank", rel: "noopener" }, v.linkText || "bibleproject.com")));
-  show(0);
+  // A plain Close button under the video too: on some phones taps near a playing video go to the video instead.
+  s.foot.appendChild(el("button.btn", { type: "button", onclick: s.close }, "Close"));
+  s.foot.closest(".xmodal").classList.add("is-video");
+  // Put the player in once the sheet has settled, so the phone knows exactly where it is.
+  requestAnimationFrame(() => requestAnimationFrame(() => show(0)));
 }
 
 // ---------- verse images ----------

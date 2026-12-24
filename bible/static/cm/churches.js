@@ -27,26 +27,52 @@ export async function churchTab(main, q, helpers) {
   remember(c.id);
   if (q.get("manage") && (c.can_moderate)) return manage(main, c);
 
-  const pick = active.length > 1 ? el("select.cm-church-pick", { "aria-label": "Your churches",
-    onchange: (e) => go(`/community?tab=church&church=${e.target.value}`) },
-    active.map((x) => el("option", { value: x.id, selected: x.id === c.id }, x.name))) : null;
   const waiting = d.churches.filter((x) => x.status === "pending");
-  main.append(el("section.panel.cm-church-head",
-    el("div.cm-church-title", pick || el("h2", c.name),
-      c.can_moderate ? el("a.btn.small", { href: `/community?tab=church&church=${c.id}&manage=1` },
-        c.waiting ? `Manage (${c.waiting} waiting)` : "Manage") : null),
-    c.about ? el("p.hint", c.about) : null,
-    el("p.hint.cm-church-meta", `${c.members} member${c.members === 1 ? "" : "s"}`, " · ",
-      el("button.linkbtn", { type: "button", onclick: () => copy(joinLink(c), "Invite link copied") }, "Copy invite link"), " · ",
-      el("button.linkbtn", { type: "button", onclick: () => go("/community?tab=church&join=new") }, "Join another church")),
-    waiting.length ? el("p.hint", "Waiting for approval: ", waiting.map((w) => w.name).join(", ")) : null));
-  // The church's sections: Home, Feed, Prayer, Events, Groups, Reading, Sermons, Serve.
+  const L = c.listing || {};
+  // Like a profile: a cover, the church's mark, its name (tap to switch churches), a short line about it,
+  // when and where it meets, and two buttons.
+  const initials = c.name.replace(/\b(the|of|and)\b/gi, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+  const nameEl = true
+    ? el("button.ch-switch", { type: "button", "aria-label": `${c.name}. ${active.length > 1 ? "Switch church" : "Your churches"}`, onclick: () => switchSheet(active, c, waiting) }, el("h1", c.name), icon("chev"))
+    : el("h1", c.name);
+  const meta = [L.denomination, `${c.members} member${c.members === 1 ? "" : "s"}`].filter(Boolean).join(" · ");
+  const maps = L.address ? `https://maps.google.com/?q=${encodeURIComponent(L.address)}` : null;
+  main.append(el("section.ch-head",
+    el("div.ch-cover", { "data-photo": "church" }),
+    el("div.ch-id",
+      el("span.ch-mark", { "aria-hidden": "true" }, initials || icon("church")),
+      el("div.ch-actions",
+        el("button.pf-btn", { type: "button", onclick: () => invite(c) }, icon("send"), "Invite"),
+        c.can_moderate ? el("a.pf-btn", { href: `/community?tab=church&church=${c.id}&manage=1` }, icon("gear"), c.waiting ? `Manage · ${c.waiting}` : "Manage") : null)),
+    el("div.ch-names", nameEl, el("p.ch-meta", meta)),
+    c.about ? el("p.ch-about", c.about) : null,
+    L.service_times || L.address ? el("div.ch-facts",
+      L.service_times ? el("span", icon("clock"), L.service_times) : null,
+      L.address ? el("a", { href: maps, target: "_blank", rel: "noopener" }, icon("pin"), L.address) : null) : null));
+  // The church's sections: Home (with its posts), Prayer, Events, Groups, Sermons, and More.
   const view = q.get("view") || "home";
   main.append(sectionNav(c, view));
-  if (view !== "feed") return sectionView(main, c, view, q, helpers);
-  main.appendChild(helpers.composer(() => go(`/community?tab=church&church=${c.id}&view=feed`, { replace: true }),
-    { collapsed: true, name: helpers.me.name, church: c }));
-  await helpers.feed(main, "church", { church: c });
+  // Church admins: offer the tour of the church's tools once.
+  if (c.can_moderate) import("./tour.js").then((T) => T.offer(T.churchTour(c.id), { title: "Your church's tools", text: "A quick tour of what you can do here: events and sign-ups, serving, people, kids check-in, giving and teams." })).catch(() => {});
+  return sectionView(main, c, view === "feed" ? "home" : view, q, helpers);
+}
+
+// Invite: the phone's share sheet with the church's link, or copy it.
+async function invite(c) {
+  const url = joinLink(c);
+  if (navigator.share) { try { await navigator.share({ title: c.name, text: `Join ${c.name} on Gather Bible`, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  copy(url, "Invite link copied");
+}
+
+// Switch between your churches, or join another.
+async function switchSheet(active, c, waiting) {
+  const { sheet } = await import("./everyday.js");
+  const box = sheet("Your churches");
+  box.body.append(...[el("div.ch-list", active.map((x) => el("a.ch-row", { href: `/community?tab=church&church=${x.id}`, "aria-current": x.id === c.id ? "page" : null, onclick: () => box.close() },
+    el("span.ch-mark.small", { "aria-hidden": "true" }, x.name.replace(/\b(the|of|and)\b/gi, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("")),
+    el("span", el("strong", x.name), el("span.hint", `${x.members} member${x.members === 1 ? "" : "s"}`)), x.id === c.id ? icon("check") : null))),
+    waiting.length ? el("p.hint", "Waiting for approval: ", waiting.map((w) => w.name).join(", ")) : null].filter(Boolean));
+  box.foot.appendChild(el("a.btn", { href: "/community?tab=church&join=new", onclick: () => box.close() }, icon("plus"), " Join another church"));
 }
 
 function copy(text, msg) {

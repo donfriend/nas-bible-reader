@@ -295,7 +295,7 @@ def local_records(con, uid):
     for r in con.execute("SELECT * FROM devotional_days WHERE user_id=?", (uid,)):
         rid = f"dv-{r['devotional']}-{r['day']}"
         out["devotionals"][rid] = _rec(rid, None, devotional=r["devotional"], day=r["day"], done=bool(r["done"]),
-                                       did=bool(r["did"]), step=r["step"], journal=r["journal"], turn_note=r["turn_note"])
+                                       did=bool(r["did"]), step=r["step"], journal=r["journal"], turn_note=r["turn_note"], left=bool(r["left"]))
     return out
 
 
@@ -414,7 +414,7 @@ def _apply_devotional(con, uid, rec, gone):
     if gone:
         con.execute("DELETE FROM devotional_days WHERE user_id=? AND devotional=? AND day=?", (uid, dv, day))
     else:
-        devotionals.save_day(con, uid, dv, day, {k: rec[k] for k in ("done", "did", "step", "journal", "turn_note") if k in rec})
+        devotionals.save_day(con, uid, dv, day, {k: rec[k] for k in ("done", "did", "step", "journal", "turn_note", "left") if k in rec})
 
 
 def _remote_rid(collection, rec):
@@ -1057,7 +1057,10 @@ COMMUNITY_PATHS = re.compile(r"^(profile(/avatar|/cover)?|people/[A-Za-z0-9_]{3,
                              r"|messages(/[A-Za-z0-9_]{3,20})?"
                              # Feed extras, stories, YouTube search for the story editor, and claiming a church page
                              r"|feed/extras|stories(/[0-9]{1,12}(/seen|/report)?|/video/[A-Za-z0-9_-]{11})?|youtube/search"
-                             r"|churches/claim/[A-Za-z0-9_-]{8,80})$")
+                             r"|churches/claim/[A-Za-z0-9_-]{8,80}"
+                             # Post insights, chat reactions, reminders and worship alarms, Sunday plans, family link
+                             r"|posts/[0-9]{1,12}/(interactions|shared)|messages/react|alarms(/[0-9]{1,12})?|sunday/(plan|ask)"
+                             r"|family(/invite|/respond|/[0-9]{1,12}|/teen/[A-Za-z0-9_]{3,20}(/unfriend)?)?)$")
 
 
 @bp.route("/community")
@@ -1126,7 +1129,7 @@ def devotional_info(dv):
 @bp.route("/api/books")
 def books_api():
     from .refs import BOOKS
-    return {"books": list(BOOKS)}
+    return {"books": list(BOOKS), "translations": {code: {"name": name, "abbr": abbr} for code, (name, abbr) in current_app.config["TRANSLATIONS"].items()}}
 
 
 # ---------------------------------------------------------------- Lamp
@@ -1141,7 +1144,7 @@ def lamp_page(page="home", ask=None):
     if ask is not None:
         page = "ask"
     done = {}
-    for dv, day in db.study().execute("SELECT devotional, day FROM devotional_days WHERE user_id=? AND done=1", (g.user["id"],)):
+    for dv, day in db.study().execute("SELECT devotional, day FROM devotional_days WHERE user_id=? AND done=1 AND left=0", (g.user["id"],)):
         done.setdefault(dv, []).append(day)
     return render_template("lamp.html", page=page, ask=ask, progress=done, acct=account(g.user["id"]))
 
@@ -1209,7 +1212,7 @@ def lamp_talks():
 
 def _lamp_progress():
     done = {}
-    for dv, day in db.study().execute("SELECT devotional, day FROM devotional_days WHERE user_id=? AND done=1", (g.user["id"],)):
+    for dv, day in db.study().execute("SELECT devotional, day FROM devotional_days WHERE user_id=? AND done=1 AND left=0", (g.user["id"],)):
         done.setdefault(dv, []).append(day)
     return done
 
@@ -1268,6 +1271,28 @@ def public_places_photo():
         return {"ok": False}, 404
     from urllib.parse import quote
     return _redirect(f"{API}/v1/places/photo?name={quote(name, safe='')}", 302)
+
+
+# Sunday mode, the Sunday plan, reminders and worship alarms, and family link: the website's pages.
+@bp.route("/sunday")
+def sunday_page():
+    return render_template("spa.html", page="sunday", title="Sunday")
+
+
+@bp.route("/sunday/plan")
+def sunday_plan_page():
+    return render_template("spa.html", page="sundayplan", title="Plan your Sunday")
+
+
+@bp.route("/reminders")
+@bp.route("/reminders/<int:rid>")
+def reminders_page(rid=None):
+    return render_template("spa.html", page="reminders", title="Reminders", handle=str(rid) if rid else None)
+
+
+@bp.route("/family")
+def family_page():
+    return render_template("spa.html", page="family", title="Family")
 
 
 @bp.route("/me")

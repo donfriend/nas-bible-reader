@@ -1433,7 +1433,17 @@ def test_devotionals_need_an_account(turn_dir, cloudfake):
     c.post("/devotionals/the-turn/day/3", data={"csrf_token": tok, "step": "5", "did_form": "1", "did": "1", "turn_note": "Trust Him"})
     c.post("/devotionals/the-turn/day/3", data={"csrf_token": tok, "step": "6", "done": "1"})
     assert "1 of 31 days complete" in c.get("/devotionals/the-turn").get_data(as_text=True)
-    assert "Continue: Day 1" in c.get("/devotionals").get_data(as_text=True)
+    hub2 = c.get("/devotionals").get_data(as_text=True)
+    assert ">Continue</h2>" in hub2 and ">Day 1</a>" in hub2        # in progress, so it's first, under Continue
+    # Leave it: kept, but no longer under Continue; a reminder link still goes to the next day.
+    c.post("/devotionals/the-turn/leave", data={"csrf_token": tok})
+    assert ">Continue</h2>" not in c.get("/devotionals").get_data(as_text=True)
+    over2 = c.get("/devotionals/the-turn").get_data(as_text=True)
+    assert "You left this one" in over2 and "1 of 31 days complete" in over2
+    r = c.get("/devotionals/the-turn?continue=1")
+    assert r.status_code == 302 and r.headers["Location"].endswith("/devotionals/the-turn/day/1")
+    c.post("/devotionals/the-turn/day/3", data={"csrf_token": tok, "step": "6"})     # doing a day picks it back up
+    assert ">Continue</h2>" in c.get("/devotionals").get_data(as_text=True)
     con = cloud._connect()
     uid = con.execute("SELECT user_id FROM cloud_accounts").fetchone()[0]
     row = con.execute("SELECT * FROM devotional_days WHERE user_id=?", (uid,)).fetchone()
@@ -1589,7 +1599,7 @@ def _cm(name):
 
 def test_community_composer_starts_as_a_slim_row():
     js, css = _cm("views/community.js"), _cm("community.css")
-    assert "composer(() => go(`/community?tab=${tab}`, { replace: true }), { collapsed: true, name: me.profile.name, me: me.profile })" in js
+    assert "composer((r) => go(`/community?tab=${tab}${r && r.id && !r.held ? `&new=${r.id}` : \"\"}`, { replace: true }), { collapsed: true, name: me.profile.name, me: me.profile })" in js
     assert 'el("button.cm-pill", { type: "button", "aria-expanded": "false", "aria-controls": "cm-compose"' in js
     assert 'form.hidden = true' in js and '"Cancel"' in js and "body.focus()" in js and "pill.focus()" in js
     assert ".cm-compose[hidden], .cm-start[hidden] { display: none; }" in css and "min-height: 44px" in css
@@ -2057,12 +2067,14 @@ def test_community_code_is_the_websites_byte_for_byte():
                            "lamp.css", "path.js", "views/lamp.js", "messages.js", "avatar.js", "checkin.js", "miniplayer.js",
                            "views/home.js", "views/talks.js", "views/profile.js", "views/about.js", "pages.css",
                            "views/findchurch.js", "feedmix.js", "interests.js", "churchclaim.js", "churchteams.js", "stories.js",
-                           "storyeditor.js", "views/videos.js", "partner.js", "views/churchclaim.js", "qr.js"}
+                           "storyeditor.js", "views/videos.js", "partner.js", "views/churchclaim.js", "qr.js",
+                           "devoshare.js", "tour.js", "churchtools.js", "songlinks.js", "alarms.js", "sundaymode.js", "views/sunday.js",
+                           "views/sundayplan.js", "views/reminders.js", "views/family.js", "qrshare.js"}
     for name, meta in shared.items():
         with open(os.path.join(cm, name), "rb") as f:
             assert hashlib.sha256(f.read()).hexdigest() == meta["sha256"], f"{name} differs from the website's {meta['web']}"
     # Only the small adapters are the desktop's own; every module the shared code imports is here.
-    own = {"account.js", "main.js", "data.js", "boot.js", "store.js", "common.js", "plans.js", "reminders.js"}
+    own = {"account.js", "main.js", "data.js", "boot.js", "store.js", "common.js", "plans.js", "reminders.js", "live.js"}
     present = {os.path.relpath(os.path.join(d, n), cm).replace(os.sep, "/") for d, _, ns in os.walk(cm) for n in ns}
     assert present == set(shared) | own | {"SHARED.json"}
     for name in shared:

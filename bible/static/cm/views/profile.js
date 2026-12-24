@@ -162,11 +162,13 @@ export async function render(view, p) {
     pr.story ? el("section.panel.pf-story", el("h2", icon("edit"), "My story"), pr.story.split(/\n{2,}/).map((t) => el("p", t)))
       : rel === "self" ? addCard("edit", "My story", "Tell friends how you came to know Jesus", pr) : null,
     linksCard(pr) || (rel === "self" ? addCard("link", "Links", "Add your website, Instagram, Facebook or YouTube", pr) : null),
-    rel === "self" ? el("div.pf-compose") : null,
+    rel === "self" || rel === "friend" ? el("div.pf-compose") : null,
     posts].filter(Boolean));
   const cm = await import("./community.js");
   // Your own profile: share something new right here, above your posts.
   if (rel === "self") root.querySelector(".pf-compose").appendChild(cm.composer(() => cm.feed(posts, "user", { handle: pr.handle }), { collapsed: true, name: pr.name }));
+  // A friend's profile: write on their wall.
+  if (rel === "friend") root.querySelector(".pf-compose").appendChild(cm.composer(() => { clear(posts); cm.feed(posts, "user", { handle: pr.handle }); }, { collapsed: true, wall: { handle: pr.handle, name: pr.name } }));
   cm.feed(posts, "user", { handle: pr.handle });
   return { title: pr.name };
 }

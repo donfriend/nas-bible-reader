@@ -47,7 +47,8 @@ function wrap(text, font, max) {
 function layout(it) {
   if (it.type === "text") {
     const f = FONTS[it.font] || FONTS.classic;
-    const lines = wrap(it.text, fontStr(f, TEXT_SIZE), TEXT_MAX);
+    // Wrap to the width of the canvas at this size, so bigger words take more lines instead of running off the edge.
+    const lines = wrap(it.text, fontStr(f, TEXT_SIZE), Math.max(160, Math.min(TEXT_MAX, (W - 120) / Math.max(it.scale || 1, 0.2))));
     measure.font = fontStr(f, TEXT_SIZE);
     const widths = lines.map((l) => measure.measureText(l).width);
     return { lines, widths, w: Math.max(40, ...widths) + (it.pill ? 48 : 0), h: lines.length * TEXT_SIZE * LINE + (it.pill ? 20 : 0) };
@@ -83,19 +84,19 @@ function loadThumb(id, then) {
 
 export async function open(done, preset = {}) {
   let st = { bg: BG[preset.bg] ? preset.bg : "gold", photo: null, items: [] };
+  // Photos by key: undo keeps only the key and the placing, never the picture itself.
+  const photos = new Map();
+  const pimg = () => (st.photo ? photos.get(st.photo.key) : null);
   let seq = 0;
   const nid = () => ++seq;
   if (preset.body) st.items.push({ id: nid(), type: "text", text: preset.body.length > 220 ? preset.body.slice(0, 217).replace(/\s+\S*$/, "") + "…" : preset.body,
     font: "classic", color: "#ffffff", align: "center", pill: false, x: 0.5, y: 0.42, scale: preset.body.length > 120 ? 0.62 : 0.85, rot: 0 });
   if (preset.link) st.items.push({ id: nid(), type: "link", text: preset.link_title || "Open", x: 0.5, y: 0.8, scale: 1, rot: 0 });
   const undo = [];
-  const snap = () => { undo.push(JSON.stringify({ ...st, photo: st.photo ? { ...st.photo, img: undefined } : null })); if (undo.length > 40) undo.shift(); undoBtn.disabled = false; };
+  const snap = () => { undo.push(JSON.stringify(st, (k, v) => (k[0] === "_" ? undefined : v))); if (undo.length > 40) undo.shift(); undoBtn.disabled = false; };
   const restore = () => {
-    if (!undo.length) return;
-    const prev = JSON.parse(undo.pop());
-    const img = st.photo && st.photo.img;
-    st = prev; if (st.photo && img && st.photo.src === (img.dataset.src || img.src)) st.photo.img = img;
-    else if (st.photo) { const im = new Image(); im.src = st.photo.src; st.photo.img = im; im.onload = paint; }
+    if (!undo.length || editing) return;
+    st = JSON.parse(undo.pop());
     undoBtn.disabled = !undo.length; selected = null; paint();
   };
   let selected = null;
@@ -104,7 +105,11 @@ export async function open(done, preset = {}) {
   const stage = el("div.sty-ed-stage", { role: "img", "aria-label": "Your story" });
   const bgLayer = el("div.sty-ed-bg"), layer = el("div.sty-ed-layer");
   const hint = el("p.sty-ed-hint", "Tap to type");
-  stage.append(bgLayer, layer, hint);
+  // Guides while moving and turning: the centre lines, and a line through the thing when it's level.
+  const gV = el("div.sty-ed-guide.is-v", { "aria-hidden": "true" }), gH = el("div.sty-ed-guide.is-h", { "aria-hidden": "true" });
+  const gA = el("div.sty-ed-guide.is-a", { "aria-hidden": "true" });
+  const angle = el("span.sty-ed-angle", { "aria-hidden": "true" });
+  stage.append(bgLayer, layer, gV, gH, gA, angle, hint);
   const trash = el("div.sty-ed-trash", { "aria-hidden": "true" }, icon("trash"));
   const undoBtn = el("button.sty-ed-btn", { type: "button", "aria-label": "Undo", title: "Undo", disabled: true, onclick: () => restore() }, icon("undo"));
   const tool = (ic, label, fn) => el("button.sty-ed-btn", { type: "button", "aria-label": label, title: label, onclick: fn }, icon(ic));
@@ -121,9 +126,18 @@ export async function open(done, preset = {}) {
     el("footer.sty-ed-foot", el("span.sty-ed-note", icon("people"), " Friends see it for 24 hours"), shareBtn), file);
   document.body.appendChild(root);
   document.documentElement.classList.add("xm-open");
+  // iPhone: the keyboard shrinks the visible area without resizing the page; keep the editor inside it.
+  const vv = window.visualViewport;
+  const fitVV = () => { if (!vv) return; root.style.height = `${vv.height}px`; root.style.top = `${vv.offsetTop}px`; };
+  if (vv) { vv.addEventListener("resize", fitVV); vv.addEventListener("scroll", fitVV); fitVV(); }
+  const noZoom = (e) => e.preventDefault();
+  for (const t of ["gesturestart", "gesturechange", "gestureend"]) root.addEventListener(t, noZoom, { passive: false });
   const key = (e) => { if (e.key === "Escape" && !editing) close(); if ((e.metaKey || e.ctrlKey) && e.key === "z") { e.preventDefault(); restore(); } };
   document.addEventListener("keydown", key);
-  function close() { root.remove(); document.documentElement.classList.remove("xm-open"); document.removeEventListener("keydown", key); window.removeEventListener("resize", fit); }
+  function close() {
+    root.remove(); document.documentElement.classList.remove("xm-open"); document.removeEventListener("keydown", key); window.removeEventListener("resize", fit);
+    if (vv) { vv.removeEventListener("resize", fitVV); vv.removeEventListener("scroll", fitVV); }
+  }
 
   // Fit a 9:16 stage into the space between the bars.
   let u = 0.3;
@@ -138,26 +152,42 @@ export async function open(done, preset = {}) {
   window.addEventListener("resize", fit);
 
   // ---- drawing on screen
+  // Where the photo sits, in canvas units; px/py are kept so the photo always covers the whole canvas.
+  function photoBox() {
+    const ph = pimg(); if (!ph) return null;
+    const { img } = ph, s0 = Math.max(W / img.naturalWidth, H / img.naturalHeight) * st.photo.scale;
+    const w = img.naturalWidth * s0, h = img.naturalHeight * s0;
+    const mx = (w - W) / 2 / W, my = (h - H) / 2 / H;
+    st.photo.px = Math.min(mx, Math.max(-mx, st.photo.px)); st.photo.py = Math.min(my, Math.max(-my, st.photo.py));
+    return { img, w, h, x: W / 2 + st.photo.px * W - w / 2, y: H / 2 + st.photo.py * H - h / 2 };
+  }
+  let picEl = null;
+  function placeBg() {
+    const b = photoBox(); if (!b || !picEl) return;
+    picEl.style.width = `${b.w * u}px`; picEl.style.height = `${b.h * u}px`; picEl.style.left = `${b.x * u}px`; picEl.style.top = `${b.y * u}px`;
+  }
   function paintBg() {
-    clear(bgLayer);
-    if (st.photo && st.photo.img) {
-      const { img, px, py, scale } = st.photo;
-      const s0 = Math.max(W / img.naturalWidth, H / img.naturalHeight) * scale;
-      const w = img.naturalWidth * s0, h = img.naturalHeight * s0;
-      const pic = el("img", { src: st.photo.src, alt: "", draggable: "false" });
-      pic.style.width = `${w * u}px`; pic.style.height = `${h * u}px`;
-      pic.style.left = `${(W / 2 + px * W - w / 2) * u}px`; pic.style.top = `${(H / 2 + py * H - h / 2) * u}px`;
-      bgLayer.className = "sty-ed-bg has-photo"; bgLayer.appendChild(pic);
+    clear(bgLayer); picEl = null; bgLayer.style.background = "";
+    const ph = pimg();
+    if (ph) {
+      picEl = el("img", { src: ph.src, alt: "", draggable: "false" });
+      bgLayer.className = "sty-ed-bg has-photo"; bgLayer.appendChild(picEl); placeBg();
     } else {
       bgLayer.className = "sty-ed-bg";
       const [a, b] = BG[st.bg]; bgLayer.style.background = `linear-gradient(160deg, ${a}, ${b})`;
     }
   }
-  function itemEl(it) {
-    const L = layout(it);
-    const node = el(`div.sty-ed-item.t-${it.type}${selected === it.id ? ".is-sel" : ""}`, { "data-id": it.id });
+  const nodes = new Map();
+  function place(it) {
+    const node = nodes.get(it.id); if (!node) return;
     node.style.left = `${it.x * 100}%`; node.style.top = `${it.y * 100}%`;
     node.style.transform = `translate(-50%, -50%) rotate(${it.rot}rad) scale(${it.scale})`;
+    const h = node.querySelector(".sty-ed-handle"); if (h) h.style.transform = `scale(${1 / it.scale})`;
+  }
+  function itemEl(it) {
+    const L = layout(it);
+    const node = el(`div.sty-ed-item.t-${it.type}${selected === it.id ? ".is-sel" : ""}${editingId === it.id ? ".is-editing" : ""}`, { "data-id": it.id });
+    nodes.set(it.id, node);
     if (it.type === "text") {
       const f = FONTS[it.font] || FONTS.classic;
       node.style.fontFamily = f.css; node.style.fontWeight = f.weight; node.style.fontSize = `${TEXT_SIZE * u}px`;
@@ -189,20 +219,21 @@ export async function open(done, preset = {}) {
     } else if (it.type === "emoji") {
       node.style.fontSize = `${150 * u}px`; node.textContent = it.text;
     } else if (it.type === "link") {
-      node.style.fontSize = `${40 * u}px`; node.style.padding = `${22 * u}px ${36 * u}px`; node.append(icon("link"), ` ${it.text}`);
+      // The same chip the picture gets: a link sign and the title.
+      node.style.fontSize = `${40 * u}px`; node.style.padding = `${22 * u}px ${36 * u}px`; node.textContent = `🔗 ${it.text}`;
     }
     if (selected === it.id) {
       const h = el("span.sty-ed-handle", { role: "button", "aria-label": "Turn and resize", title: "Turn and resize" });
       h.addEventListener("pointerdown", (e) => handleDrag(e, it, node));
-      h.style.transform = `scale(${1 / it.scale})`;
       node.appendChild(h);
     }
     node.addEventListener("pointerdown", (e) => itemDrag(e, it, node));
     return node;
   }
   function paint() {
-    paintBg();
+    paintBg(); nodes.clear();
     clear(layer, st.items.map(itemEl));
+    for (const it of st.items) place(it);
     hint.hidden = !!(st.items.length || st.photo);
     shareBtn.disabled = !(st.items.length || st.photo);
   }
@@ -212,7 +243,28 @@ export async function open(done, preset = {}) {
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
   let active = null;   // a gesture in progress takes any further fingers
-  function gesture(e, target, { onTap, canTrash, apply }) {
+  // Snapping, like other story apps: to the centre lines while moving, and level (or 45°, 90°…) while turning.
+  const SNAP_PX = 8, SNAP_ANG = 5 * Math.PI / 180, STEP_ANG = Math.PI / 4;
+  let snapState = "";
+  const buzz = (state) => { if (state && state !== snapState && navigator.vibrate) { try { navigator.vibrate(8); } catch (e) { /* not on this phone */ } } snapState = state; };
+  function snapRot(r) {
+    const k = Math.round(r / STEP_ANG), near = k * STEP_ANG;
+    return Math.abs(r - near) < SNAP_ANG ? { r: near, on: true, deg: Math.round(((k * 45) % 360 + 540) % 360 - 180) } : { r, on: false };
+  }
+  function guides(it, sx, sy, sr) {
+    gV.classList.toggle("is-on", !!sx); gH.classList.toggle("is-on", !!sy);
+    const show = it && sr && sr.on;
+    gA.classList.toggle("is-on", !!show); angle.hidden = !it || !(it._turning);
+    if (it) {
+      gA.style.left = `${it.x * 100}%`; gA.style.top = `${it.y * 100}%`; gA.style.transform = `translate(-50%, -50%) rotate(${it.rot}rad)`;
+      angle.style.left = `${it.x * 100}%`; angle.style.top = `${it.y * 100}%`;
+      let d = Math.round(it.rot * 180 / Math.PI) % 360; if (d > 180) d -= 360; if (d <= -180) d += 360;
+      angle.textContent = `${d}°`;
+    }
+    buzz([sx ? "x" : "", sy ? "y" : "", show ? "a" + sr.deg : ""].join(""));
+  }
+  const noGuides = () => { gV.classList.remove("is-on"); gH.classList.remove("is-on"); gA.classList.remove("is-on"); angle.hidden = true; snapState = ""; };
+  function gesture(e, target, { onTap, canTrash, apply, update }) {
     e.preventDefault(); e.stopPropagation();
     const pts = new Map(); let base = null, moved = false, snapped = false, overTrash = false;
     const t0 = Date.now(), start = { x: e.clientX, y: e.clientY };
@@ -234,20 +286,21 @@ export async function open(done, preset = {}) {
       const dx = (c.x - base.c.x) / rect.width, dy = (c.y - base.c.y) / rect.height;
       const k = p.length > 1 && base.d ? dist(p[0], p[1]) / base.d : 1;
       const da = p.length > 1 ? ang(p[0], p[1]) - base.a : 0;
-      apply(base, dx, dy, k, da);
+      apply(base, dx, dy, k, da, rect, p.length);
       if (canTrash) {
         const tr = trash.getBoundingClientRect();
         overTrash = ev.clientX > tr.left - 20 && ev.clientX < tr.right + 20 && ev.clientY > tr.top - 20 && ev.clientY < tr.bottom + 20;
         trash.classList.toggle("is-hot", overTrash);
       }
-      paint();
+      if (update) update(); else paint();
     };
     const up = (ev) => {
       pts.delete(ev.pointerId);
       if (pts.size) { reset(); return; }
       window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); active = null;
-      root.classList.remove("is-dragging"); trash.classList.remove("is-hot");
+      root.classList.remove("is-dragging"); trash.classList.remove("is-hot"); noGuides();
       if (canTrash && overTrash) { canTrash(); paint(); return; }
+      if (moved) paint();
       if (!moved && Date.now() - t0 < 400 && onTap) onTap();
     };
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); reset();
@@ -261,10 +314,17 @@ export async function open(done, preset = {}) {
     gesture(e, () => ({ x: it.x, y: it.y, scale: it.scale, rot: it.rot }), {
       onTap: () => { if (it.type === "text") editText(it); },
       canTrash: () => { st.items = st.items.filter((x) => x !== it); selected = null; },
-      apply: (b, dx, dy, k, da) => {
-        it.x = Math.min(1.05, Math.max(-0.05, b.x + dx)); it.y = Math.min(1.05, Math.max(-0.05, b.y + dy));
-        it.scale = Math.min(4, Math.max(0.2, b.scale * k)); it.rot = b.rot + da;
+      apply: (b, dx, dy, k, da, rect, fingers) => {
+        let x = Math.min(1.05, Math.max(-0.05, b.x + dx)), y = Math.min(1.05, Math.max(-0.05, b.y + dy));
+        const sx = Math.abs(x - 0.5) * rect.width < SNAP_PX, sy = Math.abs(y - 0.5) * rect.height < SNAP_PX;
+        if (sx) x = 0.5; if (sy) y = 0.5;
+        it.x = x; it.y = y;
+        it.scale = Math.min(4, Math.max(0.2, b.scale * k));
+        let sr = null;
+        if (fingers > 1) { sr = snapRot(b.rot + da); it.rot = sr.r; it._turning = true; } else it._turning = false;
+        guides(it, sx, sy, sr);
       },
+      update: () => place(it),
     });
   }
   // The round handle: drag it to turn and resize with one finger or a mouse.
@@ -273,9 +333,14 @@ export async function open(done, preset = {}) {
     const r = node.getBoundingClientRect(), c = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     const p0 = { x: e.clientX, y: e.clientY }, d0 = dist(c, p0), a0 = ang(c, p0), s0 = it.scale, r0 = it.rot;
     snap();
-    const move = (ev) => { const p = { x: ev.clientX, y: ev.clientY }; it.scale = Math.min(4, Math.max(0.2, s0 * dist(c, p) / d0)); it.rot = r0 + ang(c, p) - a0; paint(); };
-    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
-    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+    const move = (ev) => {
+      const p = { x: ev.clientX, y: ev.clientY };
+      it.scale = Math.min(4, Math.max(0.2, s0 * dist(c, p) / d0));
+      const sr = snapRot(r0 + ang(c, p) - a0); it.rot = sr.r; it._turning = true;
+      guides(it, false, false, sr); place(it);
+    };
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); it._turning = false; noGuides(); paint(); };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
   }
   stage.addEventListener("pointerdown", (e) => {
     if (active) { e.preventDefault(); active(e); return; }
@@ -285,20 +350,21 @@ export async function open(done, preset = {}) {
       gesture(e, () => ({ px: st.photo.px, py: st.photo.py, scale: st.photo.scale }), {
         onTap: () => { if (!st.items.length) addText(); },
         apply: (b, dx, dy, k) => { st.photo.px = b.px + dx; st.photo.py = b.py + dy; st.photo.scale = Math.min(5, Math.max(1, b.scale * k)); },
+        update: () => placeBg(),
       });
     } else gesture(e, () => ({}), { onTap: () => addText(), apply: () => {} });
   });
 
   // ---- text: add and edit
-  let editing = false;
+  let editing = false, editingId = null;
   function addText() { snap(); const it = { id: nid(), type: "text", text: "", font: "modern", color: "#ffffff", align: "center", pill: false, x: 0.5, y: 0.4, scale: 1, rot: 0 }; st.items.push(it); selected = it.id; editText(it, true); }
   function editText(it, fresh) {
-    editing = true;
-    const before = JSON.stringify(it);
+    editing = true; editingId = it.id; selected = it.id; paint();
     const ta = el("textarea.sty-ed-ta", { rows: 3, maxlength: 240, "aria-label": "Your words", placeholder: "Type something…" });
     ta.value = it.text;
     const style = () => {
       const f = FONTS[it.font];
+      ta.style.fontSize = `${Math.max(14, Math.min(96, TEXT_SIZE * u * it.scale))}px`;
       ta.style.fontFamily = f.css; ta.style.fontWeight = f.weight; ta.style.textAlign = it.align;
       ta.style.color = it.pill ? (lum(it.color) > 0.6 ? "#1d1a16" : "#ffffff") : it.color;
       ta.style.background = it.pill ? it.color : "transparent";
@@ -314,22 +380,48 @@ export async function open(done, preset = {}) {
     const colors = el("div.sty-ed-colors", COLORS.map((c) => { const b = el("button.sty-ed-dot", { type: "button", "data-c": c, "aria-label": `Colour ${c}`, onclick: () => { it.color = c; style(); } }); b.style.background = c; return b; }));
     const alignBtn = el("button.sty-ed-btn", { type: "button", "aria-label": "Alignment", title: "Alignment", onclick: () => { it.align = it.align === "center" ? "left" : it.align === "left" ? "right" : "center"; style(); } });
     const pillBtn = el("button.sty-ed-btn.sty-ed-pill", { type: "button", "aria-label": "Highlight behind the words", title: "Highlight", onclick: () => { it.pill = !it.pill; style(); } }, "A");
-    const size = el("input.sty-ed-size", { type: "range", min: 30, max: 300, value: Math.round(it.scale * 100), "aria-label": "Size" });
-    size.addEventListener("input", () => { it.scale = +size.value / 100; });
+    // The size slider: our own, so it works the same on every phone (a native range turned on its side
+    // doesn't on older iPhones). Drag up for bigger, down for smaller; arrow keys work too.
+    const MIN = 0.3, MAX = 3;
+    const thumb = el("span.sty-ed-size-thumb");
+    const size = el("div.sty-ed-size", { role: "slider", tabindex: "0", "aria-label": "Text size", "aria-orientation": "vertical", "aria-valuemin": "30", "aria-valuemax": "300" },
+      el("span.sty-ed-size-track"), thumb);
+    const showSize = () => {
+      const f = (Math.log(it.scale) - Math.log(MIN)) / (Math.log(MAX) - Math.log(MIN));
+      thumb.style.top = `${(1 - f) * 100}%`;
+      size.setAttribute("aria-valuenow", String(Math.round(it.scale * 100))); size.setAttribute("aria-valuetext", `${Math.round(it.scale * 100)} percent`);
+    };
+    const setFrac = (f) => { f = Math.min(1, Math.max(0, f)); it.scale = Math.exp(Math.log(MIN) + f * (Math.log(MAX) - Math.log(MIN))); showSize(); style(); };
+    size.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const r = size.getBoundingClientRect();
+      const at = (ev) => setFrac(1 - (ev.clientY - r.top) / r.height);
+      at(e);
+      try { size.setPointerCapture(e.pointerId); } catch (err) { /* fine */ }
+      const mv = (ev) => { ev.preventDefault(); at(ev); };
+      const end = () => { size.removeEventListener("pointermove", mv); size.removeEventListener("pointerup", end); size.removeEventListener("pointercancel", end); };
+      size.addEventListener("pointermove", mv); size.addEventListener("pointerup", end); size.addEventListener("pointercancel", end);
+    });
+    size.addEventListener("keydown", (e) => {
+      const f = (Math.log(it.scale) - Math.log(MIN)) / (Math.log(MAX) - Math.log(MIN));
+      if (e.key === "ArrowUp" || e.key === "ArrowRight") { e.preventDefault(); setFrac(f + 0.05); }
+      if (e.key === "ArrowDown" || e.key === "ArrowLeft") { e.preventDefault(); setFrac(f - 0.05); }
+    });
     const finish = () => {
       it.text = ta.value.replace(/\s+$/, "");
-      if (!it.text.trim()) st.items = st.items.filter((x) => x !== it);
-      else if (!fresh && JSON.stringify(it) !== before) { /* the undo point was taken when editing began */ }
-      ov.remove(); editing = false; paint();
+      if (!it.text.trim()) { st.items = st.items.filter((x) => x !== it); selected = null; }
+      ov.remove(); editing = false; editingId = null; paint();
     };
     if (!fresh) snap();
     const ov = el("div.sty-ed-edit",
       el("div.sty-ed-edit-top", alignBtn, pillBtn, el("span.sty-ed-spacer"), el("button.sty-ed-done", { type: "button", onclick: finish }, "Done")),
-      el("div.sty-ed-edit-mid", ta, size),
+      el("div.sty-ed-edit-mid", size, ta),
       el("div.sty-ed-edit-bot", fonts, colors));
     ov.addEventListener("pointerdown", (e) => { if (e.target === ov) finish(); });
     ta.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); finish(); } });
-    root.appendChild(ov); style(); setTimeout(() => ta.focus(), 0);
+    root.appendChild(ov); style(); showSize();
+    // Focus straight away (still inside the tap), or the iPhone won't open its keyboard.
+    ta.focus(); if (document.activeElement !== ta) setTimeout(() => ta.focus(), 0);
   }
 
   // ---- panels: backgrounds, emoji, a verse
@@ -411,7 +503,7 @@ export async function open(done, preset = {}) {
       const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
       const src = c.toDataURL("image/jpeg", 0.9); const im = new Image();
-      im.onload = () => { snap(); st.photo = { src, img: im, px: 0, py: 0, scale: 1 }; paint(); };
+      im.onload = () => { snap(); const k = "p" + nid(); photos.set(k, { src, img: im }); st.photo = { key: k, px: 0, py: 0, scale: 1 }; paint(); };
       im.src = src;
     };
     img.onerror = () => { URL.revokeObjectURL(url); toast("That photo couldn’t be opened."); };
@@ -422,11 +514,10 @@ export async function open(done, preset = {}) {
   function render() {
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     const g = c.getContext("2d");
-    if (st.photo && st.photo.img) {
-      const { img, px, py, scale } = st.photo;
-      const s0 = Math.max(W / img.naturalWidth, H / img.naturalHeight) * scale, w = img.naturalWidth * s0, h = img.naturalHeight * s0;
+    const pb = photoBox();
+    if (pb) {
       g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
-      g.drawImage(img, W / 2 + px * W - w / 2, H / 2 + py * H - h / 2, w, h);
+      g.drawImage(pb.img, pb.x, pb.y, pb.w, pb.h);
     } else {
       const [a, b] = BG[st.bg], t = (160 - 90) * Math.PI / 180, L = Math.abs(W * Math.sin(t)) + Math.abs(H * Math.cos(t));
       const dx = Math.cos(t) * L / 2, dy = Math.sin(t) * L / 2;
